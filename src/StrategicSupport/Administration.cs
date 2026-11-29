@@ -11,18 +11,13 @@ public sealed partial class StrategicSupport
   domestic=Config.Bind("Administration","Domestic",true,"Assign idle/exploring officers to needed civil duties in delegated cities; preserve research and defense assignments.");
   titles=Config.Bind("Administration","Titles",true,"Fill vacant official titles and promote eligible officers without demoting existing holders.");
   awards=Config.Bind("Administration","TreasuryAwards",true,"Automatically distribute treasury items through Treasury Awards, reading its current F12 rules each run.");
-  delegatedMayor=Config.Bind("Administration","HonorGovernorDelegation",true,"An appointed AI governor may manage a city even if the player is still its mayor. Personal player governor districts remain manual.");
+  delegatedMayor=Config.Bind("Administration","HonorGovernorDelegation",true,"Legacy setting retained for config compatibility. Player mayor/governor cities always remain manual.");
  }
- static bool ExplicitDelegation(AFAGFHJONFJ c){
-  var r=c?.LMPMNLLGOEC;var p=NEINKOOBJIH.POMNMBGDDIN;
-  return enabled?.Value==true&&delegatedMayor?.Value==true&&r!=null&&p?.LMPMNLLGOEC!=null
-   &&r.LMMNKIOAGLC==p.LMPMNLLGOEC.LMMNKIOAGLC&&r.BKENJPNKMGI==NEINKOOBJIH.OPIKIHPNCIP
-   &&!string.IsNullOrEmpty(r.IPJHOOJBCKI)&&r.IPJHOOJBCKI!=NEINKOOBJIH.OPIKIHPNCIP
-   &&NEINKOOBJIH.COCMABJFOFH.TryGetValue(r.LMMNKIOAGLC,out var f)&&f?.ANMMMOIKLEG!=null
-   &&f.ANMMMOIKLEG.TryGetValue(r.IPJHOOJBCKI,out var g)&&g?.LMMNKIOAGLC==r.LMMNKIOAGLC;
- }
+ // Kept as an inert legacy contract; the old option must never override
+ // explicit player mayor/governor control after jurisdiction-r147.
+ static bool ExplicitDelegation(AFAGFHJONFJ c)=>false;
  static void HonorDelegation(AFAGFHJONFJ __instance,ref bool __result){
-  try{if(!__result&&ExplicitDelegation(__instance))__result=true;}catch(Exception e){Error(e);}
+  try{if(enabled?.Value==true&&JurisdictionBlock(__instance,out _)!=null)__result=false;}catch(Exception e){Error(e);}
  }
  void HookAdministration(Harmony h){
   HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
@@ -35,14 +30,14 @@ public sealed partial class StrategicSupport
    if(domestic.Value&&Eligible(c,out _)&&!c.GKLIEHCHDLD()&&AIGate("domestic:"+c.OJPECMNINNA,f.IBGCLCAIBOL,30)&&DayReady("domestic:"+c.OJPECMNINNA,DecisionDays(f.IBGCLCAIBOL))){
     DayReady("domestic:"+c.OJPECMNINNA,0,true);AssignDomestic(c,f);
    }
-   if(!AIGate("administration:"+f.IBGCLCAIBOL,f.IBGCLCAIBOL,30)||!DayReady("administration:"+f.IBGCLCAIBOL,DecisionDays(f.IBGCLCAIBOL)))return;
+   if(StateCities(f).Count==0||!AIGate("administration:"+f.IBGCLCAIBOL,f.IBGCLCAIBOL,30)||!DayReady("administration:"+f.IBGCLCAIBOL,DecisionDays(f.IBGCLCAIBOL)))return;
    DayReady("administration:"+f.IBGCLCAIBOL,0,true);
    if(titles.Value)try{AssignTitles(f);}catch(Exception e){Error(e);}
    if(awards.Value&&f.IBGCLCAIBOL==NEINKOOBJIH.POMNMBGDDIN.LMPMNLLGOEC.LMMNKIOAGLC){
     var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("TreasuryAwards")).FirstOrDefault(t=>t!=null);
-    var api=type?.GetMethod("RunAutomatic",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Static);
+    var api=type?.GetMethod("RunScopedAutomatic",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Static);
     if(api==null)Note("treasury-auto unavailable: compatible Treasury Awards not loaded");
-    else Note("treasury-auto "+api.Invoke(null,new object[]{f}));
+    else Note("treasury-auto "+api.Invoke(null,new object[]{f,(Func<CLAGKDECFID,bool>)AutomaticAwardEligible}));
    }
   }catch(Exception e){Error(e);}
  }
@@ -87,7 +82,7 @@ public sealed partial class StrategicSupport
    if(++probes%16==0){yield return "title-roster";if(MICGPAMNDKM.IJPKEMPIFIH?.Pointer!=generation||!CurrentFaction(f))yield break;}
    if(h?.LMPMNLLGOEC?.LMMNKIOAGLC!=f.IBGCLCAIBOL)continue;
    if(h.LMPMNLLGOEC.JAAMIHKIMKP>=0)occupied.Add(h.LMPMNLLGOEC.JAAMIHKIMKP);
-   if(!h.GMILGFFJOIL&&h.OJPECMNINNA!=NEINKOOBJIH.OPIKIHPNCIP&&h.OJPECMNINNA!=f.IBGCLCAIBOL)roster.Add(h);
+   if(!h.GMILGFFJOIL&&h.OJPECMNINNA!=NEINKOOBJIH.OPIKIHPNCIP&&h.OJPECMNINNA!=f.IBGCLCAIBOL&&ManagedOfficer(h,f))roster.Add(h);
   }
   for(int index=0;index<defs.Count&&changed<4;index++){
    yield return "title-candidate";
@@ -98,16 +93,16 @@ public sealed partial class StrategicSupport
    CLAGKDECFID best=null;int skill=int.MinValue,merit=int.MinValue;
    foreach(var h in roster){
     if(++probes%16==0){yield return "title-rank";if(MICGPAMNDKM.IJPKEMPIFIH?.Pointer!=generation||!CurrentFaction(f))yield break;}
-    if(h.LMPMNLLGOEC.LMMNKIOAGLC!=f.IBGCLCAIBOL||h.GMILGFFJOIL||assigned.Contains(h.Pointer)||(h.LMPMNLLGOEC.JAAMIHKIMKP>=0&&h.LMPMNLLGOEC.JAAMIHKIMKP<=index)||!d.JJOCEDGFKOC(h))continue;
+    if(!ManagedOfficer(h,f)||h.GMILGFFJOIL||assigned.Contains(h.Pointer)||(h.LMPMNLLGOEC.JAAMIHKIMKP>=0&&h.LMPMNLLGOEC.JAAMIHKIMKP<=index)||!d.JJOCEDGFKOC(h))continue;
     int a=h.HPIBIDDIKNN(d.KOFJGOLGLAM),b=h.NOHAMLJFMPF();
     if(best==null||a>skill||a==skill&&(b>merit||b==merit&&StringComparer.Ordinal.Compare(h.OJPECMNINNA,best.OJPECMNINNA)<0)){best=h;skill=a;merit=b;}
    }
-   if(best==null)continue;
+   if(best==null||!ManagedOfficer(best,f))continue;
    bool conflict=false;
    foreach(var h in snapshot){if(++probes%16==0){yield return "title-revalidate";if(MICGPAMNDKM.IJPKEMPIFIH?.Pointer!=generation||!CurrentFaction(f))yield break;}
     if(h?.LMPMNLLGOEC?.LMMNKIOAGLC==f.IBGCLCAIBOL&&h.LMPMNLLGOEC.JAAMIHKIMKP==index){conflict=true;break;}}
    if(conflict){occupied.Add(index);continue;}
-   if(AEHAGJAKNEK.IEOHLJLICOA.Count!=registryCount||!CurrentFaction(f)||best.LMPMNLLGOEC.LMMNKIOAGLC!=f.IBGCLCAIBOL||best.GMILGFFJOIL||!d.JJOCEDGFKOC(best))continue;
+   if(AEHAGJAKNEK.IEOHLJLICOA.Count!=registryCount||!CurrentFaction(f)||!ManagedOfficer(best,f)||best.LMPMNLLGOEC.LMMNKIOAGLC!=f.IBGCLCAIBOL||best.GMILGFFJOIL||!d.JJOCEDGFKOC(best))continue;
    if(UI_OfficialTitleUI.IJGEDOMNOBK&&UI_OfficialTitleUI.IJGEDOMNOBK.gameObject.activeInHierarchy)yield break;
    int old=best.LMPMNLLGOEC.JAAMIHKIMKP;if(old>=0&&old<=index)continue;
    best.LMPMNLLGOEC.JAAMIHKIMKP=index;occupied.Add(index);if(old>=0)occupied.Remove(old);assigned.Add(best.Pointer);changed++;

@@ -196,7 +196,8 @@
     "Roads143Tests.cs",
     "Manual144Tests.cs",
     "Joint145Tests.cs",
-    "Perf146Tests.cs"
+    "Perf146Tests.cs",
+    "Jurisdiction147Tests.cs"
   ],
   "TreasuryAwards": [
     "TreasuryAwards.cs",

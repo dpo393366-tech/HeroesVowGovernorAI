@@ -129,7 +129,7 @@ public static class CityIntegrationTests
    c.LMPMNLLGOEC.IPJHOOJBCKI=playerGovernor==1?"player":"gov";
    c.LMPMNLLGOEC.BKENJPNKMGI=playerMayor==1?"player":"mayor";
    object[] eligibilityArgs={c,null};
-   Check((bool)Call("Eligible",eligibilityArgs)==(playerGovernor==0&&(playerMayor==0||automation==1)),"Affiliation/governor/mayor/automation eligibility matrix");
+   Check((bool)Call("Eligible",eligibilityArgs)==(playerGovernor==0&&playerMayor==0),"Affiliation/governor/mayor/automation eligibility matrix");
   }
   Setup();Add("market");var barracks=Add("barracks",MHCEFEODENB.Military);barracks.IKELHGAHBID=1;barracks.LJCICFHPMLM[0]=1;
   Check(Build()&&d.AIMLPNBOIIF[0].GEKKLMPLDHJ==barracks,"barracks first");Check(Build()&&d.AIMLPNBOIIF[1].GEKKLMPLDHJ.OJPECMNINNA=="market","native barracks limit");
@@ -172,7 +172,7 @@ public static class CityIntegrationTests
   Check(f.DNOGPFHMOMO>=10000&&c.LMPMNLLGOEC.DNOGPFHMOMO>=10000,"Keep emergency and operating reserves");
   Check(f.DNOGPFHMOMO+c.LMPMNLLGOEC.DNOGPFHMOMO==137500-d.AIMLPNBOIIF.Count*600,"Construction transfers conserve money and charge actual cost");
   Setup();Add("market");c.Player=true;c.OPNKGGKHAGJ=true;c.LMPMNLLGOEC.BKENJPNKMGI="player";
-  Call("AfterRecruitInvestment",c,false);Check(d.AIMLPNBOIIF.Count>0,"Player mayor under delegated governor and explicit city automation can invest");
+  Call("AfterRecruitInvestment",c,false);Check(d.AIMLPNBOIIF.Count==0,"Player mayor remains manual even under delegated governor with automation enabled");
   Setup();Add("market");f.ANMMMOIKLEG["gov"].BNGFJOAJKDH=NEFBEOFPGJA.StopWar;
   Call("AfterPlan",f.ANMMMOIKLEG["gov"]);Check(d.AIMLPNBOIIF.Count>0,"Peace policy does not suppress economic work");
   Setup();Add("market");f.ANMMMOIKLEG["gov"].ThrowResearch=true;

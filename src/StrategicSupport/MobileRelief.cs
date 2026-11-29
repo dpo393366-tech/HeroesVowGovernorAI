@@ -76,10 +76,10 @@ public sealed partial class StrategicSupport {
      var sent=child??t;if(!InstallFieldRelief(sent,enemy,victim,f)){if(child)child.MergeToTeam(t);continue;}
      if(origin!=null&&child)AccountFrontDetachment(origin,WarSide(origin,f.IBGCLCAIBOL),child);
     }else {
-     var c=candidate.City;var teams=AttackTeams();if(!StaffingDestination(c,f)||SupportSourceRules(c,teams,AttackReserved(teams),true)!=null||IncomingHostile(c,f))continue;
+     var c=candidate.City;var teams=AttackTeams();if(!SupportCity(c,f)||SupportSourceRules(c,teams,AttackReserved(teams),true)!=null||IncomingHostile(c,f))continue;
      var previous=emergencyContext;try{emergencyContext=new(){City=c,Eta=candidate.Eta};t=GenerateSupport(c,need,teams,AttackReserved(teams));}finally{emergencyContext=previous;}
      if(!t){Note($"field-relief-block source={c.OJPECMNINNA} enemy={enemy.m_id} eta={candidate.Eta:F1} reason=assembly-or-retention-see-assembly-block");continue;}
-     if(t.m_belongPower!=f.IBGCLCAIBOL||!StaffingDestination(c,f)||!RelayFoodSafe(t,c,candidate.Eta)||!FieldThreat(enemy,f,out victim)){DismissSupport(t);continue;}
+     if(t.m_belongPower!=f.IBGCLCAIBOL||!SupportCity(c,f)||!RelayFoodSafe(t,c,candidate.Eta)||!FieldThreat(enemy,f,out victim)){DismissSupport(t);continue;}
      t.m_targetCity="";t.m_isEnterCity=false;t.m_attackTarget=enemy;
      fieldReliefOrders[t.Pointer]=new(){Team=t,Enemy=enemy,Protected=victim,Id=t.m_id,EnemyId=enemy.m_id,ProtectedId=victim.m_id,Faction=f.IBGCLCAIBOL,Day=NEINKOOBJIH.MIPFHCKDJOK,Eta=candidate.Eta,AwaitingDeparture=true};
      if(!t.gameObject.activeSelf)t.gameObject.SetActive(true);

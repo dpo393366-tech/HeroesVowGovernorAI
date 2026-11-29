@@ -1,3 +1,11 @@
+## jurisdiction-r147 (1.5.45)
+
+`JurisdictionBlock` is the shared civic policy: a valid same-faction NPC governor/ruler record is required, and player mayor/governor cities are always excluded. `StaffingDestination` applies it to both relocation endpoints; `Eligible` additionally retains the native city-management permission. `SupportCity` and `ProtectedCities` retain faction-wide military/logistics scope. No same-governor restriction is imposed.
+
+Administrative quotas, quality exchanges, the native ordinary transfer guard, national strategy admission, title recipients and treasury auto recipients use this scope. Mutation boundaries revalidate appointment/ownership after yielded work. Existing travel, mission returns, direct UI orders, and disabled-mod native transfers remain available. No persistent settings or assignments are rewritten to enforce scope.
+
+TreasuryAwards 1.4.4 adds `RunScopedAutomaticSteps(power, predicate)` and its synchronous wrapper. Filtering happens before percentage/ranking and immediately before each debit. Old APIs and manual rewards retain compatibility; StrategicSupport skips automatic awards if the scoped companion API is absent. Settings 1.4.1 explains the scope in F12. New Jurisdiction147Tests: 89 assertions; treasury scope: 4 assertions. Test.ps1 also compiles against installed game references and verifies Harmony target signatures. These are mocks/signature checks, not a live campaign result.
+
 ## r144–r146: manual assembly, joint hunt and bounded road work
 
 Manual confirmation now captures the native auto-assembly UI coroutine scope and fully formed RefreshLeader roster. Manual protection is registered before attack cancellation guards. Delayed departure, mission completion/five-day grace, immediate disband handoff and private/player scopes remain unchanged. Twenty-two focused mock checks passed; native signature binding checked. Previously unmarked/disbanded armies are not retroactively reconstructed.
@@ -52,9 +60,9 @@ Verification: existing full regression suite,100 focused production-code mock ch
 
 | 구성 | 버전 | 역할 |
 |---|---|---|
-| StrategicSupport | 1.5.44 | 도독 AI, 등용 큐, 보고 제어 |
-| TreasuryAwards | 1.4.3 | 국고 물품 분배 |
-| HeroesVowSettings | 1.4.0 | F12 설정 창 |
+| StrategicSupport | 1.5.45 | 도독 AI, 등용 큐, 보고 제어 |
+| TreasuryAwards | 1.4.4 | 국고 물품 분배 |
+| HeroesVowSettings | 1.4.1 | F12 설정 창 |
 | GovernorAutoUpdate | 1.0.0 | 게임 시작 자동 업데이트 |
 
 ## 검증 범위

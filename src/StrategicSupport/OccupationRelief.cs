@@ -14,7 +14,7 @@ public sealed partial class StrategicSupport {
    foreach(var candidate in ranked){var source=candidate.City;
     yield return "occupation-protection-source";if(!Valid())yield break;
     var teams=AttackTeams();long need=HomeProtectionNeed(target,f,teams);if(need<=0)break;
-    if(source.Pointer==target.Pointer||!DistributionCity(source,out _)||!StaffingDestination(target,f)||OccupationVulnerable(source)||IncomingHostile(source,f))continue;
+    if(source.Pointer==target.Pointer||!DistributionCity(source,out _)||!SupportCity(target,f)||OccupationVulnerable(source)||IncomingHostile(source,f))continue;
     int room=CapacityRoom(target,teams);if(room<=0)break;
     var connected=new List<AFAGFHJONFJ>();foreach(var phase in CapacityDestinationSteps(source,f,connected)){yield return phase;if(!Valid())yield break;}
     if(!connected.Any(c=>c.Pointer==target.Pointer))continue;

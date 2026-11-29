@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-[BepInPlugin("local.heroesvow.treasuryawards","Treasury Awards","1.4.3")]
+[BepInPlugin("local.heroesvow.treasuryawards","Treasury Awards","1.4.4")]
 public sealed partial class TreasuryAwards : BasePlugin
 {
     static TreasuryAwards plugin;

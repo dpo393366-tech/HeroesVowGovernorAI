@@ -17,11 +17,11 @@ public static class AdministrationTests{
   var player=new CLAGKDECFID{OJPECMNINNA="player",LMPMNLLGOEC=new(){LMMNKIOAGLC="P"}};NEINKOOBJIH.POMNMBGDDIN=player;
   NEINKOOBJIH.OPIKIHPNCIP="player";var f=new MKMOJNAJKJE{IBGCLCAIBOL="P"};var g=new FNFJODHIJFO{LMMNKIOAGLC="P"};f.ANMMMOIKLEG["AI"]=g;NEINKOOBJIH.COCMABJFOFH["P"]=f;
   var c=new AFAGFHJONFJ{OJPECMNINNA="C",LMPMNLLGOEC=new(){LMMNKIOAGLC="P",IPJHOOJBCKI="AI",BKENJPNKMGI="player"}};
-  Check((bool)Call("ExplicitDelegation",c),"AI governor / player mayor regression");
+  Check(!(bool)Call("ExplicitDelegation",c),"player mayor cannot be overridden by AI governor");
   c.LMPMNLLGOEC.IPJHOOJBCKI="player";Check(!(bool)Call("ExplicitDelegation",c),"personal governor preserved");
   c.LMPMNLLGOEC.IPJHOOJBCKI="missing";Check(!(bool)Call("ExplicitDelegation",c),"invalid governor rejected");
   c.LMPMNLLGOEC.IPJHOOJBCKI="AI";c.LMPMNLLGOEC.LMMNKIOAGLC="enemy";Check(!(bool)Call("ExplicitDelegation",c),"wrong owner rejected");
-  c.LMPMNLLGOEC.LMMNKIOAGLC="P";
+  c.LMPMNLLGOEC.LMMNKIOAGLC="P";c.LMPMNLLGOEC.BKENJPNKMGI="";MICGPAMNDKM.IJPKEMPIFIH["C"]=c;
   var workers=new List<CLAGKDECFID>();for(int i=0;i<12;i++)workers.Add(new(){OJPECMNINNA="h"+i,LMPMNLLGOEC=new(){LMMNKIOAGLC="P",CNOMNBCPJDI="C"},MGLFFEANDOI=true,BAPIJIJLLCA=new(){HFBAJIGHOAF=OEBGIDGEIIG.Explore}});
   workers[0].OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.Technology;workers[1].BAPIJIJLLCA.HFBAJIGHOAF=OEBGIDGEIIG.Military;workers[2].BAPIJIJLLCA.HFBAJIGHOAF=OEBGIDGEIIG.Security;
   c.Roster=workers;Call("AssignDomestic",c,f);

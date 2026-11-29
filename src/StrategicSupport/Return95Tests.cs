@@ -36,8 +36,8 @@ public static class Return95Tests {
   var source=(AFAGFHJONFJ)Fixture(typeof(Relief86Tests),"City","donor95",0f);var target=(AFAGFHJONFJ)Fixture(typeof(Relief86Tests),"City","puyang95",10f);Fixture(typeof(Relief86Tests),"Link",source,target);
   target.Roster.Clear();target.LMPMNLLGOEC.KJPPGIOCDID.Clear();source.LMPMNLLGOEC.KJPPGIOCDID.Clear();target.LMPMNLLGOEC.IPJHOOJBCKI=NEINKOOBJIH.OPIKIHPNCIP;target.OPNKGGKHAGJ=false;
   NEINKOOBJIH.POMNMBGDDIN.LMPMNLLGOEC.LMMNKIOAGLC="F";f.ANMMMOIKLEG[NEINKOOBJIH.OPIKIHPNCIP]=new(){LMMNKIOAGLC="F"};AEHAGJAKNEK.IEOHLJLICOA.Clear();foreach(var h in source.Roster)AEHAGJAKNEK.IEOHLJLICOA[h.OJPECMNINNA]=h;
-  Check((string)Call("Eligibility",target,null)=="player-personal-governor"&&(bool)Call("StaffingDestination",target,f),"personal management protection is independent of accepting help");
-  Drain("AdministrativeStaffingSteps",f);Check(source.Roster.Any(h=>h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.CityMove&&h.OGPEJIEHDAN.NHKNHHIBOGK==target.OJPECMNINNA),"empty personal-governor capture receives actual independent officer move");
+  Check((string)Call("Eligibility",target,null)=="player-personal-governor"&&!(bool)Call("StaffingDestination",target,f),"personal governor is excluded from administrative staffing");
+  Drain("AdministrativeStaffingSteps",f);Check(!source.Roster.Any(h=>h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.CityMove&&h.OGPEJIEHDAN.NHKNHHIBOGK==target.OJPECMNINNA),"empty personal-governor city receives no automatic officer transfer");
   Check(target.LMPMNLLGOEC.IPJHOOJBCKI==NEINKOOBJIH.OPIKIHPNCIP&&!target.OPNKGGKHAGJ,"incoming relief does not change personal governor or management toggle");
   Call("ResetWork");Call("ResetDefense");AOHIBKLOAEI.RegionAt=null;
   Fixture(typeof(OffensiveTests),"Setup");f=Field<MKMOJNAJKJE>(typeof(OffensiveTests),"f");source=Field<AFAGFHJONFJ>(typeof(OffensiveTests),"c");target=(AFAGFHJONFJ)Fixture(typeof(Relief86Tests),"City","governor-two",30f);

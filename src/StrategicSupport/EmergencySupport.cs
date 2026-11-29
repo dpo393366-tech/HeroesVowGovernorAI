@@ -20,7 +20,7 @@ public sealed partial class StrategicSupport {
   return first<=2*day?.6:first<=eta?.5:.35;
  }
  static Wo_DeployTeamCtrl GenerateMarchRelief(AFAGFHJONFJ source,AFAGFHJONFJ target,MKMOJNAJKJE f,int requested,double eta,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved){
-  if(!StaffingDestination(source,f)||!StaffingDestination(target,f)||!DefenseThreat(target,f,teams)||SupportSourceRules(source,teams,reserved,true)!=null)return null;
+  if(!SupportCity(source,f)||!SupportCity(target,f)||!DefenseThreat(target,f,teams)||SupportSourceRules(source,teams,reserved,true)!=null)return null;
   var previous=emergencyContext;
   try{emergencyContext=new(){City=source,Eta=eta};return GenerateRelief(source,requested,target,teams,reserved);}finally{emergencyContext=previous;}
  }

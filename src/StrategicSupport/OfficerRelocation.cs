@@ -34,7 +34,7 @@ public sealed partial class StrategicSupport {
    &&!owned.Any(x=>x.LMPMNLLGOEC.IPJHOOJBCKI==h.OJPECMNINNA||x.LMPMNLLGOEC.BKENJPNKMGI==h.OJPECMNINNA);
  static bool AdministrativeCandidate(CLAGKDECFID h,AFAGFHJONFJ c,List<AFAGFHJONFJ> owned)=>AdministrativeCandidateIndexed(h,c,owned,null);
  static bool AdministrativeCandidateIndexed(CLAGKDECFID h,AFAGFHJONFJ c,List<AFAGFHJONFJ> owned,List<CLAGKDECFID> local){
-  if(!RelocationHome(h,c)||FamilyRelocationProtected(h)||h.OJPECMNINNA==c.LMPMNLLGOEC.LMMNKIOAGLC||owned.Any(x=>x.LMPMNLLGOEC.IPJHOOJBCKI==h.OJPECMNINNA||x.LMPMNLLGOEC.BKENJPNKMGI==h.OJPECMNINNA))return false;
+  if(!DistributionCity(c,out var owner)||!StaffingDestination(c,owner)||!RelocationHome(h,c)||FamilyRelocationProtected(h)||h.OJPECMNINNA==c.LMPMNLLGOEC.LMMNKIOAGLC||owned.Any(x=>x.LMPMNLLGOEC.IPJHOOJBCKI==h.OJPECMNINNA||x.LMPMNLLGOEC.BKENJPNKMGI==h.OJPECMNINNA))return false;
   if(h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.PrivateMilitary)return true;
   if(h.OGPEJIEHDAN.HFBAJIGHOAF!=GCPCLLMKIMM.None)return false;
   var duty=h.BAPIJIJLLCA?.HFBAJIGHOAF??OEBGIDGEIIG.None;
@@ -51,6 +51,7 @@ public sealed partial class StrategicSupport {
   var world=MICGPAMNDKM.IJPKEMPIFIH?.Pointer;bool Valid()=>MICGPAMNDKM.IJPKEMPIFIH?.Pointer==world&&CurrentFaction(f);
   var owned=new List<AFAGFHJONFJ>();var cities=new List<AFAGFHJONFJ>();var native=f.PJMLPLDPEIM();
   if(native!=null)foreach(var c in native)if(c?.LMPMNLLGOEC?.LMMNKIOAGLC==f.IBGCLCAIBOL){owned.Add(c);if(StaffingDestination(c,f)&&!c.GKLIEHCHDLD())cities.Add(c);else if(Gate("staffing-excluded:"+c.OJPECMNINNA,30))Note($"officer-destination-excluded city={c.OJPECMNINNA} faction={f.IBGCLCAIBOL} reason={Eligibility(c,out _)} battle={c.GKLIEHCHDLD()}");}
+  if(cities.Count==0)yield break;
   var heroes=new List<CLAGKDECFID>();int probes=0;
   // Include native CityMove jobs after save/load, not only transfers initiated
   // in this session. No army or soldier is required or modified by this path.

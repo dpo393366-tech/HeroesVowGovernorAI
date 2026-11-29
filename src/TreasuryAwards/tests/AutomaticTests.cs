@@ -39,6 +39,17 @@ public static class AutomaticTests{
   f.CNBLOJCGNFD.Clear();f.CNBLOJCGNFD.Add(new(){OJPECMNINNA="last",NGBNIPKFPOE=1});
   foreach(var h in city.list)h.instant=true;f.GPGCLMPBCBP.Clear();MLGOLGGHLMB.CBEGDDKANAO.Clear();TreasuryAwards.RecipientPercent.Value=100;
   Check(TreasuryAwards.RunAutomatic(f).Contains("granted=1"),"last item exactly once");Check(f.CNBLOJCGNFD.Count==0,"empty source removed");
+  // Scoped callers filter before ranking/percentage, and again before every debit.
+  f.CNBLOJCGNFD.Clear();row=new(){OJPECMNINNA="scoped",NGBNIPKFPOE=1000,price=10};f.CNBLOJCGNFD.Add(row);
+  foreach(var h in city.list){h.instant=true;h.given.Clear();}f.GPGCLMPBCBP.Clear();MLGOLGGHLMB.CBEGDDKANAO.Clear();
+  Check(TreasuryAwards.RunScopedAutomatic(f,h=>false).Contains("recipients=0")&&row.NGBNIPKFPOE==1000,"no assigned recipient leaves treasury untouched");
+  TreasuryAwards.RecipientPercent.Value=50;result=TreasuryAwards.RunScopedAutomatic(f,h=>h.OJPECMNINNA=="h8"||h.OJPECMNINNA=="h9");
+  Check(result.Contains("recipients=1")&&f.GPGCLMPBCBP.Count==1&&f.GPGCLMPBCBP.ContainsKey("h8"),"percentage computed on appointed officers; higher-scoring unassigned officers excluded");
+  Check(city.list.Where(h=>h.OJPECMNINNA!="h8").All(h=>h.given.Count==0)&&row.NGBNIPKFPOE==996,"only scoped officer receives exactly four items");
+  foreach(var h in city.list){h.instant=true;h.given.Clear();}f.GPGCLMPBCBP.Clear();MLGOLGGHLMB.CBEGDDKANAO.Clear();TreasuryAwards.RecipientPercent.Value=100;
+  bool eligible=true,revoked=false;int stockBefore=row.NGBNIPKFPOE;
+  foreach(var phase in TreasuryAwards.RunScopedAutomaticSteps(f,h=>eligible))if(phase=="treasury-match"){eligible=false;revoked=true;}
+  Check(revoked&&row.NGBNIPKFPOE==stockBefore&&f.GPGCLMPBCBP.Count==0&&city.list.All(h=>h.given.Count==0),"revocation after ranking before debit cancels all grants");
   Console.WriteLine($"PASS automatic treasury {assertions} checks: live option changes, conservation, monthly cap, owner/UI protection");
  }
 }

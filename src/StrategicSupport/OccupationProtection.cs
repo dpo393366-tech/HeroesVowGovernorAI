@@ -8,10 +8,25 @@ public sealed partial class StrategicSupport {
   f=null;var id=c?.LMPMNLLGOEC?.LMMNKIOAGLC;
   return !string.IsNullOrEmpty(id)&&NEINKOOBJIH.COCMABJFOFH.TryGetValue(id,out f)&&f!=null;
  }
- static bool StaffingDestination(AFAGFHJONFJ c,MKMOJNAJKJE f){
-  return f!=null&&!string.IsNullOrEmpty(f.IBGCLCAIBOL)&&c?.LMPMNLLGOEC?.LMMNKIOAGLC==f.IBGCLCAIBOL;
+ // Military aid keeps the whole faction scope, independently of delegation.
+ static bool SupportCity(AFAGFHJONFJ c,MKMOJNAJKJE f)=>f!=null&&!string.IsNullOrEmpty(f.IBGCLCAIBOL)&&c?.LMPMNLLGOEC?.LMMNKIOAGLC==f.IBGCLCAIBOL;
+ // No personal-toggle bypass: a player mayor or governor always stays manual.
+ static string JurisdictionBlock(AFAGFHJONFJ c,out MKMOJNAJKJE f){
+  f=null;var r=c?.LMPMNLLGOEC;
+  if(r==null||string.IsNullOrEmpty(r.LMMNKIOAGLC)||string.IsNullOrEmpty(r.IPJHOOJBCKI))return "no-faction-or-governor";
+  if(NEINKOOBJIH.COCMABJFOFH==null||!NEINKOOBJIH.COCMABJFOFH.TryGetValue(r.LMMNKIOAGLC,out f)||f?.ANMMMOIKLEG==null)return "no-faction-record";
+  if(r.IPJHOOJBCKI==NEINKOOBJIH.OPIKIHPNCIP)return "player-personal-governor";
+  if(r.BKENJPNKMGI==NEINKOOBJIH.OPIKIHPNCIP)return "player-personal-mayor";
+  if(!f.ANMMMOIKLEG.TryGetValue(r.IPJHOOJBCKI,out var g)||g==null)return "no-governor-record";
+  return g.LMMNKIOAGLC==r.LMMNKIOAGLC?null:"governor-faction-mismatch";
  }
- static List<AFAGFHJONFJ> ProtectedCities(MKMOJNAJKJE f){var result=new List<AFAGFHJONFJ>();var native=f.PJMLPLDPEIM();if(native!=null)foreach(var c in native)if(StaffingDestination(c,f))result.Add(c);return result;}
+ static bool StaffingDestination(AFAGFHJONFJ c,MKMOJNAJKJE f)=>f!=null&&JurisdictionBlock(c,out var owner)==null&&owner.Pointer==f.Pointer;
+ static bool ManagedOfficer(CLAGKDECFID h,MKMOJNAJKJE f)=>h?.LMPMNLLGOEC?.LMMNKIOAGLC==f?.IBGCLCAIBOL&&f!=null
+  &&MICGPAMNDKM.IJPKEMPIFIH!=null&&MICGPAMNDKM.IJPKEMPIFIH.TryGetValue(h.LMPMNLLGOEC.CNOMNBCPJDI??"",out var c)&&StaffingDestination(c,f);
+ // Public, side-effect-free compatibility predicate for scoped auto awards.
+ public static bool AutomaticAwardEligible(CLAGKDECFID h)=>h?.LMPMNLLGOEC!=null
+  &&NEINKOOBJIH.COCMABJFOFH!=null&&NEINKOOBJIH.COCMABJFOFH.TryGetValue(h.LMPMNLLGOEC.LMMNKIOAGLC??"",out var f)&&ManagedOfficer(h,f);
+ static List<AFAGFHJONFJ> ProtectedCities(MKMOJNAJKJE f){var result=new List<AFAGFHJONFJ>();var native=f.PJMLPLDPEIM();if(native!=null)foreach(var c in native)if(SupportCity(c,f))result.Add(c);return result;}
  sealed class Occupation {public string Owner;public double Since;}
  static readonly Dictionary<string,Occupation> occupations=new();
  static int BorderTier(AFAGFHJONFJ c,MKMOJNAJKJE f){

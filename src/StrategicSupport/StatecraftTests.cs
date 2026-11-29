@@ -76,9 +76,9 @@ public static class StatecraftTests{
   Setup();c.LMPMNLLGOEC.IPJHOOJBCKI=NEINKOOBJIH.OPIKIHPNCIP;c.LMPMNLLGOEC.BKENJPNKMGI=NEINKOOBJIH.OPIKIHPNCIP;c.OPNKGGKHAGJ=false;
   f.DNOGPFHMOMO=0;money=Strategy("independent-national-cash",32,5000);
   Check(((List<AFAGFHJONFJ>)Call("StateCities",f)).Count==0,"fixture has NO delegated cities");
-  Call("TryFactionStatecraft",f);Check(money.Executed==1&&f.PEGLDBENJMF==1900,"national strategy executes without governor or mayor delegation");
+  Call("TryFactionStatecraft",f);Check(money.Executed==0&&f.PEGLDBENJMF==2000,"no automatic national strategy without delegated cities");
   Check(c.Roster.All(h=>h.MissionCalls==0),"manual city exports no envoy or spy");
-  Call("TryFactionStatecraft",f);Check(money.Executed==1,"same day callbacks do not double spend");
+  Call("TryFactionStatecraft",f);Check(money.Executed==0,"repeated callbacks do not bypass jurisdiction");
   var random=new Random(156);for(int i=0;i<500;i++){int points=random.Next(5000),start=random.Next(6000),upkeep=random.Next(300),active=random.Next(500),production=random.Next(500);if(StatecraftPolicy.Affordable(points,start,upkeep,active,production))Check(points>=start&&(upkeep==0||(active+upkeep<=production&&points-start>=2*(active+upkeep))),"random strategy resource conservation");}
   Setup();var saving=Strategy("food-cost-saving",19,-30,0);Check((bool)Call("TryStateStrategy",f,cities)&&f.MEAMPLFJPNH.Any(x=>x.BHIBPLKOFKH==saving),"negative food expense is beneficial");
   Setup();saving=Strategy("salary-saving",27,-30,0);Check((bool)Call("TryStateStrategy",f,cities),"salary reduction with officers supported");

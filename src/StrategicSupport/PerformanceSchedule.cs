@@ -149,17 +149,17 @@ public sealed partial class StrategicSupport
  static IEnumerator<string> FactionWork(MKMOJNAJKJE f){
   if(!Ready()||!CurrentFaction(f))yield break;
   foreach(var phase in SafePhases(FactionStatecraftSteps(f)))yield return phase;
-  if(!CurrentFaction(f)||!AIGate("administration:"+f.IBGCLCAIBOL,f.IBGCLCAIBOL,30)||!DayReady("administration:"+f.IBGCLCAIBOL,DecisionDays(f.IBGCLCAIBOL)))yield break;
+  if(!CurrentFaction(f)||StateCities(f).Count==0||!AIGate("administration:"+f.IBGCLCAIBOL,f.IBGCLCAIBOL,30)||!DayReady("administration:"+f.IBGCLCAIBOL,DecisionDays(f.IBGCLCAIBOL)))yield break;
   DayReady("administration:"+f.IBGCLCAIBOL,0,true);
   // Officer movement has its own daily queue, independent of strategies and awards.
   if(!CurrentFaction(f))yield break;
   if(titles.Value)foreach(var phase in SafePhases(TitleSteps(f)))yield return phase;yield return "titles";
   if(CurrentFaction(f)&&awards.Value&&f.IBGCLCAIBOL==NEINKOOBJIH.POMNMBGDDIN?.LMPMNLLGOEC?.LMMNKIOAGLC){
-   if(awardsApi==null){var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("TreasuryAwards")).FirstOrDefault(t=>t!=null);awardsApi=type?.GetMethod("RunAutomaticSteps");}
+   if(awardsApi==null){var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("TreasuryAwards")).FirstOrDefault(t=>t!=null);awardsApi=type?.GetMethod("RunScopedAutomaticSteps");}
    // Do not silently run the legacy monolithic API if the companion DLL is
    // older. The manual award button remains available in that case.
-   if(awardsApi==null){if(Gate("treasury-api-missing",120))Note("treasury-auto skipped: incremental API requires TreasuryAwards 1.4.2");}
-   else if(awardsApi.Invoke(null,new object[]{f}) is IEnumerable<string> steps){
+   if(awardsApi==null){if(Gate("treasury-api-missing",120))Note("treasury-auto skipped: incremental API requires TreasuryAwards 1.4.4");}
+   else if(awardsApi.Invoke(null,new object[]{f,(Func<CLAGKDECFID,bool>)AutomaticAwardEligible}) is IEnumerable<string> steps){
     foreach(var phase in SafePhases(steps)){
      if(phase.StartsWith("result:"))Note("treasury-auto "+phase.Substring(7));
      yield return phase.StartsWith("result:")?"treasury-result":phase;

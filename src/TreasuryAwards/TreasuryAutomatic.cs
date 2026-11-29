@@ -20,11 +20,15 @@ public sealed partial class TreasuryAwards
  }
  // Each MoveNext owns the lock only while executing. Pausing the game or
  // opening the manual reward screen never leaves the manual button locked.
- public static IEnumerable<string> RunAutomaticSteps(MKMOJNAJKJE power){
+ public static IEnumerable<string> RunAutomaticSteps(MKMOJNAJKJE power)=>RunScopedAutomaticSteps(power,null);
+ public static string RunScopedAutomatic(MKMOJNAJKJE power,Func<CLAGKDECFID,bool> eligible){
+  string result="skipped:not-ready";foreach(var phase in RunScopedAutomaticSteps(power,eligible))if(phase.StartsWith("result:"))result=phase.Substring(7);return result;
+ }
+ public static IEnumerable<string> RunScopedAutomaticSteps(MKMOJNAJKJE power,Func<CLAGKDECFID,bool> eligible){
   string blocked=AutomaticBlock(power);if(blocked!=null){yield return "result:"+blocked;yield break;}
   var player=NEINKOOBJIH.POMNMBGDDIN;var playerPointer=player.Pointer;int percent=RecipientPercent.Value;
   bool Valid()=>AutomaticBlock(power)==null&&NEINKOOBJIH.POMNMBGDDIN?.Pointer==playerPointer&&RecipientPercent.Value==percent;
-  using(var it=AllocateAutomaticSteps(power,player,percent).GetEnumerator())while(true){
+  using(var it=AllocateAutomaticSteps(power,player,percent,eligible).GetEnumerator())while(true){
    if(!Valid()){yield return "result:interrupted:owner-option-or-manual-ui";yield break;}
    bool more=false;string error=null;
    busy=true;try{more=it.MoveNext();}catch(Exception e){plugin.Log.LogError("Automatic treasury allocation stopped: "+e);error=e.GetType().Name;}finally{busy=false;}
@@ -32,13 +36,13 @@ public sealed partial class TreasuryAwards
    if(!more)yield break;yield return it.Current;
   }
  }
- static IEnumerable<string> AllocateAutomaticSteps(MKMOJNAJKJE power,CLAGKDECFID player,int percent){
+ static IEnumerable<string> AllocateAutomaticSteps(MKMOJNAJKJE power,CLAGKDECFID player,int percent,Func<CLAGKDECFID,bool> eligible){
   var candidates=new Dictionary<string,CLAGKDECFID>(StringComparer.Ordinal);
   IEnumerable<string> Include(Il2CppSystem.Collections.Generic.List<CLAGKDECFID> list){
    if(list==null)yield break;
    foreach(var h in list.ToArray()){
     yield return "treasury-roster";
-    if(h!=null&&h.Pointer!=player.Pointer&&h.LMPMNLLGOEC?.LMMNKIOAGLC==power.IBGCLCAIBOL&&!string.IsNullOrEmpty(h.OJPECMNINNA))candidates.TryAdd(h.OJPECMNINNA,h);
+    if(h!=null&&h.Pointer!=player.Pointer&&h.LMPMNLLGOEC?.LMMNKIOAGLC==power.IBGCLCAIBOL&&!string.IsNullOrEmpty(h.OJPECMNINNA)&&(eligible==null||eligible(h)))candidates.TryAdd(h.OJPECMNINNA,h);
    }
   }
   foreach(var phase in Include(UI_HeroListInfoUI.PDPLMJHLKJF))yield return phase;
@@ -75,7 +79,7 @@ public sealed partial class TreasuryAwards
    var choices=pass==0?stock.Where(item=>AwardRules.PreferredGrowth(item.GrowthRole,force,wise)).ToArray():stock.ToArray();
    foreach(var item in choices){
     yield return "treasury-match";
-    if(!CycleValid()||hero.LMPMNLLGOEC?.LMMNKIOAGLC!=power.IBGCLCAIBOL||hero.GMILGFFJOIL)yield break;
+    if(!CycleValid()||hero.LMPMNLLGOEC?.LMMNKIOAGLC!=power.IBGCLCAIBOL||hero.GMILGFFJOIL||(eligible!=null&&!eligible(hero)))yield break;
     // All mutable constraints are read after the yield, in the same step as
     // the debit/queue transaction. Manual actions cannot invalidate a saved
     // queue count, stock count or immediate-grant permission between them.

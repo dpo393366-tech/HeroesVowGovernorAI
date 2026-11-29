@@ -4,7 +4,8 @@ using System.Linq;
 public sealed partial class StrategicSupport {
  static IEnumerable<string> OfficerQualitySteps(MKMOJNAJKJE f){
   if(!rebalanceGarrisons.Value)yield break;
-  var cities=ProtectedCities(f);var world=MICGPAMNDKM.IJPKEMPIFIH?.Pointer;
+  var cities=ProtectedCities(f).Where(c=>StaffingDestination(c,f)).ToList();var world=MICGPAMNDKM.IJPKEMPIFIH?.Pointer;
+  if(cities.Count<2)yield break;
   bool Valid()=>CurrentFaction(f)&&MICGPAMNDKM.IJPKEMPIFIH?.Pointer==world;
   var registry=new List<CLAGKDECFID>();var moving=new HashSet<string>();int scanned=0;
   foreach(var h in OfficerRegistrySnapshot()){if(++scanned%16==0){yield return "officer-quality-roster";if(!Valid())yield break;}if(h?.LMPMNLLGOEC?.LMMNKIOAGLC==f.IBGCLCAIBOL)registry.Add(h);}

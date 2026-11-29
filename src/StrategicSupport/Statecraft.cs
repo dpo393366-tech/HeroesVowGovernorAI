@@ -99,7 +99,7 @@ public sealed partial class StrategicSupport
  }
  static IEnumerable<bool> StateStrategySteps(MKMOJNAJKJE f,List<AFAGFHJONFJ> cities)=>StateStrategyBatchSteps(f,cities,false);
  static IEnumerable<bool> StateStrategyBatchSteps(MKMOJNAJKJE f,List<AFAGFHJONFJ> cities,bool batch){
-  if(!autoStrategies.Value||f.MEAMPLFJPNH==null||f.ADJFGBAIACI==null)yield break;
+  if(!autoStrategies.Value||!cities.Any(c=>StaffingDestination(c,f))||f.MEAMPLFJPNH==null||f.ADJFGBAIACI==null)yield break;
   var needs=new StatecraftPolicy.Needs();foreach(var phase in StateNeedsSteps(cities,f,needs)){yield return phase;if(!CurrentFaction(f))yield break;}var options=TimedAI(f,"strategy-candidates",()=>f.NIDCNBBLPGB(0));if(options==null)yield break;
   long upkeep=0;foreach(var a in f.MEAMPLFJPNH)if(a?.BHIBPLKOFKH!=null)upkeep+=Math.Max(0,a.BHIBPLKOFKH.CCBIHJLDGCG);
   int production=TimedAI(f,"strategy-production",()=>f.GFHFKMKLGFB(false));JFLCKHMFGPJ best=null;double value=0;string bestTarget="";var ranked=new List<(JFLCKHMFGPJ Strategy,double Score,string Target)>();
@@ -153,6 +153,7 @@ public sealed partial class StrategicSupport
    production=TimedAI(f,"strategy-production",()=>f.GFHFKMKLGFB(false));
    if(abort==null&&!StatecraftPolicy.Affordable(f.PEGLDBENJMF,best.AFPGDLJKEDA,best.CCBIHJLDGCG,StrategyUpkeep(f,best,upkeep),production))abort="budget-changed";
    if(abort!=null){if(diagnostic)Note($"strategy-commit-block faction={f.IBGCLCAIBOL} id={best.OJPECMNINNA} reason={abort}");continue;}
+   if(!cities.Any(c=>StaffingDestination(c,f)))yield break;
    int before=f.PEGLDBENJMF;DLAFJLCLCBG pending=null;
    if(best.IABANLBEFMG==0||best.NDAPJMMIMKH>0)pending=DLAFJLCLCBG.OCELGGJBGEN(best,false);
    if((best.IABANLBEFMG==0||best.NDAPJMMIMKH>0)&&pending==null){Note($"strategy-commit-block faction={f.IBGCLCAIBOL} id={best.OJPECMNINNA} reason=native-pending-allocation");continue;}
@@ -294,7 +295,7 @@ public sealed partial class StrategicSupport
   if(statecraft?.Value!=true||!Ready()||f==null)yield break;
   if(!AIGate("statecraft:"+f.IBGCLCAIBOL,f.IBGCLCAIBOL,30)||!DayReady("statecraft:"+f.IBGCLCAIBOL,DecisionDays(f.IBGCLCAIBOL)))yield break;
   var cities=StateCities(f);var strategicCities=new List<AFAGFHJONFJ>();var owned=f.PJMLPLDPEIM();
-  if(owned!=null)foreach(var c in owned)if(c?.LMPMNLLGOEC?.LMMNKIOAGLC==f.IBGCLCAIBOL)strategicCities.Add(c);
+  if(owned!=null)foreach(var c in owned)if(Eligible(c,out var owner)&&owner.Pointer==f.Pointer)strategicCities.Add(c);
   if(strategicCities.Count==0)yield break;
   var generation=MICGPAMNDKM.IJPKEMPIFIH?.Pointer;
   DayReady("statecraft:"+f.IBGCLCAIBOL,0,true);TimedAI(f,"faction-census",()=>{AuditFaction(f,strategicCities);return true;});yield return "census";

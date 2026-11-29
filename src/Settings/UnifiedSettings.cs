@@ -1,12 +1,12 @@
 ﻿using System;using System.Collections.Generic;using System.Linq;using System.Reflection;
 using BepInEx;using BepInEx.Configuration;using BepInEx.Unity.IL2CPP;using HarmonyLib;using UnityEngine;
 namespace Vow.Settings {
- [BepInPlugin("local.heroesvow.unifiedsettings","Heroes Vow convenience F12 settings","1.4.0")]
+ [BepInPlugin("local.heroesvow.unifiedsettings","Heroes Vow convenience F12 settings","1.4.1")]
  [BepInDependency("local.heroesvow.treasuryawards",BepInDependency.DependencyFlags.SoftDependency)]
  [BepInDependency("local.heroesvow.governorwatch",BepInDependency.DependencyFlags.SoftDependency)]
  public sealed class UnifiedSettings:BasePlugin {
   internal static UnifiedSettings instance;
-  public override void Load(){instance=this;AddComponent<SettingsPanel>();SettingsPanel.Discover();Log.LogInfo("F12 1.4.0: independent governor, treasury and recruitment settings.");}
+  public override void Load(){instance=this;AddComponent<SettingsPanel>();SettingsPanel.Discover();Log.LogInfo("F12 1.4.1: independent governor, treasury and recruitment settings.");}
  }
  public sealed class SettingsPanel:MonoBehaviour {
   public SettingsPanel(IntPtr p):base(p){}
@@ -105,6 +105,7 @@ namespace Vow.Settings {
    if(!string.IsNullOrEmpty(recruitMessage))GUILayout.Label(recruitMessage);
   }
   static void OfficerDeployment(){
+   GUILayout.Label("같은 세력의 도독 배정 도시 전체 사이에서 자동 배치합니다. 주인공 태수·도독 도시는 제외합니다.");
    var training=governorApi?.GetField("ProtectFamilyPrivateTraining",Fields)?.GetValue(null) as ConfigEntry<bool>;
    var family=governorApi?.GetField("ExcludeFamilyAutoRelocation",Fields)?.GetValue(null) as ConfigEntry<bool>;
    if(training==null||family==null){GUILayout.Label("장수 배치 보호를 지원하는 도독 AI 버전이 필요합니다.");return;}
@@ -128,6 +129,7 @@ namespace Vow.Settings {
   }
   static void Treasury(){
    Slider("분배 대상 · 능력치 상위 (%)",treasuryPercent,1,100);
+   GUILayout.Label("자동 분배: 도독 배정 지역 장수만 · 주인공 태수·도독 도시 제외 · 수동 분배는 기존 범위");
    GUILayout.Label("다음 자동분배 실행부터 적용 · 주인공 제외 · 인원 올림");
    GUILayout.Label("현재 장비보다 확실히 개선되는 장비만 · 무기는 현재와 같은 종류");
    GUILayout.Label("무력/지력 성향에 맞는 성장 소비품 우선 · 남은 빈칸은 가격순");

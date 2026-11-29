@@ -28,9 +28,9 @@ public static class Governor96Tests {
    source.LMPMNLLGOEC.KJPPGIOCDID.Clear();target.LMPMNLLGOEC.KJPPGIOCDID.Clear();Policy(target,f,mode);target.Roster=target.Roster.Take(3).ToList();target.LMPMNLLGOEC.BKENJPNKMGI=target.Roster[0].OJPECMNINNA;
    foreach(var h in source.Roster.Concat(target.Roster))AEHAGJAKNEK.IEOHLJLICOA[h.OJPECMNINNA]=h;
    Check(!(bool)Call("OccupationVulnerable",target)&&(int)Call("BorderTier",target,f)==1,"fixture is established safe interior, not previous exception");
-   Check((bool)Call("StaffingDestination",target,f),mode+" same-faction recipient allowed without governor or native automation");
+   Check((bool)Call("StaffingDestination",target,f)==(mode=="other"),mode+" staffing requires an appointed nonplayer governor");
    Drain("AdministrativeStaffingSteps",f);
-   Check(source.Roster.Any(h=>h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.CityMove&&h.OGPEJIEHDAN.NHKNHHIBOGK==target.OJPECMNINNA),mode+" receives independent officer move without army or troop slot");
+   Check(source.Roster.Any(h=>h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.CityMove&&h.OGPEJIEHDAN.NHKNHHIBOGK==target.OJPECMNINNA)==(mode=="other"),mode+" independent staffing restricted; another appointed district allowed");
    Check(target.LMPMNLLGOEC.IPJHOOJBCKI==Governor(mode)&&!target.OPNKGGKHAGJ&&target.Roster.All(h=>h.OGPEJIEHDAN.HFBAJIGHOAF!=GCPCLLMKIMM.CityMove),mode+" incoming staffing preserves manual city officers and settings");
    target.LMPMNLLGOEC.LMMNKIOAGLC="enemy";Check(!(bool)Call("StaffingDestination",target,f),"captured or foreign recipient excluded immediately");
    // The user's expanded requirement includes outgoing resources from personal
@@ -48,7 +48,7 @@ public static class Governor96Tests {
    source.LMPMNLLGOEC.KJPPGIOCDID.Clear();target.LMPMNLLGOEC.KJPPGIOCDID.Clear();target.Roster=target.Roster.Take(3).ToList();target.LMPMNLLGOEC.BKENJPNKMGI=target.Roster[0].OJPECMNINNA;
    foreach(var h in source.Roster.Concat(target.Roster))AEHAGJAKNEK.IEOHLJLICOA[h.OJPECMNINNA]=h;
    Drain("AdministrativeStaffingSteps",f);
-   Check(source.Roster.Any(h=>h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.CityMove&&h.OGPEJIEHDAN.NHKNHHIBOGK==target.OJPECMNINNA),mode+" source sends independent officers to unassigned city");
+   Check(!source.Roster.Any(h=>h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.CityMove&&h.OGPEJIEHDAN.NHKNHHIBOGK==target.OJPECMNINNA),mode+" unassigned destination never receives automatic officers");
    ICGAEMLACJG.KBPAJECPNOH.Clear();source.LMPMNLLGOEC.KJPPGIOCDID.Add(new(){FGHFOLKBHDL=1000});target.LMPMNLLGOEC.KJPPGIOCDID.Add(new(){FGHFOLKBHDL=1000});source.LMPMNLLGOEC.OEGNGFBCHFL=100000;target.LMPMNLLGOEC.OEGNGFBCHFL=0;
    Drain("CityFoodBalanceSteps",f);cargo=ICGAEMLACJG.KBPAJECPNOH.Values.ToList();
    Check(cargo.Count==1&&cargo[0].m_food>=30000&&cargo[0].m_listArmy.Count==0,mode+" pure-food native convoy fills recipient deficit without moving soldiers");
