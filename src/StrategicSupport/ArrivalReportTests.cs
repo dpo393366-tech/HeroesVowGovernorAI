@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.Reflection;
 using BepInEx.Configuration;
 
 // Localization stand-in; native translation is exercised only in the game.
-public static class EKJGHIIIHNN {
+public static class DCFPHEFOPFN {
     public static string Language="zh";public static bool Fail;
-    public static string INIAGDLNOAP(string text,int count){
+    public static string JAKHMPMGKHB(string text,int count){
         if(Fail)throw new Exception("translation unavailable");
         if(Language=="zh")return text;
         bool capacity=text.Contains("超出");
@@ -20,11 +20,11 @@ public static class ArrivalReportTests {
     static bool Allow(string text)=>(bool)Call("FilterArrivalReport",text);
     static int Begin(){object[] state={0};Call("BeginArrivalReport",state);return (int)state[0];}
     static void Check(bool value,string label){checks++;if(!value)throw new Exception("Report108: "+label);}
-    static string Message(bool capacity)=>EKJGHIIIHNN.INIAGDLNOAP(capacity?"报！ANAME部队已进入BNAME，城中部队已超出上限，请扩建军营！":"报！ANAME部队已进入BNAME！",0).Replace("ANAME","<color=red>오미제천</color>").Replace("BNAME","여남");
+    static string Message(bool capacity)=>DCFPHEFOPFN.JAKHMPMGKHB(capacity?"报！ANAME部队已进入BNAME，城中部队已超出上限，请扩建军营！":"报！ANAME部队已进入BNAME！",0).Replace("ANAME","<color=red>오미제천</color>").Replace("BNAME","여남");
     public static void Run(){
         StrategicSupport.ShowCityArrivalReport=new ConfigEntry<bool>(true);StrategicSupport.ShowCityCapacityReport=new ConfigEntry<bool>(true);
         foreach(var lang in new[]{"zh","ko","en"}){
-            EKJGHIIIHNN.Language=lang;
+            DCFPHEFOPFN.Language=lang;
             foreach(bool ordinary in new[]{false,true})foreach(bool capacity in new[]{false,true}){
                 StrategicSupport.ShowCityArrivalReport.Value=ordinary;StrategicSupport.ShowCityCapacityReport.Value=capacity;
                 Check(Allow(Message(false))&&Allow(Message(true)),"identical text outside EnterCity passes");
@@ -45,9 +45,9 @@ public static class ArrivalReportTests {
         try{
             Check(!Allow(Message(true)),"disabled before live toggle");StrategicSupport.ShowCityCapacityReport.Value=true;
             Check(Allow(Message(true)),"toggle takes effect without restart");
-            StrategicSupport.ShowCityCapacityReport.Value=false;EKJGHIIIHNN.Fail=true;
+            StrategicSupport.ShowCityCapacityReport.Value=false;DCFPHEFOPFN.Fail=true;
             Check(Allow("unexpected"),"translation failure preserves report");
-        }finally{EKJGHIIIHNN.Fail=false;Call("EndArrivalReport",scope);}
+        }finally{DCFPHEFOPFN.Fail=false;Call("EndArrivalReport",scope);}
         StrategicSupport.ShowCityArrivalReport.Value=true;StrategicSupport.ShowCityCapacityReport.Value=true;
         Console.WriteLine($"PASS Report108 {checks} scoped report/config/localization checks; native UI mocked.");
     }

@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$GameDir,[Parameter(Mandatory=$true)][string]$PreviousDir,[Parameter(Mandatory=$true)][string]$ExpectedDir,[switch]$Online)
+﻿param([Parameter(Mandatory=$true)][string]$GameDir,[Parameter(Mandatory=$true)][string]$PreviousDir,[Parameter(Mandatory=$true)][string]$ExpectedDir,[switch]$Online)
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot
 . (Join-Path $repo BuildTools.ps1)

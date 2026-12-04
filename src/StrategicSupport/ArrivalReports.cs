@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.RegularExpressions;
 using BepInEx.Configuration;
 using HarmonyLib;
@@ -49,10 +49,10 @@ public sealed partial class StrategicSupport
         try {
             // Classify the more specific capacity template first, even when enabled:
             // in some languages it extends the ordinary arrival template.
-            bool isCapacity=MatchesArrivalTemplate(__0,EKJGHIIIHNN.INIAGDLNOAP(CapacityReportText,0),ref capacityTemplate,ref capacityPattern);
+            bool isCapacity=MatchesArrivalTemplate(__0,DCFPHEFOPFN.JAKHMPMGKHB(CapacityReportText,0),ref capacityTemplate,ref capacityPattern);
             if(isCapacity&&ShowCityCapacityReport?.Value!=false)return true;
             bool blockedCapacity=isCapacity;
-            bool blockedArrival=!isCapacity&&ShowCityArrivalReport?.Value==false&&MatchesArrivalTemplate(__0,EKJGHIIIHNN.INIAGDLNOAP(ArrivalReportText,0),ref arrivalTemplate,ref arrivalPattern);
+            bool blockedArrival=!isCapacity&&ShowCityArrivalReport?.Value==false&&MatchesArrivalTemplate(__0,DCFPHEFOPFN.JAKHMPMGKHB(ArrivalReportText,0),ref arrivalTemplate,ref arrivalPattern);
             if(!blockedCapacity&&!blockedArrival)return true;
             if(blockedCapacity)suppressedCapacity++;else suppressedArrivals++;
             if(Gate("arrival-report-filter",30))Note($"arrival-report-filter normal={suppressedArrivals} capacity={suppressedCapacity} latest={(blockedCapacity?"capacity":"arrival")}");

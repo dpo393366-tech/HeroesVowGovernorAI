@@ -3,16 +3,16 @@ public sealed partial class StrategicSupport {
  // Prepare geographical distances while an invasion is still marching.
  // These are not troop commitments or permission to cross a future battle.
  static IEnumerable<string> WarmAttackRoads(Wo_DeployTeamCtrl army,int id,string goal){
-  if(!LiveTeam(army)||army.m_id!=id||!MarchAttackCandidate(army,out var target)||target.OJPECMNINNA!=goal||!NEINKOOBJIH.COCMABJFOFH.TryGetValue(army.m_belongPower,out var f))yield break;
-  var world=MICGPAMNDKM.IJPKEMPIFIH?.Pointer;var endpoint=target.BMBMKPGEHBH;string stamp=RoadPolicyStamp(f);int calculated=0,reused=0;
+  if(!LiveTeam(army)||army.m_id!=id||!MarchAttackCandidate(army,out var target)||target.GNBJMIDPNMF!=goal||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(army.m_belongPower,out var f))yield break;
+  var world=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;var endpoint=target.BKBGONADDJA;string stamp=RoadPolicyStamp(f);int calculated=0,reused=0;
   foreach(var city in ProtectedCities(f)){
    yield return "attack-support-road-prepare";
-   if(!LiveTeam(army)||army.m_id!=id||army.m_warInfo!=null||army.m_targetCity!=goal||!CurrentFaction(f)||world!=MICGPAMNDKM.IJPKEMPIFIH?.Pointer||RoadPolicyStamp(f)!=stamp)yield break;
-   string key=RoadCacheKey(city.BMBMKPGEHBH,endpoint,f,goal,false);
+   if(!LiveTeam(army)||army.m_id!=id||army.m_warInfo!=null||army.m_targetCity!=goal||!CurrentFaction(f)||world!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer||RoadPolicyStamp(f)!=stamp)yield break;
+   string key=RoadCacheKey(city.BKBGONADDJA,endpoint,f,goal,false);
    if(savedBattleRoads.TryGetValue(key,out var known)&&known.World==world&&known.Stamp==stamp&&known.Success){reused++;continue;}
    var route=new RoutePlan();
-   foreach(var step in ReliefPathSteps(city.BMBMKPGEHBH,endpoint,f,goal,false,route)){
-    yield return step;if(!LiveTeam(army)||army.m_id!=id||army.m_warInfo!=null||army.m_targetCity!=goal||world!=MICGPAMNDKM.IJPKEMPIFIH?.Pointer)yield break;
+   foreach(var step in ReliefPathSteps(city.BKBGONADDJA,endpoint,f,goal,false,route)){
+    yield return step;if(!LiveTeam(army)||army.m_id!=id||army.m_warInfo!=null||army.m_targetCity!=goal||world!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)yield break;
    }
    if(!route.Success)continue;
    // Same bounded storage as real battle roads. A changed corridor revision

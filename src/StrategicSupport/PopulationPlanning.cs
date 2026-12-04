@@ -14,22 +14,22 @@ public sealed partial class StrategicSupport {
   }
  }
  static long populationSlice=-1;static readonly System.Collections.Generic.Dictionary<IntPtr,PopulationModel> slicePopulation=new();
- static PopulationModel PopulationSnapshot(AFAGFHJONFJ c){
+ static PopulationModel PopulationSnapshot(DPEPLODJFLG c){
   if(!WorkQueue.InStep)return PopulationSnapshotFresh(c);
   if(populationSlice!=WorkQueue.StepToken){slicePopulation.Clear();populationSlice=WorkQueue.StepToken;}
   if(!slicePopulation.TryGetValue(c.Pointer,out var model))slicePopulation[c.Pointer]=model=PopulationSnapshotFresh(c);return model;
  }
- static PopulationModel PopulationSnapshotFresh(AFAGFHJONFJ c){
-  var row=c.LMPMNLLGOEC;int scale=(int)c.MPGFDBPEHBO(true);double tax=0;
-  if(row.LGACDLFDIJG!=null&&row.LGACDLFDIJG.TryGetValue(row.LMMNKIOAGLC,out float rate))tax=rate;
-  double factor=.5+tax*.001+(int)row.KCANKJJJNAC*.0005;
+ static PopulationModel PopulationSnapshotFresh(DPEPLODJFLG c){
+  var row=c.AMPFPDCFKML;int scale=(int)c.BBDGOHFAAJH(true);double tax=0;
+  if(row.MPMJKOMIHGM!=null&&row.MPMJKOMIHGM.TryGetValue(row.FCCCAEMCIEL,out float rate))tax=rate;
+  double factor=.5+tax*.001+(int)row.PPNJGJJFLMI*.0005;
   bool classic=SettingCtrl.m_isZhengShi;double added=0;
-  if(!classic&&c.FGBLEMGGOPO!=null)foreach(var d in c.FGBLEMGGOPO)if(d?.KFCOLLDEJNF==HNDFFIEJNHI.Public&&d.AIMLPNBOIIF!=null)foreach(var x in d.AIMLPNBOIIF)if(x?.GEKKLMPLDHJ!=null&&Completed(x))added+=x.GEKKLMPLDHJ.DHLNIKKLNKJ;
-  var caps=EBNFFALGBPA.AIEJCKPDMLE;double cap=caps!=null&&scale>=0&&scale<caps.Length?caps[scale]:0;
-  var limits=EBNFFALGBPA.LNBFFMONMCN;bool full=limits!=null&&scale>=0&&scale<limits.Length&&row.PNHICLAGHGD>=limits[scale];
-  double economic=c.NMDMENNPKDM()+c.NMKKHJEMMFH();
-  return new(){Native=c.KCFNACGFBFF(),Factor=factor,Classic=classic,Added=added,Cap=cap,Full=full,Economic=economic,
-   Raw=factor*(row.PNHICLAGHGD*(classic?.002:.001)+(classic?300:50)+(!classic?Math.Min(cap,added):0))+economic*.04};
+  if(!classic&&c.EDENKMNBOCG!=null)foreach(var d in c.EDENKMNBOCG)if(d?.MNDPBCDFIEL==IPLHPBPEJGB.Public&&d.FHEGCDAKJMK!=null)foreach(var x in d.FHEGCDAKJMK)if(x?.POOICJGIGFM!=null&&Completed(x))added+=x.POOICJGIGFM.LLCGDDNJKBC;
+  var caps=LAOCCPECILG.BKOMOEHLFKJ;double cap=caps!=null&&scale>=0&&scale<caps.Length?caps[scale]:0;
+  var limits=LAOCCPECILG.HAOIPKJFMML;bool full=limits!=null&&scale>=0&&scale<limits.Length&&row.DNNLCFGBLNI>=limits[scale];
+  double economic=c.IDELHPCACNK()+c.AGEOGJAODDA();
+  return new(){Native=c.FAHDGOOFPII(),Factor=factor,Classic=classic,Added=added,Cap=cap,Full=full,Economic=economic,
+   Raw=factor*(row.DNNLCFGBLNI*(classic?.002:.001)+(classic?300:50)+(!classic?Math.Min(cap,added):0))+economic*.04};
  }
- static double PopulationGain(AFAGFHJONFJ c,double economy,double addition)=>PopulationSnapshot(c).Gain(economy,addition);
+ static double PopulationGain(DPEPLODJFLG c,double economy,double addition)=>PopulationSnapshot(c).Gain(economy,addition);
 }

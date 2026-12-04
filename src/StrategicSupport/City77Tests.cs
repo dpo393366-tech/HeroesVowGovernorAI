@@ -1,33 +1,33 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 public static class City77Tests {
- static int checks;static AFAGFHJONFJ c;static MKMOJNAJKJE f;static JNHOOCJJPJO d;
+ static int checks;static DPEPLODJFLG c;static GCABJCKPBLL f;static FNAFEMNNBKP d;
  static object Call(string n,params object[] a)=>typeof(StrategicSupport).GetMethod(n,BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,a);
  static T Field<T>(Type t,string n)=>(T)t.GetField(n,BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
- static void Setup(){typeof(MaintenanceTests).GetMethod("Setup",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);c=Field<AFAGFHJONFJ>(typeof(MaintenanceTests),"c");f=Field<MKMOJNAJKJE>(typeof(MaintenanceTests),"f");d=Field<JNHOOCJJPJO>(typeof(MaintenanceTests),"d");}
+ static void Setup(){typeof(MaintenanceTests).GetMethod("Setup",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);c=Field<DPEPLODJFLG>(typeof(MaintenanceTests),"c");f=Field<GCABJCKPBLL>(typeof(MaintenanceTests),"f");d=Field<FNAFEMNNBKP>(typeof(MaintenanceTests),"d");}
  static void Check(bool ok,string label){if(!ok)throw new Exception("R77: "+label);checks++;}
  public static void Run(){
-  Setup();var basic=new PABIPDOFBFG{OJPECMNINNA="required"};var up=new PABIPDOFBFG{OJPECMNINNA="high",MDOIJIAONJM="required",CNCPIILGDEF=200};
-  AEHAGJAKNEK.ACIGFKMDOKE[basic.OJPECMNINNA]=basic;AEHAGJAKNEK.ACIGFKMDOKE[up.OJPECMNINNA]=up;
-  var x=new OGABIJECHFG{GEKKLMPLDHJ=basic,GMIKIMACDBC=d};d.AIMLPNBOIIF.Add(x);c.HFLAGGEFBOO.Add(new(){CKIJPJFFFOA=new(){new(){HFBAJIGHOAF=DDBHJKOIIPI.BuildingNum,IJNEIHPHMEE="required",KLCDGPDHENB=1}}});
+  Setup();var basic=new HLPPHMOHLGP{GNBJMIDPNMF="required"};var up=new HLPPHMOHLGP{GNBJMIDPNMF="high",MLPFGCCJPMJ="required",GIIPKLLADOL=200};
+  OOAOLFDEOIM.NFDNLJELMEC[basic.GNBJMIDPNMF]=basic;OOAOLFDEOIM.NFDNLJELMEC[up.GNBJMIDPNMF]=up;
+  var x=new BKBIKJFPJJC{POOICJGIGFM=basic,CKACGEEMJAH=d};d.FHEGCDAKJMK.Add(x);c.PBEIPCKOKGL.Add(new(){EIMKHBHMAAJ=new(){new(){DEDODPGACMI=NBEOAEMKHIF.BuildingNum,KAHEPPKCPJB="required",IBGKPCKJFOG=1}}});
   Check((bool)Call("CanUpgrade",c,f,x,up),"last goal building can become its direct upgrade");
-  x.GMMDMPFFIGP("high",false);Check(c.ELKFAJKBPKJ("required",false,true).Count==0&&c.ELKFAJKBPKJ("required",true,true).Count==1,"native argument contract distinguishes construction and includes direct upgrade");
+  x.IIKDACALCJI("high",false);Check(c.NNJENCFINMD("required",false,true).Count==0&&c.NNJENCFINMD("required",true,true).Count==1,"native argument contract distinguishes construction and includes direct upgrade");
   var goals=Call("ReadGoals",c);var missing=(IDictionary)goals.GetType().GetField("Buildings").GetValue(goals);
   Check(!missing.Contains("required"),"pending direct upgrade is not duplicated as a missing base building");
-  x.EMHNNCLBADE=x.BNMEOOJPOML;Check(c.ELKFAJKBPKJ("required",false,true).Count==1,"completed upgraded building counts toward native base goal");
-  Check(!(bool)Call("UpgradePreservesRequiredCount",c,up,new PABIPDOFBFG{OJPECMNINNA="unrelated"}),"second-tier nonmatching replacement cannot erase original base goal");
-  Setup();basic=new(){OJPECMNINNA="capacity-market",IKELHGAHBID=2};x=new(){GEKKLMPLDHJ=basic,GMIKIMACDBC=d};d.AIMLPNBOIIF.Add(x);
-  var bigger=new PABIPDOFBFG{OJPECMNINNA="other-capacity",IKELHGAHBID=3,CNCPIILGDEF=200};
+  x.PNOHAKFCNCM=x.HBEBOCNGAFE;Check(c.NNJENCFINMD("required",false,true).Count==1,"completed upgraded building counts toward native base goal");
+  Check(!(bool)Call("UpgradePreservesRequiredCount",c,up,new HLPPHMOHLGP{GNBJMIDPNMF="unrelated"}),"second-tier nonmatching replacement cannot erase original base goal");
+  Setup();basic=new(){GNBJMIDPNMF="capacity-market",OKEJELMFEKC=2};x=new(){POOICJGIGFM=basic,CKACGEEMJAH=d};d.FHEGCDAKJMK.Add(x);
+  var bigger=new HLPPHMOHLGP{GNBJMIDPNMF="other-capacity",OKEJELMFEKC=3,GIIPKLLADOL=200};
   Check(!(bool)Call("RenewalProtected",c,d,x,bigger),"equal or larger final capacity cannot justify zero-capacity reconstruction interval");
-  bigger.MDOIJIAONJM=basic.OJPECMNINNA;AEHAGJAKNEK.ACIGFKMDOKE[basic.OJPECMNINNA]=basic;AEHAGJAKNEK.ACIGFKMDOKE[bigger.OJPECMNINNA]=bigger;
+  bigger.MLPFGCCJPMJ=basic.GNBJMIDPNMF;OOAOLFDEOIM.NFDNLJELMEC[basic.GNBJMIDPNMF]=basic;OOAOLFDEOIM.NFDNLJELMEC[bigger.GNBJMIDPNMF]=bigger;
   Check((bool)Call("CanUpgrade",c,f,x,bigger),"direct native capacity upgrade remains available");
-  bigger.IKELHGAHBID=1;Check(!(bool)Call("CanUpgrade",c,f,x,bigger),"automatic capacity downgrade blocked");bigger.IKELHGAHBID=3;
-  for(int i=0;i<500;i++)AEHAGJAKNEK.ACIGFKMDOKE["noise"+i]=new(){OJPECMNINNA="noise"+i,MDOIJIAONJM="other"+i};
+  bigger.OKEJELMFEKC=1;Check(!(bool)Call("CanUpgrade",c,f,x,bigger),"automatic capacity downgrade blocked");bigger.OKEJELMFEKC=3;
+  for(int i=0;i<500;i++)OOAOLFDEOIM.NFDNLJELMEC["noise"+i]=new(){GNBJMIDPNMF="noise"+i,MLPFGCCJPMJ="other"+i};
   int steps=0;foreach(var step in (IEnumerable<bool>)Call("MaintenanceSteps",c,f))steps++;
-  Check(x.GEKKLMPLDHJ==bigger&&steps<50,"500 unrelated definitions do not impose 500 scheduler turns before real upgrade");
+  Check(x.POOICJGIGFM==bigger&&steps<50,"500 unrelated definitions do not impose 500 scheduler turns before real upgrade");
   var growth=new StatecraftPolicy.Needs{Growth=true};
   foreach(int kind in new[]{2,3,15,16,32,33,34,35})Check(StatecraftPolicy.Effect(kind,20,growth)>0,"wealthy city still values economic growth kind "+kind);
   Check(StatecraftPolicy.Effect(16,20,new(){Growth=true,Food=true})>StatecraftPolicy.Effect(16,20,growth),"food emergency outranks routine growth");

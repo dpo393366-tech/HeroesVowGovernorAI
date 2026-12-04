@@ -18,7 +18,13 @@ internal sealed class Journal { public string folder {get;set;} public Module[] 
 internal static class Engine {
  internal const string Api="https://api.github.com/repos/dpo393366-tech/HeroesVowGovernorAI/releases/latest";
  internal const string DownloadPrefix="https://github.com/dpo393366-tech/HeroesVowGovernorAI/releases/download/";
- internal const string AssetName="HeroesVow_GovernorAI_Standalone.zip";
+ internal const string AssetName="HeroesVow_GovernorAI_API2.zip";
+ internal static bool GameCompatible(string root){
+  try{
+   var bytes=File.ReadAllBytes(Path.Combine(root,"ThreeKingdom_Data/il2cpp_data/Metadata/global-metadata.dat"));
+   return new[]{"DPEPLODJFLG","MKJOFALBFLG","AGEOGJAODDA"}.All(n=>bytes.AsSpan().IndexOf(System.Text.Encoding.ASCII.GetBytes("\0"+n+"\0"))>=0);
+  }catch{return false;}
+ }
  internal static readonly string[] Names={"StrategicSupport","TreasuryAwards","HeroesVowSettings"};
  internal static string Relative(string n)=>n=="HeroesVowSettings"?"BepInEx/plugins/HeroesVowSettings.dll":"BepInEx/plugins/"+n+"/"+n+".dll";
  internal static string Destination(string root,string n)=>Path.Combine(root,Relative(n));
@@ -74,6 +80,7 @@ internal static class Engine {
    if(AppDomain.CurrentDomain.GetAssemblies().Any(a=>Names.Contains(a.GetName().Name))){log("Plugins already loaded; update deferred until next startup.");return;}
    Recover(root,log);
    if(!enabled){log("Automatic update disabled.");return;}
+   if(!GameCompatible(root)){log("Required game APIs are absent; installed modules and settings preserved.");return;}
    foreach(var n in Names){var dest=Destination(root,n);SafePath(root,dest);if(!File.Exists(dest)){log("A module was removed; automatic reinstall skipped.");return;}}
    // No old-version hash allowlist: standalone and all-in-one installations can update.
    using var owned=transport==null?new HttpClient{Timeout=Timeout.InfiniteTimeSpan}:null;var client=transport??owned;

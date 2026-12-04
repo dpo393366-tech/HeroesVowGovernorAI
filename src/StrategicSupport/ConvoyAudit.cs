@@ -3,7 +3,7 @@ public sealed partial class StrategicSupport {
  // Observational only: never redirect, dismiss, credit or debit native cargo.
  // FinishMove credits m_toCity; Dismiss credits m_fromCity in the installed game.
  sealed class CargoCitySnapshot {
-  public AFAGFHJONFJ City;public int Food,Money;public HashSet<IntPtr> Units=new();
+  public DPEPLODJFLG City;public int Food,Money;public HashSet<IntPtr> Units=new();
  }
  sealed class CargoSnapshot {
   public int Id,Food,Money;public IntPtr Pointer;public string From,To,Faction,Operation;public bool Private;
@@ -11,18 +11,18 @@ public sealed partial class StrategicSupport {
  }
  static readonly Dictionary<IntPtr,(int Id,string Outcome)> cargoOutcomes=new();
  static CargoCitySnapshot CargoCity(string id){
-  if(string.IsNullOrEmpty(id)||MICGPAMNDKM.IJPKEMPIFIH==null||!MICGPAMNDKM.IJPKEMPIFIH.TryGetValue(id,out var c)||c?.LMPMNLLGOEC==null)return null;
-  var s=new CargoCitySnapshot{City=c,Food=c.LMPMNLLGOEC.OEGNGFBCHFL,Money=c.LMPMNLLGOEC.DNOGPFHMOMO};
-  if(c.LMPMNLLGOEC.KJPPGIOCDID!=null)foreach(var u in c.LMPMNLLGOEC.KJPPGIOCDID)if(u!=null)s.Units.Add(u.Pointer);return s;
+  if(string.IsNullOrEmpty(id)||AKPDLMELHJO.GLCKKGJNMFO==null||!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(id,out var c)||c?.AMPFPDCFKML==null)return null;
+  var s=new CargoCitySnapshot{City=c,Food=c.AMPFPDCFKML.CJOMACINGIP,Money=c.AMPFPDCFKML.HEJGKKKAHMB};
+  if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var u in c.AMPFPDCFKML.PBJLDMLAPFH)if(u!=null)s.Units.Add(u.Pointer);return s;
  }
  static CargoSnapshot CaptureCargo(Wo_TransportTeamCtrl t,string operation){
   if(t==null)return null;
-  var units=t.m_listArmy?.ToArray().Where(u=>u!=null).ToArray()??Array.Empty<DHKINGPDKJJ>();
-  return new(){Id=t.m_id,Pointer=t.Pointer,From=t.m_fromCity,To=t.m_toCity,Faction=t.m_belongPower,Private=t.m_isPrivate,Food=t.m_food,Money=t.m_money,Units=units.Select(u=>u.Pointer).Distinct().ToArray(),Soldiers=units.Sum(u=>(long)Math.Max(0,u.FGHFOLKBHDL)),Source=CargoCity(t.m_fromCity),Destination=CargoCity(t.m_toCity),Operation=operation};
+  var units=t.m_listArmy?.ToArray().Where(u=>u!=null).ToArray()??Array.Empty<KABCPBBBEHB>();
+  return new(){Id=t.m_id,Pointer=t.Pointer,From=t.m_fromCity,To=t.m_toCity,Faction=t.m_belongPower,Private=t.m_isPrivate,Food=t.m_food,Money=t.m_money,Units=units.Select(u=>u.Pointer).Distinct().ToArray(),Soldiers=units.Sum(u=>(long)Math.Max(0,u.CMHBAAEHCPF)),Source=CargoCity(t.m_fromCity),Destination=CargoCity(t.m_toCity),Operation=operation};
  }
  static string CargoDelta(CargoCitySnapshot before,CargoSnapshot cargo,out bool credited){
   credited=false;if(before==null)return "missing-city";
-  var after=CargoCity(before.City.OJPECMNINNA);if(after==null||after.City.Pointer!=before.City.Pointer)return "city-replaced";
+  var after=CargoCity(before.City.GNBJMIDPNMF);if(after==null||after.City.Pointer!=before.City.Pointer)return "city-replaced";
   long food=(long)after.Food-before.Food,money=(long)after.Money-before.Money;
   int added=cargo.Units.Count(p=>!before.Units.Contains(p)&&after.Units.Contains(p));
   bool nonempty=cargo.Food>0||cargo.Money>0||cargo.Units.Length>0;

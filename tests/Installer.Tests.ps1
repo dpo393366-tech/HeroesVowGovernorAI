@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$PackageDir,[string]$LoaderArchive='', [switch]$Online)
+﻿param([Parameter(Mandatory=$true)][string]$PackageDir,[string]$LoaderArchive='', [switch]$Online)
 $ErrorActionPreference='Stop'
 $PackageDir=(Resolve-Path -LiteralPath $PackageDir).Path
 $testRoot=Join-Path $PSScriptRoot ('fixture-'+[guid]::NewGuid().ToString('N').Substring(0,8))
@@ -13,7 +13,7 @@ function global:Get-CimInstance {
 function Assert($ok,$why){$script:checks++;if(!$ok){throw $why}}
 function WriteFile($root,$relative,$text){$p=Join-Path $root $relative;[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($p))|Out-Null;[IO.File]::WriteAllText($p,$text)}
 function Hash($p){(Get-FileHash -LiteralPath $p).Hash}
-function Game($name){$p=Join-Path $testRoot $name;WriteFile $p ThreeKingdom.exe 'fixture';WriteFile $p 'BepInEx/config/user.cfg' 'preserve-config';WriteFile $p 'BepInEx/plugins/Unrelated.dll' 'preserve-plugin';return $p}
+function Game($name){$p=Join-Path $testRoot $name;WriteFile $p ThreeKingdom.exe 'fixture';WriteFile $p 'ThreeKingdom_Data/il2cpp_data/Metadata/global-metadata.dat' ("fixture`0DPEPLODJFLG`0MKJOFALBFLG`0AGEOGJAODDA`0");WriteFile $p 'BepInEx/config/user.cfg' 'preserve-config';WriteFile $p 'BepInEx/plugins/Unrelated.dll' 'preserve-plugin';return $p}
 function Run($game,$action='install',$pkg=$PackageDir,$archive=$LoaderArchive){& (Join-Path $pkg Setup.ps1) -GameDir $game -Action $action -LoaderArchive $archive | Out-Null}
 function Fails($operation,$why){$failed=$false;try{& $operation}catch{$failed=$true};Assert $failed $why}
 $m=Get-Content (Join-Path $PackageDir manifest.json) -Raw|ConvertFrom-Json
@@ -35,7 +35,7 @@ try {
  $existing=Game existing
  WriteFile $existing 'BepInEx/core/BepInEx.Unity.IL2CPP.dll' 'custom-existing-loader'
  WriteFile $existing 'doorstop_config.ini' 'custom-doorstop-settings'
- WriteFile $existing 'ThreeKingdom_Data/il2cpp_data/Metadata/global-metadata.dat' 'new-game-version'
+ WriteFile $existing 'ThreeKingdom_Data/il2cpp_data/Metadata/global-metadata.dat' ("new-game-version`0DPEPLODJFLG`0MKJOFALBFLG`0AGEOGJAODDA`0")
  foreach($f in $m.files){WriteFile $existing $f.path 'unknown-old-module'}
  WriteFile $existing 'BepInEx/plugins/old/StrategicSupport.dll' 'duplicate-one'
  WriteFile $existing 'BepInEx/plugins/older/StrategicSupport.dll' 'duplicate-two'

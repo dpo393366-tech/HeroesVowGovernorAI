@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Reflection;
 using System.Collections.Generic;
@@ -10,15 +10,15 @@ public static class PlanningTests
  static void Set(string n,object v)=>typeof(StrategicSupport).GetField(n,Flags).SetValue(null,v);
  static object Get(string n)=>typeof(StrategicSupport).GetField(n,Flags).GetValue(null);
  static void Check(bool v,string why){tests++;if(!v)throw new Exception("Planning: "+why);}
- static AFAGFHJONFJ c;static MKMOJNAJKJE f;static FNFJODHIJFO g;
+ static DPEPLODJFLG c;static GCABJCKPBLL f;static MKDMPIHLAFE g;
  static void Setup(){
   typeof(CityIntegrationTests).GetMethod("Setup",Flags).Invoke(null,null);
-  c=(AFAGFHJONFJ)typeof(CityIntegrationTests).GetField("c",Flags).GetValue(null);
-  f=(MKMOJNAJKJE)typeof(CityIntegrationTests).GetField("f",Flags).GetValue(null);g=f.ANMMMOIKLEG["gov"];
-  AEHAGJAKNEK.HMHMMONMBAP.Clear();Set("researchOwner",f);Set("researchGovernor",g);Set("researchTeam",null);c.HomeOfficerCount=14;f.DNOGPFHMOMO=60000;
+  c=(DPEPLODJFLG)typeof(CityIntegrationTests).GetField("c",Flags).GetValue(null);
+  f=(GCABJCKPBLL)typeof(CityIntegrationTests).GetField("f",Flags).GetValue(null);g=f.FCMJCOGCDFK["gov"];
+  OOAOLFDEOIM.HJMOGPOMJDN.Clear();Set("researchOwner",f);Set("researchGovernor",g);Set("researchTeam",null);c.HomeOfficerCount=14;f.HEJGKKKAHMB=60000;
  }
- static FBLFDEEGJMH Tech(string id,int cost=10000,int people=1){var t=new FBLFDEEGJMH{GPEOLOAMMHP=id,Cost=cost};f.OINKOPJJGJH[id]=t;AEHAGJAKNEK.HMHMMONMBAP[id]=new(){DAJIHBICKBE=new[]{people}};return t;}
- static FBLFDEEGJMH Pick(params FBLFDEEGJMH[] list){var items=new Il2CppSystem.Collections.Generic.List<FBLFDEEGJMH>();items.AddRange(list);object[] a={f,items,null};Check(!(bool)Call("SelectResearch",a),"automatic selection replaces vanilla ranking");return (FBLFDEEGJMH)a[2];}
+ static LDJBMBCGPAO Tech(string id,int cost=10000,int people=1){var t=new LDJBMBCGPAO{LEKEIDCCIDP=id,Cost=cost};f.ICIPFONAGCC[id]=t;OOAOLFDEOIM.HJMOGPOMJDN[id]=new(){MJNMACCGIIH=new[]{people}};return t;}
+ static LDJBMBCGPAO Pick(params LDJBMBCGPAO[] list){var items=new Il2CppSystem.Collections.Generic.List<LDJBMBCGPAO>();items.AddRange(list);object[] a={f,items,null};Check(!(bool)Call("SelectResearch",a),"automatic selection replaces vanilla ranking");return (LDJBMBCGPAO)a[2];}
  static Dictionary<string,DevelopmentPolicy.Need> Needs(object plan)=>(Dictionary<string,DevelopmentPolicy.Need>)plan.GetType().GetField("Needs").GetValue(plan);
  static object N(params (string,object)[] values){var t=typeof(StrategicSupport).GetNestedType("ResearchNeeds",BindingFlags.NonPublic);var n=Activator.CreateInstance(t,true);foreach(var (key,v) in values)t.GetField(key).SetValue(n,v);return n;}
  static double Urgency(string id,object needs)=>(double)Call("ResearchUrgency",id,needs);
@@ -45,59 +45,58 @@ public static class PlanningTests
    Check(chosen.GroupBy(a=>a.Id).All(group=>group.Count()<=2),"building cap preserved");
    for(int i=0;i<chosen.Count;i++)for(int j=i+1;j<chosen.Count;j++)Check(!DevelopmentPolicy.Overlap(chosen[i],chosen[j])&&(chosen[i].District!=chosen[j].District||chosen[i].Zone==0||chosen[j].Zone==0||chosen[i].Zone==chosen[j].Zone),"random placements do not overlap/mix");
   }
-  Setup();c.Security=100;c.Popular=100;c.HFLAGGEFBOO.Add(new(){CKIJPJFFFOA=new(){new(){HFBAJIGHOAF=DDBHJKOIIPI.CitySecurity,KLCDGPDHENB=100},new(){HFBAJIGHOAF=DDBHJKOIIPI.CityPopularFeel,KLCDGPDHENB=100},new(){HFBAJIGHOAF=DDBHJKOIIPI.CityMoneyIncome,KLCDGPDHENB=1000}}});
+  Setup();c.Security=100;c.Popular=100;c.PBEIPCKOKGL.Add(new(){EIMKHBHMAAJ=new(){new(){DEDODPGACMI=NBEOAEMKHIF.CitySecurity,IBGKPCKJFOG=100},new(){DEDODPGACMI=NBEOAEMKHIF.CityPopularFeel,IBGKPCKJFOG=100},new(){DEDODPGACMI=NBEOAEMKHIF.CityMoneyIncome,IBGKPCKJFOG=1000}}});
   var needs=Needs(Call("ReadGoals",c));Check(!needs.ContainsKey("security")&&!needs.ContainsKey("popular")&&needs.ContainsKey("money"),"satisfied subconditions removed while incomplete goal remains");
-  c.HFLAGGEFBOO.Add(new(){CKIJPJFFFOA=new(){new(){HFBAJIGHOAF=DDBHJKOIIPI.BuildingNum,IJNEIHPHMEE="pending",KLCDGPDHENB=1}}});
-  c.FGBLEMGGOPO[0].AIMLPNBOIIF.Add(new(){GEKKLMPLDHJ=new(){OJPECMNINNA="pending"},EMHNNCLBADE=0});Check(!Needs(Call("ReadGoals",c)).ContainsKey("building:pending"),"registered unfinished building prevents duplicate goal purchases");
-  Setup();FBLFDEEGJMH cheap=Tech("17",30000),expensive=Tech("21",30001);c.LMPMNLLGOEC.OEGNGFBCHFL=0;
+  c.PBEIPCKOKGL.Add(new(){EIMKHBHMAAJ=new(){new(){DEDODPGACMI=NBEOAEMKHIF.BuildingNum,KAHEPPKCPJB="pending",IBGKPCKJFOG=1}}});
+  c.EDENKMNBOCG[0].FHEGCDAKJMK.Add(new(){POOICJGIGFM=new(){GNBJMIDPNMF="pending"},PNOHAKFCNCM=0});Check(!Needs(Call("ReadGoals",c)).ContainsKey("building:pending"),"registered unfinished building prevents duplicate goal purchases");
+  Setup();LDJBMBCGPAO cheap=Tech("17",30000),expensive=Tech("21",30001);c.AMPFPDCFKML.CJOMACINGIP=0;
   Check(Pick(expensive,cheap)==cheap,"60000 treasury permits exactly 30000, rejects 30001 even in food crisis");
-  f.DNOGPFHMOMO-=cheap.Cost;Check(Pick(cheap,expensive)==null&&f.DNOGPFHMOMO==30000,"sequential decision cannot spend reserve");
-  Setup();FBLFDEEGJMH food=Tech("21"),money=Tech("17"),granary=Tech("28");c.LMPMNLLGOEC.OEGNGFBCHFL=0;
+  f.HEJGKKKAHMB-=cheap.Cost;Check(Pick(cheap,expensive)==null&&f.HEJGKKKAHMB==30000,"sequential decision cannot spend reserve");
+  Setup();LDJBMBCGPAO food=Tech("21"),money=Tech("17"),granary=Tech("28");c.AMPFPDCFKML.CJOMACINGIP=0;
   Check(Pick(money,granary,food)==food,"food crisis chooses actual food production, not granary morale");
-  c.LMPMNLLGOEC.OEGNGFBCHFL=10000000;Check(Pick(food,money)==money,"priority changes after food crisis ends");
-  Setup();food=Tech("21");money=Tech("17");c.LMPMNLLGOEC.OEGNGFBCHFL=0;AEHAGJAKNEK.HMHMMONMBAP["21"].MinAbility=90;
+  c.AMPFPDCFKML.CJOMACINGIP=10000000;Check(Pick(food,money)==money,"priority changes after food crisis ends");
+  Setup();food=Tech("21");money=Tech("17");c.AMPFPDCFKML.CJOMACINGIP=0;OOAOLFDEOIM.HJMOGPOMJDN["21"].MinAbility=90;
   Check(Pick(food,money)==money,"unqualified urgent research does not stall affordable staffed work");
   c.HomeOfficerCount=1;Check(Pick(money)==null,"single idle officer city excluded just as native routine");
-  c.HomeOfficerCount=2;AEHAGJAKNEK.HMHMMONMBAP["17"].DAJIHBICKBE[0]=3;Check(Pick(money)==null,"cannot start with fewer qualified officers than required");
-  c.HomeOfficerCount=5;c.LMPMNLLGOEC.BKENJPNKMGI="player";Check(Pick(money)==null,"native false-automation researcher gate respected");
-  Setup();food=Tech("21");money=Tech("17");food.ABJNKABKKJM.Add(new());Check(Pick(food,money)==money,"does not reassign running research");food.ABJNKABKKJM.Clear();food.FDNECLDGCHN=10000;Check(Pick(food,money)==money,"does not repeat completed research");
-  Setup();FBLFDEEGJMH root=Tech("mod-prereq"),target=Tech("21"),other=Tech("17");AEHAGJAKNEK.HMHMMONMBAP["21"].ANNMPIPJGNC.Add("mod-prereq");c.LMPMNLLGOEC.OEGNGFBCHFL=0;
+  c.HomeOfficerCount=2;OOAOLFDEOIM.HJMOGPOMJDN["17"].MJNMACCGIIH[0]=3;Check(Pick(money)==null,"cannot start with fewer qualified officers than required");
+  c.HomeOfficerCount=5;c.AMPFPDCFKML.BBDPNDGIEFN="player";Check(Pick(money)==null,"native false-automation researcher gate respected");
+  Setup();food=Tech("21");money=Tech("17");food.KMPECJMDLEB.Add(new());Check(Pick(food,money)==money,"does not reassign running research");food.KMPECJMDLEB.Clear();food.BOHHODIGJPA=10000;Check(Pick(food,money)==money,"does not repeat completed research");
+  Setup();LDJBMBCGPAO root=Tech("mod-prereq"),target=Tech("21"),other=Tech("17");OOAOLFDEOIM.HJMOGPOMJDN["21"].GJDCMMGEPDI.Add("mod-prereq");c.AMPFPDCFKML.CJOMACINGIP=0;
   Check(Pick(other,root)==root,"necessary prerequisite inherits emergency need without injecting locked descendant");
-  target.FDNECLDGCHN=10000;Check(Pick(root,other)==other,"completed descendant no longer inflates prerequisite");
-  target.FDNECLDGCHN=0;AEHAGJAKNEK.HMHMMONMBAP["mod-prereq"].ANNMPIPJGNC.Add("21");Check(Pick(other,root)==root,"cyclic mod prerequisites terminate safely");
-  Setup();FBLFDEEGJMH one=Tech("17",10000),two=Tech("19",20000);Check(Pick(two,one)==one,"equal need prefers cheaper research");
+  target.BOHHODIGJPA=10000;Check(Pick(root,other)==other,"completed descendant no longer inflates prerequisite");
+  target.BOHHODIGJPA=0;OOAOLFDEOIM.HJMOGPOMJDN["mod-prereq"].GJDCMMGEPDI.Add("21");Check(Pick(other,root)==root,"cyclic mod prerequisites terminate safely");
+  Setup();LDJBMBCGPAO one=Tech("17",10000),two=Tech("19",20000);Check(Pick(two,one)==one,"equal need prefers cheaper research");
   var n=N(("SecurityGoal",1d));Check(Urgency("32",n)>Urgency("27",n)&&Urgency("32",n)>Urgency("30",n),"security goals do not misrank tower count or population");
   n=N(("Food",true),("FoodBase",10000d));Check(Urgency("21",n)>Urgency("36",n)&&Urgency("21",n)>Urgency("28",n),"existing farms favor direct yield before indirect unlocks");
   n=N(("Front",true),("Troops",new double[]{0,0,10000,0,0}));Check(Urgency("7",n)>Urgency("1",n)&&Urgency("51",n)>Urgency("41",n),"military need follows existing troop roles including elite cavalry");
-  Setup();var unlock=Tech("35");money=Tech("17");var locked=new PABIPDOFBFG{OJPECMNINNA="JZ10007",TechAllowed=false};AEHAGJAKNEK.ACIGFKMDOKE[locked.OJPECMNINNA]=locked;
-  c.HFLAGGEFBOO.Add(new(){CKIJPJFFFOA=new(){new(){HFBAJIGHOAF=DDBHJKOIIPI.BuildingNum,IJNEIHPHMEE=locked.OJPECMNINNA,KLCDGPDHENB=1}}});Check(Pick(money,unlock)==unlock,"research unlocks building required by actual unmet city goal");
+  Setup();var unlock=Tech("35");money=Tech("17");var locked=new HLPPHMOHLGP{GNBJMIDPNMF="JZ10007",TechAllowed=false};OOAOLFDEOIM.NFDNLJELMEC[locked.GNBJMIDPNMF]=locked;
+  c.PBEIPCKOKGL.Add(new(){EIMKHBHMAAJ=new(){new(){DEDODPGACMI=NBEOAEMKHIF.BuildingNum,KAHEPPKCPJB=locked.GNBJMIDPNMF,IBGKPCKJFOG=1}}});Check(Pick(money,unlock)==unlock,"research unlocks building required by actual unmet city goal");
   Setup();Set("researchOwner",null);Set("researchGovernor",null);object[] scope={g,null};Call("BeginResearch",scope);Check(Get("researchOwner")==f&&Get("researchGovernor")==g,"ordinary native governor research enters priority/reserve scope");
   object[] nested={g,null};Call("BeginResearch",nested);Call("EndResearch",nested[1]);Check(Get("researchOwner")==f,"nested native scope restores outer faction");
   Call("EndResearch",scope[1]);Check(Get("researchOwner")==null&&Get("researchGovernor")==null,"research context restored after native call");
   // Actual live failure: 75 faction officers all on civil duties; 62 Explore.
-  Setup();c.Roster=new();for(int i=0;i<75;i++)c.Roster.Add(new(){OJPECMNINNA="worker"+i,LMPMNLLGOEC=new(){LMMNKIOAGLC="F",CNOMNBCPJDI=c.OJPECMNINNA},MGLFFEANDOI=true,BAPIJIJLLCA=new(){HFBAJIGHOAF=i<62?OEBGIDGEIIG.Explore:OEBGIDGEIIG.Military}});
+  Setup();c.Roster=new();for(int i=0;i<75;i++)c.Roster.Add(new(){GNBJMIDPNMF="worker"+i,AMPFPDCFKML=new(){FCCCAEMCIEL="F",GDOGLAMADHM=c.GNBJMIDPNMF},NDCPPOJGCEL=true,HGJDKKPPEKO=new(){DEDODPGACMI=i<62?DOAHFMMBMJC.Explore:DOAHFMMBMJC.Military}});
   var original=c.Roster.ToArray();var nativeCandidates=new[]{Tech("17"),Tech("21"),Tech("34")};
-  Set("researchOwner",null);Check(c.EOMOIINOEMB(1,false,false,false,false,false,false).Count==0,"recorded all-employed fixture reproduces native empty list");Set("researchOwner",f);
+  Set("researchOwner",null);Check(c.OHMPACBIHCJ(1,false,false,false,false,false,false).Count==0,"recorded all-employed fixture reproduces native empty list");Set("researchOwner",f);
   var selected=Pick(nativeCandidates);Check(selected!=null,"all-employed governor can staff research from noncritical civil jobs");
-  var nativePool=c.EOMOIINOEMB(1,false,false,false,false,false,false);Check(nativePool.Count>1&&nativePool.All(h=>h.BAPIJIJLLCA.HFBAJIGHOAF==OEBGIDGEIIG.Explore),"native start receives a valid multi-entry pool with no military workers");
-  Check(c.Roster.All(h=>h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.None),"selection alone does not mutate jobs or pay research");
-  var worker=nativePool.First(h=>AEHAGJAKNEK.HMHMMONMBAP[selected.GPEOLOAMMHP].OIFAMCDJHFP(h,0));worker.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.Technology;selected.ABJNKABKKJM.Add(worker);f.DNOGPFHMOMO-=selected.Cost;
-  Check(f.DNOGPFHMOMO==50000&&c.Roster.Count(h=>h.OGPEJIEHDAN.HFBAJIGHOAF==GCPCLLMKIMM.Technology)==1,"simulated native payment/job transition consumes one researcher and exact cost");
+  var nativePool=c.OHMPACBIHCJ(1,false,false,false,false,false,false);Check(nativePool.Count>1&&nativePool.All(h=>h.HGJDKKPPEKO.DEDODPGACMI==DOAHFMMBMJC.Explore),"native start receives a valid multi-entry pool with no military workers");
+  Check(c.Roster.All(h=>h.IPKIALENLGH.DEDODPGACMI==CGDBHKICJEJ.None),"selection alone does not mutate jobs or pay research");
+  var worker=nativePool.First(h=>OOAOLFDEOIM.HJMOGPOMJDN[selected.LEKEIDCCIDP].CCFLNDKPNCI(h,0));worker.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.Technology;selected.KMPECJMDLEB.Add(worker);f.HEJGKKKAHMB-=selected.Cost;
+  Check(f.HEJGKKKAHMB==50000&&c.Roster.Count(h=>h.IPKIALENLGH.DEDODPGACMI==CGDBHKICJEJ.Technology)==1,"simulated native payment/job transition consumes one researcher and exact cost");
   Check(Pick(nativeCandidates)!=selected,"subsequent research never steals an already assigned researcher");
-  foreach(var h in c.Roster.Take(3))h.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.Technology;Check((int)Call("ResearchCitySlots",c)==47,"75 home officers reserve 25 and subtract 3 existing researchers without fixed cap");
-  foreach(var h in c.Roster){h.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.None;h.BAPIJIJLLCA.HFBAJIGHOAF=OEBGIDGEIIG.Military;}
+  foreach(var h in c.Roster.Take(3))h.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.Technology;Check((int)Call("ResearchCitySlots",c)==47,"75 home officers reserve 25 and subtract 3 existing researchers without fixed cap");
+  foreach(var h in c.Roster){h.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.None;h.HGJDKKPPEKO.DEDODPGACMI=DOAHFMMBMJC.Military;}
   Check(Pick(nativeCandidates)!=null,"surplus military assignments no longer blacklist every qualified researcher");
   c.Roster=c.Roster.Take((int)Call("ResearchMilitaryKeep",c)).ToList();Set("researchTeam",null);
-  Check(c.EOMOIINOEMB(1,false,true,false,false,false,false).Count==0,"actual minimum military staff remains protected");
-  Setup();var forbidden=new PABIPDOFBFG{OJPECMNINNA="JZ100258kn0",OCJNCECECMH=FFDDNPOHLHN.Private,CNCPIILGDEF=999999};AEHAGJAKNEK.ACIGFKMDOKE[forbidden.OJPECMNINNA]=forbidden;
+  Check(c.OHMPACBIHCJ(1,false,true,false,false,false,false).Count==0,"actual minimum military staff remains protected");
+  Setup();var forbidden=new HLPPHMOHLGP{GNBJMIDPNMF="JZ100258kn0",FNDHJLOHABN=GHDPIEAINGP.Private,GIIPKLLADOL=999999};OOAOLFDEOIM.NFDNLJELMEC[forbidden.GNBJMIDPNMF]=forbidden;
   Check((string)Call("BuildBlock",c,f,forbidden,10000,false)=="private-estate-only"&&!(bool)Call("BuildBest",c,f),"private-only mod buildings cannot be purchased for public districts regardless of huge benefit");
-  Setup();f.DNOGPFHMOMO=415349;c.Roster=new();for(int i=0;i<68;i++)c.Roster.Add(new(){OJPECMNINNA="rich-worker"+i,LMPMNLLGOEC=new(){LMMNKIOAGLC="F",CNOMNBCPJDI=c.OJPECMNINNA}});
-  foreach(var h in c.Roster.Take(2))h.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.Technology;
+  Setup();f.HEJGKKKAHMB=415349;c.Roster=new();for(int i=0;i<68;i++)c.Roster.Add(new(){GNBJMIDPNMF="rich-worker"+i,AMPFPDCFKML=new(){FCCCAEMCIEL="F",GDOGLAMADHM=c.GNBJMIDPNMF}});
+  foreach(var h in c.Roster.Take(2))h.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.Technology;
   Check((int)Call("ResearchCitySlots",c)==43,"recorded 66 idle plus 2 researchers leaves 23 local reserve and 43 additional slots");
-  var richTech=Tech("17",10000);AEHAGJAKNEK.HMHMMONMBAP["17"].DAJIHBICKBE[0]=3;
+  var richTech=Tech("17",10000);OOAOLFDEOIM.HJMOGPOMJDN["17"].MJNMACCGIIH[0]=3;
   Check(Pick(richTech)==richTech,"wealthy recorded fixture can staff a three-officer project while two already researching");
   c.Roster=c.Roster.Take(5).ToList();Check((int)Call("ResearchCitySlots",c)==0,"small city with two active researchers retains local reserve");
   Console.WriteLine($"PASS {tests} new planning/research checks (1000 randomized layouts); native-call stubs, not gameplay");
  }
 }
-

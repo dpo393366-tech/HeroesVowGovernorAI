@@ -8,34 +8,34 @@ public sealed partial class StrategicSupport {
  // ally might be invading the enemy's city. Protect the city being attacked.
  static bool InterceptProtectedFaction(string own,string other){
   if(string.IsNullOrEmpty(other))return false;
-  return own==other||(NEINKOOBJIH.COCMABJFOFH.TryGetValue(own??"",out var f)&&f!=null&&f.AENJACOFBJK!=null&&f.AENJACOFBJK.TryGetValue(other,out var relation)&&relation?.EBIOPDHEBOF==BHBNKONCOJD.Ally);
+  return own==other||(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(own??"",out var f)&&f!=null&&f.LJLGEILIFKP!=null&&f.LJLGEILIFKP.TryGetValue(other,out var relation)&&relation?.PAEABACMIMN==EENMIPKGEJO.Ally);
  }
- static bool InterceptBattlePurpose(string own,Wo_DeployTeamCtrl enemy,NJHDEHLHENN battle){
+ static bool InterceptBattlePurpose(string own,Wo_DeployTeamCtrl enemy,BKEDHFGELMK battle){
   if(!CorridorWarAlive(battle))return false;
-  int side=battle.EMMJBPMNFAK[0]==enemy.m_belongPower?0:battle.EMMJBPMNFAK[1]==enemy.m_belongPower?1:-1;
-  string defender=battle.IJGLCFJOOIK?.LMPMNLLGOEC?.LMMNKIOAGLC;
-  return side>=0&&!string.IsNullOrEmpty(defender)&&battle.EMMJBPMNFAK[1-side]==defender&&InterceptProtectedFaction(own,defender);
+  int side=battle.MALCGFIEDGL[0]==enemy.m_belongPower?0:battle.MALCGFIEDGL[1]==enemy.m_belongPower?1:-1;
+  string defender=battle.OMPCBHNDCGN?.AMPFPDCFKML?.FCCCAEMCIEL;
+  return side>=0&&!string.IsNullOrEmpty(defender)&&battle.MALCGFIEDGL[1-side]==defender&&InterceptProtectedFaction(own,defender);
  }
  static bool InterceptRelevant(Wo_DeployTeamCtrl t,Wo_DeployTeamCtrl enemy,out string reason){
   return InterceptThreatPurpose(t?.m_belongPower,enemy,out reason);
  }
  static bool InterceptThreatPurpose(string own,Wo_DeployTeamCtrl enemy,out string reason){
   reason="no-hostile-attack-on-own-or-ally";
-  if(!enemy||!enemy.gameObject.activeSelf||!NEINKOOBJIH.COCMABJFOFH.TryGetValue(own??"",out var owner)||!War(owner,enemy.m_belongPower))return false;
+  if(!enemy||!enemy.gameObject.activeSelf||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(own??"",out var owner)||!War(owner,enemy.m_belongPower))return false;
   // Current battle intent supersedes stale city/army fields. A defending relief
   // army is not an aggressor just because our ally is attacking its city.
   var battle=enemy.m_warInfo??enemy.m_targetWarInfo;
   if(battle!=null){bool hostile=InterceptBattlePurpose(own,enemy,battle);reason=hostile?"attack-protected-city-battle":"battle-is-not-an-attack-on-protected-city";return hostile;}
-  if(!enemy.m_isEnterCity&&MICGPAMNDKM.IJPKEMPIFIH.TryGetValue(enemy.m_targetCity??"",out var attacked)&&InterceptProtectedFaction(own,attacked?.LMPMNLLGOEC?.LMMNKIOAGLC)){reason="attack-protected-city";return true;}
+  if(!enemy.m_isEnterCity&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(enemy.m_targetCity??"",out var attacked)&&InterceptProtectedFaction(own,attacked?.AMPFPDCFKML?.FCCCAEMCIEL)){reason="attack-protected-city";return true;}
   if(enemy.m_attackTarget&&enemy.m_attackTarget.gameObject.activeSelf&&InterceptProtectedFaction(own,enemy.m_attackTarget.m_belongPower)){reason="attack-protected-army";return true;}
   // Proximity, unknown geometry and the previous source city are not evidence
   // that a passing hostile army is attacking us or an ally.
   return false;
  }
  static bool GuardFailedIntercept(Wo_DeployTeamCtrl t){
-  if(!Ready()||!t||t.m_deployState!=AKOPKFPKJPP.Assemble||t.m_isPrivate||t.IncludePlayer()||!t.m_responseToPlayer||!t.m_responseTeam)return true;
+  if(!Ready()||!t||t.m_deployState!=BCLMBKEEEMG.Assemble||t.m_isPrivate||t.IncludePlayer()||!t.m_responseToPlayer||!t.m_responseTeam)return true;
   string key=t.m_belongPower+"/"+t.m_assembleCity;var enemy=t.m_responseTeam;
-  if(!NEINKOOBJIH.COCMABJFOFH.TryGetValue(t.m_belongPower??"",out var owner)||!War(owner,enemy.m_belongPower))return true;
+  if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower??"",out var owner)||!War(owner,enemy.m_belongPower))return true;
   if(ManualProtected(t))return true;
   if(!InterceptRelevant(t,enemy,out string irrelevant)){
    int rejectedId=t.m_id;DismissSupport(t);
@@ -43,7 +43,7 @@ public sealed partial class StrategicSupport {
   }
   ObserveIntercept(t);
   if(!failedIntercepts.TryGetValue(key,out var old))return true;
-  double day=NEINKOOBJIH.MIPFHCKDJOK;
+  double day=FDJBDOAONLG.PLOCBFJAEHB;
   if(old.Enemy!=enemy.m_id||old.Faction!=enemy.m_belongPower||day<old.Day||day-old.Day>=7||enemy.m_warInfo!=null||UnityEngine.Vector3.Distance(old.Position,enemy.GetPosition())>.5f||t.GetCombatVal()>old.Power*1.2){failedIntercepts.Remove(key);return true;}
   // Retry when the enemy moves, strength improves, or the finite retry window
   // expires. Repeated assemblies must not march into the identical stalemate.
@@ -51,15 +51,15 @@ public sealed partial class StrategicSupport {
  }
  static void AuditCampState(Wo_DeployTeamCtrl t){
   if(Ready())RepairCampMotion(t);
-  if(!t||t.m_deployState!=AKOPKFPKJPP.Camp||!Gate("camp-audit:"+t.m_id,30))return;
+  if(!t||t.m_deployState!=BCLMBKEEEMG.Camp||!Gate("camp-audit:"+t.m_id,30))return;
   bool controlled=CampaignControlled(t,out _);
-  Note($"camp-audit team={t.m_id} faction={t.m_belongPower} heroes={string.Join(",",t.m_listHero==null?Array.Empty<string>():t.m_listHero.ToArray().Select(h=>h?.OJPECMNINNA))} day={NEINKOOBJIH.MIPFHCKDJOK:F3} controlled={controlled} idle={CampIdle(t)} private={t.m_isPrivate} player={t.IncludePlayer()} follow={t.m_responseToPlayer} response={t.m_responseTeam?.m_id} responseAI={t.m_responseTeamAI?.m_id} attack={t.m_attackTarget?.m_id} merge={t.m_mergeTarget?.m_id} village={t.m_targetVillage!=null} pass={t.m_targetPass!=null} target={t.m_targetCity} camp={t.m_targetCamp} war={t.m_warInfo!=null} targetWar={t.m_targetWarInfo!=null} path={t.m_listMovePos?.Count} cover={coverOrders.ContainsKey(t.Pointer)} defense={defenseOrders.ContainsKey(t.Pointer)} hunt={huntOrders.ContainsKey(t.Pointer)} position={t.GetPosition()}");
+  Note($"camp-audit team={t.m_id} faction={t.m_belongPower} heroes={string.Join(",",t.m_listHero==null?Array.Empty<string>():t.m_listHero.ToArray().Select(h=>h?.GNBJMIDPNMF))} day={FDJBDOAONLG.PLOCBFJAEHB:F3} controlled={controlled} idle={CampIdle(t)} private={t.m_isPrivate} player={t.IncludePlayer()} follow={t.m_responseToPlayer} response={t.m_responseTeam?.m_id} responseAI={t.m_responseTeamAI?.m_id} attack={t.m_attackTarget?.m_id} merge={t.m_mergeTarget?.m_id} village={t.m_targetVillage!=null} pass={t.m_targetPass!=null} target={t.m_targetCity} camp={t.m_targetCamp} war={t.m_warInfo!=null} targetWar={t.m_targetWarInfo!=null} path={t.m_listMovePos?.Count} cover={coverOrders.ContainsKey(t.Pointer)} defense={defenseOrders.ContainsKey(t.Pointer)} hunt={huntOrders.ContainsKey(t.Pointer)} position={t.GetPosition()}");
  }
  static void ObserveIntercept(Wo_DeployTeamCtrl t){
-  if(!t||!t.m_responseToPlayer||!t.m_responseTeam||t.m_isPrivate||t.IncludePlayer()||!NEINKOOBJIH.COCMABJFOFH.TryGetValue(t.m_belongPower??"",out var f)||!War(f,t.m_responseTeam.m_belongPower))return;
+  if(!t||!t.m_responseToPlayer||!t.m_responseTeam||t.m_isPrivate||t.IncludePlayer()||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower??"",out var f)||!War(f,t.m_responseTeam.m_belongPower))return;
   var target=t.m_responseTeam;
   if(standoffs.TryGetValue(t.Pointer,out var old)&&old.Id==t.m_id&&old.Faction==t.m_belongPower&&old.TargetPointer==target.Pointer)return;
-  standoffs[t.Pointer]=new(){Id=t.m_id,Faction=t.m_belongPower,Target=target.m_id,TargetFaction=target.m_belongPower,TargetPointer=target.Pointer,Position=t.GetPosition(),TargetPosition=target.GetPosition(),Day=NEINKOOBJIH.MIPFHCKDJOK};
+  standoffs[t.Pointer]=new(){Id=t.m_id,Faction=t.m_belongPower,Target=target.m_id,TargetFaction=target.m_belongPower,TargetPointer=target.Pointer,Position=t.GetPosition(),TargetPosition=target.GetPosition(),Day=FDJBDOAONLG.PLOCBFJAEHB};
  }
  static void AfterInterceptDeploy(Wo_DeployTeamCtrl t){
   if(!Ready()||!t||!t.gameObject.activeSelf||!t.m_responseToPlayer||!t.m_responseTeam)return;
@@ -71,14 +71,14 @@ public sealed partial class StrategicSupport {
   if(Ready()&&t&&t.m_id==id)RecoverHostileStandoff(t);
  }
  static bool InterceptIdle(Wo_DeployTeamCtrl t)=>t&&!t.m_isStarting&&t.m_warInfo==null&&t.m_targetWarInfo==null&&!t.m_mergeTarget&&t.m_targetVillage==null&&t.m_targetPass==null&&string.IsNullOrEmpty(t.m_targetCamp)&&string.IsNullOrEmpty(t.m_targetCity)&&
-  (t.m_deployState==AKOPKFPKJPP.Camp||t.m_deployState==AKOPKFPKJPP.Expedition)&&(t.m_listMovePos==null||t.m_listMovePos.Count==0)&&(t.GAANFLKOMKL==null||t.GAANFLKOMKL.Count==0)&&(!t.m_attackTarget||t.m_attackTarget==t.m_responseTeam);
+  (t.m_deployState==BCLMBKEEEMG.Camp||t.m_deployState==BCLMBKEEEMG.Expedition)&&(t.m_listMovePos==null||t.m_listMovePos.Count==0)&&(t.EFKKOGLBEDJ==null||t.EFKKOGLBEDJ.Count==0)&&(!t.m_attackTarget||t.m_attackTarget==t.m_responseTeam);
  static void ReleaseIntercept(Wo_DeployTeamCtrl t,Standoff s,string why,bool returning){
   t.m_responseToPlayer=false;t.m_responseTeam=null;t.m_responseTeamAI=null;t.m_attackTarget=null;
-  t.m_listMovePos?.Clear();t.GAANFLKOMKL?.Clear();
-  if(t.m_deployState==AKOPKFPKJPP.Expedition)t.StartCamp();
+  t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();
+  if(t.m_deployState==BCLMBKEEEMG.Expedition)t.StartCamp();
   standoffs.Remove(t.Pointer);
   var goal=new CampaignGoal{Id=t.m_id,Faction=t.m_belongPower,Goal=t.m_assembleCity,Returning=returning};campaignGoals[t.Pointer]=goal;
-  Note($"standoff-release team={t.m_id} opponent={s.Target} idleDays={NEINKOOBJIH.MIPFHCKDJOK-s.Day:F2} action={(returning?"safe-return":"reassess-support-or-return")} reason={why}");
+  Note($"standoff-release team={t.m_id} opponent={s.Target} idleDays={FDJBDOAONLG.PLOCBFJAEHB-s.Day:F2} action={(returning?"safe-return":"reassess-support-or-return")} reason={why}");
   work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,goal).GetEnumerator());
  }
  static void RecoverHostileStandoff(Wo_DeployTeamCtrl t){
@@ -90,14 +90,14 @@ public sealed partial class StrategicSupport {
   if(!standoffs.TryGetValue(t.Pointer,out var s)||s.Id!=t.m_id||s.Faction!=t.m_belongPower)return;
   var target=t.m_responseTeam;
   if(!t.m_responseToPlayer){standoffs.Remove(t.Pointer);return;}
-  if(!target||target.m_id!=s.Target||target.m_belongPower!=s.TargetFaction||!ICGAEMLACJG.HFJIECIBFKB.TryGetValue(s.Target,out var registered)||!registered||registered.Pointer!=s.TargetPointer||!target.gameObject.activeSelf){
+  if(!target||target.m_id!=s.Target||target.m_belongPower!=s.TargetFaction||!JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(s.Target,out var registered)||!registered||registered.Pointer!=s.TargetPointer||!target.gameObject.activeSelf){
    // A pooled Unity object can survive dismissal and now represent an entirely
    // different army. Never follow it based on pointer/non-null checks alone.
    if(t.m_targetWarInfo==null&&(!t.m_attackTarget||t.m_attackTarget.Pointer==s.TargetPointer)){ReleaseIntercept(t,s,"opponent-removed-or-pooled-identity-changed",true);}return;
   }
-  if(!NEINKOOBJIH.COCMABJFOFH.TryGetValue(t.m_belongPower??"",out var owner)||!War(owner,target.m_belongPower)){ReleaseIntercept(t,s,"opponent-no-longer-hostile",true);return;}
+  if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower??"",out var owner)||!War(owner,target.m_belongPower)){ReleaseIntercept(t,s,"opponent-no-longer-hostile",true);return;}
   if(!InterceptRelevant(t,target,out string irrelevant)){ReleaseIntercept(t,s,irrelevant,true);return;}
-  double day=NEINKOOBJIH.MIPFHCKDJOK;
+  double day=FDJBDOAONLG.PLOCBFJAEHB;
   if(day<s.Day||Vector3.Distance(s.Position,t.GetPosition())>.5f){s.Day=day;s.Position=t.GetPosition();s.Attempts=0;}
   if(!InterceptIdle(t))return;
   if(target.m_warInfo!=null){ReleaseIntercept(t,s,"opponent-entered-battle",false);return;}
@@ -110,15 +110,15 @@ public sealed partial class StrategicSupport {
   // The native faction refresh only restarts Expedition interceptors. A Camp
   // interceptor never reaches that branch, even when its route is now legal.
   // Reissue a real attack order after checking the current path and policy.
-  if(MICGPAMNDKM.IJPKEMPIFIH.TryGetValue(t.m_assembleCity??"",out var origin)&&Eligible(origin,out var faction)
-   &&AttackPermission(origin,faction,origin.LMPMNLLGOEC.IPJHOOJBCKI,target.m_belongPower)
+  if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var origin)&&Eligible(origin,out var faction)
+   &&AttackPermission(origin,faction,origin.AMPFPDCFKML.LDLIJCDHLGO,target.m_belongPower)
    &&t.GetCombatVal()>=target.GetCombatVal()&&t.GetMorale()>=40&&t.GetFood()>Math.Max(1,t.GetOneDayFood())*10L){
-   string region=AOHIBKLOAEI.PNKKPMCJIGA(target.GetPosition())?.OJPECMNINNA;
+   string region=JGPEBEJLCDM.OMNPCANJLCK(target.GetPosition())?.GNBJMIDPNMF;
    if(ReliefPath(t.GetPosition(),target.GetPosition(),faction,region,true,out var route,out double length)&&route.Count>0){
     t.SetAttackTarget(target,true);
-    if(t.m_deployState==AKOPKFPKJPP.Expedition&&t.m_listMovePos!=null){
-     t.GAANFLKOMKL?.Clear();t.m_listMovePos.Clear();foreach(var point in route)t.m_listMovePos.Add(point);
-     s.TargetPosition=target.GetPosition();s.Attempts++;Note($"standoff-resumed team={t.m_id} opponent={target.m_id} opponentState={target.m_deployState} routePoints={route.Count} length={length:F1} nativeAttack=true opponentTargetWar={target.m_targetWarInfo?.HIENOINGBCN} alliedBattlePurpose={InterceptBattlePurpose(t.m_belongPower,target,target.m_targetWarInfo)}");return;
+    if(t.m_deployState==BCLMBKEEEMG.Expedition&&t.m_listMovePos!=null){
+     t.EFKKOGLBEDJ?.Clear();t.m_listMovePos.Clear();foreach(var point in route)t.m_listMovePos.Add(point);
+     s.TargetPosition=target.GetPosition();s.Attempts++;Note($"standoff-resumed team={t.m_id} opponent={target.m_id} opponentState={target.m_deployState} routePoints={route.Count} length={length:F1} nativeAttack=true opponentTargetWar={target.m_targetWarInfo?.DJCAONNAOAG} alliedBattlePurpose={InterceptBattlePurpose(t.m_belongPower,target,target.m_targetWarInfo)}");return;
     }
    }
   }
@@ -134,7 +134,7 @@ public sealed partial class StrategicSupport {
  static void RepairOrphanResponse(Wo_DeployTeamCtrl t){
   if(!t||!t.m_responseToPlayer||ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_warInfo!=null)return;
   var target=t.m_responseTeam;
-  if(target&&ICGAEMLACJG.HFJIECIBFKB.TryGetValue(target.m_id,out var registered)&&registered&&registered.Pointer==target.Pointer&&target.gameObject.activeSelf)return;
+  if(target&&JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(target.m_id,out var registered)&&registered&&registered.Pointer==target.Pointer&&target.gameObject.activeSelf)return;
   t.m_responseToPlayer=false;t.m_responseTeam=null;t.m_responseTeamAI=null;
   if(target&&t.m_attackTarget&&t.m_attackTarget.Pointer==target.Pointer)t.m_attackTarget=null;
   standoffs.Remove(t.Pointer);

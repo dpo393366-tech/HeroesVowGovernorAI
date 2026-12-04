@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -9,17 +9,17 @@ public sealed partial class StrategicSupport {
  // Check the road polyline against that sphere, NOT the nearest city or
  // a straight line between endpoints. No collision rule is patched.
  const double CorridorRadiusSquared=20;
- sealed class CorridorWar {public NJHDEHLHENN War;public string Name,A,B;public Vector3 Position;}
+ sealed class CorridorWar {public BKEDHFGELMK War;public string Name,A,B;public Vector3 Position;}
  static readonly Dictionary<IntPtr,CorridorWar> corridorWars=new();
  static long corridorRevision;
- static bool CorridorWarAlive(NJHDEHLHENN w)=>w?.EMMJBPMNFAK?.Length==2&&w.FGHFOLKBHDL?.Length==2&&w.FGHFOLKBHDL[0]>0&&w.FGHFOLKBHDL[1]>0;
+ static bool CorridorWarAlive(BKEDHFGELMK w)=>w?.MALCGFIEDGL?.Length==2&&w.CMHBAAEHCPF?.Length==2&&w.CMHBAAEHCPF[0]>0&&w.CMHBAAEHCPF[1]>0;
  static void ResetBattleCorridors(){corridorWars.Clear();corridorRevision++;}
- static void ForgetCorridor(NJHDEHLHENN w){if(corridorWars.Remove(w.Pointer))corridorRevision++;}
+ static void ForgetCorridor(BKEDHFGELMK w){if(corridorWars.Remove(w.Pointer))corridorRevision++;}
  static void RefreshBattleCorridors(List<Wo_DeployTeamCtrl> teams){
   var seen=new HashSet<IntPtr>();
-  void Add(NJHDEHLHENN w){if(!CorridorWarAlive(w)||!seen.Add(w.Pointer))return;
-   if(corridorWars.TryGetValue(w.Pointer,out var old)&&old.Name==w.HIENOINGBCN&&old.A==w.EMMJBPMNFAK[0]&&old.B==w.EMMJBPMNFAK[1]&&old.Position.Equals(w.GBHGENNMJCK))return;
-   corridorWars[w.Pointer]=new(){War=w,Name=w.HIENOINGBCN,A=w.EMMJBPMNFAK[0],B=w.EMMJBPMNFAK[1],Position=w.GBHGENNMJCK};corridorRevision++;
+  void Add(BKEDHFGELMK w){if(!CorridorWarAlive(w)||!seen.Add(w.Pointer))return;
+   if(corridorWars.TryGetValue(w.Pointer,out var old)&&old.Name==w.DJCAONNAOAG&&old.A==w.MALCGFIEDGL[0]&&old.B==w.MALCGFIEDGL[1]&&old.Position.Equals(w.HBDCHNBAMFL))return;
+   corridorWars[w.Pointer]=new(){War=w,Name=w.DJCAONNAOAG,A=w.MALCGFIEDGL[0],B=w.MALCGFIEDGL[1],Position=w.HBDCHNBAMFL};corridorRevision++;
   }
   foreach(var t in teams)if(t)Add(t.m_warInfo);
   if(!Wa_Controller.m_isQuiting)Add(Wa_Controller.m_warInfo);
@@ -54,82 +54,82 @@ public sealed partial class StrategicSupport {
   }
  }
  static double CorridorContact(IReadOnlyList<Vector3> points,Vector3 center)=>new CorridorTrace(points).Contact(center);
- static NJHDEHLHENN FirstCorridorBlock(IReadOnlyList<Vector3> points,NJHDEHLHENN target,MKMOJNAJKJE f){
+ static BKEDHFGELMK FirstCorridorBlock(IReadOnlyList<Vector3> points,BKEDHFGELMK target,GCABJCKPBLL f){
   if(points==null||points.Count==0||f==null)return null;
   // An overlap at exactly the same entry distance is ambiguous: do not
   // advertise it as guaranteed arrival at the desired battle.
-  var trace=new CorridorTrace(points);double first=target==null?double.PositiveInfinity:trace.Contact(target.GBHGENNMJCK);NJHDEHLHENN found=null;
+  var trace=new CorridorTrace(points);double first=target==null?double.PositiveInfinity:trace.Contact(target.HBDCHNBAMFL);BKEDHFGELMK found=null;
   foreach(var b in corridorWars.Values){
-   if(Same(b.War,target)||!CorridorWarAlive(b.War)||b.War.HIENOINGBCN!=b.Name)continue;
-   if(b.A!=f.IBGCLCAIBOL&&b.B!=f.IBGCLCAIBOL&&!War(f,b.A)&&!War(f,b.B))continue;
+   if(Same(b.War,target)||!CorridorWarAlive(b.War)||b.War.DJCAONNAOAG!=b.Name)continue;
+   if(b.A!=f.GOFNAOOIJBI&&b.B!=f.GOFNAOOIJBI&&!War(f,b.A)&&!War(f,b.B))continue;
    double at=trace.Contact(b.Position);if(double.IsFinite(at)&&at<=first){first=at;found=b.War;}
   }
   return found;
  }
- static IEnumerable<string> AvoidBattleCorridors(Vector3 from,NJHDEHLHENN target,MKMOJNAJKJE f,RoutePlan result){
+ static IEnumerable<string> AvoidBattleCorridors(Vector3 from,BKEDHFGELMK target,GCABJCKPBLL f,RoutePlan result){
   if(!result.Success)yield break;
   var blocker=FirstCorridorBlock(result.Points,target,f);if(blocker==null)yield break;
   long version=corridorRevision;var alternative=new RoutePlan();
-  foreach(var phase in ReliefPathAvoidSteps(from,target.GBHGENNMJCK,f,BattleTransitRegion(target,f),false,alternative,p=>FirstCorridorBlock(p,target,f)==null)){
+  foreach(var phase in ReliefPathAvoidSteps(from,target.HBDCHNBAMFL,f,BattleTransitRegion(target,f),false,alternative,p=>FirstCorridorBlock(p,target,f)==null)){
    yield return phase;if(version!=corridorRevision){result.Success=false;result.Failure="corridor-changed-during-plan";yield break;}
   }
   if(alternative.Success){CopyRoad(result,alternative);result.CorridorDetour=true;result.Failure="battle-corridor-detour";}
-  else {result.Success=false;result.CorridorBlocker=blocker;result.Failure="battle-corridor-blocked:"+blocker.HIENOINGBCN;}
+  else {result.Success=false;result.CorridorBlocker=blocker;result.Failure="battle-corridor-blocked:"+blocker.DJCAONNAOAG;}
  }
- static bool ValidateBattleDeparture(AFAGFHJONFJ source,NJHDEHLHENN war,MKMOJNAJKJE f,out List<Vector3> points,out double length){
+ static bool ValidateBattleDeparture(DPEPLODJFLG source,BKEDHFGELMK war,GCABJCKPBLL f,out List<Vector3> points,out double length){
   points=null;length=0;
   if(savedBattleRoads.TryGetValue(BattleRoadKey(source,war,f),out var cached)&&cached.Detour&&cached.Success&&cached.Stamp==RoadPolicyStamp(f)&&cached.Legs?.Count>0){
-   var result=new RoutePlan{Success=true};var at=source.BMBMKPGEHBH;
+   var result=new RoutePlan{Success=true};var at=source.BKBGONADDJA;
    foreach(var end in cached.Legs){var leg=new RoutePlan();foreach(var phase in ReliefPathCoreSteps(at,end,f,BattleTransitRegion(war,f),false,null,leg)){}
     if(!leg.Success||FirstCorridorBlock(leg.Points,war,f)!=null)return false;AppendRoad(result,leg);at=end;
    }
    points=result.Points;length=result.Length;return true;
   }
-  return ReliefPath(source.BMBMKPGEHBH,war.GBHGENNMJCK,f,BattleTransitRegion(war,f),false,out points,out length)&&FirstCorridorBlock(points,war,f)==null;
+  return ReliefPath(source.BKBGONADDJA,war.HBDCHNBAMFL,f,BattleTransitRegion(war,f),false,out points,out length)&&FirstCorridorBlock(points,war,f)==null;
  }
- static bool PreparedBattlePath(Vector3 from,NJHDEHLHENN war,MKMOJNAJKJE f,bool escape,out List<Vector3> points,out double length){
-  points=null;length=0;string key=RoadCacheKey(from,war.GBHGENNMJCK,f,BattleTransitRegion(war,f),false);
-  if(savedBattleRoads.TryGetValue(key,out var cached)&&cached.Success&&cached.Points?.Count>0&&cached.World==MICGPAMNDKM.IJPKEMPIFIH?.Pointer&&cached.Stamp==RoadPolicyStamp(f)&&FirstCorridorBlock(cached.Points,war,f)==null){points=cached.Points;length=cached.Length;return true;}
-  if(!ReliefPath(from,war.GBHGENNMJCK,f,BattleTransitRegion(war,f),escape,out points,out length))return false;
+ static bool PreparedBattlePath(Vector3 from,BKEDHFGELMK war,GCABJCKPBLL f,bool escape,out List<Vector3> points,out double length){
+  points=null;length=0;string key=RoadCacheKey(from,war.HBDCHNBAMFL,f,BattleTransitRegion(war,f),false);
+  if(savedBattleRoads.TryGetValue(key,out var cached)&&cached.Success&&cached.Points?.Count>0&&cached.World==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&cached.Stamp==RoadPolicyStamp(f)&&FirstCorridorBlock(cached.Points,war,f)==null){points=cached.Points;length=cached.Length;return true;}
+  if(!ReliefPath(from,war.HBDCHNBAMFL,f,BattleTransitRegion(war,f),escape,out points,out length))return false;
   var blocked=FirstCorridorBlock(points,war,f);if(blocked==null)return true;
-  reliefRouteFailure="battle-corridor-blocked:"+blocked.HIENOINGBCN;return false;
+  reliefRouteFailure="battle-corridor-blocked:"+blocked.DJCAONNAOAG;return false;
  }
- static void RequestCorridorBreakthrough(AFAGFHJONFJ source,NJHDEHLHENN target,MKMOJNAJKJE f){
+ static void RequestCorridorBreakthrough(DPEPLODJFLG source,BKEDHFGELMK target,GCABJCKPBLL f){
   if(!savedBattleRoads.TryGetValue(BattleRoadKey(source,target,f),out var road)||road.Corridors!=corridorRevision||road.Blocker==null)return;
-  var blocker=road.Blocker;int side=WarSide(blocker,f.IBGCLCAIBOL);if(side<0||!CorridorWarAlive(blocker))return;
+  var blocker=road.Blocker;int side=WarSide(blocker,f.GOFNAOOIJBI);if(side<0||!CorridorWarAlive(blocker))return;
   // One deduplicated request per blocking front, not per source/original
   // target. Its normal forecast accounts for all already-committed waves.
-  work.Add("battle-route:breakthrough:"+blocker.Pointer+":"+f.IBGCLCAIBOL,()=>CorridorBreakthroughSteps(blocker,f,target.HIENOINGBCN).GetEnumerator());
-  if(Gate("corridor-block:"+target.Pointer+":"+source.OJPECMNINNA,30))Note($"battle-corridor-blocked source={source.OJPECMNINNA} original={target.HIENOINGBCN} blocker={blocker.HIENOINGBCN} action=assess-breakthrough originalArrivalCredit=0");
+  work.Add("battle-route:breakthrough:"+blocker.Pointer+":"+f.GOFNAOOIJBI,()=>CorridorBreakthroughSteps(blocker,f,target.DJCAONNAOAG).GetEnumerator());
+  if(Gate("corridor-block:"+target.Pointer+":"+source.GNBJMIDPNMF,30))Note($"battle-corridor-blocked source={source.GNBJMIDPNMF} original={target.DJCAONNAOAG} blocker={blocker.DJCAONNAOAG} action=assess-breakthrough originalArrivalCredit=0");
  }
- static IEnumerable<string> CorridorBreakthroughSteps(NJHDEHLHENN blocker,MKMOJNAJKJE f,string original){
+ static IEnumerable<string> CorridorBreakthroughSteps(BKEDHFGELMK blocker,GCABJCKPBLL f,string original){
   yield return "corridor-breakthrough";
-  if(!enabled.Value||!battleSupport.Value||!CurrentFaction(f)||!CorridorWarAlive(blocker)||!corridorWars.TryGetValue(blocker.Pointer,out var live)||live.Name!=blocker.HIENOINGBCN)yield break;
+  if(!enabled.Value||!battleSupport.Value||!CurrentFaction(f)||!CorridorWarAlive(blocker)||!corridorWars.TryGetValue(blocker.Pointer,out var live)||live.Name!=blocker.DJCAONNAOAG)yield break;
   // Retain normal player/NPC decision gates; don't bypass the demand or
   // source reserve rules merely because another battle depends on this one.
-  Assess(blocker,IsDirect(blocker)?battleClock:NEINKOOBJIH.MIPFHCKDJOK*(double)AOHIBKLOAEI.NIOKFCDLGFK(),IsDirect(blocker));
+  Assess(blocker,IsDirect(blocker)?battleClock:FDJBDOAONLG.PLOCBFJAEHB*(double)JGPEBEJLCDM.LFNFDGLKAMD(),IsDirect(blocker));
  }
- static bool CorridorArrivalClear(Wo_DeployTeamCtrl t,NJHDEHLHENN target,MKMOJNAJKJE f){
+ static bool CorridorArrivalClear(Wo_DeployTeamCtrl t,BKEDHFGELMK target,GCABJCKPBLL f){
   if(corridorWars.Count==0)return true;
   var points=new List<Vector3>{t.GetPosition()};if(t.m_listMovePos!=null)foreach(var p in t.m_listMovePos)points.Add(p);
-  if(points.Count==1&&t.m_deployState==AKOPKFPKJPP.Assemble)return true; // source plan checks departure
+  if(points.Count==1&&t.m_deployState==BCLMBKEEEMG.Assemble)return true; // source plan checks departure
   var blocked=FirstCorridorBlock(points,target,f);if(blocked==null&&points.Count>1)return true;
   if(ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_responseToPlayer||!CampSupportPermission(t,f))return false;
   if(!missions.TryGetValue(t.Pointer,out var mission)){
-   int side=WarSide(target,f.IBGCLCAIBOL);if(side<0)return false;
-   missions[t.Pointer]=mission=new Mission{Team=t,Id=t.m_id,War=target,Name=target.HIENOINGBCN,Side=side,Faction=f.IBGCLCAIBOL,Source=t.m_assembleCity,Direct=IsDirect(target),ReadyAt=battleClock};
-   Note($"battle-corridor-adopt team={t.m_id} source={t.m_assembleCity} original={target.HIENOINGBCN} manualProtected=false");
+   int side=WarSide(target,f.GOFNAOOIJBI);if(side<0)return false;
+   missions[t.Pointer]=mission=new Mission{Team=t,Id=t.m_id,War=target,Name=target.DJCAONNAOAG,Side=side,Faction=f.GOFNAOOIJBI,Source=t.m_assembleCity,Direct=IsDirect(target),ReadyAt=battleClock};
+   Note($"battle-corridor-adopt team={t.m_id} source={t.m_assembleCity} original={target.DJCAONNAOAG} manualProtected=false");
   }
   if(ValidMission(mission))work.Add("battle-route:reroute:"+t.m_id,()=>RepairCorridorSteps(t,mission,f).GetEnumerator());
   return false;
  }
- static IEnumerable<string> RepairCorridorSteps(Wo_DeployTeamCtrl t,Mission mission,MKMOJNAJKJE f){
+ static IEnumerable<string> RepairCorridorSteps(Wo_DeployTeamCtrl t,Mission mission,GCABJCKPBLL f){
   bool Valid()=>enabled.Value&&battleSupport.Value&&ValidMission(mission)&&missions.TryGetValue(t.Pointer,out var current)&&ReferenceEquals(current,mission)&&!ManualProtected(t)&&!t.m_responseToPlayer&&!t.m_isPrivate&&!t.IncludePlayer()&&CurrentFaction(f);
   if(!Valid())yield break;var target=mission.War;var start=t.GetPosition();long revision=corridorRevision;var route=new RoutePlan();
   string policy=RoadPolicyStamp(f);
   if(mission.FailedCorridor?.CorridorBlocker!=null&&mission.FailedCorridorRevision==revision&&mission.FailedCorridorPolicy==policy&&mission.FailedCorridorStart.Equals(start))route=mission.FailedCorridor;
   else {
-   foreach(var phase in ReliefPathSteps(start,target.GBHGENNMJCK,f,BattleTransitRegion(target,f),false,route)){yield return phase;if(!Valid()||revision!=corridorRevision)yield break;}
+   foreach(var phase in ReliefPathSteps(start,target.HBDCHNBAMFL,f,BattleTransitRegion(target,f),false,route)){yield return phase;if(!Valid()||revision!=corridorRevision)yield break;}
    foreach(var phase in AvoidBattleCorridors(start,target,f,route)){yield return phase;if(!Valid()||revision!=corridorRevision)yield break;}
   }
   if(policy!=RoadPolicyStamp(f))yield break;
@@ -141,24 +141,24 @@ public sealed partial class StrategicSupport {
    if(FirstCorridorBlock(install,target,f)!=null)yield break;
    InstallCorridorRoad(t,target,install);mission.PlannedRoad=install;Note($"battle-corridor-reroute team={t.m_id} original={mission.Name} action=detour corners={install.Count}");yield break;
   }
-  var blocker=route.CorridorBlocker;if(blocker==null||WarSide(blocker,f.IBGCLCAIBOL)<0)yield break;
+  var blocker=route.CorridorBlocker;if(blocker==null||WarSide(blocker,f.GOFNAOOIJBI)<0)yield break;
   mission.FailedCorridor=route;mission.FailedCorridorRevision=revision;mission.FailedCorridorPolicy=policy;mission.FailedCorridorStart=start;
   var teams=AttackTeams();
   // A cached hold still re-evaluates combat demand. The geometric search is
   // only repeated when the road/war changes, not once per waiting army/day.
-  double approach=CorridorContact(route.Points,blocker.GBHGENNMJCK)/Math.Max(.01,t.GetMoveSpeed());
+  double approach=CorridorContact(route.Points,blocker.HBDCHNBAMFL)/Math.Max(.01,t.GetMoveSpeed());
   if(!double.IsFinite(approach))approach=maxTravelSeconds.Value;
   if(!CampBattleNeedAt(t,blocker,f,teams,approach,out int need,out int side)||!CampBattleNeed(t,blocker,f,teams,out double eta,out need,out side)){
    // No more donors are sent into this corridor. Already mobilized relief
    // waits only for this live obstruction; the next assessment reopens it
    // after a topology change. Do not dismantle it and recruit it again.
    if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*5){missions.Remove(t.Pointer);t.ClearTarget(false);t.StartCamp();Note($"battle-corridor-release team={t.m_id} original={mission.Name} reason=low-food action=campaign-reassessment");yield break;}
-   if(Vector3.Distance(t.GetPosition(),blocker.GBHGENNMJCK)>Math.Sqrt(CorridorRadiusSquared)&&t.m_deployState!=AKOPKFPKJPP.Camp){t.StartCamp();t.m_targetWarInfo=target;t.m_listMovePos?.Clear();t.GAANFLKOMKL?.Clear();}
-   if(Gate("corridor-hold:"+t.m_id,30))Note($"battle-corridor-hold team={t.m_id} original={mission.Name} blocker={blocker.HIENOINGBCN} reason=blocker-covered-or-arrival-not-useful originalArrivalCredit=0");
+   if(Vector3.Distance(t.GetPosition(),blocker.HBDCHNBAMFL)>Math.Sqrt(CorridorRadiusSquared)&&t.m_deployState!=BCLMBKEEEMG.Camp){t.StartCamp();t.m_targetWarInfo=target;t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();}
+   if(Gate("corridor-hold:"+t.m_id,30))Note($"battle-corridor-hold team={t.m_id} original={mission.Name} blocker={blocker.DJCAONNAOAG} reason=blocker-covered-or-arrival-not-useful originalArrivalCredit=0");
    yield break;
   }
-  if(!MoveRelief(t,blocker.IJGLCFJOOIK,blocker,false,f))yield break;
-  string original=mission.Name;mission.War=blocker;mission.Name=blocker.HIENOINGBCN;mission.Side=side;mission.Direct=IsDirect(blocker);mission.ReadyAt=battleClock;
+  if(!MoveRelief(t,blocker.OMPCBHNDCGN,blocker,false,f))yield break;
+  string original=mission.Name;mission.War=blocker;mission.Name=blocker.DJCAONNAOAG;mission.Side=side;mission.Direct=IsDirect(blocker);mission.ReadyAt=battleClock;
   Note($"battle-corridor-reroute team={t.m_id} original={original} blocker={mission.Name} action=breakthrough soldiers={t.GetSoldierNum(false)} need={need} originalArrivalCredit=0");
  }
  static double CorridorLength(IReadOnlyList<Vector3> points){double length=0;for(int i=1;i<points.Count;i++)length+=Vector3.Distance(points[i-1],points[i]);return length;}
@@ -174,12 +174,12 @@ public sealed partial class StrategicSupport {
   if(best<0||distance>1)return false;
   remaining=new(){current};for(int i=best;i<original.Count;i++)remaining.Add(original[i]);return true;
  }
- static void InstallCorridorRoad(Wo_DeployTeamCtrl t,NJHDEHLHENN war,List<Vector3> points){
-  t.MoveToWarInfo(war,false);t.GAANFLKOMKL?.Clear();t.m_listMovePos.Clear();foreach(var p in points)t.m_listMovePos.Add(p);t.m_tmpTargetPos=war.GBHGENNMJCK;t.IAFGLIMLMGA=war.GBHGENNMJCK;t.m_tmpTargetCity="";
+ static void InstallCorridorRoad(Wo_DeployTeamCtrl t,BKEDHFGELMK war,List<Vector3> points){
+  t.MoveToWarInfo(war,false);t.EFKKOGLBEDJ?.Clear();t.m_listMovePos.Clear();foreach(var p in points)t.m_listMovePos.Add(p);t.m_tmpTargetPos=war.HBDCHNBAMFL;t.NBJKIDFNAGC=war.HBDCHNBAMFL;t.m_tmpTargetCity="";
  }
  static void ObserveCorridorOutcome(Mission m){
   if(!m.Team||m.Team.m_id!=m.Id||m.Team.m_belongPower!=m.Faction)return;
   var actual=m.Team.m_warInfo;
-  if(actual!=null)Note($"battle-support-arrival team={m.Id} source={m.Source} original={m.Name} actual={actual.HIENOINGBCN} intercepted={!Same(actual,m.War)} soldiers={m.Team.GetSoldierNum(false)}");
+  if(actual!=null)Note($"battle-support-arrival team={m.Id} source={m.Source} original={m.Name} actual={actual.DJCAONNAOAG} intercepted={!Same(actual,m.War)} soldiers={m.Team.GetSoldierNum(false)}");
  }
 }

@@ -4,6 +4,14 @@ $ErrorActionPreference='Stop'
 $GameDir=Resolve-HeroesVowGameDir -GameDir $GameDir -NearbyPaths @($PSScriptRoot,(Get-Location).Path)
 $root=[IO.Path]::GetFullPath($GameDir).TrimEnd('\')+'\'
 $manifest=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'manifest.json') -Raw | ConvertFrom-Json
+if($Action -eq 'install' -and $manifest.requiredApiNames){
+ $metadata=Join-Path $GameDir 'ThreeKingdom_Data/il2cpp_data/Metadata/global-metadata.dat'
+ $apiText=if(Test-Path -LiteralPath $metadata){[Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($metadata))}else{''}
+ foreach($name in $manifest.requiredApiNames){
+  if(!$apiText.Contains(([string][char]0)+$name+([string][char]0))){throw '현재 게임에 필요한 기능 연결이 없습니다. 게임을 업데이트한 뒤 설치하세요. 기존 모드와 설정은 변경하지 않았습니다.'}
+ }
+ $apiText=$null
+}
 function Digest([string]$p){(Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash}
 function CheckStopped {
  if(@(Get-CimInstance Win32_Process -Filter "Name='ThreeKingdom.exe'" -ErrorAction Stop | Where-Object {$_.ThreadCount -gt 0}).Count){throw '게임을 저장하고 종료한 뒤 실행하세요. 게임을 강제로 종료하지 않습니다.'}

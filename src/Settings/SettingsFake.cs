@@ -1,4 +1,4 @@
-﻿using System;using System.Runtime.CompilerServices;
+using System;using System.Runtime.CompilerServices;
 #if StrategicSupport
 public static class StrategicSupport {
  public static BepInEx.Configuration.ConfigEntry<bool> ShowCityArrivalReport=new(true),ShowCityCapacityReport=new(true);

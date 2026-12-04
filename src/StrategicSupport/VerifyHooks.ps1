@@ -20,7 +20,7 @@ try {
   }
  }
  if($bindings.Count -lt 18){throw 'Hook coverage fell below 18 callbacks'}
- $bindings=$bindings | ForEach-Object {$_ -replace '^EventSystem ','UnityEngine.EventSystems.EventSystem ' -replace '^DeployConfirmation ','UI_DeployUI+GMPKDAEEJMK '}
+ $bindings=$bindings | ForEach-Object {$_ -replace '^EventSystem ','UnityEngine.EventSystems.EventSystem ' -replace '^DeployConfirmation ','UI_DeployUI+JCFLJFCIGHD '}
  $bindings | Set-Content hook-bindings.txt
 
  Invoke-HVCsc (@('-target:exe','-out:CompileHooks.dll',('-r:'+(Join-Path $env:HV_BEPINEX 'core/0Harmony.dll')),'CompileHooks.cs'))

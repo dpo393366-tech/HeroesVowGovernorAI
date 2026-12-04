@@ -1,3 +1,19 @@
+# 2026-12-04 · 게임 27134488 호환 검증
+
+도독 AI 1.5.46 — 최신 게임 호환 수정
+
+- 게임 빌드 27134488의 도시·이동 시간·건설·장수 편성·국고 분배 연결을 갱신했습니다.
+- NPC 도독 관할, 주인공 직할 도시 보호, 수동 출정 보호와 세력 전체 지원·보급 범위를 유지합니다.
+- 기존 F12 설정과 저장파일을 유지합니다. 구성: StrategicSupport 1.5.46 / TreasuryAwards 1.4.5 / 설정 1.4.1.
+- **이전 버전 사용자는 새 ZIP의 GovernorAI/install.bat을 한 번 실행하세요.** 구형 게임용 자동 업데이트와 경로를 분리했습니다. 전환 후에는 시작 자동 업데이트를 사용합니다.
+
+검증: 기존 정책 회귀검사, 최신 게임 함수 연결 대조, 모드 시작·리소스 로딩 완료, 설치·복원 37건과 업데이트 48건 검사 통과. 실제 캠페인 장기 플레이는 검증하지 않았습니다.
+
+[설치 ZIP 다운로드](https://github.com/dpo393366-tech/HeroesVowGovernorAI/releases/download/v1.5.46/HeroesVow_GovernorAI_API2.zip)
+
+
+이하 항목은 이전 버전의 검증 기록입니다.
+
 ## jurisdiction-r147 (1.5.45)
 
 `JurisdictionBlock` is the shared civic policy: a valid same-faction NPC governor/ruler record is required, and player mayor/governor cities are always excluded. `StaffingDestination` applies it to both relocation endpoints; `Eligible` additionally retains the native city-management permission. `SupportCity` and `ProtectedCities` retain faction-wide military/logistics scope. No same-governor restriction is imposed.

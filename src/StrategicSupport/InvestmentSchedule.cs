@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -11,19 +11,19 @@ public sealed partial class StrategicSupport
     {
         AsyncJournal.Write(message);
     }
-    static void InvestmentAudit(AFAGFHJONFJ city,string reason)
+    static void InvestmentAudit(DPEPLODJFLG city,string reason)
     {
-        if(city==null || !Gate("investment-audit:"+city.OJPECMNINNA+":"+reason.Split(' ')[0],30))return;
-        var row=city.LMPMNLLGOEC;
-        Note($"decision city={city.OJPECMNINNA} faction={row?.LMMNKIOAGLC} player={NEINKOOBJIH.OPIKIHPNCIP} governor={row?.IPJHOOJBCKI} mayor={row?.BKENJPNKMGI} personalAutomation={city.OPNKGGKHAGJ} nativeManaged={city.NBKEECPNIJH(true)} playerAffiliated={city.AKIJOBLFLCJ(NEINKOOBJIH.OPIKIHPNCIP)} {reason}");
+        if(city==null || !Gate("investment-audit:"+city.GNBJMIDPNMF+":"+reason.Split(' ')[0],30))return;
+        var row=city.AMPFPDCFKML;
+        Note($"decision city={city.GNBJMIDPNMF} faction={row?.FCCCAEMCIEL} player={FDJBDOAONLG.NAOOFCELAOB} governor={row?.LDLIJCDHLGO} mayor={row?.BBDPNDGIEFN} personalAutomation={city.HOIIMEELNCK} nativeManaged={city.LFCDPHOEDCB(true)} playerAffiliated={city.GMBCDFMHLLL(FDJBDOAONLG.NAOOFCELAOB)} {reason}");
     }
-    static void AfterGovernorEconomy(FNFJODHIJFO __instance)
+    static void AfterGovernorEconomy(MKDMPIHLAFE __instance)
     {
         var governor=__instance;
         if(investing || governor==null)return;
         try{
-            if(!Ready() || !investment.Value || !AIGate("governor-economy:"+governor.Pointer,governor.LMMNKIOAGLC,5))return;
-            var cities=governor.PJMLPLDPEIM();
+            if(!Ready() || !investment.Value || !AIGate("governor-economy:"+governor.Pointer,governor.FCCCAEMCIEL,5))return;
+            var cities=governor.LHGKFIOICMM();
             if(cities==null || cities.Count==0)return;
             economyCursors.TryGetValue(governor.Pointer,out int cursor);
             var watch=Stopwatch.StartNew();int visited=0;
@@ -33,7 +33,7 @@ public sealed partial class StrategicSupport
                 int index=cursor%cities.Count;cursor=(index+1)%cities.Count;visited++;
                 var city=cities[index];
                 if(city!=null && Eligible(city,out var faction) &&
-                   faction.ANMMMOIKLEG.TryGetValue(city.LMPMNLLGOEC.IPJHOOJBCKI,out var actual) && actual?.Pointer==governor.Pointer)
+                   faction.FCMJCOGCDFK.TryGetValue(city.AMPFPDCFKML.LDLIJCDHLGO,out var actual) && actual?.Pointer==governor.Pointer)
                     AfterRecruitInvestment(city,false);
                 else InvestmentAudit(city,"excluded:"+Eligibility(city,out _));
                 if(watch.ElapsedMilliseconds>=20)break;
@@ -43,5 +43,3 @@ public sealed partial class StrategicSupport
         finally{try{TryStatecraft(governor);}catch(Exception e){Error(e);}}
     }
 }
-
-

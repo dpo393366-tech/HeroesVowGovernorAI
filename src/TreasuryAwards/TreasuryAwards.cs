@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx;
@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-[BepInPlugin("local.heroesvow.treasuryawards","Treasury Awards","1.4.4")]
+[BepInPlugin("local.heroesvow.treasuryawards","Treasury Awards","1.4.5")]
 public sealed partial class TreasuryAwards : BasePlugin
 {
     static TreasuryAwards plugin;
@@ -25,7 +25,7 @@ public sealed partial class TreasuryAwards : BasePlugin
         h.Patch(AccessTools.Method(typeof(UI_RewardUI),"ShowBox"),prefix:new HarmonyMethod(typeof(TreasuryAwards),nameof(BeforeBulkShowBox)));
     }
     static void ShowResult(string message){
-        try{UI_NotifyUI.OpenUI("국고 분배\n"+message,true,NEINKOOBJIH.POMNMBGDDIN,false,false,null);}catch(Exception e){plugin.Log.LogError("Treasury result notice: "+e);}
+        try{UI_NotifyUI.OpenUI("국고 분배\n"+message,true,FDJBDOAONLG.MLPIBOOODNN,false,false,null);}catch(Exception e){plugin.Log.LogError("Treasury result notice: "+e);}
     }
     static void AddButton(UI_RewardUI __instance)
     {
@@ -67,66 +67,66 @@ public sealed partial class TreasuryAwards : BasePlugin
     static Action<string> auditManual;
     // FinishDrag updates the global stock and then asks ShowBox to redraw its
     // original row. A row above the scroll viewport gives a NEGATIVE pooled
-    // box index (row - FBFDDKOLPEI[group]); native only checks the upper bound.
+    // box index (row - KDKOBMLPGNL[group]); native only checks the upper bound.
     // Defer only that offscreen redraw in our bulk operation. Keep the native
     // transfer, queue, effects and final full refresh unchanged.
     static bool BeforeBulkShowBox(UI_RewardUI __instance,int __0,int __1,int __2){
         if(bulkRewardUI==null||__instance==null||bulkRewardUI.Pointer!=__instance.Pointer||UI_RewardUI.m_viewType!=0||__1!=0)return true;
-        var starts=__instance.FBFDDKOLPEI;var boxes=__instance.NNIIMHLKFME;
+        var starts=__instance.KDKOBMLPGNL;var boxes=__instance.LKBIHKLPJAC;
         if(starts==null||boxes==null||starts.Length==0||boxes.Length==0||boxes[0]==null)return true;
         long local=(long)__0-starts[0];return local>=0&&local<boxes[0].Count;
     }
-    static long Score(CLAGKDECFID h) => (long)h.GGOIKBIJNCJ()+h.JLAMCIKNBON()+h.GNCHNFHKBKE()
-        +h.DAEKNKAKHDA()+h.DHOMPHMNCJB()+h.IHMMCAALFKG();
+    static long Score(COAEICEFHJA h) => (long)h.OELHLPGOJDB()+h.EIPKAPIIAPA()+h.HHGJLBJJKJD()
+        +h.FEELPLMDOPP()+h.DPBOMEKBFCD()+h.GIPOLOGDFCP();
 
-    static CLAGKDECFID[] Rank(MKMOJNAJKJE faction,CLAGKDECFID player)
+    static COAEICEFHJA[] Rank(GCABJCKPBLL faction,COAEICEFHJA player)
     {
-        var candidates=new Dictionary<string,CLAGKDECFID>(StringComparer.Ordinal);
-        void Include(Il2CppSystem.Collections.Generic.List<CLAGKDECFID> list)
+        var candidates=new Dictionary<string,COAEICEFHJA>(StringComparer.Ordinal);
+        void Include(Il2CppSystem.Collections.Generic.List<COAEICEFHJA> list)
         {
             if(list==null)return;
             foreach(var h in list)
-                if(h!=null && h.Pointer!=player.Pointer && h.LMPMNLLGOEC?.LMMNKIOAGLC==faction.IBGCLCAIBOL
-                    && !string.IsNullOrEmpty(h.OJPECMNINNA)) candidates.TryAdd(h.OJPECMNINNA,h);
+                if(h!=null && h.Pointer!=player.Pointer && h.AMPFPDCFKML?.FCCCAEMCIEL==faction.GOFNAOOIJBI
+                    && !string.IsNullOrEmpty(h.GNBJMIDPNMF)) candidates.TryAdd(h.GNBJMIDPNMF,h);
         }
-        Include(UI_HeroListInfoUI.PDPLMJHLKJF); // original roster before the hero list's text filter
-        Include(UI_RewardUI.ABJNKABKKJM);
-        var cities=faction.PJMLPLDPEIM();
+        Include(UI_HeroListInfoUI.JMJLHEIKDOE); // original roster before the hero list's text filter
+        Include(UI_RewardUI.KMPECJMDLEB);
+        var cities=faction.LHGKFIOICMM();
         if(cities!=null)foreach(var city in cities)
-            if(city!=null)Include(city.EOMOIINOEMB(0,true,true,false,false,false,false));
-        return candidates.Values.OrderByDescending(Score).ThenBy(h=>h.OJPECMNINNA,StringComparer.Ordinal)
+            if(city!=null)Include(city.OHMPACBIHCJ(0,true,true,false,false,false,false));
+        return candidates.Values.OrderByDescending(Score).ThenBy(h=>h.GNBJMIDPNMF,StringComparer.Ordinal)
             .Take(AwardRules.RecipientCount(candidates.Count,RecipientPercent?.Value??50)).ToArray();
     }
     sealed class Item
     {
         public string Id;
-        public CMHNADEDJIE Row;
+        public BLMMJJOKCIG Row;
         public int Grade, Price, SlotBit, GrowthRole;
-        public KKDFJCCMGHK Equipment;
+        public LDCEHEJLPBP Equipment;
     }
     static int EquipmentSlotBit(string itemId)
     {
-        if(string.IsNullOrEmpty(itemId) || !AEHAGJAKNEK.GHNDPFCGKDJ.TryGetValue(itemId,out var equipment))return 0;
-        var type=equipment.CIJIOJJFBEI;
+        if(string.IsNullOrEmpty(itemId) || !OOAOLFDEOIM.BNBJHCBIEDF.TryGetValue(itemId,out var equipment))return 0;
+        var type=equipment.PCKFBGAFKMP;
         // These are the six wearing slots recognized by the native reward screen.
         return type switch {
-            NGPAOHKHFPE.Weapon or NGPAOHKHFPE.Armor or NGPAOHKHFPE.Helmet or
-            NGPAOHKHFPE.Treasure or NGPAOHKHFPE.Horse or NGPAOHKHFPE.Shield => 1 << (int)type,
+            FGJEIPJKNLF.Weapon or FGJEIPJKNLF.Armor or FGJEIPJKNLF.Helmet or
+            FGJEIPJKNLF.Treasure or FGJEIPJKNLF.Horse or FGJEIPJKNLF.Shield => 1 << (int)type,
             _ => 0
         };
     }
     static List<Item> Stock() => Stock(UI_RewardUI.m_listBagItem[0]);
-    static List<Item> Stock(Il2CppSystem.Collections.Generic.List<CMHNADEDJIE> rows)
+    static List<Item> Stock(Il2CppSystem.Collections.Generic.List<BLMMJJOKCIG> rows)
     {
         var items=new List<Item>();
         foreach(var row in rows)
         {
-            if(row==null || row.NGBNIPKFPOE<=0 || string.IsNullOrEmpty(row.OJPECMNINNA))continue;
+            if(row==null || row.CCEPLGKOGKF<=0 || string.IsNullOrEmpty(row.GNBJMIDPNMF))continue;
             // The treasury's sale screen uses these shared item methods across every category.
             // A factor of one gives the unit price, independent of the stockpile quantity.
-            var item=new Item{Id=row.OJPECMNINNA,Row=row,SlotBit=EquipmentSlotBit(row.OJPECMNINNA),Price=row.ABLAHGCONGN(1f),Grade=(int)row.MIOJGPKDBHL()};
-            if(item.SlotBit!=0&&AEHAGJAKNEK.GHNDPFCGKDJ.TryGetValue(item.Id,out var equipment))item.Equipment=equipment;
-            if(AEHAGJAKNEK.EGFJHINFDCA.TryGetValue(item.Id,out var drug))item.GrowthRole=AwardRules.GrowthRole(drug.IJGILOJIOAM,drug.GDNLOKFFHDD);
+            var item=new Item{Id=row.GNBJMIDPNMF,Row=row,SlotBit=EquipmentSlotBit(row.GNBJMIDPNMF),Price=row.KDLCPJNGOAF(1f),Grade=(int)row.BDDAEJEHKAJ()};
+            if(item.SlotBit!=0&&OOAOLFDEOIM.BNBJHCBIEDF.TryGetValue(item.Id,out var equipment))item.Equipment=equipment;
+            if(OOAOLFDEOIM.MGMCNFJEJBA.TryGetValue(item.Id,out var drug))item.GrowthRole=AwardRules.GrowthRole(drug.GHOKCGLHNPL,drug.JFHLODNMABH);
             items.Add(item);
         }
         return items.OrderByDescending(x=>x.Price).ThenByDescending(x=>x.Grade)
@@ -134,33 +134,33 @@ public sealed partial class TreasuryAwards : BasePlugin
     }
 
     // Use the current, mod-aware item DB, never the JSON base price/rarity as performance.
-    static AwardRules.Gear Gear(KKDFJCCMGHK e){
-        var a=e.MEICJBFJGHD;var v=new List<double>();
+    static AwardRules.Gear Gear(LDCEHEJLPBP e){
+        var a=e.KKDFAIDKLIL;var v=new List<double>();
         for(int i=0;i<6;i++)v.Add(a!=null&&a.Length>i?a[i]:0);
-        v.AddRange(new double[]{e.GBGEPLKBHJB,e.LDDKGCHHEKI,e.BGAENDAPBPM,e.KBABLAPAIKM,e.MKEIPLCMANH,e.BCAIBCEODLJ,
-            e.EAEEGEBAEAB,e.FJDBEOJCFFM,e.EAEJLOCCOED,e.OGCFNICFNPG,e.AGPOCEIHAJL,e.JKFDDGBCJCK,
-            e.NLPMMLAOPEC,e.PDMFOJGPKDM,e.JEDLCIKNNHM,e.FIGHLFPNIPF,e.CEAINOFHOBH,e.IPDLJPNILCE,e.JOKONPKJEKN,e.LIDKLOELDOG,e.PCCCMFNNAAF});
-        return new AwardRules.Gear{kind=e.EPKCKLBHPGG,values=v.ToArray(),souls=new[]{e.HDECJIENHCK,e.IGNLOFFCDEL,e.JJDNNGAOMBC}};
+        v.AddRange(new double[]{e.DCNLPGENOCJ,e.AEDNPHFHKOC,e.GDLCINPJCEK,e.CAHLEIKDJJL,e.FPELJCJANGH,e.KEMDCFEIMJB,
+            e.GDHGDOJAHEM,e.IELHNBHMNKJ,e.EACBICNDIAK,e.PEBKGDMHOCD,e.NCINOANFGMB,e.DFODEAENJAO,
+            e.GIHKMGCEJDL,e.DMJFPACBFOJ,e.GEBIACBCGNM,e.CLGPKDJHAHL,e.PEHJBFJLANH,e.AGPFBFCKNMA,e.CACHGABNKJF,e.DHILBCMNJBC,e.AAJENMNIBKI});
+        return new AwardRules.Gear{kind=e.GFCCLNNDMDC,values=v.ToArray(),souls=new[]{e.DHONOOICNPM,e.GPPLBGBLCIB,e.HFKFKNCFJGI}};
     }
-    static bool Improves(CLAGKDECFID hero,Item item){
+    static bool Improves(COAEICEFHJA hero,Item item){
         if(item.Equipment==null)return true;
-        var wearing=hero.LMPMNLLGOEC?.ONOGINEKIJH;
+        var wearing=hero.AMPFPDCFKML?.BCLIHOJNBKB;
         if(wearing==null)return false; // Unavailable equipment state is not an empty slot.
-        var proposed=Gear(item.Equipment);bool weapon=item.Equipment.CIJIOJJFBEI==NGPAOHKHFPE.Weapon;
+        var proposed=Gear(item.Equipment);bool weapon=item.Equipment.PCKFBGAFKMP==FGJEIPJKNLF.Weapon;
         foreach(string id in wearing){
             if(string.IsNullOrEmpty(id))continue;
-            if(!AEHAGJAKNEK.GHNDPFCGKDJ.TryGetValue(id,out var current))return false;
-            if(current.CIJIOJJFBEI!=item.Equipment.CIJIOJJFBEI)continue;
+            if(!OOAOLFDEOIM.BNBJHCBIEDF.TryGetValue(id,out var current))return false;
+            if(current.PCKFBGAFKMP!=item.Equipment.PCKFBGAFKMP)continue;
             if(id==item.Id||!AwardRules.Upgrade(proposed,Gear(current),weapon))return false;
         }
         return true;
     }
 
-    static void Select(UI_RewardUI ui,CLAGKDECFID hero,string pending)
+    static void Select(UI_RewardUI ui,COAEICEFHJA hero,string pending)
     {
         UI_RewardUI.m_curHero=hero;
         UI_RewardUI.m_rewards[0]=pending;
-        ui.NLIIBFOLDBD(); // Rebuild this hero's monthly slots and instant availability.
+        ui.FPMHKMNCNCD(); // Rebuild this hero's monthly slots and instant availability.
     }
     static int FirstVacancy(UI_RewardUI ui)
     {
@@ -170,14 +170,14 @@ public sealed partial class TreasuryAwards : BasePlugin
     }
     static string Run(UI_RewardUI ui)
     {
-        var p=NEINKOOBJIH.POMNMBGDDIN;
+        var p=FDJBDOAONLG.MLPIBOOODNN;
         var power=UI_RewardUI.m_playerPower;
-        if(p==null || power==null || p.LMPMNLLGOEC?.LMMNKIOAGLC!=power.IBGCLCAIBOL)return "소속 세력 상벌에서 사용";
+        if(p==null || power==null || p.AMPFPDCFKML?.FCCCAEMCIEL!=power.GOFNAOOIJBI)return "소속 세력 상벌에서 사용";
         var heroes=Rank(power,p);
         if(heroes.Length==0)return "분배할 소속 장수 없음";
-        var flags=MLGOLGGHLMB.CBEGDDKANAO;
+        var flags=EONGLFEHIGF.EANNGHPLPOJ;
         if(flags==null || UI_RewardUI.m_curHero==null || UI_RewardUI.m_rewards?.Length!=4)return "상벌 정보 준비 중";
-        string prefix="local.heroesvow.treasuryawards/v1/"+power.IBGCLCAIBOL+"/";
+        string prefix="local.heroesvow.treasuryawards/v1/"+power.GOFNAOOIJBI+"/";
         int Read(string k)=>flags.TryGetValue(prefix+k,out int value)?value:0;
         void Write(string k,int n)=>flags[prefix+k]=n;
         int cycle=Math.Max(1,Read("cycle"));
@@ -191,9 +191,9 @@ public sealed partial class TreasuryAwards : BasePlugin
             if(page!=0)ui.PagePress(0);
             var stock=Stock();
             var recipientsGiven=new HashSet<string>();
-            bool GiveOne(CLAGKDECFID hero,int pass){
-                string id=hero.OJPECMNINNA;
-                if(hero.LMPMNLLGOEC?.LMMNKIOAGLC!=power.IBGCLCAIBOL)return false;
+            bool GiveOne(COAEICEFHJA hero,int pass){
+                string id=hero.GNBJMIDPNMF;
+                if(hero.AMPFPDCFKML?.FCCCAEMCIEL!=power.GOFNAOOIJBI)return false;
                 bool wasSelected=hero.Pointer==initial.Pointer;
                 Select(ui,hero,wasSelected?pending:"");
                 bool sameCycle=Read("epoch/"+id)==cycle;
@@ -203,23 +203,23 @@ public sealed partial class TreasuryAwards : BasePlugin
                 bool commitInstant=false;
                 try{
                     foreach(var item in stock.ToArray()){
-                        if(pass==0&&!AwardRules.PreferredGrowth(item.GrowthRole,hero.JLAMCIKNBON(),hero.GNCHNFHKBKE()))continue;
+                        if(pass==0&&!AwardRules.PreferredGrowth(item.GrowthRole,hero.EIPKAPIIAPA(),hero.HHGJLBJJKJD()))continue;
                         if((occupied&item.SlotBit)!=0||!Improves(hero,item))continue;
                         int slot=FirstVacancy(ui);if(slot<0)return false;
                         var rows=UI_RewardUI.m_listBagItem[0];int row=rows.IndexOf(item.Row);
-                        if(row<0||item.Row.NGBNIPKFPOE<=0){stock.Remove(item);continue;}
-                        int before=item.Row.NGBNIPKFPOE;
+                        if(row<0||item.Row.CCEPLGKOGKF<=0){stock.Remove(item);continue;}
+                        int before=item.Row.CCEPLGKOGKF;
                         bool accepted=ui.FinishDrag(0,row,3,slot);
-                        if(!accepted&&string.IsNullOrEmpty(UI_RewardUI.m_rewards[slot])&&rows.IndexOf(item.Row)>=0&&before==item.Row.NGBNIPKFPOE)continue;
+                        if(!accepted&&string.IsNullOrEmpty(UI_RewardUI.m_rewards[slot])&&rows.IndexOf(item.Row)>=0&&before==item.Row.CCEPLGKOGKF)continue;
                         if(!accepted||UI_RewardUI.m_rewards[slot]!=item.Id)throw new InvalidOperationException("Native award slot did not accept "+item.Id);
                         commitInstant=slot==0;
                         Write("slots/"+id,awarded|item.SlotBit);Write("epoch/"+id,cycle);Write("count/"+id,count+1);
-                        if(rows.IndexOf(item.Row)<0||item.Row.NGBNIPKFPOE<=0)stock.Remove(item);
-                        auditManual?.Invoke($"manual-award hero={id} item={item.Id} slot={slot} stockBefore={before} remaining={item.Row.NGBNIPKFPOE}");
+                        if(rows.IndexOf(item.Row)<0||item.Row.CCEPLGKOGKF<=0)stock.Remove(item);
+                        auditManual?.Invoke($"manual-award hero={id} item={item.Id} slot={slot} stockBefore={before} remaining={item.Row.CCEPLGKOGKF}");
                         recipientsGiven.Add(id);return true;
                     }
                     return false;
-                }finally{if(commitInstant){ui.PIAEJBLCJGP();UI_RewardUI.m_rewards[0]="";}}
+                }finally{if(commitInstant){ui.JDFKGHFKNOP();UI_RewardUI.m_rewards[0]="";}}
             }
             granted=DistributeRounds(heroes,cycle,Read,Write,()=>stock.Count>0,GiveOne,int.MaxValue,out bool complete);
             recipients=recipientsGiven.Count;
@@ -231,7 +231,7 @@ public sealed partial class TreasuryAwards : BasePlugin
             Select(ui,initial,pending);
             if(UI_RewardUI.m_curPage!=page)ui.PagePress(page);
             if(UI_RewardUI.m_viewType!=view)ui.ButtonSwitchViewPress(view);
-            ui.IBPPAOHIDKL();ui.KNIEFDGIBHF();ui.HAKFBKBCENB(true);
+            ui.JPNOCAHDIOO();ui.PFNFIJDAHJH();ui.OFGHOBEFFBC(true);
         }
     }
 }

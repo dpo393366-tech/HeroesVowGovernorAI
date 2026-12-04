@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 // All rates use normal-speed simulation seconds, never wall-clock time.
 public sealed class SupplyObservation

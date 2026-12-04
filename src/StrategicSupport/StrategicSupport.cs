@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using BepInEx;
@@ -8,7 +8,7 @@ using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using UnityEngine;
 
-[BepInPlugin("local.heroesvow.strategicsupport","Strategic Support","1.5.45")]
+[BepInPlugin("local.heroesvow.strategicsupport","Strategic Support","1.5.46")]
 public sealed partial class StrategicSupport:BasePlugin
 {
     static ManualLogSource log;
@@ -38,28 +38,28 @@ public sealed partial class StrategicSupport:BasePlugin
         HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
         try {
             HookConvoyAudit(h); HookArrivalReports(h); HookManualOrders(h); HookFamilyProtection(h); HookParcelPool(h); HookOffense(h); HookAdministration(h); HookBattle(h); HookInvestment(h);
-            h.Patch(AccessTools.Method(typeof(FNFJODHIJFO),"GHNEGBJANJG"),postfix:H(nameof(AfterPlan)));
-            h.Patch(AccessTools.Method(typeof(FNFJODHIJFO),"OBIOEOJAHMM"),prefix:H(nameof(BeginStaff)),finalizer:H(nameof(EndStaff)));
-            h.Patch(AccessTools.Method(typeof(AFAGFHJONFJ),"OBIOEOJAHMM"),prefix:H(nameof(BeforeStaff)));
-            h.Patch(AccessTools.Method(typeof(AFAGFHJONFJ),"JFOOAMEIMDO"),prefix:H(nameof(BeforeRecruit)));
+            h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"NKJNCKCGDIA"),postfix:H(nameof(AfterPlan)));
+            h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"KOHFPFADOEF"),prefix:H(nameof(BeginStaff)),finalizer:H(nameof(EndStaff)));
+            h.Patch(AccessTools.Method(typeof(DPEPLODJFLG),"KOHFPFADOEF"),prefix:H(nameof(BeforeStaff)));
+            h.Patch(AccessTools.Method(typeof(DPEPLODJFLG),"NCDCKAFIKBL"),prefix:H(nameof(BeforeRecruit)));
             HookRecruitmentQuality(h); HookOfficerSelection(h); StartWorkScheduler();
         } catch(Exception e) {Note("STARTUP FAILED "+e);h.UnpatchSelf();throw;}
-        Note("Strategic Support 1.5.45 loaded; build=jurisdiction-r147; appointed NPC districts only for civic AI/officer transfers/automatic awards; cross-governor same-faction staffing enabled; player mayor/governor cities excluded; military aid remains faction-wide; attacked city owner distinguishes invading relief from defending relief; strict own/allied attack purpose before native interception, scoped field dismissal recovery; native-order whole-group return capacity planning; event-driven defense handoff, local defender retention and allied interception purpose; native wall socket registration and legacy zero-progress recovery; ready construction has a separate bounded execution share; corridor-aware support and bounded breakthrough planning; editor compatibility r125 retained; independent cached construction, background layout, research, maintenance and goal redevelopment; family protection, native construction time, costs, goal placement and civic safety retained.");
+        Note("Strategic Support 1.5.46 loaded; build=compat27134488-r148; appointed NPC districts only for civic AI/officer transfers/automatic awards; cross-governor same-faction staffing enabled; player mayor/governor cities excluded; military aid remains faction-wide; attacked city owner distinguishes invading relief from defending relief; strict own/allied attack purpose before native interception, scoped field dismissal recovery; native-order whole-group return capacity planning; event-driven defense handoff, local defender retention and allied interception purpose; native wall socket registration and legacy zero-progress recovery; ready construction has a separate bounded execution share; corridor-aware support and bounded breakthrough planning; editor compatibility r125 retained; independent cached construction, background layout, research, maintenance and goal redevelopment; family protection, native construction time, costs, goal placement and civic safety retained.");
     }
     static void Error(Exception e){if(Environment.TickCount64<nextError)return;nextError=Environment.TickCount64+30000;Note("ERROR "+e);log.LogWarning(e.ToString());}
     static bool Ready()
     {
-        if(!enabled.Value || NEINKOOBJIH.POMNMBGDDIN==null || MICGPAMNDKM.IJPKEMPIFIH==null)return false;
-        var p=MICGPAMNDKM.IJPKEMPIFIH.Pointer;
+        if(!enabled.Value || FDJBDOAONLG.MLPIBOOODNN==null || AKPDLMELHJO.GLCKKGJNMFO==null)return false;
+        var p=AKPDLMELHJO.GLCKKGJNMFO.Pointer;
         if(world!=p){world=p;ResetManualOrders();ResetWork();ResetDefense();occupations.Clear();huntOrders.Clear();standoffs.Clear();failedIntercepts.Clear();campaignGoals.Clear();capacityOrders.Clear();ResetOffense();cargoOutcomes.Clear();ResetCoordination();next.Clear();budgets.Clear();remodelJobs.Clear();economyCursors.Clear();layoutIntents.Clear();statecraftDays.Clear();ResetBattleState();}
         return true;
     }
-    static bool Eligible(AFAGFHJONFJ c,out MKMOJNAJKJE f)
+    static bool Eligible(DPEPLODJFLG c,out GCABJCKPBLL f)
         =>Eligibility(c,out f)==null;
-    static string Eligibility(AFAGFHJONFJ c,out MKMOJNAJKJE f)
+    static string Eligibility(DPEPLODJFLG c,out GCABJCKPBLL f)
     {
         var blocked=JurisdictionBlock(c,out f);if(blocked!=null)return blocked;
-        return c.NBKEECPNIJH(true)?null:"native-city-management-disabled";
+        return c.LFCDPHOEDCB(true)?null:"native-city-management-disabled";
     }
 
     static bool Gate(string key,int seconds)
@@ -70,54 +70,54 @@ public sealed partial class StrategicSupport:BasePlugin
     }
     static void BeginStaff(out int __state){__state=governorStaffing;governorStaffing++;}
     static void EndStaff(int __state){governorStaffing=__state;}
-    static void BeforeStaff(AFAGFHJONFJ __instance){if(governorStaffing>0)Fund(__instance,true);}
-    static void BeforeRecruit(AFAGFHJONFJ __instance,bool __0){if(!__0)Fund(__instance,false);}
-    static void Fund(AFAGFHJONFJ c,bool staffing)
+    static void BeforeStaff(DPEPLODJFLG __instance){if(governorStaffing>0)Fund(__instance,true);}
+    static void BeforeRecruit(DPEPLODJFLG __instance,bool __0){if(!__0)Fund(__instance,false);}
+    static void Fund(DPEPLODJFLG c,bool staffing)
     {
         if(busy)return;
         try {
             if(!Ready() || !budget.Value || !Eligible(c,out var f))return;
-            var row=c.LMPMNLLGOEC; var armies=row.KJPPGIOCDID;if(armies==null || row.PNHICLAGHGD<=0)return;
+            var row=c.AMPFPDCFKML; var armies=row.PBJLDMLAPFH;if(armies==null || row.DNNLCFGBLNI<=0)return;
             bool need=false;
-            foreach(var a in armies)if(a!=null && a.MGLFFEANDOI && a.MJNINDNBJHA && a.FGHFOLKBHDL<EBNFFALGBPA.LLLBAAAEIBB){need=true;break;}
-            if(!need && !(staffing && armies.Count<c.JNLIOIHLDHH()))return;
-            long cost=Math.Max(0,c.LAGKJHBEPGF(false));
+            foreach(var a in armies)if(a!=null && a.NDCPPOJGCEL && a.DHBNHNDIDNB && a.CMHBAAEHCPF<LAOCCPECILG.ELJOEEEBFDI){need=true;break;}
+            if(!need && !(staffing && armies.Count<c.PADAAGAGELK()))return;
+            long cost=Math.Max(0,c.DPEMKCJJGIM(false));
             long desired=staffing ? Math.Max(50001, cost*3) : cost*3;
-            int amount=StrategyPolicy.Transfer(f.DNOGPFHMOMO,row.DNOGPFHMOMO,desired,Math.Max(reserveCash.Value,SharedReserve(f)),1,Budget(f).RecruitmentCap);
-            if(amount<=0 || !AIGate("fund:"+c.OJPECMNINNA,f.IBGCLCAIBOL,10))return;
-            int treasury=f.DNOGPFHMOMO, cash=row.DNOGPFHMOMO;
+            int amount=StrategyPolicy.Transfer(f.HEJGKKKAHMB,row.HEJGKKKAHMB,desired,Math.Max(reserveCash.Value,SharedReserve(f)),1,Budget(f).RecruitmentCap);
+            if(amount<=0 || !AIGate("fund:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,10))return;
+            int treasury=f.HEJGKKKAHMB, cash=row.HEJGKKKAHMB;
             // Data setters prevent the income-multiplier mod treating a transfer as new income.
             // Both balances are committed on the game thread before native spending resumes.
-            f.DNOGPFHMOMO=treasury-amount;
-            try {row.DNOGPFHMOMO=cash+amount;} catch {f.DNOGPFHMOMO=treasury;throw;}
-            Note($"fund city={c.OJPECMNINNA} faction={f.IBGCLCAIBOL} amount={amount} treasury={treasury}->{f.DNOGPFHMOMO} cityCash={cash}->{row.DNOGPFHMOMO}");
+            f.HEJGKKKAHMB=treasury-amount;
+            try {row.HEJGKKKAHMB=cash+amount;} catch {f.HEJGKKKAHMB=treasury;throw;}
+            Note($"fund city={c.GNBJMIDPNMF} faction={f.GOFNAOOIJBI} amount={amount} treasury={treasury}->{f.HEJGKKKAHMB} cityCash={cash}->{row.HEJGKKKAHMB}");
         } catch(Exception e){Error(e);}
     }
-    static bool War(MKMOJNAJKJE faction,string other)=>!string.IsNullOrEmpty(other) && faction.AENJACOFBJK!=null
-        && faction.AENJACOFBJK.TryGetValue(other,out var rel)&&rel!=null&&rel.EBIOPDHEBOF==BHBNKONCOJD.War;
-    static int Power(AFAGFHJONFJ city){return Math.Max(0,city.GNCKPEPJDGF(0,false,1f,out int count));}
-    // JLDJEOJJLDM's native roster filter checks headcount, not MGLFFEANDOI.
+    static bool War(GCABJCKPBLL faction,string other)=>!string.IsNullOrEmpty(other) && faction.LJLGEILIFKP!=null
+        && faction.LJLGEILIFKP.TryGetValue(other,out var rel)&&rel!=null&&rel.PAEABACMIMN==EENMIPKGEJO.War;
+    static int Power(DPEPLODJFLG city){return Math.Max(0,city.KCDPGJMNHBD(0,false,1f,out int count));}
+    // OAFNPOJFFJI's native roster filter checks headcount, not NDCPPOJGCEL.
     // Keep explicit busy-state and live-team reservation guards at our callers.
-    static bool Available(DHKINGPDKJJ a)=>a!=null&&!ManualProtected(a)&&a.FGHFOLKBHDL>=100&&a.FGHFOLKBHDL>EBNFFALGBPA.LLLBAAAEIBB*.4
-        &&(a.GDHPLIFJCBN==PMNFKDJNLDJ.None||a.GDHPLIFJCBN==PMNFKDJNLDJ.Supplement||a.GDHPLIFJCBN==PMNFKDJNLDJ.Train);
-    static List<AFAGFHJONFJ> Neighbours(AFAGFHJONFJ target,string faction)
+    static bool Available(KABCPBBBEHB a)=>a!=null&&!ManualProtected(a)&&a.CMHBAAEHCPF>=100&&a.CMHBAAEHCPF>LAOCCPECILG.ELJOEEEBFDI*.4
+        &&(a.HBNILBFAPJA==LGEJGPLIEHN.None||a.HBNILBFAPJA==LGEJGPLIEHN.Supplement||a.HBNILBFAPJA==LGEJGPLIEHN.Train);
+    static List<DPEPLODJFLG> Neighbours(DPEPLODJFLG target,string faction)
     {
-        var result=new List<AFAGFHJONFJ>();var seen=new HashSet<string>{target.OJPECMNINNA};
-        var frontier=new List<AFAGFHJONFJ>{target};
+        var result=new List<DPEPLODJFLG>();var seen=new HashSet<string>{target.GNBJMIDPNMF};
+        var frontier=new List<DPEPLODJFLG>{target};
         for(int hop=0;hop<2;hop++){
-            var following=new List<AFAGFHJONFJ>();
-            foreach(var c in frontier){if(c.FKMKGNPFLFP==null)continue;foreach(var n in c.FKMKGNPFLFP)
-                if(n?.LMPMNLLGOEC?.LMMNKIOAGLC==faction&&seen.Add(n.OJPECMNINNA)){result.Add(n);following.Add(n);}}
+            var following=new List<DPEPLODJFLG>();
+            foreach(var c in frontier){if(c.PPDFGFECLKN==null)continue;foreach(var n in c.PPDFGFECLKN)
+                if(n?.AMPFPDCFKML?.FCCCAEMCIEL==faction&&seen.Add(n.GNBJMIDPNMF)){result.Add(n);following.Add(n);}}
             frontier=following;
         }
         return result;
     }
-    static void AfterPlan(FNFJODHIJFO __instance)
+    static void AfterPlan(MKDMPIHLAFE __instance)
     {
         AfterGovernorEconomy(__instance);
-        try { if(Ready()&&__instance!=null&&NEINKOOBJIH.COCMABJFOFH.TryGetValue(__instance.LMMNKIOAGLC,out var f)) {
+        try { if(Ready()&&__instance!=null&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(__instance.FCCCAEMCIEL,out var f)) {
             if(schedulerOnline)ScheduleRegularDefense(f);
-            else if(AIGate("defense-evaluation:"+f.IBGCLCAIBOL,f.IBGCLCAIBOL,2))foreach(var phase in DefenseSteps(f)){}
+            else if(AIGate("defense-evaluation:"+f.GOFNAOOIJBI,f.GOFNAOOIJBI,2))foreach(var phase in DefenseSteps(f)){}
         }} catch(Exception e){Error(e);}
     }
 }

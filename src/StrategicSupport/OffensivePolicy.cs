@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 public static class OffensivePolicy
 {
  public static string Readiness(int homeUnits,int availableUnits,int minimumHome,int treasury,int threshold,long upkeep){

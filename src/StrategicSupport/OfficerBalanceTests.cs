@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
@@ -23,15 +23,15 @@ public static class OfficerBalanceTests
             Check(ids.SequenceEqual(rosters.SelectMany(x=>x).Select(h=>h.Id).OrderBy(x=>x)),"officer identities and abilities conserved");
         }return moves;
     }
-    static AFAGFHJONFJ City(string id,int count,double ability){var c=new AFAGFHJONFJ{OJPECMNINNA=id,Roster=new()};c.LMPMNLLGOEC.LMMNKIOAGLC="F";c.LMPMNLLGOEC.IPJHOOJBCKI="gov";
-        for(int n=0;n<count;n++){c.Roster.Add(new(){OJPECMNINNA=id+n,LMPMNLLGOEC=new(){CNOMNBCPJDI=id},Ability=Enumerable.Repeat(ability,14).ToArray()});c.LMPMNLLGOEC.KJPPGIOCDID.Add(new());}
-        MICGPAMNDKM.IJPKEMPIFIH[id]=c;return c;
+    static DPEPLODJFLG City(string id,int count,double ability){var c=new DPEPLODJFLG{GNBJMIDPNMF=id,Roster=new()};c.AMPFPDCFKML.FCCCAEMCIEL="F";c.AMPFPDCFKML.LDLIJCDHLGO="gov";
+        for(int n=0;n<count;n++){c.Roster.Add(new(){GNBJMIDPNMF=id+n,AMPFPDCFKML=new(){GDOGLAMADHM=id},Ability=Enumerable.Repeat(ability,14).ToArray()});c.AMPFPDCFKML.PBJLDMLAPFH.Add(new());}
+        AKPDLMELHJO.GLCKKGJNMFO[id]=c;return c;
     }
-    static void Setup(){new StrategicSupport().Load();MICGPAMNDKM.IJPKEMPIFIH=new();ICGAEMLACJG.HFJIECIBFKB.Clear();NEINKOOBJIH.COCMABJFOFH.Clear();NEINKOOBJIH.JMIADAFPGMC.Clear();NEINKOOBJIH.AOPJBNBGPLP.Clear();
-        var f=new MKMOJNAJKJE{IBGCLCAIBOL="F"};f.ANMMMOIKLEG["gov"]=new(){LMMNKIOAGLC="F"};NEINKOOBJIH.COCMABJFOFH["F"]=f;Call("Ready");}
+    static void Setup(){new StrategicSupport().Load();AKPDLMELHJO.GLCKKGJNMFO=new();JCCFMNEPIHL.NHMPIFHGAEK.Clear();FDJBDOAONLG.FNILOFPFKJE.Clear();FDJBDOAONLG.BJKBMIBJOOD.Clear();FDJBDOAONLG.MFIFIONMACH.Clear();
+        var f=new GCABJCKPBLL{GOFNAOOIJBI="F"};f.FCMJCOGCDFK["gov"]=new(){FCCCAEMCIEL="F"};FDJBDOAONLG.FNILOFPFKJE["F"]=f;Call("Ready");}
     static void ClearTimers()=>((IDictionary)typeof(StrategicSupport).GetField("next",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null)).Clear();
-    static void Arrive(AFAGFHJONFJ source,AFAGFHJONFJ target){var team=source.Last;foreach(var h in team.m_listHero){source.Roster.Remove(h);target.Roster.Add(h);h.LMPMNLLGOEC.CNOMNBCPJDI=target.OJPECMNINNA;}
-        foreach(var a in team.m_dicDeployArmy.Values.SelectMany(x=>x)){source.LMPMNLLGOEC.KJPPGIOCDID.Remove(a);target.LMPMNLLGOEC.KJPPGIOCDID.Add(a);}ICGAEMLACJG.HFJIECIBFKB.Clear();}
+    static void Arrive(DPEPLODJFLG source,DPEPLODJFLG target){var team=source.Last;foreach(var h in team.m_listHero){source.Roster.Remove(h);target.Roster.Add(h);h.AMPFPDCFKML.GDOGLAMADHM=target.GNBJMIDPNMF;}
+        foreach(var a in team.m_dicDeployArmy.Values.SelectMany(x=>x)){source.AMPFPDCFKML.PBJLDMLAPFH.Remove(a);target.AMPFPDCFKML.PBJLDMLAPFH.Add(a);}JCCFMNEPIHL.NHMPIFHGAEK.Clear();}
     public static void Run(){
         var a=Roster(8,90);var b=Roster(8,20);Check(OfficerBalancePolicy.Gain(a,b,a[0])>.015,"equal headcounts can still trigger ability correction");
         var cities=new List<List<O>>{a,b};int moves=Simulate(cities,100);
@@ -49,30 +49,29 @@ public static class OfficerBalanceTests
             cities=new();for(int k=0;k<4;k++){var list=Roster(8,50);int level=n%2==0?20+k*35:50;foreach(var h in list)for(int d=0;d<14;d++)h.Ability[d]=Math.Max(0,level+rng.Next(-10,11));cities.Add(list);}
             moves=Simulate(cities,200);Check(moves<200,"random multi-city redistribution terminates");
         }
-        Setup();var src=City("strong",8,90);var dest=City("weak",8,20);src.FKMKGNPFLFP.Add(dest);dest.FKMKGNPFLFP.Add(src);
+        Setup();var src=City("strong",8,90);var dest=City("weak",8,20);src.PPDFGFECLKN.Add(dest);dest.PPDFGFECLKN.Add(src);
         Check((bool)Call("BalanceGarrison",src)&&src.Last.m_isEnterCity&&src.Last.gameObject.activeSelf,"native route dispatches selected capable officer with equal counts");
         Check(src.Roster.Count==8&&dest.Roster.Count==8,"dispatch does not teleport or replace authoritative rosters");
-        var mapped=new CLAGKDECFID{Ability=Enumerable.Range(1,14).Select(x=>(double)x).ToArray()};
+        var mapped=new COAEICEFHJA{Ability=Enumerable.Range(1,14).Select(x=>(double)x).ToArray()};
         Check(((O)Call("ReadOfficer",mapped)).Ability.SequenceEqual(mapped.Ability),"all six attributes and eight role abilities read independently");
         ClearTimers();Check(!(bool)Call("BalanceGarrison",dest),"incoming transfer blocks premature reversal");
         Arrive(src,dest);int actualMoves=1;
         for(int step=0;step<50;step++){ClearTimers();foreach(var city in new[]{src,dest})if((bool)Call("BalanceGarrison",city)){Arrive(city,city==src?dest:src);actualMoves++;}}
         Check(Math.Abs(src.Roster.Average(h=>h.Ability[0])-dest.Roster.Average(h=>h.Ability[0]))<15&&actualMoves<30,"native-call fixture converges after simulated travel");
         Console.WriteLine($"Native-call fixture counts [{src.Roster.Count},{dest.Roster.Count}], means [{src.Roster.Average(h=>h.Ability[0]):F2},{dest.Roster.Average(h=>h.Ability[0]):F2}], moves={actualMoves}; arrivals simulated.");
-        Setup();src=City("donor",10,90);dest=City("recipient",3,20);src.FKMKGNPFLFP.Add(dest);src.Roster[0].Ability=Enumerable.Repeat(10d,14).ToArray();
+        Setup();src=City("donor",10,90);dest=City("recipient",3,20);src.PPDFGFECLKN.Add(dest);src.Roster[0].Ability=Enumerable.Repeat(10d,14).ToArray();
         Check((bool)Call("BalanceGarrison",src)&&src.Last.m_listHero[0]!=src.Roster[0],"native candidate filter selects useful talent rather than first/weakest officer");
         Check(typeof(StrategicSupport).GetField("selectedOfficer",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null)==null,"selection scope cleared after success");
-        Setup();src=City("fault",10,90);dest=City("empty",1,20);src.FKMKGNPFLFP.Add(dest);src.ThrowGeneration=true;
+        Setup();src=City("fault",10,90);dest=City("empty",1,20);src.PPDFGFECLKN.Add(dest);src.ThrowGeneration=true;
         try{Call("BalanceGarrison",src);throw new Exception("Expected injected failure");}catch(TargetInvocationException){}
         Check(typeof(StrategicSupport).GetField("selectedOfficer",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null)==null,"selection scope cleared after native exception");
-        Check(src.Roster.Count==10&&src.LMPMNLLGOEC.KJPPGIOCDID.Count==10,"native exception restores troop roster and preserves heroes");
-        Setup();src=City("ineligible",10,90);dest=City("empty",1,20);src.FKMKGNPFLFP.Add(dest);foreach(var h in src.Roster)h.NativeEligible=false;
+        Check(src.Roster.Count==10&&src.AMPFPDCFKML.PBJLDMLAPFH.Count==10,"native exception restores troop roster and preserves heroes");
+        Setup();src=City("ineligible",10,90);dest=City("empty",1,20);src.PPDFGFECLKN.Add(dest);foreach(var h in src.Roster)h.NativeEligible=false;
         Check(!(bool)Call("BalanceGarrison",src)&&src.Calls==0,"native officer eligibility cannot be bypassed");
-        Setup();src=City("civilians",10,90);dest=City("empty",1,20);src.FKMKGNPFLFP.Add(dest);foreach(var h in src.Roster)h.HFBAJIGHOAF=3;
+        Setup();src=City("civilians",10,90);dest=City("empty",1,20);src.PPDFGFECLKN.Add(dest);foreach(var h in src.Roster)h.DEDODPGACMI=3;
         Check(!(bool)Call("BalanceGarrison",src),"ordinary residents cannot count as officer reserves");
-        Setup();src=City("protected",10,30);dest=City("thin",3,20);src.FKMKGNPFLFP.Add(dest);src.Roster[0].Ability=Enumerable.Repeat(300d,14).ToArray();
+        Setup();src=City("protected",10,30);dest=City("thin",3,20);src.PPDFGFECLKN.Add(dest);src.Roster[0].Ability=Enumerable.Repeat(300d,14).ToArray();
         Check((bool)Call("BalanceGarrison",src)&&src.Last.m_listHero[0]!=src.Roster[0],"real dispatch preserves sole outstanding local specialist");
         Console.WriteLine($"PASS {checks} ability balancing assertions (pure policy and native-call stubs; not live campaign)");
     }
 }
-

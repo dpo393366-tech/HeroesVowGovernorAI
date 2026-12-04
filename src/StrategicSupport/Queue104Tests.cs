@@ -1,16 +1,16 @@
-﻿using System;using System.Collections.Generic;using System.Linq;using System.Reflection;
+using System;using System.Collections.Generic;using System.Linq;using System.Reflection;
 public static class Queue104Tests {
- const BindingFlags F=BindingFlags.Static|BindingFlags.NonPublic;const string Root="local.heroesvow.governor/recruit/v1/F/";static int checks;static MKMOJNAJKJE f;static AFAGFHJONFJ city;
+ const BindingFlags F=BindingFlags.Static|BindingFlags.NonPublic;const string Root="local.heroesvow.governor/recruit/v1/F/";static int checks;static GCABJCKPBLL f;static DPEPLODJFLG city;
  static object Call(string name,params object[] args)=>typeof(StrategicSupport).GetMethod(name,F).Invoke(null,args);
  static object Fixture(string name,params object[] args)=>typeof(GovernorFeatureTests).GetMethod(name,F).Invoke(null,args);
- static void Check(bool ok,string message){checks++;if(!ok){Console.WriteLine("DEBUG head="+Head+" rows="+string.Join(";",StrategicSupport.RecruitmentQueueRows().Select(r=>string.Join("|",r))));Console.WriteLine("DEBUG jobs="+string.Join(";",city.Roster.Select(h=>h.OJPECMNINNA+":"+h.OGPEJIEHDAN.HFBAJIGHOAF+":"+h.OGPEJIEHDAN.LKEPGHJDHGG)));throw new Exception("Queue104: "+message);}}
- static void Setup(){CLAGKDECFID.RecruitCallback104=null;Fixture("Setup");f=(MKMOJNAJKJE)typeof(GovernorFeatureTests).GetField("faction",F).GetValue(null);city=(AFAGFHJONFJ)typeof(GovernorFeatureTests).GetField("city",F).GetValue(null);Call("ResetWork");}
- static CLAGKDECFID Add(string id,bool female,int talent)=> (CLAGKDECFID)Fixture("Candidate",id,female?KLMDJNIBCLD.Female:KLMDJNIBCLD.Male,talent,false);
+ static void Check(bool ok,string message){checks++;if(!ok){Console.WriteLine("DEBUG head="+Head+" rows="+string.Join(";",StrategicSupport.RecruitmentQueueRows().Select(r=>string.Join("|",r))));Console.WriteLine("DEBUG jobs="+string.Join(";",city.Roster.Select(h=>h.GNBJMIDPNMF+":"+h.IPKIALENLGH.DEDODPGACMI+":"+h.IPKIALENLGH.CCGJKEPPCCN)));throw new Exception("Queue104: "+message);}}
+ static void Setup(){COAEICEFHJA.RecruitCallback104=null;Fixture("Setup");f=(GCABJCKPBLL)typeof(GovernorFeatureTests).GetField("faction",F).GetValue(null);city=(DPEPLODJFLG)typeof(GovernorFeatureTests).GetField("city",F).GetValue(null);Call("ResetWork");}
+ static COAEICEFHJA Add(string id,bool female,int talent)=> (COAEICEFHJA)Fixture("Candidate",id,female?JDIMJKHCJGI.Female:JDIMJKHCJGI.Male,talent,false);
  static string Item(int id)=>Root+"queue/item/"+id+"/";
- static int Q(string key)=>MLGOLGGHLMB.CBEGDDKANAO.TryGetValue(key,out int n)?n:0;
+ static int Q(string key)=>EONGLFEHIGF.EANNGHPLPOJ.TryGetValue(key,out int n)?n:0;
  static int Head=>Q(Root+"queue/active");
  static void Drain(){int bound=0;foreach(var phase in (IEnumerable<string>)Call("RecruitmentQueueSteps",f))if(++bound>100000)throw new Exception("queue failed to terminate");}
- static bool Targeted(CLAGKDECFID h)=>AEHAGJAKNEK.IEOHLJLICOA.Values.Any(a=>a.OGPEJIEHDAN.LKEPGHJDHGG==h.OJPECMNINNA&&a.OGPEJIEHDAN.HFBAJIGHOAF!=GCPCLLMKIMM.None);
+ static bool Targeted(COAEICEFHJA h)=>OOAOLFDEOIM.DBFAOPOHEEP.Values.Any(a=>a.IPKIALENLGH.CCGJKEPPCCN==h.GNBJMIDPNMF&&a.IPKIALENLGH.DEDODPGACMI!=CGDBHKICJEJ.None);
  public static void Run(){
   Setup();var female=Add("woman",true,99);var male=Add("man",false,90);var third=Add("third",true,70);
   StrategicSupport.StartRecruitmentQueue(1,2);StrategicSupport.StartRecruitmentQueue(1,1);StrategicSupport.StartRecruitmentQueue(1,0);
@@ -34,25 +34,25 @@ public static class Queue104Tests {
   Setup();StrategicSupport.StartRecruitmentQueue(30,2);StrategicSupport.StartRecruitmentQueue(20,1);StrategicSupport.StartRecruitmentQueue(10,0);StrategicSupport.SetRecruitmentQueuePaused(1,true);StrategicSupport.CancelRecruitmentQueue(2);
   Check(StrategicSupport.RecruitmentQueueRows().Select(r=>r[0]).SequenceEqual(new[]{"1","3"})&&Head==1,"remove middle waiting item without shifting saved identities");
   Call("ResetWork");Call("ResetManualOrders");Check(StrategicSupport.RecruitmentQueueRows()[0][6]=="2","runtime reset preserves per-item pause and order in save flags");
-  Setup();female=Add("legacy/name",true,99);var actor=city.Roster.First();actor.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.Recruit;actor.OGPEJIEHDAN.LKEPGHJDHGG=female.OJPECMNINNA;
-  foreach(var p in new[]{("generation",7),("goal",1),("gender",2),("pending",1),("enabled",1)})MLGOLGGHLMB.CBEGDDKANAO[Root+p.Item1]=p.Item2;
-  MLGOLGGHLMB.CBEGDDKANAO[Root+"mission/"+Uri.EscapeDataString(female.OJPECMNINNA)+"/"+Uri.EscapeDataString(actor.OJPECMNINNA)]=7;
+  Setup();female=Add("legacy/name",true,99);var actor=city.Roster.First();actor.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.Recruit;actor.IPKIALENLGH.CCGJKEPPCCN=female.GNBJMIDPNMF;
+  foreach(var p in new[]{("generation",7),("goal",1),("gender",2),("pending",1),("enabled",1)})EONGLFEHIGF.EANNGHPLPOJ[Root+p.Item1]=p.Item2;
+  EONGLFEHIGF.EANNGHPLPOJ[Root+"mission/"+Uri.EscapeDataString(female.GNBJMIDPNMF)+"/"+Uri.EscapeDataString(actor.GNBJMIDPNMF)]=7;
   var migrated=StrategicSupport.RecruitmentQueueRows();Check(migrated.Length==1&&migrated[0][0]=="7"&&migrated[0][3]=="1"&&Head==7,"legacy in-flight reservation migrates without restarting mission");
   StrategicSupport.StartRecruitmentQueue(10,1);Drain();Check(Head==7&&Q(Root+"pending")==1&&StrategicSupport.RecruitmentQueueRows()[1][0]=="8","new item queues behind migrated in-flight work");
   Fixture("Join",female);Drain();Check(Q(Item(7)+"done")==1&&Head==8,"migrated completion advances once");
-  Setup();female=Add("old-save",true,90);StrategicSupport.StartRecruitmentQueue(1,2);using(var scan=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).GetEnumerator()){Check(scan.MoveNext(),"save switch after planning starts");MLGOLGGHLMB.CBEGDDKANAO=new();while(scan.MoveNext()){} }
+  Setup();female=Add("old-save",true,90);StrategicSupport.StartRecruitmentQueue(1,2);using(var scan=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).GetEnumerator()){Check(scan.MoveNext(),"save switch after planning starts");EONGLFEHIGF.EANNGHPLPOJ=new();while(scan.MoveNext()){} }
   Check(StrategicSupport.RecruitmentQueueRows().Length==0&&!Targeted(female),"save switch cannot leak queued entries or execute old selection");
   Setup();female=Add("already-targeted",true,99);StrategicSupport.StartRecruitmentQueue(1,2);bool injected=false;
   using(var scan=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).GetEnumerator())while(scan.MoveNext())if(!injected&&scan.Current=="recruit-envoy"){
-   injected=true;actor=city.Roster.Last();actor.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.Recruit;actor.OGPEJIEHDAN.LKEPGHJDHGG=female.OJPECMNINNA;
+   injected=true;actor=city.Roster.Last();actor.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.Recruit;actor.IPKIALENLGH.CCGJKEPPCCN=female.GNBJMIDPNMF;
   }
-  Check(injected&&city.Roster.Count(h=>h.OGPEJIEHDAN.LKEPGHJDHGG==female.OJPECMNINNA)==1&&Q(Root+"pending")==0,"external mission started mid-scan is rechecked before duplicate dispatch");
+  Check(injected&&city.Roster.Count(h=>h.IPKIALENLGH.CCGJKEPPCCN==female.GNBJMIDPNMF)==1&&Q(Root+"pending")==0,"external mission started mid-scan is rechecked before duplicate dispatch");
   Setup();female=Add("instant-woman",true,99);male=Add("instant-man",false,80);StrategicSupport.StartRecruitmentQueue(1,2);StrategicSupport.StartRecruitmentQueue(1,1);
-  var instantOrder=new List<string>();CLAGKDECFID.RecruitCallback104=(envoy,target)=>{instantOrder.Add(target);Fixture("Join",AEHAGJAKNEK.IEOHLJLICOA[target]);};
-  Drain();Check(Head==0&&instantOrder.SequenceEqual(new[]{female.OJPECMNINNA,male.OJPECMNINNA})&&UI_NotifyUI.Calls==2,"synchronous successes finish each queue in order and notify once each");
+  var instantOrder=new List<string>();COAEICEFHJA.RecruitCallback104=(envoy,target)=>{instantOrder.Add(target);Fixture("Join",OOAOLFDEOIM.DBFAOPOHEEP[target]);};
+  Drain();Check(Head==0&&instantOrder.SequenceEqual(new[]{female.GNBJMIDPNMF,male.GNBJMIDPNMF})&&UI_NotifyUI.Calls==2,"synchronous successes finish each queue in order and notify once each");
   Setup();female=Add("failed-native",true,99);male=Add("later",false,80);StrategicSupport.StartRecruitmentQueue(1,2);StrategicSupport.StartRecruitmentQueue(1,1);
-  CLAGKDECFID.RecruitCallback104=(envoy,target)=>throw new InvalidOperationException("native failure");bool failed=false;try{Drain();}catch(InvalidOperationException){failed=true;}
-  StrategicSupport.CancelRecruitmentQueue(1);CLAGKDECFID.RecruitCallback104=null;Drain();Check(failed&&Head==2&&Targeted(male)&&Q(Root+"pending")==1,"failed native dispatch reservation settles before cancelled queue advances");
+  COAEICEFHJA.RecruitCallback104=(envoy,target)=>throw new InvalidOperationException("native failure");bool failed=false;try{Drain();}catch(InvalidOperationException){failed=true;}
+  StrategicSupport.CancelRecruitmentQueue(1);COAEICEFHJA.RecruitCallback104=null;Drain();Check(failed&&Head==2&&Targeted(male)&&Q(Root+"pending")==1,"failed native dispatch reservation settles before cancelled queue advances");
   Setup();female=Add("paused-flight",true,99);male=Add("after-paused",false,80);StrategicSupport.StartRecruitmentQueue(1,2);StrategicSupport.StartRecruitmentQueue(1,1);Drain();StrategicSupport.SetRecruitmentQueuePaused(1,true);
   Drain();Check(Head==1&&!Targeted(male),"paused in-flight queue still blocks following queue");Fixture("Join",female);Drain();Check(Head==2&&Targeted(male)&&UI_NotifyUI.Calls==1,"already-issued success settles paused queue and starts next only after completion");
   for(int seed=0;seed<20;seed++){

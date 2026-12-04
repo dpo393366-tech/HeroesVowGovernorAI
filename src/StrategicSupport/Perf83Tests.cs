@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -18,48 +18,48 @@ public static class Perf83Tests {
   Check(events.Count(x=>x=="normal")==10&&events.Count(x=>x=="defense")==20,"bounded priority does not starve economy");
   int guard=0;while(q.Count>0&&guard++<10000)q.Pump(100,32,(_,_)=>{},e=>throw e);
   Check(q.Count==0&&events.Count==1120,"priority drains all jobs with no lost work");
-  Setup();var f=Field<MKMOJNAJKJE>(typeof(City80Tests),"f");var cities=Field<List<AFAGFHJONFJ>>(typeof(City80Tests),"cities");
+  Setup();var f=Field<GCABJCKPBLL>(typeof(City80Tests),"f");var cities=Field<List<DPEPLODJFLG>>(typeof(City80Tests),"cities");
   var queue=Field<WorkQueue>(typeof(StrategicSupport),"work");
-  NEINKOOBJIH.MIPFHCKDJOK=100;Call("ScheduleCity",cities[0]);Check(queue.Count==1,"first daily admission");queue.Clear();
+  FDJBDOAONLG.PLOCBFJAEHB=100;Call("ScheduleCity",cities[0]);Check(queue.Count==1,"first daily admission");queue.Clear();
   Call("ScheduleCity",cities[0]);Check(queue.Count==0,"native callback cannot repeat completed same-day city scan");
-  NEINKOOBJIH.MIPFHCKDJOK=100+(int)Call("DecisionDays",cities[0].LMPMNLLGOEC.LMMNKIOAGLC);Call("ScheduleCity",cities[0]);Check(queue.Count==1,"next configured decision day still evaluates");queue.Clear();
-  cities[0].LMPMNLLGOEC.IPJHOOJBCKI="new-governor";Call("ScheduleCity",cities[0]);Check(queue.Count==1,"governor change bypasses admission stamp");Call("ResetWork");
-  Setup();f=Field<MKMOJNAJKJE>(typeof(City80Tests),"f");cities=Field<List<AFAGFHJONFJ>>(typeof(City80Tests),"cities");
+  FDJBDOAONLG.PLOCBFJAEHB=100+(int)Call("DecisionDays",cities[0].AMPFPDCFKML.FCCCAEMCIEL);Call("ScheduleCity",cities[0]);Check(queue.Count==1,"next configured decision day still evaluates");queue.Clear();
+  cities[0].AMPFPDCFKML.LDLIJCDHLGO="new-governor";Call("ScheduleCity",cities[0]);Check(queue.Count==1,"governor change bypasses admission stamp");Call("ResetWork");
+  Setup();f=Field<GCABJCKPBLL>(typeof(City80Tests),"f");cities=Field<List<DPEPLODJFLG>>(typeof(City80Tests),"cities");
   var phases=new Dictionary<string,int>();int steps=0;
   foreach(var phase in (IEnumerable<string>)Call("AdministrativeStaffingSteps",f)){phases.TryGetValue(phase,out var n);phases[phase]=n+1;if(++steps>=20000)throw new Exception("staffing did not terminate");}
   Check(steps<20000,"bounded staffing completes");
   Check(phases.GetValueOrDefault("relocation-revalidate")>=400,"each transfer refreshes faction arrivals in eight-officer slices");
-  Check(AEHAGJAKNEK.IEOHLJLICOA.Values.Sum(h=>h.MoveCalls)==40,"slicing preserves bulk forty-officer redistribution");
-  Setup(40);f=Field<MKMOJNAJKJE>(typeof(City80Tests),"f");cities=Field<List<AFAGFHJONFJ>>(typeof(City80Tests),"cities");
+  Check(OOAOLFDEOIM.DBFAOPOHEEP.Values.Sum(h=>h.MoveCalls)==40,"slicing preserves bulk forty-officer redistribution");
+  Setup(40);f=Field<GCABJCKPBLL>(typeof(City80Tests),"f");cities=Field<List<DPEPLODJFLG>>(typeof(City80Tests),"cities");
   bool attacked=false;foreach(var phase in (IEnumerable<string>)Call("AdministrativeStaffingSteps",f))if(!attacked&&phase=="relocation-validation"){
-   attacked=true;f.AENJACOFBJK["enemy"]=new(){EBIOPDHEBOF=BHBNKONCOJD.War};ICGAEMLACJG.HFJIECIBFKB[17]=new(){m_id=17,m_belongPower="enemy",m_targetCity=cities[0].OJPECMNINNA};
+   attacked=true;f.LJLGEILIFKP["enemy"]=new(){PAEABACMIMN=EENMIPKGEJO.War};JCCFMNEPIHL.NHMPIFHGAEK[17]=new(){m_id=17,m_belongPower="enemy",m_targetCity=cities[0].GNBJMIDPNMF};
   }
-  Check(attacked&&AEHAGJAKNEK.IEOHLJLICOA.Values.All(h=>h.MoveCalls==0),"attack between scan and command prevents stale transfer");
-  Setup(80);f=Field<MKMOJNAJKJE>(typeof(City80Tests),"f");cities=Field<List<AFAGFHJONFJ>>(typeof(City80Tests),"cities");
+  Check(attacked&&OOAOLFDEOIM.DBFAOPOHEEP.Values.All(h=>h.MoveCalls==0),"attack between scan and command prevents stale transfer");
+  Setup(80);f=Field<GCABJCKPBLL>(typeof(City80Tests),"f");cities=Field<List<DPEPLODJFLG>>(typeof(City80Tests),"cities");
   var needs=new StatecraftPolicy.Needs();int yields=0;foreach(var phase in (IEnumerable<bool>)Call("StateNeedsSteps",cities,f,needs))yields++;
   Check(needs.Officers==80&&yields>=14,"needs census yields without losing officers");
   Call("ResetDefense");Call("ResetWork");foreach(var _ in (IEnumerable<string>)Call("DefensePulse")){};
   var again=((IEnumerable<string>)Call("DefensePulse")).ToArray();Check(!again.Contains("daily-city"),"two-second watch skips unchanged daily city census");Call("ResetWork");
   foreach(bool changeRelation in new[]{false,true}){
    typeof(StatecraftTests).GetMethod("Setup",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,null);
-   f=Field<MKMOJNAJKJE>(typeof(StatecraftTests),"f");cities=Field<List<AFAGFHJONFJ>>(typeof(StatecraftTests),"cities");
-   var enemy=new MKMOJNAJKJE{IBGCLCAIBOL="enemy"};NEINKOOBJIH.COCMABJFOFH["enemy"]=enemy;f.AENJACOFBJK["enemy"]=new(){EBIOPDHEBOF=BHBNKONCOJD.War};
-   var ec=new AFAGFHJONFJ{OJPECMNINNA="enemyCity",Power=500};ec.LMPMNLLGOEC.LMMNKIOAGLC="enemy";MICGPAMNDKM.IJPKEMPIFIH[ec.OJPECMNINNA]=ec;
-   var pool=(List<(AFAGFHJONFJ City,CLAGKDECFID Hero)>)Call("StateOfficers",cities,f);int envoySteps=0;bool commit=false;
-   foreach(var phase in (IEnumerable<string>)Call("DiplomacySteps",f,cities,pool,new List<CLAGKDECFID>())){
+   f=Field<GCABJCKPBLL>(typeof(StatecraftTests),"f");cities=Field<List<DPEPLODJFLG>>(typeof(StatecraftTests),"cities");
+   var enemy=new GCABJCKPBLL{GOFNAOOIJBI="enemy"};FDJBDOAONLG.FNILOFPFKJE["enemy"]=enemy;f.LJLGEILIFKP["enemy"]=new(){PAEABACMIMN=EENMIPKGEJO.War};
+   var ec=new DPEPLODJFLG{GNBJMIDPNMF="enemyCity",Power=500};ec.AMPFPDCFKML.FCCCAEMCIEL="enemy";AKPDLMELHJO.GLCKKGJNMFO[ec.GNBJMIDPNMF]=ec;
+   var pool=(List<(DPEPLODJFLG City,COAEICEFHJA Hero)>)Call("StateOfficers",cities,f);int envoySteps=0;bool commit=false;
+   foreach(var phase in (IEnumerable<string>)Call("DiplomacySteps",f,cities,pool,new List<COAEICEFHJA>())){
     if(phase=="diplomacy-envoy")envoySteps++;
-    if(changeRelation&&phase=="diplomacy-validate")f.AENJACOFBJK["enemy"].EBIOPDHEBOF=BHBNKONCOJD.Ally;
+    if(changeRelation&&phase=="diplomacy-validate")f.LJLGEILIFKP["enemy"].PAEABACMIMN=EENMIPKGEJO.Ally;
     commit|=phase=="diplomacy-commit";
    }
    Check(envoySteps==24,"diplomacy candidate routes processed separately");
    Check(commit!=changeRelation&&cities[0].Roster.Sum(h=>h.MissionCalls)==(changeRelation?0:1),"diplomacy revalidates relationship before native command");
   }
-  Setup(40);f=Field<MKMOJNAJKJE>(typeof(City80Tests),"f");cities=Field<List<AFAGFHJONFJ>>(typeof(City80Tests),"cities");
+  Setup(40);f=Field<GCABJCKPBLL>(typeof(City80Tests),"f");cities=Field<List<DPEPLODJFLG>>(typeof(City80Tests),"cities");
   bool removed=false;foreach(var phase in (IEnumerable<string>)Call("AdministrativeStaffingSteps",f))if(!removed&&phase=="relocation-validation"){
-   removed=true;foreach(var h in cities[0].Roster.Skip(3))h.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.Technology;
-   foreach(var h in cities[0].Roster.Skip(3))h.LMPMNLLGOEC.CNOMNBCPJDI="elsewhere";
+   removed=true;foreach(var h in cities[0].Roster.Skip(3))h.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.Technology;
+   foreach(var h in cities[0].Roster.Skip(3))h.AMPFPDCFKML.GDOGLAMADHM="elsewhere";
   }
-  Check(removed&&AEHAGJAKNEK.IEOHLJLICOA.Values.All(h=>h.MoveCalls==0),"source roster changed after sliced refresh cannot empty garrison staff");
+  Check(removed&&OOAOLFDEOIM.DBFAOPOHEEP.Values.All(h=>h.MoveCalls==0),"source roster changed after sliced refresh cannot empty garrison staff");
   Call("ResetWork");
   Console.WriteLine($"PASS R83 performance/scheduling checks={checks}; native calls stubbed, not an FPS measurement");
  }

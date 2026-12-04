@@ -7,8 +7,8 @@ public static class Return137Tests {
   typeof(Campaign81Tests).GetMethod("Setup",F).Invoke(null,null);Call("ResetWork");Call("ResetDefense");
   army=(Wo_DeployTeamCtrl)typeof(Campaign81Tests).GetField("t",F).GetValue(null);army.m_listHero.Clear();army.m_dicDeployArmy.Clear();army.m_targetCity="";army.Food=9000000;army.Combat=0;Wo_DeployTeamCtrl.SplitCalls137=0;
   for(int i=0;i<counts.Length;i++){
-   var h=new CLAGKDECFID{OJPECMNINNA="return137-"+i,SplitOrder137=i};army.m_listHero.Add(h);army.m_dicDeployArmy[h.OJPECMNINNA]=new();
-   for(int j=0;j<counts[i];j++){army.m_dicDeployArmy[h.OJPECMNINNA].Add(new(){FGHFOLKBHDL=1000,CombatValue=powers[i]});army.Combat+=powers[i];}
+   var h=new COAEICEFHJA{GNBJMIDPNMF="return137-"+i,SplitOrder137=i};army.m_listHero.Add(h);army.m_dicDeployArmy[h.GNBJMIDPNMF]=new();
+   for(int j=0;j<counts[i];j++){army.m_dicDeployArmy[h.GNBJMIDPNMF].Add(new(){CMHBAAEHCPF=1000,CombatValue=powers[i]});army.Combat+=powers[i];}
   }
  }
  static int Units(Wo_DeployTeamCtrl t)=>((HashSet<IntPtr>)Call("TeamTroops",t)).Count;

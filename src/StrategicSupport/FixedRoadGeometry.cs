@@ -8,14 +8,14 @@ public sealed partial class StrategicSupport {
  static readonly Queue<(float,float,float,float,float,float)> fixedRoadOrder=new();
  static IntPtr? fixedRoadWorld;static int fixedRoadCorners;
  static (float,float,float,float,float,float) FixedRoadKey(Vector3 a,Vector3 b)=>(a.x,a.y,a.z,b.x,b.y,b.z);
- static void ResetFixedRoads(){fixedRoadLegs.Clear();fixedRoadOrder.Clear();fixedRoadCorners=0;fixedRoadWorld=MICGPAMNDKM.IJPKEMPIFIH?.Pointer;}
+ static void ResetFixedRoads(){fixedRoadLegs.Clear();fixedRoadOrder.Clear();fixedRoadCorners=0;fixedRoadWorld=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;}
  static bool SavedFixedRoad(Vector3 a,Vector3 b,out FixedRoadLeg leg){
-  if(fixedRoadWorld!=MICGPAMNDKM.IJPKEMPIFIH?.Pointer)ResetFixedRoads();
+  if(fixedRoadWorld!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)ResetFixedRoads();
   leg=null;return fixedRoadWorld!=null&&fixedRoadLegs.TryGetValue(FixedRoadKey(a,b),out leg);
  }
  static void ForgetFixedRoad(Vector3 a,Vector3 b){var key=FixedRoadKey(a,b);if(fixedRoadLegs.TryGetValue(key,out var old)){fixedRoadCorners-=old.Points.Length;fixedRoadLegs.Remove(key);}}
  static void StoreFixedRoad(Vector3 a,Vector3 b,FixedRoadLeg leg){
-  if(fixedRoadWorld!=MICGPAMNDKM.IJPKEMPIFIH?.Pointer)ResetFixedRoads();
+  if(fixedRoadWorld!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)ResetFixedRoads();
   if(fixedRoadWorld==null||leg.Points.Length>1024)return;
   var key=FixedRoadKey(a,b);if(fixedRoadLegs.TryGetValue(key,out var prior))fixedRoadCorners-=prior.Points.Length;else fixedRoadOrder.Enqueue(key);
   fixedRoadLegs[key]=leg;fixedRoadCorners+=leg.Points.Length;

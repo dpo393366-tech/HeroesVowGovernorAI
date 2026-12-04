@@ -5,18 +5,18 @@ public sealed partial class TreasuryAwards
 {
  // Keep v1 cycle/count/slot history. A separate persisted turn marks ONE
  // grant within a round, shared by the manual UI and automatic allocation.
- static int DistributeRounds(CLAGKDECFID[] heroes,int cycle,Func<string,int> read,Action<string,int> write,
-     Func<bool> hasStock,Func<CLAGKDECFID,int,bool> grant,int limit,out bool complete)
+ static int DistributeRounds(COAEICEFHJA[] heroes,int cycle,Func<string,int> read,Action<string,int> write,
+     Func<bool> hasStock,Func<COAEICEFHJA,int,bool> grant,int limit,out bool complete)
  {
   complete=false;int total=0;
   int round=read("rr-epoch")==cycle?Math.Max(1,read("rr-round")):1;
   write("rr-epoch",cycle);write("rr-round",round);
-  bool Done(CLAGKDECFID h)=>read("seen/"+h.OJPECMNINNA)==cycle;
+  bool Done(COAEICEFHJA h)=>read("seen/"+h.GNBJMIDPNMF)==cycle;
   for(int sweep=0;sweep<21;sweep++){
    // Matching growth items go to their intended role before fallback items,
    // but receiving one in either pass consumes this officer's whole turn.
    for(int pass=0;pass<2;pass++)foreach(var hero in heroes){
-    string id=hero.OJPECMNINNA;
+    string id=hero.GNBJMIDPNMF;
     if(Done(hero)||(read("rr-epoch/"+id)==cycle&&read("rr-turn/"+id)==round))continue;
     if(!hasStock()||total>=limit)return total;
     int before=read("epoch/"+id)==cycle?read("count/"+id):0;

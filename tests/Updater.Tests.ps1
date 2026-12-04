@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$PreviousDir,[Parameter(Mandatory=$true)][string]$PayloadDir)
+﻿param([Parameter(Mandatory=$true)][string]$PreviousDir,[Parameter(Mandatory=$true)][string]$PayloadDir)
 $ErrorActionPreference='Stop'
 . (Join-Path (Split-Path $PSScriptRoot) BuildTools.ps1)
 $out=Join-Path $PSScriptRoot ('fixture-'+[guid]::NewGuid().ToString('N').Substring(0,8))

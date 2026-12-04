@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 // Pure policy: compare each ability separately, so a high aggregate cannot hide

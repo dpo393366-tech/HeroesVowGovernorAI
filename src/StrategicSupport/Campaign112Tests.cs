@@ -6,7 +6,7 @@ public static class Campaign112Tests {
  static IDictionary Goals=>(IDictionary)typeof(StrategicSupport).GetField("campaignGoals",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
  static WorkQueue Queue=>(WorkQueue)typeof(StrategicSupport).GetField("work",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
  static void Check(bool ok,string why){checks++;if(!ok)throw new Exception("R112: "+why);}
- static Wo_DeployTeamCtrl Setup(){MLGOLGGHLMB.CBEGDDKANAO.Clear();typeof(Campaign81Tests).GetMethod("Setup",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);Queue.Clear();var t=(Wo_DeployTeamCtrl)Field("t");t.ClearTarget(false);return t;}
+ static Wo_DeployTeamCtrl Setup(){EONGLFEHIGF.EANNGHPLPOJ.Clear();typeof(Campaign81Tests).GetMethod("Setup",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);Queue.Clear();var t=(Wo_DeployTeamCtrl)Field("t");t.ClearTarget(false);return t;}
  static object Replacement(Wo_DeployTeamCtrl t){var g=Activator.CreateInstance(typeof(StrategicSupport).GetNestedType("CampaignGoal",BindingFlags.NonPublic),true);g.GetType().GetField("Id").SetValue(g,t.m_id);g.GetType().GetField("Faction").SetValue(g,t.m_belongPower);g.GetType().GetField("Goal").SetValue(g,t.m_assembleCity);g.GetType().GetField("Returning").SetValue(g,true);return g;}
  static void Pump()=>Queue.Pump(10000,10000,(s,ms)=>{},e=>throw e);
  public static void Run(){
@@ -39,13 +39,13 @@ public static class Campaign112Tests {
   Check(!OfficerDeploymentPolicy.NeedsRelocation(2,9,9,false),"two actual workers stop repeated temporary replacements");
   Check(OfficerDeploymentPolicy.NeedsRelocation(8,9,9,true),"occupation or threat bypasses normal stability margin");
   Check(!OfficerDeploymentPolicy.NeedsRelocation(9,9,9,true),"emergency does not overfill its quota");
-  var f=(MKMOJNAJKJE)Field("f");var h=new CLAGKDECFID{OJPECMNINNA="assignment-test",LMPMNLLGOEC=new(){LMMNKIOAGLC=f.IBGCLCAIBOL,CNOMNBCPJDI=t.m_assembleCity}};
-  h.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.Technology;
+  var f=(GCABJCKPBLL)Field("f");var h=new COAEICEFHJA{GNBJMIDPNMF="assignment-test",AMPFPDCFKML=new(){FCCCAEMCIEL=f.GOFNAOOIJBI,GDOGLAMADHM=t.m_assembleCity}};
+  h.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.Technology;
   Check((string)Call("AssignedOfficerCity",h,f)==t.m_assembleCity,"temporary research duty retains permanent slot");
-  h.GMILGFFJOIL=true;Check(Call("AssignedOfficerCity",h,f)==null,"captive is not available assigned strength");h.GMILGFFJOIL=false;
-  var destination=(AFAGFHJONFJ)Field("target");destination.LMPMNLLGOEC.LMMNKIOAGLC=f.IBGCLCAIBOL;
-  h.OGPEJIEHDAN.HFBAJIGHOAF=GCPCLLMKIMM.CityMove;h.OGPEJIEHDAN.NHKNHHIBOGK=destination.OJPECMNINNA;
-  Check((string)Call("AssignedOfficerCity",h,f)==destination.OJPECMNINNA,"in-flight relocation reserves destination only");
+  h.NJGELJHBCOF=true;Check(Call("AssignedOfficerCity",h,f)==null,"captive is not available assigned strength");h.NJGELJHBCOF=false;
+  var destination=(DPEPLODJFLG)Field("target");destination.AMPFPDCFKML.FCCCAEMCIEL=f.GOFNAOOIJBI;
+  h.IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.CityMove;h.IPKIALENLGH.ECGCOGKJHGL=destination.GNBJMIDPNMF;
+  Check((string)Call("AssignedOfficerCity",h,f)==destination.GNBJMIDPNMF,"in-flight relocation reserves destination only");
   Console.WriteLine("PASS R112 "+checks+" campaign handoff regressions; native movement mocked, not live gameplay.");
  }
 }

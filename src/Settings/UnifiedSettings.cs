@@ -1,4 +1,4 @@
-﻿using System;using System.Collections.Generic;using System.Linq;using System.Reflection;
+using System;using System.Collections.Generic;using System.Linq;using System.Reflection;
 using BepInEx;using BepInEx.Configuration;using BepInEx.Unity.IL2CPP;using HarmonyLib;using UnityEngine;
 namespace Vow.Settings {
  [BepInPlugin("local.heroesvow.unifiedsettings","Heroes Vow convenience F12 settings","1.4.1")]

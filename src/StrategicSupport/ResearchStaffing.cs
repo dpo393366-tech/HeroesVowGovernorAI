@@ -1,71 +1,71 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 public sealed partial class StrategicSupport
 {
     [ThreadStatic] static HashSet<IntPtr> researchTeam;
-    [ThreadStatic] static Dictionary<IntPtr,AFAGFHJONFJ> researchHomes;
-    static bool ResearchCity(AFAGFHJONFJ c)=>researchOwner!=null&&researchGovernor!=null&&c!=null&&Eligible(c,out var f)&&f.Pointer==researchOwner.Pointer
-        &&f.ANMMMOIKLEG.TryGetValue(c.LMPMNLLGOEC.IPJHOOJBCKI,out var g)&&g?.Pointer==researchGovernor.Pointer&&!c.GKLIEHCHDLD()&&c.NBKEECPNIJH(false);
-    static bool HostileBorder(AFAGFHJONFJ c){if(c.FKMKGNPFLFP!=null)foreach(var n in c.FKMKGNPFLFP)if(n?.LMPMNLLGOEC!=null&&War(researchOwner,n.LMPMNLLGOEC.LMMNKIOAGLC))return true;return false;}
+    [ThreadStatic] static Dictionary<IntPtr,DPEPLODJFLG> researchHomes;
+    static bool ResearchCity(DPEPLODJFLG c)=>researchOwner!=null&&researchGovernor!=null&&c!=null&&Eligible(c,out var f)&&f.Pointer==researchOwner.Pointer
+        &&f.FCMJCOGCDFK.TryGetValue(c.AMPFPDCFKML.LDLIJCDHLGO,out var g)&&g?.Pointer==researchGovernor.Pointer&&!c.NPKOEOFGNCK()&&c.LFCDPHOEDCB(false);
+    static bool HostileBorder(DPEPLODJFLG c){if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(researchOwner,n.AMPFPDCFKML.FCCCAEMCIEL))return true;return false;}
     // Native EOM's third argument includes officers with a civil assignment.
     // The native routine still rejects prisoners, absentees and non-idle main jobs.
-    static void IncludeResearchWorkers(AFAGFHJONFJ __instance,int __0,ref bool __2)
+    static void IncludeResearchWorkers(DPEPLODJFLG __instance,int __0,ref bool __2)
     {try{if(__0==1&&ResearchCity(__instance))__2=true;}catch(Exception e){Error(e);}}
-    static bool CivilResearchCandidate(AFAGFHJONFJ c,CLAGKDECFID h)
+    static bool CivilResearchCandidate(DPEPLODJFLG c,COAEICEFHJA h)
         =>CivilResearchCandidateCounted(c,h,null);
-    static bool CivilResearchCandidateCounted(AFAGFHJONFJ c,CLAGKDECFID h,Dictionary<OEBGIDGEIIG,int> counts)
+    static bool CivilResearchCandidateCounted(DPEPLODJFLG c,COAEICEFHJA h,Dictionary<DOAHFMMBMJC,int> counts)
     {
-        if(h?.LMPMNLLGOEC==null||ManualProtected(h)||h.OJPECMNINNA==NEINKOOBJIH.OPIKIHPNCIP||h.OJPECMNINNA==c.LMPMNLLGOEC.IPJHOOJBCKI||h.OJPECMNINNA==c.LMPMNLLGOEC.BKENJPNKMGI
-            ||h.LMPMNLLGOEC.LMMNKIOAGLC!=c.LMPMNLLGOEC.LMMNKIOAGLC||h.LMPMNLLGOEC.CNOMNBCPJDI!=c.OJPECMNINNA||h.OGPEJIEHDAN?.HFBAJIGHOAF!=GCPCLLMKIMM.None)return false;
-        if(h.BAPIJIJLLCA==null||h.BAPIJIJLLCA.HFBAJIGHOAF==OEBGIDGEIIG.None)return true;
-        var duty=h.BAPIJIJLLCA?.HFBAJIGHOAF;
-        if(duty==OEBGIDGEIIG.Explore)return true;
-        if(researchOwner==null||IncomingHostile(c,researchOwner)||c.GKLIEHCHDLD())return false;
+        if(h?.AMPFPDCFKML==null||ManualProtected(h)||h.GNBJMIDPNMF==FDJBDOAONLG.NAOOFCELAOB||h.GNBJMIDPNMF==c.AMPFPDCFKML.LDLIJCDHLGO||h.GNBJMIDPNMF==c.AMPFPDCFKML.BBDPNDGIEFN
+            ||h.AMPFPDCFKML.FCCCAEMCIEL!=c.AMPFPDCFKML.FCCCAEMCIEL||h.AMPFPDCFKML.GDOGLAMADHM!=c.GNBJMIDPNMF||h.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None)return false;
+        if(h.HGJDKKPPEKO==null||h.HGJDKKPPEKO.DEDODPGACMI==DOAHFMMBMJC.None)return true;
+        var duty=h.HGJDKKPPEKO?.DEDODPGACMI;
+        if(duty==DOAHFMMBMJC.Explore)return true;
+        if(researchOwner==null||IncomingHostile(c,researchOwner)||c.NPKOEOFGNCK())return false;
         // A civil assignment alone is not an active primary mission. Native
         // research can borrow surplus workers; keep the actual local role staffed.
         int workers=counts==null?ResearchDutyCount(c,duty.Value):counts.TryGetValue(duty.Value,out int count)?count:0;
-        if(duty==OEBGIDGEIIG.Manage)return !FoodEmergency(c)&&workers>1;
-        if(duty==OEBGIDGEIIG.Security||duty==OEBGIDGEIIG.Patrol)return workers>1;
-        if(duty==OEBGIDGEIIG.Military)return workers>ResearchMilitaryKeep(c);
+        if(duty==DOAHFMMBMJC.Manage)return !FoodEmergency(c)&&workers>1;
+        if(duty==DOAHFMMBMJC.Security||duty==DOAHFMMBMJC.Patrol)return workers>1;
+        if(duty==DOAHFMMBMJC.Military)return workers>ResearchMilitaryKeep(c);
         return false; // Wall repairs remain protected.
     }
-    static int ResearchMilitaryKeep(AFAGFHJONFJ c)=>Math.Max(2,((c.LMPMNLLGOEC.KJPPGIOCDID?.Count??0)+1)/2);
-    static int ResearchDutyCount(AFAGFHJONFJ c,OEBGIDGEIIG duty)=>c.ABJNKABKKJM?.ToArray().Count(h=>
-        h?.LMPMNLLGOEC?.LMMNKIOAGLC==c.LMPMNLLGOEC.LMMNKIOAGLC&&h.LMPMNLLGOEC.CNOMNBCPJDI==c.OJPECMNINNA
-        &&!h.GMILGFFJOIL&&h.OGPEJIEHDAN?.HFBAJIGHOAF==GCPCLLMKIMM.None&&h.BAPIJIJLLCA?.HFBAJIGHOAF==duty)??0;
-    static Dictionary<OEBGIDGEIIG,int> ResearchDutyCounts(AFAGFHJONFJ c){
-        var counts=new Dictionary<OEBGIDGEIIG,int>();var roster=c.ABJNKABKKJM;
-        if(roster!=null)foreach(var h in roster)if(h?.LMPMNLLGOEC?.LMMNKIOAGLC==c.LMPMNLLGOEC.LMMNKIOAGLC&&h.LMPMNLLGOEC.CNOMNBCPJDI==c.OJPECMNINNA&&!h.GMILGFFJOIL&&h.OGPEJIEHDAN?.HFBAJIGHOAF==GCPCLLMKIMM.None){
-            var duty=h.BAPIJIJLLCA?.HFBAJIGHOAF??OEBGIDGEIIG.None;counts.TryGetValue(duty,out int n);counts[duty]=n+1;
+    static int ResearchMilitaryKeep(DPEPLODJFLG c)=>Math.Max(2,((c.AMPFPDCFKML.PBJLDMLAPFH?.Count??0)+1)/2);
+    static int ResearchDutyCount(DPEPLODJFLG c,DOAHFMMBMJC duty)=>c.KMPECJMDLEB?.ToArray().Count(h=>
+        h?.AMPFPDCFKML?.FCCCAEMCIEL==c.AMPFPDCFKML.FCCCAEMCIEL&&h.AMPFPDCFKML.GDOGLAMADHM==c.GNBJMIDPNMF
+        &&!h.NJGELJHBCOF&&h.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.None&&h.HGJDKKPPEKO?.DEDODPGACMI==duty)??0;
+    static Dictionary<DOAHFMMBMJC,int> ResearchDutyCounts(DPEPLODJFLG c){
+        var counts=new Dictionary<DOAHFMMBMJC,int>();var roster=c.KMPECJMDLEB;
+        if(roster!=null)foreach(var h in roster)if(h?.AMPFPDCFKML?.FCCCAEMCIEL==c.AMPFPDCFKML.FCCCAEMCIEL&&h.AMPFPDCFKML.GDOGLAMADHM==c.GNBJMIDPNMF&&!h.NJGELJHBCOF&&h.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.None){
+            var duty=h.HGJDKKPPEKO?.DEDODPGACMI??DOAHFMMBMJC.None;counts.TryGetValue(duty,out int n);counts[duty]=n+1;
         }return counts;
     }
-    static bool ResearchDutyRoom(AFAGFHJONFJ c,CLAGKDECFID h,IEnumerable<CLAGKDECFID> selected){
-        var duty=h.BAPIJIJLLCA?.HFBAJIGHOAF??OEBGIDGEIIG.None;
-        if(duty==OEBGIDGEIIG.None||duty==OEBGIDGEIIG.Explore)return true;
-        int keep=duty==OEBGIDGEIIG.Military?ResearchMilitaryKeep(c):1;
-        int used=selected.Count(x=>researchHomes.TryGetValue(x.Pointer,out var home)&&home.Pointer==c.Pointer&&x.BAPIJIJLLCA?.HFBAJIGHOAF==duty);
+    static bool ResearchDutyRoom(DPEPLODJFLG c,COAEICEFHJA h,IEnumerable<COAEICEFHJA> selected){
+        var duty=h.HGJDKKPPEKO?.DEDODPGACMI??DOAHFMMBMJC.None;
+        if(duty==DOAHFMMBMJC.None||duty==DOAHFMMBMJC.Explore)return true;
+        int keep=duty==DOAHFMMBMJC.Military?ResearchMilitaryKeep(c):1;
+        int used=selected.Count(x=>researchHomes.TryGetValue(x.Pointer,out var home)&&home.Pointer==c.Pointer&&x.HGJDKKPPEKO?.DEDODPGACMI==duty);
         return ResearchDutyCount(c,duty)>keep+used;
     }
-    static void FilterResearchWorkers(AFAGFHJONFJ c,ref Il2CppSystem.Collections.Generic.List<CLAGKDECFID> pool)
+    static void FilterResearchWorkers(DPEPLODJFLG c,ref Il2CppSystem.Collections.Generic.List<COAEICEFHJA> pool)
     {
         try{
         if(pool==null||!ResearchCity(c))return;
         // Scoped to this synchronous native callback; never retained across
         // assignment changes. Avoid one full roster scan for every candidate.
         var duties=ResearchDutyCounts(c);
-        var filtered=new Il2CppSystem.Collections.Generic.List<CLAGKDECFID>();
+        var filtered=new Il2CppSystem.Collections.Generic.List<COAEICEFHJA>();
         foreach(var h in pool)if(CivilResearchCandidateCounted(c,h,duties)&&(researchTeam==null||researchTeam.Contains(h.Pointer)))filtered.Add(h);
         pool=filtered;
         }catch(Exception e){pool=new();Error(e);}
     }
-    static int ResearchCitySlots(AFAGFHJONFJ c)
+    static int ResearchCitySlots(DPEPLODJFLG c)
     {
-        int home=0,workingResearch=0;if(c.ABJNKABKKJM!=null)foreach(var h in c.ABJNKABKKJM){
-            if(h?.LMPMNLLGOEC==null||h.LMPMNLLGOEC.LMMNKIOAGLC!=c.LMPMNLLGOEC.LMMNKIOAGLC||h.LMPMNLLGOEC.CNOMNBCPJDI!=c.OJPECMNINNA||h.GMILGFFJOIL)continue;
-            var job=h.OGPEJIEHDAN?.HFBAJIGHOAF;if(job==GCPCLLMKIMM.None||job==GCPCLLMKIMM.Technology)home++;
-            if(job==GCPCLLMKIMM.Technology)workingResearch++;
+        int home=0,workingResearch=0;if(c.KMPECJMDLEB!=null)foreach(var h in c.KMPECJMDLEB){
+            if(h?.AMPFPDCFKML==null||h.AMPFPDCFKML.FCCCAEMCIEL!=c.AMPFPDCFKML.FCCCAEMCIEL||h.AMPFPDCFKML.GDOGLAMADHM!=c.GNBJMIDPNMF||h.NJGELJHBCOF)continue;
+            var job=h.IPKIALENLGH?.DEDODPGACMI;if(job==CGDBHKICJEJ.None||job==CGDBHKICJEJ.Technology)home++;
+            if(job==CGDBHKICJEJ.Technology)workingResearch++;
         }
         // Preserve an actual local reserve, not a fixed three-researcher ceiling.
         // CivilResearchCandidate still excludes rulers/governors/mayors, military
@@ -73,25 +73,25 @@ public sealed partial class StrategicSupport
         int reserve=Math.Max(HostileBorder(c)?6:4,(home+2)/3);
         return Math.Max(0,home-reserve-workingResearch);
     }
-    static double ResearchOpportunity(CLAGKDECFID h)
+    static double ResearchOpportunity(COAEICEFHJA h)
     {
-        if(!h.MGLFFEANDOI)return 0;
-        if(h.BAPIJIJLLCA?.HFBAJIGHOAF==OEBGIDGEIIG.Explore)return 1000+Math.Max(0,h.FDFDCEGNPGC(true));
-        return 10000+Math.Max(0,h.FKOIGKFHHKO(true))+Math.Max(0,h.FGCBICMIMOJ(true));
+        if(!h.NDCPPOJGCEL)return 0;
+        if(h.HGJDKKPPEKO?.DEDODPGACMI==DOAHFMMBMJC.Explore)return 1000+Math.Max(0,h.FDIHFMIKMHB(true));
+        return 10000+Math.Max(0,h.ICJGKAFMGGF(true))+Math.Max(0,h.GDFDCMJLFKA(true));
     }
-    static List<CLAGKDECFID> ResearchTeamFor(GGOGLBGDEJJ def,int level,List<CLAGKDECFID> pool,int required)
+    static List<COAEICEFHJA> ResearchTeamFor(NHFJBJJBAKC def,int level,List<COAEICEFHJA> pool,int required)
     {
         var protectedIds=new HashSet<string>();if(researchHomes!=null)foreach(var city in researchHomes.Values.GroupBy(x=>x.Pointer).Select(g=>g.First()))protectedIds.UnionWith(ProtectedCivilOfficers(city));
-        var chosen=new List<CLAGKDECFID>();var counts=new Dictionary<IntPtr,int>();var slotCache=new Dictionary<IntPtr,int>();
-        foreach(var h in pool.OrderBy(ResearchOpportunity).ThenByDescending(h=>h.GNCHNFHKBKE())){
-            if(protectedIds.Contains(h.OJPECMNINNA)||!def.OIFAMCDJHFP(h,level)||researchHomes==null||!researchHomes.TryGetValue(h.Pointer,out var c)||!ResearchDutyRoom(c,h,chosen))continue;
+        var chosen=new List<COAEICEFHJA>();var counts=new Dictionary<IntPtr,int>();var slotCache=new Dictionary<IntPtr,int>();
+        foreach(var h in pool.OrderBy(ResearchOpportunity).ThenByDescending(h=>h.HHGJLBJJKJD())){
+            if(protectedIds.Contains(h.GNBJMIDPNMF)||!def.CCFLNDKPNCI(h,level)||researchHomes==null||!researchHomes.TryGetValue(h.Pointer,out var c)||!ResearchDutyRoom(c,h,chosen))continue;
             if(!slotCache.TryGetValue(c.Pointer,out int slots))slotCache[c.Pointer]=slots=ResearchCitySlots(c);
             counts.TryGetValue(c.Pointer,out int used);if(used>=slots)continue;
             chosen.Add(h);counts[c.Pointer]=used+1;if(chosen.Count>=required)break;
         }
         return chosen;
     }
-    static void ReserveResearchTeam(List<CLAGKDECFID> chosen,List<CLAGKDECFID> pool,GGOGLBGDEJJ def,int level)
+    static void ReserveResearchTeam(List<COAEICEFHJA> chosen,List<COAEICEFHJA> pool,NHFJBJJBAKC def,int level)
     {
         researchTeam=new();foreach(var h in chosen)researchTeam.Add(h.Pointer);
         // Native OHBN ignores a city when its list has <=1 entries. Keep one
@@ -99,9 +99,9 @@ public sealed partial class StrategicSupport
         // required-count limit still assigns exactly the requested number.
         foreach(var group in chosen.GroupBy(h=>researchHomes[h.Pointer].Pointer))if(group.Count()==1){
             var protectedIds=ProtectedCivilOfficers(researchHomes[group.First().Pointer]);
-            var extra=pool.Where(h=>researchHomes[h.Pointer].Pointer==group.Key&&!researchTeam.Contains(h.Pointer)&&!protectedIds.Contains(h.OJPECMNINNA)
-                &&(!def.OIFAMCDJHFP(h,level)||(ResearchCitySlots(researchHomes[h.Pointer])>group.Count()&&ResearchDutyRoom(researchHomes[h.Pointer],h,chosen))))
-                .OrderBy(h=>def.OIFAMCDJHFP(h,level)?1:0).ThenBy(ResearchOpportunity).FirstOrDefault();if(extra!=null)researchTeam.Add(extra.Pointer);
+            var extra=pool.Where(h=>researchHomes[h.Pointer].Pointer==group.Key&&!researchTeam.Contains(h.Pointer)&&!protectedIds.Contains(h.GNBJMIDPNMF)
+                &&(!def.CCFLNDKPNCI(h,level)||(ResearchCitySlots(researchHomes[h.Pointer])>group.Count()&&ResearchDutyRoom(researchHomes[h.Pointer],h,chosen))))
+                .OrderBy(h=>def.CCFLNDKPNCI(h,level)?1:0).ThenBy(ResearchOpportunity).FirstOrDefault();if(extra!=null)researchTeam.Add(extra.Pointer);
         }
     }
 }

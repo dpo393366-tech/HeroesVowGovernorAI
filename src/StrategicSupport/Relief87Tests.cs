@@ -1,4 +1,4 @@
-﻿using System;using System.Reflection;using System.Linq;using System.Collections;using System.Collections.Generic;using UnityEngine;
+using System;using System.Reflection;using System.Linq;using System.Collections;using System.Collections.Generic;using UnityEngine;
 public static class Relief87Tests {
  const BindingFlags F=BindingFlags.NonPublic|BindingFlags.Static;static int checks;
  static object Call(string method,params object[] args)=>typeof(StrategicSupport).GetMethod(method,F).Invoke(null,args);
@@ -14,17 +14,17 @@ public static class Relief87Tests {
   Check(Collapse(new TimedBorderDefense.Wave(double.NaN,100))==0,"invalid timing fails closed");
   Check(Collapse(new TimedBorderDefense.Wave(20,35000),new(20,35000))<local,"simultaneous actual local forces combine");
   Check(Collapse(new TimedBorderDefense.Wave(20,35000),new(22,35000))>Collapse(new TimedBorderDefense.Wave(20,70000)),"later second wave contributes only after arrival");
-  Fixture("Setup");var a=(AFAGFHJONFJ)Fixture("City","Xinye",0f);var b=(AFAGFHJONFJ)Fixture("City","Runan",10f);Fixture("Link",a,b);Fixture("Expose",a,1000f);
-  var f=NEINKOOBJIH.COCMABJFOFH["F"];var foe=ICGAEMLACJG.HFJIECIBFKB[1];foe.Position=new(1);foe.m_dicDeployArmy["test"]=new(){new(){FGHFOLKBHDL=100000,CombatValue=100000}};
+  Fixture("Setup");var a=(DPEPLODJFLG)Fixture("City","Xinye",0f);var b=(DPEPLODJFLG)Fixture("City","Runan",10f);Fixture("Link",a,b);Fixture("Expose",a,1000f);
+  var f=FDJBDOAONLG.FNILOFPFKJE["F"];var foe=JCCFMNEPIHL.NHMPIFHGAEK[1];foe.Position=new(1);foe.m_dicDeployArmy["test"]=new(){new(){CMHBAAEHCPF=100000,CombatValue=100000}};
   Check(!(bool)Call("IsCounterattackCandidate",foe,a),"army marching on another known city is not duplicated as an immediate Xinye attack");
   Fixture("Plan",a);var covers=(IDictionary)typeof(StrategicSupport).GetField("coverOrders",F).GetValue(null);Check(covers.Count==1,"near first-wave source receives real backfill despite nearby enemy committed to the other battle");
   Check(b.Last.GetSoldierNum(false)==1000,"backfill chooses only the unit needed instead of all forty percent surplus");
-  var teams=ICGAEMLACJG.HFJIECIBFKB.Values.ToList();var reserved=(HashSet<IntPtr>)Call("AttackReserved",teams);
+  var teams=JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList();var reserved=(HashSet<IntPtr>)Call("AttackReserved",teams);
   var first=(Wo_DeployTeamCtrl)Call("GenerateSupport",a,10000,teams,reserved);Check(first!=null&&first.GetSoldierNum(false)==1000,"Xinye first wave unlocked against the actual committed minimum backfill");
-  teams=ICGAEMLACJG.HFJIECIBFKB.Values.ToList();reserved=(HashSet<IntPtr>)Call("AttackReserved",teams);var follow=(Wo_DeployTeamCtrl)Call("GenerateSupport",b,10000,teams,reserved);Check(follow!=null&&follow.GetSoldierNum(false)==3000,"donor retains unused surplus for a direct follow-up wave");
-  foe.m_targetCity=a.OJPECMNINNA;Check((bool)Call("IsCounterattackCandidate",foe,a)&&(double)Call("CoverDeadline",a,f,ICGAEMLACJG.HFJIECIBFKB.Values.ToList())==0,"real redirection to Xinye immediately blocks further lending");
+  teams=JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList();reserved=(HashSet<IntPtr>)Call("AttackReserved",teams);var follow=(Wo_DeployTeamCtrl)Call("GenerateSupport",b,10000,teams,reserved);Check(follow!=null&&follow.GetSoldierNum(false)==3000,"donor retains unused surplus for a direct follow-up wave");
+  foe.m_targetCity=a.GNBJMIDPNMF;Check((bool)Call("IsCounterattackCandidate",foe,a)&&(double)Call("CoverDeadline",a,f,JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList())==0,"real redirection to Xinye immediately blocks further lending");
   foe.m_targetCity="";Check((bool)Call("IsCounterattackCandidate",foe,a),"unassigned field army remains a possible local threat");
-  foe.m_warInfo=new(){IJGLCFJOOIK=MICGPAMNDKM.IJPKEMPIFIH["front"]};Check(!(bool)Call("IsCounterattackCandidate",foe,a),"army already fighting elsewhere is not duplicated");
+  foe.m_warInfo=new(){OMPCBHNDCGN=AKPDLMELHJO.GLCKKGJNMFO["front"]};Check(!(bool)Call("IsCounterattackCandidate",foe,a),"army already fighting elsewhere is not duplicated");
   var rng=new Random(8719);for(int i=0;i<500;i++){
    double home=rng.Next(100,50000),p=rng.Next(100,100000),at=rng.Next(1,100);double early=TimedBorderDefense.Collapse(home,new[]{new TimedBorderDefense.Wave(at,p)},60);
    double delayed=TimedBorderDefense.Collapse(home,new[]{new TimedBorderDefense.Wave(at+10,p)},60);Check(delayed>=early,"delaying a threat cannot worsen local survival");

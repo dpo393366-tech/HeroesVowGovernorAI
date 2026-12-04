@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
@@ -15,98 +15,98 @@ public sealed partial class StrategicSupport
  }
  // Kept as an inert legacy contract; the old option must never override
  // explicit player mayor/governor control after jurisdiction-r147.
- static bool ExplicitDelegation(AFAGFHJONFJ c)=>false;
- static void HonorDelegation(AFAGFHJONFJ __instance,ref bool __result){
+ static bool ExplicitDelegation(DPEPLODJFLG c)=>false;
+ static void HonorDelegation(DPEPLODJFLG __instance,ref bool __result){
   try{if(enabled?.Value==true&&JurisdictionBlock(__instance,out _)!=null)__result=false;}catch(Exception e){Error(e);}
  }
  void HookAdministration(Harmony h){
   HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
-  h.Patch(AccessTools.Method(typeof(AFAGFHJONFJ),"NBKEECPNIJH"),postfix:H(nameof(HonorDelegation)));
+  h.Patch(AccessTools.Method(typeof(DPEPLODJFLG),"LFCDPHOEDCB"),postfix:H(nameof(HonorDelegation)));
  }
- static void AfterCityAdministration(AFAGFHJONFJ c){
+ static void AfterCityAdministration(DPEPLODJFLG c){
   try{
-   if(!Ready()||c?.LMPMNLLGOEC==null||!NEINKOOBJIH.COCMABJFOFH.TryGetValue(c.LMPMNLLGOEC.LMMNKIOAGLC,out var f)||f==null)return;
+   if(!Ready()||c?.AMPFPDCFKML==null||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(c.AMPFPDCFKML.FCCCAEMCIEL,out var f)||f==null)return;
    TryFactionStatecraft(f);
-   if(domestic.Value&&Eligible(c,out _)&&!c.GKLIEHCHDLD()&&AIGate("domestic:"+c.OJPECMNINNA,f.IBGCLCAIBOL,30)&&DayReady("domestic:"+c.OJPECMNINNA,DecisionDays(f.IBGCLCAIBOL))){
-    DayReady("domestic:"+c.OJPECMNINNA,0,true);AssignDomestic(c,f);
+   if(domestic.Value&&Eligible(c,out _)&&!c.NPKOEOFGNCK()&&AIGate("domestic:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,30)&&DayReady("domestic:"+c.GNBJMIDPNMF,DecisionDays(f.GOFNAOOIJBI))){
+    DayReady("domestic:"+c.GNBJMIDPNMF,0,true);AssignDomestic(c,f);
    }
-   if(StateCities(f).Count==0||!AIGate("administration:"+f.IBGCLCAIBOL,f.IBGCLCAIBOL,30)||!DayReady("administration:"+f.IBGCLCAIBOL,DecisionDays(f.IBGCLCAIBOL)))return;
-   DayReady("administration:"+f.IBGCLCAIBOL,0,true);
+   if(StateCities(f).Count==0||!AIGate("administration:"+f.GOFNAOOIJBI,f.GOFNAOOIJBI,30)||!DayReady("administration:"+f.GOFNAOOIJBI,DecisionDays(f.GOFNAOOIJBI)))return;
+   DayReady("administration:"+f.GOFNAOOIJBI,0,true);
    if(titles.Value)try{AssignTitles(f);}catch(Exception e){Error(e);}
-   if(awards.Value&&f.IBGCLCAIBOL==NEINKOOBJIH.POMNMBGDDIN.LMPMNLLGOEC.LMMNKIOAGLC){
+   if(awards.Value&&f.GOFNAOOIJBI==FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL){
     var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("TreasuryAwards")).FirstOrDefault(t=>t!=null);
     var api=type?.GetMethod("RunScopedAutomatic",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Static);
     if(api==null)Note("treasury-auto unavailable: compatible Treasury Awards not loaded");
-    else Note("treasury-auto "+api.Invoke(null,new object[]{f,(Func<CLAGKDECFID,bool>)AutomaticAwardEligible}));
+    else Note("treasury-auto "+api.Invoke(null,new object[]{f,(Func<COAEICEFHJA,bool>)AutomaticAwardEligible}));
    }
   }catch(Exception e){Error(e);}
  }
- static void AssignDomestic(AFAGFHJONFJ c,MKMOJNAJKJE f){
-  var pool=c.EOMOIINOEMB(1,false,true,false,false,false,false);if(pool==null)return;
-  var available=new List<CLAGKDECFID>();foreach(var h in pool)if(SafeStateOfficer(c,h))available.Add(h);
-  var counts=new Dictionary<OEBGIDGEIIG,int>();
-  if(c.ABJNKABKKJM!=null)foreach(var h in c.ABJNKABKKJM){
-   if(h?.LMPMNLLGOEC?.LMMNKIOAGLC!=f.IBGCLCAIBOL||h.LMPMNLLGOEC.CNOMNBCPJDI!=c.OJPECMNINNA||h.OGPEJIEHDAN?.HFBAJIGHOAF!=GCPCLLMKIMM.None )continue;
-   var duty=h.BAPIJIJLLCA.HFBAJIGHOAF;counts.TryGetValue(duty,out int n);counts[duty]=n+1;
+ static void AssignDomestic(DPEPLODJFLG c,GCABJCKPBLL f){
+  var pool=c.OHMPACBIHCJ(1,false,true,false,false,false,false);if(pool==null)return;
+  var available=new List<COAEICEFHJA>();foreach(var h in pool)if(SafeStateOfficer(c,h))available.Add(h);
+  var counts=new Dictionary<DOAHFMMBMJC,int>();
+  if(c.KMPECJMDLEB!=null)foreach(var h in c.KMPECJMDLEB){
+   if(h?.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI||h.AMPFPDCFKML.GDOGLAMADHM!=c.GNBJMIDPNMF||h.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None )continue;
+   var duty=h.HGJDKKPPEKO.DEDODPGACMI;counts.TryGetValue(duty,out int n);counts[duty]=n+1;
   }
-  int Count(OEBGIDGEIIG d)=>counts.TryGetValue(d,out int n)?n:0;
-  var rejected=new HashSet<OEBGIDGEIIG>();
+  int Count(DOAHFMMBMJC d)=>counts.TryGetValue(d,out int n)?n:0;
+  var rejected=new HashSet<DOAHFMMBMJC>();
   for(int i=0,attempts=0;i<2&&available.Count>0&&attempts<6;attempts++){
-   OEBGIDGEIIG duty;var flow=ReadCivicFlow(c);
-   if(!rejected.Contains(OEBGIDGEIIG.Security)&&(flow.Security<=0||c.CBDMPGOEMMK(f.IBGCLCAIBOL)<80&&Count(OEBGIDGEIIG.Security)==0))duty=OEBGIDGEIIG.Security;
-   else if(!rejected.Contains(OEBGIDGEIIG.Patrol)&&(flow.Popular<=0||c.PCNOLBELFMF()<80&&Count(OEBGIDGEIIG.Patrol)==0))duty=OEBGIDGEIIG.Patrol;
-   else if(!rejected.Contains(OEBGIDGEIIG.Military)&&StateBorder(c,f)&&Count(OEBGIDGEIIG.Military)==0)duty=OEBGIDGEIIG.Military;
-   else if(!rejected.Contains(OEBGIDGEIIG.Manage)&&Count(OEBGIDGEIIG.Manage)<Math.Max(1,(available.Count+Count(OEBGIDGEIIG.Manage))/3))duty=OEBGIDGEIIG.Manage;
+   DOAHFMMBMJC duty;var flow=ReadCivicFlow(c);
+   if(!rejected.Contains(DOAHFMMBMJC.Security)&&(flow.Security<=0||c.EMGMHODBFIA(f.GOFNAOOIJBI)<80&&Count(DOAHFMMBMJC.Security)==0))duty=DOAHFMMBMJC.Security;
+   else if(!rejected.Contains(DOAHFMMBMJC.Patrol)&&(flow.Popular<=0||c.OACPGDMDHGH()<80&&Count(DOAHFMMBMJC.Patrol)==0))duty=DOAHFMMBMJC.Patrol;
+   else if(!rejected.Contains(DOAHFMMBMJC.Military)&&StateBorder(c,f)&&Count(DOAHFMMBMJC.Military)==0)duty=DOAHFMMBMJC.Military;
+   else if(!rejected.Contains(DOAHFMMBMJC.Manage)&&Count(DOAHFMMBMJC.Manage)<Math.Max(1,(available.Count+Count(DOAHFMMBMJC.Manage))/3))duty=DOAHFMMBMJC.Manage;
    else break;
-   double Fit(CLAGKDECFID h)=>duty==OEBGIDGEIIG.Manage?2d*h.DAEKNKAKHDA()+h.GNCHNFHKBKE():duty==OEBGIDGEIIG.Military?2d*h.GGOIKBIJNCJ()+h.JLAMCIKNBON():h.JLAMCIKNBON()+h.GNCHNFHKBKE()+h.DHOMPHMNCJB();
-   var hero=available.OrderByDescending(Fit).ThenBy(h=>h.OJPECMNINNA,StringComparer.Ordinal).First();available.Remove(hero);
+   double Fit(COAEICEFHJA h)=>duty==DOAHFMMBMJC.Manage?2d*h.FEELPLMDOPP()+h.HHGJLBJJKJD():duty==DOAHFMMBMJC.Military?2d*h.OELHLPGOJDB()+h.EIPKAPIIAPA():h.EIPKAPIIAPA()+h.HHGJLBJJKJD()+h.DPBOMEKBFCD();
+   var hero=available.OrderByDescending(Fit).ThenBy(h=>h.GNBJMIDPNMF,StringComparer.Ordinal).First();available.Remove(hero);
    if(!SafeStateOfficer(c,hero))continue;
-   var beforeDuty=hero.BAPIJIJLLCA?.HFBAJIGHOAF;var beforeJob=hero.OGPEJIEHDAN?.HFBAJIGHOAF;
-   hero.KFNJDLCBLDN(duty,false);
-   bool started=hero.MGLFFEANDOI&&hero.BAPIJIJLLCA?.HFBAJIGHOAF==duty;
-   bool assigned=hero.BAPIJIJLLCA?.HFBAJIGHOAF==duty&&hero.OGPEJIEHDAN?.HFBAJIGHOAF==GCPCLLMKIMM.None;
+   var beforeDuty=hero.HGJDKKPPEKO?.DEDODPGACMI;var beforeJob=hero.IPKIALENLGH?.DEDODPGACMI;
+   hero.AOEDNOECEOP(duty,false);
+   bool started=hero.NDCPPOJGCEL&&hero.HGJDKKPPEKO?.DEDODPGACMI==duty;
+   bool assigned=hero.HGJDKKPPEKO?.DEDODPGACMI==duty&&hero.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.None;
    if(assigned){counts[duty]=Count(duty)+1;i++;}else rejected.Add(duty);
-   Note($"domestic city={c.OJPECMNINNA} officer={hero.OJPECMNINNA} duty={duty} assigned={assigned} working={started} beforeDuty={beforeDuty} beforeJob={beforeJob} afterJob={hero.OGPEJIEHDAN?.HFBAJIGHOAF} home={hero.LMPMNLLGOEC.CNOMNBCPJDI} faction={f.IBGCLCAIBOL}");
+   Note($"domestic city={c.GNBJMIDPNMF} officer={hero.GNBJMIDPNMF} duty={duty} assigned={assigned} working={started} beforeDuty={beforeDuty} beforeJob={beforeJob} afterJob={hero.IPKIALENLGH?.DEDODPGACMI} home={hero.AMPFPDCFKML.GDOGLAMADHM} faction={f.GOFNAOOIJBI}");
   }
  }
- static void AssignTitles(MKMOJNAJKJE f){foreach(var step in TitleSteps(f)){} }
- static IEnumerable<string> TitleSteps(MKMOJNAJKJE f){
-  if(UI_OfficialTitleUI.IJGEDOMNOBK&&UI_OfficialTitleUI.IJGEDOMNOBK.gameObject.activeInHierarchy)yield break;
-  var defs=AEHAGJAKNEK.NHBPCOGKDML;if(defs==null)yield break;
-  var ruler=AEHAGJAKNEK.KDHLLDHILCO(f.IBGCLCAIBOL);if(ruler?.LMPMNLLGOEC==null)yield break;
-  var generation=MICGPAMNDKM.IJPKEMPIFIH?.Pointer;
+ static void AssignTitles(GCABJCKPBLL f){foreach(var step in TitleSteps(f)){} }
+ static IEnumerable<string> TitleSteps(GCABJCKPBLL f){
+  if(UI_OfficialTitleUI.HBPDANLMOMG&&UI_OfficialTitleUI.HBPDANLMOMG.gameObject.activeInHierarchy)yield break;
+  var defs=OOAOLFDEOIM.LDFIPOMBFEI;if(defs==null)yield break;
+  var ruler=OOAOLFDEOIM.LFADKEFAPMN(f.GOFNAOOIJBI);if(ruler?.AMPFPDCFKML==null)yield break;
+  var generation=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
   var snapshot=TimedAI(f,"title-snapshot",()=>CopyOfficerRegistry());
-  int registryCount=AEHAGJAKNEK.IEOHLJLICOA.Count,probes=0,changed=0;var assigned=new HashSet<IntPtr>();
-  var roster=new List<CLAGKDECFID>();var occupied=new HashSet<int>();
+  int registryCount=OOAOLFDEOIM.DBFAOPOHEEP.Count,probes=0,changed=0;var assigned=new HashSet<IntPtr>();
+  var roster=new List<COAEICEFHJA>();var occupied=new HashSet<int>();
   foreach(var h in snapshot){
-   if(++probes%16==0){yield return "title-roster";if(MICGPAMNDKM.IJPKEMPIFIH?.Pointer!=generation||!CurrentFaction(f))yield break;}
-   if(h?.LMPMNLLGOEC?.LMMNKIOAGLC!=f.IBGCLCAIBOL)continue;
-   if(h.LMPMNLLGOEC.JAAMIHKIMKP>=0)occupied.Add(h.LMPMNLLGOEC.JAAMIHKIMKP);
-   if(!h.GMILGFFJOIL&&h.OJPECMNINNA!=NEINKOOBJIH.OPIKIHPNCIP&&h.OJPECMNINNA!=f.IBGCLCAIBOL&&ManagedOfficer(h,f))roster.Add(h);
+   if(++probes%16==0){yield return "title-roster";if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=generation||!CurrentFaction(f))yield break;}
+   if(h?.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI)continue;
+   if(h.AMPFPDCFKML.AOPKMMLKGKP>=0)occupied.Add(h.AMPFPDCFKML.AOPKMMLKGKP);
+   if(!h.NJGELJHBCOF&&h.GNBJMIDPNMF!=FDJBDOAONLG.NAOOFCELAOB&&h.GNBJMIDPNMF!=f.GOFNAOOIJBI&&ManagedOfficer(h,f))roster.Add(h);
   }
   for(int index=0;index<defs.Count&&changed<4;index++){
    yield return "title-candidate";
-   if(MICGPAMNDKM.IJPKEMPIFIH?.Pointer!=generation||!CurrentFaction(f)||AEHAGJAKNEK.IEOHLJLICOA.Count!=registryCount)yield break;
-   if(UI_OfficialTitleUI.IJGEDOMNOBK&&UI_OfficialTitleUI.IJGEDOMNOBK.gameObject.activeInHierarchy)yield break;
+   if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=generation||!CurrentFaction(f)||OOAOLFDEOIM.DBFAOPOHEEP.Count!=registryCount)yield break;
+   if(UI_OfficialTitleUI.HBPDANLMOMG&&UI_OfficialTitleUI.HBPDANLMOMG.gameObject.activeInHierarchy)yield break;
    var d=defs[index];if(d==null||occupied.Contains(index))continue;
-   if(d.AHPHHHONKPI<=ruler.LMPMNLLGOEC.DOGMGCIADDE&&ruler.LMPMNLLGOEC.JAAMIHKIMKP>2)continue;
-   CLAGKDECFID best=null;int skill=int.MinValue,merit=int.MinValue;
+   if(d.IEELKJPJMIO<=ruler.AMPFPDCFKML.KPLJDGMHFIM&&ruler.AMPFPDCFKML.AOPKMMLKGKP>2)continue;
+   COAEICEFHJA best=null;int skill=int.MinValue,merit=int.MinValue;
    foreach(var h in roster){
-    if(++probes%16==0){yield return "title-rank";if(MICGPAMNDKM.IJPKEMPIFIH?.Pointer!=generation||!CurrentFaction(f))yield break;}
-    if(!ManagedOfficer(h,f)||h.GMILGFFJOIL||assigned.Contains(h.Pointer)||(h.LMPMNLLGOEC.JAAMIHKIMKP>=0&&h.LMPMNLLGOEC.JAAMIHKIMKP<=index)||!d.JJOCEDGFKOC(h))continue;
-    int a=h.HPIBIDDIKNN(d.KOFJGOLGLAM),b=h.NOHAMLJFMPF();
-    if(best==null||a>skill||a==skill&&(b>merit||b==merit&&StringComparer.Ordinal.Compare(h.OJPECMNINNA,best.OJPECMNINNA)<0)){best=h;skill=a;merit=b;}
+    if(++probes%16==0){yield return "title-rank";if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=generation||!CurrentFaction(f))yield break;}
+    if(!ManagedOfficer(h,f)||h.NJGELJHBCOF||assigned.Contains(h.Pointer)||(h.AMPFPDCFKML.AOPKMMLKGKP>=0&&h.AMPFPDCFKML.AOPKMMLKGKP<=index)||!d.BEMMLBIDNLF(h))continue;
+    int a=h.FIHCNONLPNM(d.OLKAMLHNDON),b=h.FMOKCFKGAKC();
+    if(best==null||a>skill||a==skill&&(b>merit||b==merit&&StringComparer.Ordinal.Compare(h.GNBJMIDPNMF,best.GNBJMIDPNMF)<0)){best=h;skill=a;merit=b;}
    }
    if(best==null||!ManagedOfficer(best,f))continue;
    bool conflict=false;
-   foreach(var h in snapshot){if(++probes%16==0){yield return "title-revalidate";if(MICGPAMNDKM.IJPKEMPIFIH?.Pointer!=generation||!CurrentFaction(f))yield break;}
-    if(h?.LMPMNLLGOEC?.LMMNKIOAGLC==f.IBGCLCAIBOL&&h.LMPMNLLGOEC.JAAMIHKIMKP==index){conflict=true;break;}}
+   foreach(var h in snapshot){if(++probes%16==0){yield return "title-revalidate";if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=generation||!CurrentFaction(f))yield break;}
+    if(h?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&h.AMPFPDCFKML.AOPKMMLKGKP==index){conflict=true;break;}}
    if(conflict){occupied.Add(index);continue;}
-   if(AEHAGJAKNEK.IEOHLJLICOA.Count!=registryCount||!CurrentFaction(f)||!ManagedOfficer(best,f)||best.LMPMNLLGOEC.LMMNKIOAGLC!=f.IBGCLCAIBOL||best.GMILGFFJOIL||!d.JJOCEDGFKOC(best))continue;
-   if(UI_OfficialTitleUI.IJGEDOMNOBK&&UI_OfficialTitleUI.IJGEDOMNOBK.gameObject.activeInHierarchy)yield break;
-   int old=best.LMPMNLLGOEC.JAAMIHKIMKP;if(old>=0&&old<=index)continue;
-   best.LMPMNLLGOEC.JAAMIHKIMKP=index;occupied.Add(index);if(old>=0)occupied.Remove(old);assigned.Add(best.Pointer);changed++;
-   Note($"official-title faction={f.IBGCLCAIBOL} officer={best.OJPECMNINNA} title={old}->{index} nativeEligible=true");yield return "title-commit";
+   if(OOAOLFDEOIM.DBFAOPOHEEP.Count!=registryCount||!CurrentFaction(f)||!ManagedOfficer(best,f)||best.AMPFPDCFKML.FCCCAEMCIEL!=f.GOFNAOOIJBI||best.NJGELJHBCOF||!d.BEMMLBIDNLF(best))continue;
+   if(UI_OfficialTitleUI.HBPDANLMOMG&&UI_OfficialTitleUI.HBPDANLMOMG.gameObject.activeInHierarchy)yield break;
+   int old=best.AMPFPDCFKML.AOPKMMLKGKP;if(old>=0&&old<=index)continue;
+   best.AMPFPDCFKML.AOPKMMLKGKP=index;occupied.Add(index);if(old>=0)occupied.Remove(old);assigned.Add(best.Pointer);changed++;
+   Note($"official-title faction={f.GOFNAOOIJBI} officer={best.GNBJMIDPNMF} title={old}->{index} nativeEligible=true");yield return "title-commit";
   }
  }
 }

@@ -12,37 +12,37 @@ public sealed partial class StrategicSupport
         public string StructureChange(LayoutRevision next)=>next==null?"missing-state":Geometry!=next.Geometry?"city-expansion-or-plots":
             Catalog!=next.Catalog?"research-or-building-caps":Goals!=next.Goals?"city-goals":Buildings!=next.Buildings?"buildings-changed":null;
     }
-    static LayoutRevision ReadLayoutRevision(AFAGFHJONFJ c,MKMOJNAJKJE f)
+    static LayoutRevision ReadLayoutRevision(DPEPLODJFLG c,GCABJCKPBLL f)
     {
         // Compare the inputs, not wall time. A regenerated parcel object alone
         // is not a map expansion; use the underlying cells and their geometry.
-        var geometry=new List<string>{"scale="+(int)c.MPGFDBPEHBO(true),"relax-adjacency="+(relaxBuildingAdjacency?.Value==true)};
+        var geometry=new List<string>{"scale="+(int)c.BBDGOHFAAJH(true),"relax-adjacency="+(relaxBuildingAdjacency?.Value==true)};
         var buildings=new List<string>();var catalog=new List<string>();var goals=new List<string>();var progress=new List<string>();var districtStates=new Dictionary<string,string>();
-        if(c.FGBLEMGGOPO!=null)foreach(var d in c.FGBLEMGGOPO){
-            if(d==null||d.KFCOLLDEJNF!=HNDFFIEJNHI.Public)continue;
+        if(c.EDENKMNBOCG!=null)foreach(var d in c.EDENKMNBOCG){
+            if(d==null||d.MNDPBCDFIEL!=IPLHPBPEJGB.Public)continue;
             int geometryStart=geometry.Count,buildingStart=buildings.Count;
-            geometry.Add($"district={d.OJPECMNINNA}/{d.Pointer}/{d.HFBAJIGHOAF}");
-            var cells=new Dictionary<long,FEEDONDCELP>();
-            if(d.FAFNFFJAFKH!=null)foreach(var row in d.FAFNFFJAFKH)if(row!=null)foreach(var q in row)if(q!=null)cells[q.Pointer.ToInt64()]=q;
-            if(d.HGNFEMJOPPB!=null)foreach(var p in d.HGNFEMJOPPB)foreach(var q in PlotCells(p))if(q!=null)cells[q.Pointer.ToInt64()]=q;
-            foreach(var pair in cells){var q=pair.Value;geometry.Add($"cell={d.OJPECMNINNA}/{pair.Key}/{q.BJHLIMBCBNN}/{q.PAHKDHJPFKD}/{q.GHMMBOIKHNC}/{q.HFBAJIGHOAF}/{q.ICGFBPCAJCI}");}
-            if(d.AIMLPNBOIIF!=null)foreach(var x in d.AIMLPNBOIIF)if(x?.GEKKLMPLDHJ!=null)
+            geometry.Add($"district={d.GNBJMIDPNMF}/{d.Pointer}/{d.DEDODPGACMI}");
+            var cells=new Dictionary<long,GMLKPHPKKOK>();
+            if(d.EDGHNCJEOKF!=null)foreach(var row in d.EDGHNCJEOKF)if(row!=null)foreach(var q in row)if(q!=null)cells[q.Pointer.ToInt64()]=q;
+            if(d.APOMOHHDBMM!=null)foreach(var p in d.APOMOHHDBMM)foreach(var q in PlotCells(p))if(q!=null)cells[q.Pointer.ToInt64()]=q;
+            foreach(var pair in cells){var q=pair.Value;geometry.Add($"cell={d.GNBJMIDPNMF}/{pair.Key}/{q.EJFKFDKAGAI}/{q.PLFPDKHCMPL}/{q.AEEKFKFIIMF}/{q.DEDODPGACMI}/{q.LJHBEIMGELF}");}
+            if(d.FHEGCDAKJMK!=null)foreach(var x in d.FHEGCDAKJMK)if(x?.POOICJGIGFM!=null)
             {
-                buildings.Add($"{d.OJPECMNINNA}/{x.OJPECMNINNA}/{x.GEKKLMPLDHJ.OJPECMNINNA}");
-                progress.Add($"building={x.OJPECMNINNA}/{Completed(x)}");
+                buildings.Add($"{d.GNBJMIDPNMF}/{x.GNBJMIDPNMF}/{x.POOICJGIGFM.GNBJMIDPNMF}");
+                progress.Add($"building={x.GNBJMIDPNMF}/{Completed(x)}");
             }
-            districtStates[d.OJPECMNINNA]=string.Join("|",geometry.Skip(geometryStart).Concat(buildings.Skip(buildingStart)).OrderBy(x=>x,StringComparer.Ordinal));
+            districtStates[d.GNBJMIDPNMF]=string.Join("|",geometry.Skip(geometryStart).Concat(buildings.Skip(buildingStart)).OrderBy(x=>x,StringComparer.Ordinal));
         }
-        int scale=(int)c.MPGFDBPEHBO(true);
-        if(AEHAGJAKNEK.ACIGFKMDOKE!=null)foreach(var kv in AEHAGJAKNEK.ACIGFKMDOKE){var b=kv.Value;
-            if(b==null||b.POLCGKHKLHI||b.OCJNCECECMH==FFDDNPOHLHN.Private)continue;
-            int limit=b.LJCICFHPMLM!=null&&scale>=0&&scale<b.LJCICFHPMLM.Length?b.LJCICFHPMLM[scale]:-1;
-            catalog.Add($"{b.OJPECMNINNA}/{b.PLEHAHBBLGL(f.KCKGONGIMDA)}/{limit}/{b.MDOIJIAONJM}/{EffectSignature(b)}");
+        int scale=(int)c.BBDGOHFAAJH(true);
+        if(OOAOLFDEOIM.NFDNLJELMEC!=null)foreach(var kv in OOAOLFDEOIM.NFDNLJELMEC){var b=kv.Value;
+            if(b==null||b.ABOLIJHDGIF||b.FNDHJLOHABN==GHDPIEAINGP.Private)continue;
+            int limit=b.OMOFNKIGJHG!=null&&scale>=0&&scale<b.OMOFNKIGJHG.Length?b.OMOFNKIGJHG[scale]:-1;
+            catalog.Add($"{b.GNBJMIDPNMF}/{b.LGLHAIIKHEA(f.BJAIOOIOMDF)}/{limit}/{b.MLPFGCCJPMJ}/{EffectSignature(b)}");
         }
-        if(c.HFLAGGEFBOO!=null)foreach(var g in c.HFLAGGEFBOO){if(g==null)continue;
-            var conditions=new List<string>();if(g.CKIJPJFFFOA!=null)foreach(var q in g.CKIJPJFFFOA)if(q!=null)conditions.Add($"{q.HFBAJIGHOAF}/{q.IJNEIHPHMEE}/{q.KLCDGPDHENB}");
-            conditions.Sort(StringComparer.Ordinal);goals.Add($"{g.PIHDGCBCMCP}/{g.DMNMNBGHNKM}/"+string.Join(";",conditions));
-            progress.Add($"goal={g.PIHDGCBCMCP}/{g.NHIPAJDALBA(c)}");
+        if(c.PBEIPCKOKGL!=null)foreach(var g in c.PBEIPCKOKGL){if(g==null)continue;
+            var conditions=new List<string>();if(g.EIMKHBHMAAJ!=null)foreach(var q in g.EIMKHBHMAAJ)if(q!=null)conditions.Add($"{q.DEDODPGACMI}/{q.KAHEPPKCPJB}/{q.IBGKPCKJFOG}");
+            conditions.Sort(StringComparer.Ordinal);goals.Add($"{g.JEEIEPDMEEH}/{g.DKLNNBIEKJD}/"+string.Join(";",conditions));
+            progress.Add($"goal={g.JEEIEPDMEEH}/{g.AEALBPBCFNL(c)}");
         }
         string Join(List<string> x){x.Sort(StringComparer.Ordinal);return string.Join("|",x);}
         return new(){Geometry=Join(geometry),Catalog=Join(catalog),Goals=Join(goals),Buildings=Join(buildings),Progress=Join(progress),Districts=districtStates};

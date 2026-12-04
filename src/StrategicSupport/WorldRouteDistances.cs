@@ -1,13 +1,13 @@
-﻿using System;using System.Collections.Generic;using System.Linq;using UnityEngine;using UnityEngine.AI;
+using System;using System.Collections.Generic;using System.Linq;using UnityEngine;using UnityEngine.AI;
 public sealed partial class StrategicSupport {
  // Sorting quotes are yielded; commands still revalidate their route after
  // intervening captures or roster changes. Never rank by straight-line distance.
- static IEnumerable<string> RankCityRoutes(IEnumerable<AFAGFHJONFJ> candidates,AFAGFHJONFJ fixedCity,MKMOJNAJKJE f,bool inbound,List<(AFAGFHJONFJ City,double Length)> ranked){
-  var generation=MICGPAMNDKM.IJPKEMPIFIH?.Pointer;
+ static IEnumerable<string> RankCityRoutes(IEnumerable<DPEPLODJFLG> candidates,DPEPLODJFLG fixedCity,GCABJCKPBLL f,bool inbound,List<(DPEPLODJFLG City,double Length)> ranked){
+  var generation=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
   foreach(var c in candidates.ToArray()){
-   yield return "rank-route-city";if(!CurrentFaction(f)||generation!=MICGPAMNDKM.IJPKEMPIFIH?.Pointer)yield break;
+   yield return "rank-route-city";if(!CurrentFaction(f)||generation!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)yield break;
    if(c==null||c.Pointer==fixedCity.Pointer)continue;var route=new RoutePlan();
-   foreach(var phase in ReliefPathSteps(inbound?c.BMBMKPGEHBH:fixedCity.BMBMKPGEHBH,inbound?fixedCity.BMBMKPGEHBH:c.BMBMKPGEHBH,f,null,false,route)){yield return phase;if(!CurrentFaction(f)||generation!=MICGPAMNDKM.IJPKEMPIFIH?.Pointer)yield break;}
+   foreach(var phase in ReliefPathSteps(inbound?c.BKBGONADDJA:fixedCity.BKBGONADDJA,inbound?fixedCity.BKBGONADDJA:c.BKBGONADDJA,f,null,false,route)){yield return phase;if(!CurrentFaction(f)||generation!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)yield break;}
    if(route.Success)ranked.Add((c,route.Length));
   }
   ranked.Sort((a,b)=>a.Length.CompareTo(b.Length));
@@ -27,24 +27,24 @@ public sealed partial class StrategicSupport {
    // A partial/stale route must not invent a straight shortcut to its endpoint.
    return length+CompleteMapLeg(pos,target);
   }
-  if(NEINKOOBJIH.COCMABJFOFH.TryGetValue(t.m_belongPower,out var f)&&f!=null){
-   var city=AOHIBKLOAEI.PNKKPMCJIGA(target);string allowed=city!=null&&War(f,city.LMPMNLLGOEC?.LMMNKIOAGLC)?city.OJPECMNINNA:null;
+  if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower,out var f)&&f!=null){
+   var city=JGPEBEJLCDM.OMNPCANJLCK(target);string allowed=city!=null&&War(f,city.AMPFPDCFKML?.FCCCAEMCIEL)?city.GNBJMIDPNMF:null;
    return ReliefPath(pos,target,f,allowed,true,out _,out double road)?road:double.PositiveInfinity;
   }
   return CompleteMapLeg(pos,target);
  }
  sealed class SupplyQuote {public long Until;public double Eta;public Vector3 Destination;}
  static readonly Dictionary<string,SupplyQuote> supplyQuotes=new();
- static IEnumerable<string> SupplyQuoteSteps(AFAGFHJONFJ c,NJHDEHLHENN war,MKMOJNAJKJE f,string key){
-  var route=new RoutePlan();var end=war.GBHGENNMJCK;var name=war.HIENOINGBCN;
-  foreach(var phase in ReliefPathSteps(c.BMBMKPGEHBH,end,f,BattleTransitRegion(war,f),false,route)){yield return phase;if(!CurrentFaction(f)||c.LMPMNLLGOEC?.LMMNKIOAGLC!=f.IBGCLCAIBOL||war.HIENOINGBCN!=name||Vector3.Distance(end,war.GBHGENNMJCK)>.01f)yield break;}
-  double speed=Wo_TransportTeamCtrl.GetMoveSpeed(f.IBGCLCAIBOL);double eta=route.Success&&speed>0?10+route.Length/speed:double.PositiveInfinity;
+ static IEnumerable<string> SupplyQuoteSteps(DPEPLODJFLG c,BKEDHFGELMK war,GCABJCKPBLL f,string key){
+  var route=new RoutePlan();var end=war.HBDCHNBAMFL;var name=war.DJCAONNAOAG;
+  foreach(var phase in ReliefPathSteps(c.BKBGONADDJA,end,f,BattleTransitRegion(war,f),false,route)){yield return phase;if(!CurrentFaction(f)||c.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI||war.DJCAONNAOAG!=name||Vector3.Distance(end,war.HBDCHNBAMFL)>.01f)yield break;}
+  double speed=Wo_TransportTeamCtrl.GetMoveSpeed(f.GOFNAOOIJBI);double eta=route.Success&&speed>0?10+route.Length/speed:double.PositiveInfinity;
   if(supplyQuotes.Count>1024)supplyQuotes.Clear();supplyQuotes[key]=new(){Until=Environment.TickCount64+15000,Eta=eta,Destination=end};
  }
- static double SupplyRank(AFAGFHJONFJ c,NJHDEHLHENN war,string faction){
-  if(!NEINKOOBJIH.COCMABJFOFH.TryGetValue(faction,out var f)||f==null||FoodSpare(c,faction)<=0)return double.PositiveInfinity;
-  string key=c.Pointer+":"+war.Pointer+":"+war.HIENOINGBCN+":"+faction;
-  if(supplyQuotes.TryGetValue(key,out var q)&&q.Until>Environment.TickCount64&&Vector3.Distance(q.Destination,war.GBHGENNMJCK)<.01f)return q.Eta;
+ static double SupplyRank(DPEPLODJFLG c,BKEDHFGELMK war,string faction){
+  if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(faction,out var f)||f==null||FoodSpare(c,faction)<=0)return double.PositiveInfinity;
+  string key=c.Pointer+":"+war.Pointer+":"+war.DJCAONNAOAG+":"+faction;
+  if(supplyQuotes.TryGetValue(key,out var q)&&q.Until>Environment.TickCount64&&Vector3.Distance(q.Destination,war.HBDCHNBAMFL)<.01f)return q.Eta;
   if(schedulerOnline){work.Add("supply-route:"+key,()=>SupplyQuoteSteps(c,war,f,key).GetEnumerator());return double.PositiveInfinity;}
   foreach(var phase in SupplyQuoteSteps(c,war,f,key)){}return supplyQuotes.TryGetValue(key,out q)?q.Eta:double.PositiveInfinity;
  }

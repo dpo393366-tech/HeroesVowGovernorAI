@@ -18,17 +18,17 @@ public static class Layout95Tests {
   List<int> plan=null;foreach(var step in CityLayoutOptimizer.Solve(actions,new(),r=>plan=r)){}
   var selected=plan.Select(i=>actions[i].Effects).ToList();Check(plan.Count==3&&BuildingEffectsPolicy.Evaluate(selected).Money==400,"future-to-future adjacency places effect building between two planned markets");
   double exact=0;for(int i=0;i<actions.Count;i++)for(int j=i+1;j<actions.Count;j++)for(int k=j+1;k<actions.Count;k++){var pack=new[]{actions[i],actions[j],actions[k]};if(pack.SelectMany(x=>x.Tiles).Distinct().Count()!=3||pack.Count(x=>x.Id=="market")>2||pack.Count(x=>x.Id=="bazaar")>1)continue;exact=Math.Max(exact,BuildingEffectsPolicy.Evaluate(pack.Select(x=>x.Effects).ToList()).Money);}Check(BuildingEffectsPolicy.Evaluate(selected).Money==exact,"small-map result matches independent exhaustive enumeration");
-  typeof(CityIntegrationTests).GetMethod("Setup",F).Invoke(null,null);var city=(AFAGFHJONFJ)typeof(CityIntegrationTests).GetField("c",F).GetValue(null);var f=NEINKOOBJIH.COCMABJFOFH["F"];AEHAGJAKNEK.ACIGFKMDOKE.Clear();
-  var school=new PABIPDOFBFG{OJPECMNINNA="school95",CNCPIILGDEF=0,IIBKLLKPNEH=5};AEHAGJAKNEK.ACIGFKMDOKE[school.OJPECMNINNA]=school;
-  Check((bool)Call("BuildBest",city,f)&&city.FGBLEMGGOPO.Any(d=>d.AIMLPNBOIIF.Any(x=>x.GEKKLMPLDHJ==school)),"zero-cash tech building reaches real production construction path");
-  var upgrade=new PABIPDOFBFG{OJPECMNINNA="school95-up",MDOIJIAONJM="school95",CNCPIILGDEF=0,IIBKLLKPNEH=8};var district=city.FGBLEMGGOPO.First(d=>d.AIMLPNBOIIF.Any(x=>x.GEKKLMPLDHJ==school));var instance=district.AIMLPNBOIIF.First(x=>x.GEKKLMPLDHJ==school);
+  typeof(CityIntegrationTests).GetMethod("Setup",F).Invoke(null,null);var city=(DPEPLODJFLG)typeof(CityIntegrationTests).GetField("c",F).GetValue(null);var f=FDJBDOAONLG.FNILOFPFKJE["F"];OOAOLFDEOIM.NFDNLJELMEC.Clear();
+  var school=new HLPPHMOHLGP{GNBJMIDPNMF="school95",GIIPKLLADOL=0,MILFBNOMBDM=5};OOAOLFDEOIM.NFDNLJELMEC[school.GNBJMIDPNMF]=school;
+  Check((bool)Call("BuildBest",city,f)&&city.EDENKMNBOCG.Any(d=>d.FHEGCDAKJMK.Any(x=>x.POOICJGIGFM==school)),"zero-cash tech building reaches real production construction path");
+  var upgrade=new HLPPHMOHLGP{GNBJMIDPNMF="school95-up",MLPFGCCJPMJ="school95",GIIPKLLADOL=0,MILFBNOMBDM=8};var district=city.EDENKMNBOCG.First(d=>d.FHEGCDAKJMK.Any(x=>x.POOICJGIGFM==school));var instance=district.FHEGCDAKJMK.First(x=>x.POOICJGIGFM==school);
   Check((double)Call("LocationValue",district,upgrade,instance,null)>(double)Call("LocationValue",district,school,instance,null),"tech-only upgrade has positive marginal utility");
-  upgrade.IIBKLLKPNEH=0;Check(!(bool)Call("PreservesOutputs",school,upgrade),"upgrade cannot silently erase research income");
-  var old=Call("ReadLayoutRevision",city,f);school.IIBKLLKPNEH=7;var fresh=Call("ReadLayoutRevision",city,f);Check((string)old.GetType().GetMethod("Change").Invoke(old,new[]{fresh})=="research-or-building-caps","modified effect definition invalidates saved layout");
-  city.PopulationFlow90=1;city.LMPMNLLGOEC.PNHICLAGHGD=10000;
-  var harmful=new PABIPDOFBFG{OJPECMNINNA="harmful95",CNCPIILGDEF=50000,DHLNIKKLNKJ=-100000};Check((string)Call("CivicBuildBlock",city,harmful)=="population-net-decrease","population loss is guarded even when cash benefit is huge");
+  upgrade.MILFBNOMBDM=0;Check(!(bool)Call("PreservesOutputs",school,upgrade),"upgrade cannot silently erase research income");
+  var old=Call("ReadLayoutRevision",city,f);school.MILFBNOMBDM=7;var fresh=Call("ReadLayoutRevision",city,f);Check((string)old.GetType().GetMethod("Change").Invoke(old,new[]{fresh})=="research-or-building-caps","modified effect definition invalidates saved layout");
+  city.PopulationFlow90=1;city.AMPFPDCFKML.DNNLCFGBLNI=10000;
+  var harmful=new HLPPHMOHLGP{GNBJMIDPNMF="harmful95",GIIPKLLADOL=50000,LLCGDDNJKBC=-100000};Check((string)Call("CivicBuildBlock",city,harmful)=="population-net-decrease","population loss is guarded even when cash benefit is huge");
   SettingCtrl.m_isZhengShi=true;Check((double)Call("PopulationGain",city,0d,1000d)==0,"classic mode ignores populationAdd exactly as native formula");SettingCtrl.m_isZhengShi=false;
-  city.LMPMNLLGOEC.PNHICLAGHGD=EBNFFALGBPA.LNBFFMONMCN[city.MPGFDBPEHBO(true)];city.PopulationFlow90=0;Check((double)Call("PopulationGain",city,1000d,1000d)==0,"population cap zero is not mistaken for building failure");
+  city.AMPFPDCFKML.DNNLCFGBLNI=LAOCCPECILG.HAOIPKJFMML[city.BBDGOHFAAJH(true)];city.PopulationFlow90=0;Check((double)Call("PopulationGain",city,1000d,1000d)==0,"population cap zero is not mistaken for building failure");
   var tech=B("tech",0);tech.Tech=5;var strategy=B("strategy",0);strategy.Strategy=5;var recruit=B("recruit",0);recruit.Recruit=10;
   Check(BuildingEffectsPolicy.Evaluate(new[]{tech}).Utility>0&&BuildingEffectsPolicy.Evaluate(new[]{strategy}).Utility>0&&BuildingEffectsPolicy.Evaluate(new[]{recruit}).Utility>0,"noncash research, strategy and recruitment contribute explicit utility");
   var special=B("special",0);special.Special=5;var duplicate=B("special2",1);duplicate.Special=5;Check(BuildingEffectsPolicy.Evaluate(new[]{special,duplicate}).Utility==100,"special facility unlock not counted twice");

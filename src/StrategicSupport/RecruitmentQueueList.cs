@@ -6,7 +6,7 @@ public sealed partial class StrategicSupport {
  static string RecruitItem(string root,int id)=>root+"queue/item/"+id+"/";
  static IntPtr recruitListSave;static string recruitListRoot;static int recruitListRevision=-1;static List<int> recruitListIds=new();
  static List<int> RecruitIds(string root){
-  var save=MLGOLGGHLMB.CBEGDDKANAO;if(save==null)return new();int revision=QueueRead(root+"queue/revision");
+  var save=EONGLFEHIGF.EANNGHPLPOJ;if(save==null)return new();int revision=QueueRead(root+"queue/revision");
   if(recruitListSave!=save.Pointer||recruitListRoot!=root||recruitListRevision!=revision){
    string prefix=root+"queue/item/";var ids=new List<int>();
    foreach(var kv in save)if(kv.Key.StartsWith(prefix,StringComparison.Ordinal)&&kv.Key.EndsWith("/goal",StringComparison.Ordinal)&&int.TryParse(kv.Key.Substring(prefix.Length,kv.Key.Length-prefix.Length-5),out int id)&&id>0)ids.Add(id);
@@ -32,10 +32,10 @@ public sealed partial class StrategicSupport {
   QueueWrite(root+"notified",0);QueueWrite(root+"enabled",QueueRead(item+"status")==RecruitRunning?1:0);return true;
  }
  static void WakeRecruitment(){
-  string faction=NEINKOOBJIH.POMNMBGDDIN?.LMPMNLLGOEC?.LMMNKIOAGLC;if(string.IsNullOrEmpty(faction))return;
-  decisionStamps.Remove("recruit-queue:"+faction);if(NEINKOOBJIH.COCMABJFOFH.TryGetValue(faction,out var f))ScheduleRecruitment(f);
+  string faction=FDJBDOAONLG.MLPIBOOODNN?.AMPFPDCFKML?.FCCCAEMCIEL;if(string.IsNullOrEmpty(faction))return;
+  decisionStamps.Remove("recruit-queue:"+faction);if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(faction,out var f))ScheduleRecruitment(f);
  }
- static bool RecruitListReady(out string root){root=null;if(!Ready()||MLGOLGGHLMB.CBEGDDKANAO==null||string.IsNullOrEmpty(NEINKOOBJIH.POMNMBGDDIN?.LMPMNLLGOEC?.LMMNKIOAGLC))return false;root=PlayerRecruitKey();EnsureRecruitList(root);return true;}
+ static bool RecruitListReady(out string root){root=null;if(!Ready()||EONGLFEHIGF.EANNGHPLPOJ==null||string.IsNullOrEmpty(FDJBDOAONLG.MLPIBOOODNN?.AMPFPDCFKML?.FCCCAEMCIEL))return false;root=PlayerRecruitKey();EnsureRecruitList(root);return true;}
  public static string StartRecruitmentQueue(int amount,int gender){
   if(!RecruitListReady(out string root))return "저장을 불러오고 소속 세력을 확인해 주세요.";
   if(amount<1||amount>1000||gender<0||gender>2)return "등용 인원은 1~1000명입니다.";
@@ -58,7 +58,7 @@ public sealed partial class StrategicSupport {
    // Keep a visible draining row until native orders finish. Cancel means no
    // further dispatch; never force-reset an officer's real job or reassign it.
    QueueWrite(item+"status",RecruitClosing);QueueWrite(root+"enabled",0);
-   bool outstanding=false;string prefix=root+"mission/";foreach(var record in MLGOLGGHLMB.CBEGDDKANAO)if(record.Value==id&&record.Key.StartsWith(prefix,StringComparison.Ordinal)){outstanding=true;break;}
+   bool outstanding=false;string prefix=root+"mission/";foreach(var record in EONGLFEHIGF.EANNGHPLPOJ)if(record.Value==id&&record.Key.StartsWith(prefix,StringComparison.Ordinal)){outstanding=true;break;}
    if(QueueRead(root+"pending")==0&&!outstanding){QueueWrite(item+"status",RecruitCancelled);QueueWrite(item+"hidden",1);QueueWrite(root+"queue/active",0);ActivateRecruitHead(root);WakeRecruitment();return "예약을 종료했습니다.";}
    WakeRecruitment();return "종료 요청 · 진행 중 임무를 정리한 뒤 다음 예약을 실행합니다.";
   }
@@ -75,10 +75,10 @@ public sealed partial class StrategicSupport {
   if(!RecruitListReady(out string root))return "저장을 불러온 뒤 사용할 수 있습니다.";
   int head=RecruitHead(root);return head==0?"실행할 예약이 없습니다.":"순차 실행 · 현재 예약 #"+head+" · 아래 예약은 앞 예약 종료까지 대기";
  }
- static IEnumerable<string> RecruitmentQueueSteps(MKMOJNAJKJE f){
-  if(f==null||f.IBGCLCAIBOL!=NEINKOOBJIH.POMNMBGDDIN?.LMPMNLLGOEC?.LMMNKIOAGLC||MLGOLGGHLMB.CBEGDDKANAO==null)yield break;
-  string root=RecruitPrefix+f.IBGCLCAIBOL+"/";EnsureRecruitList(root);var save=MLGOLGGHLMB.CBEGDDKANAO;
-  bool Valid()=>CurrentFaction(f)&&f.IBGCLCAIBOL==NEINKOOBJIH.POMNMBGDDIN?.LMPMNLLGOEC?.LMMNKIOAGLC&&save.Pointer==MLGOLGGHLMB.CBEGDDKANAO?.Pointer;
+ static IEnumerable<string> RecruitmentQueueSteps(GCABJCKPBLL f){
+  if(f==null||f.GOFNAOOIJBI!=FDJBDOAONLG.MLPIBOOODNN?.AMPFPDCFKML?.FCCCAEMCIEL||EONGLFEHIGF.EANNGHPLPOJ==null)yield break;
+  string root=RecruitPrefix+f.GOFNAOOIJBI+"/";EnsureRecruitList(root);var save=EONGLFEHIGF.EANNGHPLPOJ;
+  bool Valid()=>CurrentFaction(f)&&f.GOFNAOOIJBI==FDJBDOAONLG.MLPIBOOODNN?.AMPFPDCFKML?.FCCCAEMCIEL&&save.Pointer==EONGLFEHIGF.EANNGHPLPOJ?.Pointer;
   while(Valid()&&ActivateRecruitHead(root)){
    int id=QueueRead(root+"queue/active");string item=RecruitItem(root,id);
    foreach(var phase in RecruitmentActiveSteps(f)){yield return phase;if(!Valid()||QueueRead(root+"queue/active")!=id)yield break;}
@@ -90,10 +90,10 @@ public sealed partial class StrategicSupport {
     QueueWrite(item+"status",RecruitDone);
     // Synchronous native recruitment can complete in the dispatch phase,
     // before the legacy result-scan notification branch is reached.
-    if(QueueRead(root+"notified")!=id){QueueWrite(root+"notified",id);UI_NotifyUI.OpenUI($"자동 등용 완료: 예약 #{id}, 요청한 {QueueRead(item+"goal")}명의 장수가 합류했습니다.",true,NEINKOOBJIH.POMNMBGDDIN,false,false,null);}
+    if(QueueRead(root+"notified")!=id){QueueWrite(root+"notified",id);UI_NotifyUI.OpenUI($"자동 등용 완료: 예약 #{id}, 요청한 {QueueRead(item+"goal")}명의 장수가 합류했습니다.",true,FDJBDOAONLG.MLPIBOOODNN,false,false,null);}
    }else yield break;
    QueueWrite(root+"queue/active",0);QueueWrite(root+"enabled",0);yield return "recruit-next-queue";
   }
  }
- static bool RecruitTargetBusy(MKMOJNAJKJE f,string target){foreach(var h in OfficerRegistrySnapshot())if(h?.LMPMNLLGOEC?.LMMNKIOAGLC==f.IBGCLCAIBOL&&h.OGPEJIEHDAN!=null&&RecruitJob(h.OGPEJIEHDAN.HFBAJIGHOAF)&&h.OGPEJIEHDAN.LKEPGHJDHGG==target)return true;return false;}
+ static bool RecruitTargetBusy(GCABJCKPBLL f,string target){foreach(var h in OfficerRegistrySnapshot())if(h?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&h.IPKIALENLGH!=null&&RecruitJob(h.IPKIALENLGH.DEDODPGACMI)&&h.IPKIALENLGH.CCGJKEPPCCN==target)return true;return false;}
 }

@@ -8,10 +8,10 @@ public static class Cold142Tests {
  static void Check(bool b,string n){count++;if(!b)throw new Exception("Cold142: "+n);}
  static void Drain(WorkQueue q){for(int i=0;q.Count>0&&i<30000;i++)q.Pump(1000,1,null,e=>throw e);Check(q.Count==0,"bounded queue completes");}
  static IEnumerable<string> Job(Action action,int steps=100){for(int i=0;i<steps;i++){action();yield return "slice";}}
- static (AFAGFHJONFJ,NJHDEHLHENN,List<string>,WorkQueue) Battle(int remote=100){
+ static (DPEPLODJFLG,BKEDHFGELMK,List<string>,WorkQueue) Battle(int remote=100){
   Fixture(typeof(RouteOrder94Tests),"Setup");Call("ResetManualOrders");
-  var near=Field<AFAGFHJONFJ>(typeof(RouteOrder94Tests),"near");var war=Field<NJHDEHLHENN>(typeof(RouteOrder94Tests),"war");
-  war.IJGLCFJOOIK=MICGPAMNDKM.IJPKEMPIFIH["enemyCity"];war.IJGLCFJOOIK.BMBMKPGEHBH=war.GBHGENNMJCK;war.IJGLCFJOOIK.FKMKGNPFLFP.Add(near);
+  var near=Field<DPEPLODJFLG>(typeof(RouteOrder94Tests),"near");var war=Field<BKEDHFGELMK>(typeof(RouteOrder94Tests),"war");
+  war.OMPCBHNDCGN=AKPDLMELHJO.GLCKKGJNMFO["enemyCity"];war.OMPCBHNDCGN.BKBGONADDJA=war.HBDCHNBAMFL;war.OMPCBHNDCGN.PPDFGFECLKN.Add(near);
   for(int i=0;i<remote;i++)Fixture(typeof(RouteOrder94Tests),"Add","remote"+i,-200f-i*10);
   Set("schedulerOnline",true);return(near,war,Field<List<string>>(typeof(RouteOrder94Tests),"sent"),Field<WorkQueue>(typeof(StrategicSupport),"work"));
  }
@@ -22,29 +22,29 @@ public static class Cold142Tests {
   Check(decisions==1,"one connected source evaluated before hundred remote quotes count="+decisions);
   Drain(q);var routes=Field<IDictionary>(typeof(StrategicSupport),"battleRoutes");Check(routes.Count>=102,"remote support still evaluated after first wave");
   Check(sent.Count(x=>x=="near")==1,"local donor never duplicated in remaining batch");
-  (near,war,sent,q)=Battle(12);near.LMPMNLLGOEC.OEGNGFBCHFL=0;Call("Assess",war,0d,true);Drain(q);
+  (near,war,sent,q)=Battle(12);near.AMPFPDCFKML.CJOMACINGIP=0;Call("Assess",war,0d,true);Drain(q);
   Check(!sent.Contains("near")&&sent.Contains("source"),"local shortage cannot suppress remote relief");
   (near,war,sent,q)=Battle(12);Call("Assess",war,0d,true);Call("ForgetBattle",war);Drain(q);Check(sent.Count==0,"ended loaded battle cannot launch either tier");
-  (near,war,sent,q)=Battle(12);Call("Assess",war,0d,true);near.LMPMNLLGOEC.LMMNKIOAGLC="enemy";Drain(q);Check(!sent.Contains("near"),"captured source cannot ship troops through queued tier");
+  (near,war,sent,q)=Battle(12);Call("Assess",war,0d,true);near.AMPFPDCFKML.FCCCAEMCIEL="enemy";Drain(q);Check(!sent.Contains("near"),"captured source cannot ship troops through queued tier");
   // With a complete cache, even an indirect source with a shorter actual
   // road must be first. No straight-line distance is used by production.
-  (near,war,sent,q)=Battle(0);var source=MICGPAMNDKM.IJPKEMPIFIH["source"];source.BMBMKPGEHBH=new(99);var faction=NEINKOOBJIH.COCMABJFOFH["F"];
-  foreach(var c in new[]{source,near})foreach(var p in (IEnumerable<string>)Call("BattleRouteQuote",c,war,faction,war.Pointer+":"+war.HIENOINGBCN+":F:"+c.OJPECMNINNA)){}
+  (near,war,sent,q)=Battle(0);var source=AKPDLMELHJO.GLCKKGJNMFO["source"];source.BKBGONADDJA=new(99);var faction=FDJBDOAONLG.FNILOFPFKJE["F"];
+  foreach(var c in new[]{source,near})foreach(var p in (IEnumerable<string>)Call("BattleRouteQuote",c,war,faction,war.Pointer+":"+war.DJCAONNAOAG+":F:"+c.GNBJMIDPNMF)){}
   Call("Assess",war,0d,true);Drain(q);Check(sent.Count>0&&sent[0]=="source","warm plan retains global real-road ranking");
   Set("schedulerOnline",false);Call("ResetWork");
  }
  static void HuntChecks(){
-  Fixture(typeof(Hunt94Tests),"Setup",50);var source=MICGPAMNDKM.IJPKEMPIFIH["Runan"];var faction=NEINKOOBJIH.COCMABJFOFH["F"];var enemy=ICGAEMLACJG.HFJIECIBFKB[1407];
+  Fixture(typeof(Hunt94Tests),"Setup",50);var source=AKPDLMELHJO.GLCKKGJNMFO["Runan"];var faction=FDJBDOAONLG.FNILOFPFKJE["F"];var enemy=JCCFMNEPIHL.NHMPIFHGAEK[1407];
   for(int i=0;i<200;i++)Fixture(typeof(Relief86Tests),"City","unrelated"+i,500f+i);
   int scanned=0;foreach(var p in (IEnumerable<string>)Call("HuntSteps",faction))if(p=="hunt-source")scanned++;
   Check(scanned==1,"hunt skips unrelated cities before yielding");Check(source.Last!=null&&!source.Last.Dismissed&&source.Last.m_attackTarget==enemy,"filtered hunt still uses real native assembly and target");
   int calls=source.Calls;foreach(var p in (IEnumerable<string>)Call("HuntSteps",faction)){}Check(source.Calls==calls,"active hunt prevents duplicate launch");
-  Fixture(typeof(Hunt94Tests),"Setup",50);source=MICGPAMNDKM.IJPKEMPIFIH["Runan"];faction=NEINKOOBJIH.COCMABJFOFH["F"];enemy=ICGAEMLACJG.HFJIECIBFKB[1407];
-  var it=((IEnumerable<string>)Call("HuntSteps",faction)).GetEnumerator();Check(it.MoveNext(),"hunt yields before source validation");faction.ANMMMOIKLEG["gov"].BNGFJOAJKDH=NEFBEOFPGJA.StopWar;while(it.MoveNext()){}it.Dispose();Check(source.Calls==0,"changed governor policy rechecked after yield");
-  Fixture(typeof(Hunt94Tests),"Setup",50);source=MICGPAMNDKM.IJPKEMPIFIH["Runan"];faction=NEINKOOBJIH.COCMABJFOFH["F"];enemy=ICGAEMLACJG.HFJIECIBFKB[1407];
+  Fixture(typeof(Hunt94Tests),"Setup",50);source=AKPDLMELHJO.GLCKKGJNMFO["Runan"];faction=FDJBDOAONLG.FNILOFPFKJE["F"];enemy=JCCFMNEPIHL.NHMPIFHGAEK[1407];
+  var it=((IEnumerable<string>)Call("HuntSteps",faction)).GetEnumerator();Check(it.MoveNext(),"hunt yields before source validation");faction.FCMJCOGCDFK["gov"].HJDLBLHKFGL=ALLNEMONIFJ.StopWar;while(it.MoveNext()){}it.Dispose();Check(source.Calls==0,"changed governor policy rechecked after yield");
+  Fixture(typeof(Hunt94Tests),"Setup",50);source=AKPDLMELHJO.GLCKKGJNMFO["Runan"];faction=FDJBDOAONLG.FNILOFPFKJE["F"];enemy=JCCFMNEPIHL.NHMPIFHGAEK[1407];
   enemy.Position=new(80);object[] args={source,faction,enemy,0};Check((bool)Call("HuntRoute",args)&&(int)args[3]==20,"existing twenty day hunt limit retained");enemy.Position=new(84);args[3]=0;Check(!(bool)Call("HuntRoute",args)&&(int)args[3]==21,"travel limit distinguishable from unreachable route");
   NavMesh.Blocked=true;args[3]=0;Check(!(bool)Call("HuntRoute",args)&&(int)args[3]==0,"physical path failure distinguished without relaxing reachability");NavMesh.Blocked=false;
-  Call("ResetWork");Call("ResetOffense");AOHIBKLOAEI.RegionAt=null;
+  Call("ResetWork");Call("ResetOffense");JGPEBEJLCDM.RegionAt=null;
  }
  static void QueueChecks(){
   var q=new WorkQueue();int plans=0,watches=0,normal=0,hunt=0,economy=0,service=0,recovery=0;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
@@ -30,36 +30,36 @@ public static class PerformanceTests
   q.Add("same",()=>Steps(()=>{old++;q.Clear();q.Add("same",()=>Steps(()=>fresh++,1));},2));
   while(q.Count>0)q.Pump(100,8,(_,_)=>{},_=>errors++);
   Check(old==1&&fresh==1,"world reset prevents stale continuation and same-key deletion");
-  Setup();var c=Get<AFAGFHJONFJ>(typeof(CityIntegrationTests),"c");var d=Get<JNHOOCJJPJO>(typeof(CityIntegrationTests),"d");
-  AEHAGJAKNEK.ACIGFKMDOKE["market"]=new(){OJPECMNINNA="market",HFBAJIGHOAF=MHCEFEODENB.Commerce,NPCHPDNFAME=600};
+  Setup();var c=Get<DPEPLODJFLG>(typeof(CityIntegrationTests),"c");var d=Get<FNAFEMNNBKP>(typeof(CityIntegrationTests),"d");
+  OOAOLFDEOIM.NFDNLJELMEC["market"]=new(){GNBJMIDPNMF="market",DEDODPGACMI=BCOOOJIGDJK.Commerce,EILLIPCJFLD=600};
   Call("AfterRecruitInvestment",c,false);var scheduled=Get<WorkQueue>(typeof(StrategicSupport),"work");
-  Check(d.AIMLPNBOIIF.Count==0&&scheduled.Count==1,"native callback only queues investment");
-  Time.timeScale=0;StrategicSupport.PumpEconomy();Check(d.AIMLPNBOIIF.Count==0&&scheduled.Count==1,"pause preserves pending work without spending");
+  Check(d.FHEGCDAKJMK.Count==0&&scheduled.Count==1,"native callback only queues investment");
+  Time.timeScale=0;StrategicSupport.PumpEconomy();Check(d.FHEGCDAKJMK.Count==0&&scheduled.Count==1,"pause preserves pending work without spending");
   Time.timeScale=1;int turns=0;while(scheduled.Count>0&&turns++<1000)StrategicSupport.PumpEconomy();
-  Check(scheduled.Count==0&&d.AIMLPNBOIIF.Count>0,"queued native construction completes");
-  Setup();c=Get<AFAGFHJONFJ>(typeof(CityIntegrationTests),"c");d=Get<JNHOOCJJPJO>(typeof(CityIntegrationTests),"d");
-  Call("AfterRecruitInvestment",c,false);int money=c.LMPMNLLGOEC.DNOGPFHMOMO;c.LMPMNLLGOEC.LMMNKIOAGLC="captured";
+  Check(scheduled.Count==0&&d.FHEGCDAKJMK.Count>0,"queued native construction completes");
+  Setup();c=Get<DPEPLODJFLG>(typeof(CityIntegrationTests),"c");d=Get<FNAFEMNNBKP>(typeof(CityIntegrationTests),"d");
+  Call("AfterRecruitInvestment",c,false);int money=c.AMPFPDCFKML.HEJGKKKAHMB;c.AMPFPDCFKML.FCCCAEMCIEL="captured";
   turns=0;while(scheduled.Count>0&&turns++<1000)StrategicSupport.PumpEconomy();
-  Check(c.LMPMNLLGOEC.DNOGPFHMOMO==money&&d.AIMLPNBOIIF.Count==0,"captured city cannot spend old faction funds");
+  Check(c.AMPFPDCFKML.HEJGKKKAHMB==money&&d.FHEGCDAKJMK.Count==0,"captured city cannot spend old faction funds");
   // Change ownership after an incremental scan has already started.
-  Setup();c=Get<AFAGFHJONFJ>(typeof(CityIntegrationTests),"c");d=Get<JNHOOCJJPJO>(typeof(CityIntegrationTests),"d");
-  var f=Get<MKMOJNAJKJE>(typeof(CityIntegrationTests),"f");
-  for(int i=0;i<100;i++)AEHAGJAKNEK.ACIGFKMDOKE["m"+i]=new(){OJPECMNINNA="m"+i,HFBAJIGHOAF=MHCEFEODENB.Commerce,NPCHPDNFAME=600};
+  Setup();c=Get<DPEPLODJFLG>(typeof(CityIntegrationTests),"c");d=Get<FNAFEMNNBKP>(typeof(CityIntegrationTests),"d");
+  var f=Get<GCABJCKPBLL>(typeof(CityIntegrationTests),"f");
+  for(int i=0;i<100;i++)OOAOLFDEOIM.NFDNLJELMEC["m"+i]=new(){GNBJMIDPNMF="m"+i,DEDODPGACMI=BCOOOJIGDJK.Commerce,EILLIPCJFLD=600};
   using(var scan=((IEnumerable<bool>)Call("BuildSteps",c,f)).GetEnumerator()){
    Check(scan.MoveNext()&&!scan.Current,"large search yields before purchase");
-   int treasury=f.DNOGPFHMOMO;c.LMPMNLLGOEC.IPJHOOJBCKI="new-governor";
+   int treasury=f.HEJGKKKAHMB;c.AMPFPDCFKML.LDLIJCDHLGO="new-governor";
    while(scan.MoveNext())Check(!scan.Current,"no stale scan commit");
-   Check(f.DNOGPFHMOMO==treasury&&d.AIMLPNBOIIF.Count==0,"mid-scan governance change aborts safely");
+   Check(f.HEJGKKKAHMB==treasury&&d.FHEGCDAKJMK.Count==0,"mid-scan governance change aborts safely");
   }
-  Setup();c=Get<AFAGFHJONFJ>(typeof(CityIntegrationTests),"c");f=Get<MKMOJNAJKJE>(typeof(CityIntegrationTests),"f");var governor=f.ANMMMOIKLEG["gov"];f.DNOGPFHMOMO=415349;
-  governor.OnResearch=()=>f.DNOGPFHMOMO-=10000;
-  using(var tasks=(IEnumerator<string>)Call("CityResearchWork",c,f,c.LMPMNLLGOEC.IPJHOOJBCKI)){while(tasks.MoveNext()){} }
-  Check(governor.ResearchCalls==4&&f.DNOGPFHMOMO==375349,"wealthy research cycle launches four paid native projects with yields");
-  Setup();c=Get<AFAGFHJONFJ>(typeof(CityIntegrationTests),"c");f=Get<MKMOJNAJKJE>(typeof(CityIntegrationTests),"f");governor=f.ANMMMOIKLEG["gov"];f.DNOGPFHMOMO=40000;governor.OnResearch=()=>f.DNOGPFHMOMO-=10000;
-  using(var tasks=(IEnumerator<string>)Call("CityResearchWork",c,f,c.LMPMNLLGOEC.IPJHOOJBCKI)){while(tasks.MoveNext()){} }
-  Check(governor.ResearchCalls==1&&f.DNOGPFHMOMO==30000,"multi-project cycle stops at treasury reserve");
-  Setup();c=Get<AFAGFHJONFJ>(typeof(CityIntegrationTests),"c");f=Get<MKMOJNAJKJE>(typeof(CityIntegrationTests),"f");governor=f.ANMMMOIKLEG["gov"];
-  using(var tasks=(IEnumerator<string>)Call("CityResearchWork",c,f,c.LMPMNLLGOEC.IPJHOOJBCKI)){while(tasks.MoveNext()){} }
+  Setup();c=Get<DPEPLODJFLG>(typeof(CityIntegrationTests),"c");f=Get<GCABJCKPBLL>(typeof(CityIntegrationTests),"f");var governor=f.FCMJCOGCDFK["gov"];f.HEJGKKKAHMB=415349;
+  governor.OnResearch=()=>f.HEJGKKKAHMB-=10000;
+  using(var tasks=(IEnumerator<string>)Call("CityResearchWork",c,f,c.AMPFPDCFKML.LDLIJCDHLGO)){while(tasks.MoveNext()){} }
+  Check(governor.ResearchCalls==4&&f.HEJGKKKAHMB==375349,"wealthy research cycle launches four paid native projects with yields");
+  Setup();c=Get<DPEPLODJFLG>(typeof(CityIntegrationTests),"c");f=Get<GCABJCKPBLL>(typeof(CityIntegrationTests),"f");governor=f.FCMJCOGCDFK["gov"];f.HEJGKKKAHMB=40000;governor.OnResearch=()=>f.HEJGKKKAHMB-=10000;
+  using(var tasks=(IEnumerator<string>)Call("CityResearchWork",c,f,c.AMPFPDCFKML.LDLIJCDHLGO)){while(tasks.MoveNext()){} }
+  Check(governor.ResearchCalls==1&&f.HEJGKKKAHMB==30000,"multi-project cycle stops at treasury reserve");
+  Setup();c=Get<DPEPLODJFLG>(typeof(CityIntegrationTests),"c");f=Get<GCABJCKPBLL>(typeof(CityIntegrationTests),"f");governor=f.FCMJCOGCDFK["gov"];
+  using(var tasks=(IEnumerator<string>)Call("CityResearchWork",c,f,c.AMPFPDCFKML.LDLIJCDHLGO)){while(tasks.MoveNext()){} }
   Check(governor.ResearchCalls==1,"no-progress research cycle stops without spinning");
   Set("schedulerOnline",false);Call("ResetWork");
   // Production logger receives only text; concurrent producers are preserved.

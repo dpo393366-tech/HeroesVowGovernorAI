@@ -3,15 +3,15 @@ public static class Button106Tests {
  const BindingFlags F=BindingFlags.NonPublic|BindingFlags.Static;static int checks;
  static void Check(bool ok,string why){checks++;if(!ok)throw new Exception("Button106: "+why);}
  static object Fixture(string name,params object[] args)=>typeof(RoundRobinTests).GetMethod(name,F).Invoke(null,args);
- static UI_RewardUI Setup(){Fixture("Setup",1,false);Fixture("Stock","medicine",4,1);var ui=(UI_RewardUI)typeof(RoundRobinTests).GetField("ui",F).GetValue(null);ui.FBFDDKOLPEI[0]=7;ui.NNIIMHLKFME[0]=new(){new(),new(),new(),new()};UI_RewardUI.Virtualized106=true;return ui;}
+ static UI_RewardUI Setup(){Fixture("Setup",1,false);Fixture("Stock","medicine",4,1);var ui=(UI_RewardUI)typeof(RoundRobinTests).GetField("ui",F).GetValue(null);ui.KDKOBMLPGNL[0]=7;ui.LKBIHKLPJAC[0]=new(){new(),new(),new(),new()};UI_RewardUI.Virtualized106=true;return ui;}
  static bool Guard(UI_RewardUI ui,int row,int group=0)=>(bool)typeof(TreasuryAwards).GetMethod("BeforeBulkShowBox",F).Invoke(null,new object[]{ui,row,group,row});
  public static void Run(){
   var ui=Setup();UI_RewardUI.BypassGuard106=true;bool reproduced=false;
   try{Fixture("Manual");}catch(TargetInvocationException e){reproduced=e.ToString().Contains("ArgumentOutOfRangeException");}
   Check(reproduced,"native missing lower-bound check reproduces scrolled inventory failure");
-  Check(UI_RewardUI.m_listBagItem[0][0].NGBNIPKFPOE==3,"failure occurred AFTER stock debit; retry cannot assume nothing happened");
+  Check(UI_RewardUI.m_listBagItem[0][0].CCEPLGKOGKF==3,"failure occurred AFTER stock debit; retry cannot assume nothing happened");
   ui=Setup();UI_RewardUI.BypassGuard106=false;Fixture("Manual");
-  Check(UI_RewardUI.m_listBagItem[0][0].NGBNIPKFPOE==1&&UI_RewardUI.m_curHero.queue.Count(x=>x=="medicine")==3,"offscreen draw deferral preserves all three native reservations and exact debit");
+  Check(UI_RewardUI.m_listBagItem[0][0].CCEPLGKOGKF==1&&UI_RewardUI.m_curHero.queue.Count(x=>x=="medicine")==3,"offscreen draw deferral preserves all three native reservations and exact debit");
   Check(typeof(TreasuryAwards).GetField("bulkRewardUI",F).GetValue(null)==null,"bulk context restored after completion");
   Check(Guard(ui,0),"normal manual dragging outside bulk scope remains native");
   typeof(TreasuryAwards).GetField("bulkRewardUI",F).SetValue(null,ui);
