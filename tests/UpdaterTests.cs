@@ -21,7 +21,7 @@ class UpdaterTests {
   void Reset(){foreach(var n in Engine.Names){var p=Engine.Destination(root,n);Directory.CreateDirectory(Path.GetDirectoryName(p));File.WriteAllBytes(p,old[n]);}
    var receipt=Path.Combine(Engine.StateRoot(root),"installed.json");if(File.Exists(receipt))File.Delete(receipt);logs.Clear();}
   bool Matches(Dictionary<string,byte[]> files)=>Engine.Names.All(n=>Engine.Hash(File.ReadAllBytes(Engine.Destination(root,n)))==Engine.Hash(files[n]));
-  Check(Engine.PluginVersion(newer["StrategicSupport"],"StrategicSupport")==new Version("1.5.46"),"Actual BepInPlugin version parser");
+  Check(Engine.PluginVersion(newer["StrategicSupport"],"StrategicSupport")==new Version("1.5.47"),"Actual BepInPlugin version parser");
   Check(Engine.PluginVersion(newer["TreasuryAwards"],"TreasuryAwards")==new Version("1.4.5"),"Treasury version parser");
   Check(Engine.PluginVersion(newer["HeroesVowSettings"],"HeroesVowSettings")==new Version("1.4.1"),"Settings version parser");
   Check(!AppDomain.CurrentDomain.GetAssemblies().Any(a=>Engine.Names.Contains(a.GetName().Name)),"Metadata inspection loaded a plugin");

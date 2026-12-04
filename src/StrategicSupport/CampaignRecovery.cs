@@ -115,10 +115,15 @@ public sealed partial class StrategicSupport {
   if(s.ProgressDay<0||day<s.ProgressDay||s.ProgressTarget!=target||Vector3.Distance(s.ProgressPosition,position)>.1f){s.ProgressDay=day;s.ProgressPosition=position;s.ProgressTarget=target;return;}
   if(day-s.ProgressDay<DecisionDays(t.m_belongPower))return;
   double stalled=day-s.ProgressDay;int points=(t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0);
+  // A path that exists but never advances is a failed order too. Record it
+  // before StartCamp invokes the recovery callback synchronously.
+  string failedTarget=!string.IsNullOrEmpty(t.m_targetCity)?t.m_targetCity:!string.IsNullOrEmpty(t.m_tmpTargetCity)?t.m_tmpTargetCity:s.OrderTarget;
+  s.Failures++;
+  if(!string.IsNullOrEmpty(failedTarget))s.RetryAfter[failedTarget]=day+3;
   s.ProgressDay=day;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;
   t.ClearTarget(false);t.m_targetCity="";t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
   work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,s).GetEnumerator());
-  Note($"campaign-march-stalled team={t.m_id} previous={target} idleDays={stalled:F3} stalePoints={points} action=reassess-advance-support-partition-return");
+  Note($"campaign-march-stalled team={t.m_id} previous={target} idleDays={stalled:F3} stalePoints={points} failedTarget={failedTarget} failures={s.Failures} retryAfterDays=3 action=reassess-advance-support-partition-return");
  }
  static bool SameCamp(Wo_DeployTeamCtrl t,CampaignGoal s)=>CampIdle(t)&&t.m_id==s.Id&&t.m_belongPower==s.Faction&&CampaignControlled(t,out _)&&campaignGoals.TryGetValue(t.Pointer,out var actual)&&ReferenceEquals(actual,s)&&
   (string.IsNullOrEmpty(t.m_targetCity)||t.m_targetCity==s.Goal||t.m_targetCity==s.OrderTarget);
@@ -129,6 +134,7 @@ public sealed partial class StrategicSupport {
  static string CampaignAttackBlock(Wo_DeployTeamCtrl t,CampaignGoal s,DPEPLODJFLG target,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,int days){
   if(NativeOffenseDisabled())return "native-no-war-option";
   if(s.Returning)return "return-already-selected";
+  if(s.RetryAfter.TryGetValue(target.GNBJMIDPNMF,out var retry)&&retry>FDJBDOAONLG.PLOCBFJAEHB)return "failed-route-cooldown";
   if(s.Failures>=2)return "repeated-no-movement";
   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var home)||!AttackPermission(home,f,home.AMPFPDCFKML.LDLIJCDHLGO,target.AMPFPDCFKML.FCCCAEMCIEL??""))return "governor-policy-or-origin-changed";
   if(!AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL))return "target-no-longer-hostile";
@@ -146,6 +152,7 @@ public sealed partial class StrategicSupport {
   return !enter||CapacityRoom(c,teams,t)>=TeamTroops(t).Count;
  }
  static bool CampaignMove(Wo_DeployTeamCtrl t,CampaignGoal s,DPEPLODJFLG target,bool enter,string reason,int days){
+  if(target==null||s.RetryAfter.TryGetValue(target.GNBJMIDPNMF,out var retry)&&retry>FDJBDOAONLG.PLOCBFJAEHB)return false;
   if(!SameCamp(t,s)||!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(target.GNBJMIDPNMF,out var ctrl)||!ctrl)return false;
   s.Position=t.GetPosition();s.OrderedDay=FDJBDOAONLG.PLOCBFJAEHB;s.OrderTarget=target.GNBJMIDPNMF;s.MovingLogged=false;s.Staging=s.Returning&&!enter;
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(s.Faction,out var owner)||!MoveRelief(t,target,null,enter,owner,true)){
