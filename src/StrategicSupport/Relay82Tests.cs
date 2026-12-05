@@ -25,6 +25,7 @@ public static class Relay82Tests {
   Check(ReinforcementTimeline.Need(10000,10000,0,0,20,60,new List<ReinforcementTimeline.Wave>(),new List<ReinforcementTimeline.Wave>(){new(40,20000)},1.15,0,out _,out _)>0,"known enemy follow-up triggers preventive reinforcement");
   Check(ReinforcementTimeline.Need(10000,0,100,0,20,80,new List<ReinforcementTimeline.Wave>(),new List<ReinforcementTimeline.Wave>(){new(60,30000)},1.15,60,out _,out _)>0,"precontact defender not depleted before enemy arrives");
   Check(ReinforcementTimeline.Need(10000,30000,10,10000,20,20,new List<ReinforcementTimeline.Wave>(),new List<ReinforcementTimeline.Wave>(),1.15,0,out _,out _)>0,"short enemy casualty burst never promises total victory");
+  ObservedAttrition160();
   Check(ReinforcementTimeline.Need(10000,30000,100,0,double.PositiveInfinity,120,new List<ReinforcementTimeline.Wave>(),new List<ReinforcementTimeline.Wave>(),1.15,0,out _,out _)==0,"invalid ETA rejected");
   Check(ReinforcementTimeline.Need(10000,30000,100,0,20,20,new List<ReinforcementTimeline.Wave>(){new(double.NaN,5000)},new List<ReinforcementTimeline.Wave>(),1.15,0,out _,out _)==0,"invalid arrival rejected");
   // Reset/load and day-boundary scheduling use real iterator/queue integration.
@@ -46,6 +47,27 @@ public static class Relay82Tests {
    Check(aided<=baseline,"earlier real reinforcement cannot increase needed additional soldiers");
   }
   Console.WriteLine($"PASS {checks} R82 relay timeline and daily scheduler checks; native movement not verified");
+ }
+ static void ObservedAttrition160(){
+  var empty=Array.Empty<ReinforcementTimeline.Wave>();
+  int Forecast(double a,double b,double al,double bl,double eta,IReadOnlyList<ReinforcementTimeline.Wave> friends=null,IReadOnlyList<ReinforcementTimeline.Wave> enemies=null)
+   =>ReinforcementTimeline.Need(a,b,al,bl,eta,eta,friends??empty,enemies??empty,1.15,0,out _,out _);
+  // Actual 22:09:55 battle: slightly fewer troops, but enemy losses are higher.
+  // Old logic requested 28,088 at 70.8 seconds, then consumed every incoming
+  // wave in the forecast and dispatched 26 armies across successive passes.
+  foreach(double eta in new[]{0d,20,70.8,77.6,92.4,99.6,111.2,116.7,120,127.3,142.2,157,190.4,220.6,300}){
+   Check(Forecast(91609,94996,919.5,1248.5,eta)==0,"live slight disadvantage does not recruit all cities at ETA "+eta);
+   Check(Forecast(82975,82665,931,1284.5,eta)==0,"live improving front does not invent late deficit at ETA "+eta);
+  }
+  Check(Forecast(50000,100000,100,200,300)>0,"real large deficit still requests support under common confidence interval");
+  Check(Forecast(50000,100000,100,200,300,new[]{new ReinforcementTimeline.Wave(100,40000)})==0,"committed timely wave covers genuine deficit without invented later attrition");
+  Check(Forecast(50000,100000,100,200,300,new[]{new ReinforcementTimeline.Wave(301,40000)})>0,"late wave cannot cover current candidate arrival");
+  Check(Forecast(91609,94996,919.5,1248.5,100,null,new[]{new ReinforcementTimeline.Wave(80,50000)})>0,"known enemy reinforcements still trigger aid after confidence cutoff");
+  Check(Forecast(91609,94996,2000,100,20)>0,"worsening losses trigger reachable early support");
+  Check(ReinforcementTimeline.Need(91609,94996,2000,100,70,70,empty,empty,1.15,0,out var reason,out var hold)==0&&reason=="collapse-before-wave"&&Math.Abs(hold-91609d/2000)<.001,"real collapse before arrival is not hidden by confidence cap");
+  int original=Forecast(50000,100000,100,200,300);
+  Check(Forecast(50000,100000,100,200,300,new[]{new ReinforcementTimeline.Wave(25,0),new ReinforcementTimeline.Wave(125,0),new ReinforcementTimeline.Wave(275,0)})==original,"splitting timeline never renews loss confidence budget");
+  Check(ReinforcementTimeline.Need(10000,30000,10,10000,20,20,empty,empty,1.15,0,out _,out _,true)>0,"precontact safety allowance remains bounded and conservative");
  }
  static T Field<T>(Type t,string n)=>(T)t.GetField(n,BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
  static void BattleRelay(){

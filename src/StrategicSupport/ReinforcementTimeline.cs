@@ -30,6 +30,12 @@ public static class ReinforcementTimeline {
   foreach(double at in times){
    double dt=Math.Max(0,at-Math.Max(previous,combatStart));
    if(b>0&&dt>0){
+    // Both observed casualty rates share the same prediction interval. Once
+    // the enemy's half-strength confidence limit is reached, continuing only
+    // friendly losses invents an endless reinforcement demand at distant ETAs.
+    // Keep the enemy floor (no promised annihilation), then resample actual
+    // combat. Precontact allowances and one-sided observed collapse stay intact.
+    if(!unobservedPrecontact&&foeLoss>0)dt=Math.Min(dt,Math.Max(0,maxEnemyLoss-enemyLost)/foeLoss);
     double ownDamage=Math.Min(Math.Max(0,maxOwnLoss-ownLost),ownLoss*dt);
     if(ownLoss>0&&a<=ownDamage&&double.IsPositiveInfinity(hold))hold=Math.Max(previous,combatStart)+Math.Max(0,a)/ownLoss;
     a-=ownDamage;ownLost+=ownDamage;double lost=Math.Min(Math.Max(0,maxEnemyLoss-enemyLost),foeLoss*dt);b=Math.Max(0,b-lost);enemyLost+=lost;
