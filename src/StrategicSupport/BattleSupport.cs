@@ -126,6 +126,16 @@ public sealed partial class StrategicSupport
             return (int)Math.Min(int.MaxValue,n);}
         return w.CMHBAAEHCPF!=null&&w.CMHBAAEHCPF.Length>side?Math.Max(0,w.CMHBAAEHCPF[side]):0;
     }
+    // Diplomatic war is not defined for factionless native raiders. Accept
+    // only a live, recognized raider actually on this battle's opposing side.
+    // Do not turn empty faction IDs or scripted/private armies into enemies.
+    static bool BattleOpponent(GCABJCKPBLL f,BKEDHFGELMK w,int side){
+        if(f==null||w?.MALCGFIEDGL==null||w.MALCGFIEDGL.Length!=2||side<0||side>1||w.MALCGFIEDGL[side]!=f.GOFNAOOIJBI)return false;
+        string foe=w.MALCGFIEDGL[1-side];if(!string.IsNullOrEmpty(foe))return War(f,foe);
+        if(w.CAEGJINKHHG==null||w.CAEGJINKHHG.Length!=2||w.CAEGJINKHHG[1-side]==null)return false;
+        foreach(var t in w.CAEGJINKHHG[1-side])if(Raider(t)&&Same(t.m_warInfo,w))return true;
+        return false;
+    }
     static void Assess(BKEDHFGELMK w,double now,bool direct)
     {
         if(battleBusy||busy||w.MALCGFIEDGL==null||w.MALCGFIEDGL.Length<2||w.CAEGJINKHHG==null)return;
@@ -160,7 +170,7 @@ public sealed partial class StrategicSupport
                 int period=DecisionDays(faction);
                 if(state.SidePeriod[side]==period&&now<state.SideNext[side])continue;
                 state.SidePeriod[side]=period;state.SideNext[side]=now+DecisionInterval(faction,direct?2:assessSeconds.Value);
-                if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(faction,out var f)||f==null||!War(f,foe))continue;
+                if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(faction,out var f)||f==null||!BattleOpponent(f,w,side))continue;
                 int own=side==0?a:b,enemyCount=side==0?b:a;
                 if(own<enemyCount){
                     double retry=DecisionInterval(faction,BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD()));

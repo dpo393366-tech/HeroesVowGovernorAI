@@ -56,6 +56,32 @@ public static class Joint145Tests {
    else if(seed%3==1){Arrive();Tick();Check(Groups.Count==0&&Hunters().Single().GetSoldierNum(false)==men&&Hunters().Single().GetFood()==supply,"seeded physical merge conservation "+seed);}
    else {foreach(var t in wave)t.m_deployState=BCLMBKEEEMG.Expedition;NavMesh.Blocked=true;Tick();Check(Groups.Count==0&&wave.All(t=>t.m_attackTarget==null),"seeded route failure no attack "+seed);NavMesh.Blocked=false;}
   }
+  // Changli reproduction: a full frontier city is the only city adjacent to
+  // the raider; sufficient donors are behind it, not adjacent to the enemy.
+  Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();b.Generated=()=>{b.Last.Combat=400000;b.Last.Food=10000000;b.Last.Position=b.BKBGONADDJA;};
+  Check(!(bool)Call("RaiderNear",b,faction,enemy),"rear donor genuinely outside original adjacency gate");
+  Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().Count==2&&Hunters().Any(t=>t.m_assembleCity==b.GNBJMIDPNMF),"rear donor joins full frontier city in field");
+  Check(Hunters().All(t=>t.m_attackTarget==null),"rear contingent cannot attack raider alone");
+  Arrive();Tick();var rearLead=Hunters().Single();Check(rearLead.m_assembleCity==b.GNBJMIDPNMF&&rearLead.m_attackTarget==enemy,"strong rear leader retains real home after merge");
+  Check((bool)Call("GuardHuntStart",rearLead),"rear origin no longer cancels valid merged hunt");
+  Orders.Clear();Call("RestoreSavedHunt",rearLead);Check((bool)Call("GuardHuntStart",rearLead),"native saved hunt restores target-area anchor for remote leader");
+  Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();b.BKBGONADDJA=c.BKBGONADDJA=new(-10000);Drain("HuntSteps",faction);Check(Groups.Count==0,"distant rear cities cannot bypass travel limit");
+  Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();b.AMPFPDCFKML.FCCCAEMCIEL=c.AMPFPDCFKML.FCCCAEMCIEL="enemy";Drain("HuntSteps",faction);Check(Groups.Count==0,"foreign donors excluded");
+  Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();a.Generated=()=>{a.Last.Combat=10000;a.Last.Food=10000000;};b.Generated=()=>{b.Last.Combat=10000;b.Last.Food=10000000;};c.Generated=()=>{c.Last.Combat=10000;c.Last.Food=10000000;};Drain("HuntSteps",faction);
+  Check(Groups.Count==0,"insufficient coalition does not launch");int failedCalls=a.Calls+b.Calls+c.Calls;Drain("HuntSteps",faction);Check(failedCalls==a.Calls+b.Calls+c.Calls,"unchanged failed coalition avoids repeated army creation");
+  b.Roster[0].GNBJMIDPNMF="new-rear-commander";b.Generated=()=>{b.Last.Combat=500000;b.Last.Food=10000000;};Drain("HuntSteps",faction);Check(Groups.Count==1,"rear roster improvement reopens coalition while local solo probe remains cooling down");
+  // Xiongnu reproduction: local troops are all retained; rear cities can
+  // still meet at that friendly city without exporting the local garrison.
+  Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();a.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(1,9);
+  Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().Count==2,"zero-surplus frontier remains a rendezvous for two rear armies");
+  Check(a.Calls==0&&a.AMPFPDCFKML.PBJLDMLAPFH.Count==1,"local retained garrison never exported");
+  Check(Hunters().All(t=>t.m_assembleCity!=a.GNBJMIDPNMF&&t.m_attackTarget==null),"only rear donors move before physical gathering");
+  Arrive();Tick();Check(Hunters().Count==1&&Hunters()[0].m_attackTarget==enemy,"rear-only force merges and hunts after arrival");
+  Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();a.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(1,9);b.Generated=()=>{b.Last.Combat=600000;b.Last.Food=10000000;b.Last.Position=b.BKBGONADDJA;};
+  Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().Count==1&&c.Calls==0,"one sufficient rear army avoids unnecessary second donor");
+  Arrive();Tick();Check(Hunters().Single().m_attackTarget==enemy,"single sufficient rear army proceeds after rendezvous");
+  Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();a.Roster.Clear();b.Generated=()=>{b.Last.Combat=300000;b.Last.Food=10000000;};c.Generated=()=>{c.Last.Combat=300000;c.Last.Food=10000000;};
+  Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().All(t=>t.m_assembleCity!=a.GNBJMIDPNMF),"native no-officer donor does not cancel other viable donors");
   Call("ResetWork");Call("ResetOffense");Orders.Clear();JGPEBEJLCDM.RegionAt=null;Console.WriteLine($"PASS Joint145 {count} full-city coalition, real arrival, conservation, manual orders, policy, food, target changes and stalled routes; native actions mocked.");
  }
 }

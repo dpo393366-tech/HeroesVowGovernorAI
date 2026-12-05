@@ -27,7 +27,7 @@ public sealed partial class StrategicSupport {
  }
  static IEnumerable<string> BattleSourceBatch(BKEDHFGELMK w,BattleState state,int side,bool direct,GCABJCKPBLL f,List<DPEPLODJFLG> sources){
   var world=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;var destination=w.HBDCHNBAMFL;string faction=f.GOFNAOOIJBI,foe=w.MALCGFIEDGL[1-side];
-  bool Valid()=>Ready()&&CurrentFaction(f)&&AKPDLMELHJO.GLCKKGJNMFO?.Pointer==world&&battles.TryGetValue(w.Pointer,out var current)&&ReferenceEquals(current,state)&&w.DJCAONNAOAG==state.Name&&IsDirect(w)==direct&&w.MALCGFIEDGL!=null&&w.MALCGFIEDGL.Length==2&&w.MALCGFIEDGL[side]==faction&&w.MALCGFIEDGL[1-side]==foe&&War(f,foe)&&Vector3.Distance(destination,w.HBDCHNBAMFL)<.01f&&Soldiers(w,0,direct)>0&&Soldiers(w,1,direct)>0;
+  bool Valid()=>Ready()&&CurrentFaction(f)&&AKPDLMELHJO.GLCKKGJNMFO?.Pointer==world&&battles.TryGetValue(w.Pointer,out var current)&&ReferenceEquals(current,state)&&w.DJCAONNAOAG==state.Name&&IsDirect(w)==direct&&w.MALCGFIEDGL!=null&&w.MALCGFIEDGL.Length==2&&w.MALCGFIEDGL[side]==faction&&w.MALCGFIEDGL[1-side]==foe&&BattleOpponent(f,w,side)&&Vector3.Distance(destination,w.HBDCHNBAMFL)<.01f&&Soldiers(w,0,direct)>0&&Soldiers(w,1,direct)>0;
   if(!Valid())yield break;
   RefreshBattleCorridors(AttackTeams());
   long routeStarted=Environment.TickCount64;int reused=0,computed=0;

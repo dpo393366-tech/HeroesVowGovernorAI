@@ -63,6 +63,14 @@ public static class BattleIntegrationTests{
   Setup();Send();int sent=source.Calls;Call("Assess",war,20d,true);Check(source.Calls==sent,"source cooldown and incoming reservations");
   Setup();Wa_Controller.m_warInfo=null;Call("WorldBattleTick",war);FDJBDOAONLG.PLOCBFJAEHB=5;Call("WorldBattleTick",war);Check(source.Calls==1,"world war support works without direct command");
   Setup();Wa_Controller.m_isByEvent=true;for(int i=0;i<30;i++)Call("DirectBattleTick");Check(source.Calls==0,"scripted event battle not modified");
+  foreach(string mode in new[]{"raider","unknown","private","other-battle","no-live-team","wrong-side"}){
+   Setup();war.MALCGFIEDGL[1]="";var raider=new Wo_DeployTeamCtrl{m_id=15801,m_belongPower="",m_warInfo=war,m_bma=new(){GNBJMIDPNMF="BMA100509"}};
+   raider.m_dicDeployArmy["raiders"]=new(){new(){CMHBAAEHCPF=100000}};JCCFMNEPIHL.NHMPIFHGAEK[raider.m_id]=raider;war.CAEGJINKHHG[mode=="wrong-side"?0:1].Add(raider);
+   if(mode=="unknown")raider.m_bma.GNBJMIDPNMF="event";if(mode=="private")raider.m_isPrivate=true;if(mode=="other-battle")raider.m_warInfo=new();if(mode=="no-live-team")JCCFMNEPIHL.NHMPIFHGAEK.Remove(raider.m_id);
+   Send();Check(source.Calls==(mode=="raider"?1:0),"factionless battle support recognizes only live opposing raiders: "+mode);
+   if(mode=="raider")Check(source.Last.m_targetWarInfo==war&&source.Last.m_warInfo==null,"raider relief travels normally, not instantly merged");
+  }
+  Setup();war.MALCGFIEDGL[1]="neutral";Send();Check(source.Calls==0,"ordinary neutral faction is not made hostile");
   Console.WriteLine($"PASS {tests} battle policy/lifecycle stub assertions; actual native gameplay not validated");
  }
 }

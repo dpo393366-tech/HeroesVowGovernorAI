@@ -3,7 +3,7 @@ public sealed partial class StrategicSupport {
  // Explicit vanilla BigMapArmy definitions: exclude private/event armies and
  // groups which have already become diplomatic factions.
  static readonly HashSet<string> raiderDefinitions=new(){"BMA100108","BMA100209","BMA100109","BMA100309","BMA100409","BMA100509","BMA100609","BMA100709"};
- sealed class HuntOrder {public Wo_DeployTeamCtrl Team,Target;public int Id,TargetId;public string Faction,Source,Governor;public double Started,Checked=-1,ProgressDay;public Vector3 Position;public JointHunt Joint;public bool JointRouted,Departed;}
+ sealed class HuntOrder {public Wo_DeployTeamCtrl Team,Target;public int Id,TargetId;public string Faction,Source,Governor,RallyCity;public double Started,Checked=-1,ProgressDay;public Vector3 Position;public JointHunt Joint;public bool JointRouted,Departed;}
  static readonly Dictionary<IntPtr,HuntOrder> huntOrders=new();
  static bool LiveTeam(Wo_DeployTeamCtrl t)=>t&&JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(t.m_id,out var live)&&live?.Pointer==t.Pointer;
  static bool Raider(Wo_DeployTeamCtrl t)=>LiveTeam(t)&&string.IsNullOrEmpty(t.m_belongPower)&&t.m_bma!=null&&raiderDefinitions.Contains(t.m_bma.GNBJMIDPNMF)&&!t.m_isPrivate&&!t.IncludePlayer()&&!t.m_isInstantTeam&&t.GetSoldierNum(false)>0;
@@ -40,8 +40,8 @@ public sealed partial class StrategicSupport {
     if(!near||!permission||danger)continue;
     var teams=AttackTeams();if(teams.Any(t=>t.m_belongPower==f.GOFNAOOIJBI&&(t.m_assembleCity==city.GNBJMIDPNMF&&t.m_deployState==BCLMBKEEEMG.Assemble||t.m_attackTarget?.Pointer==enemy.Pointer)))continue;
     if(huntOrders.Values.Any(o=>o.Faction==f.GOFNAOOIJBI&&o.TargetId==enemy.m_id&&LiveTeam(o.Team)))continue;
-    if(!ViableSource(city,teams,AttackReserved(teams))||AttackStock(city,f,teams).Budget<=0||f.HEJGKKKAHMB<MobilizationCost(city))continue;
-    if(!CombatProbeReady(city,HuntProbeKey(enemy),HuntPower(enemy),teams))continue;
+    // A safe rendezvous does not need to export its own garrison.
+    // Donor eligibility is checked separately before every real assembly.
     if(HuntRoute(city,f,enemy,out int days))candidates.Add((city,days));else if(Gate("hunt-route:"+enemy.m_id+":"+city.GNBJMIDPNMF,15))Note($"hunt-block target={enemy.m_id} city={city.GNBJMIDPNMF} reason={(days>0?"travel-limit":"route-unavailable")} travelDays={days} limitDays=20");
    }
    foreach(var choice in candidates.OrderBy(x=>x.Days)){
@@ -57,13 +57,17 @@ public sealed partial class StrategicSupport {
      // adjusted army reaches HuntPower. Request the safe available pool;
      // GenerateSupport still enforces home troops/officers/food reserves.
      offenseGenerating=true;try{team=GenerateSupport(c,int.MaxValue,teams,AttackReserved(teams));}finally{offenseGenerating=false;}
-     if(!team){FailedProbe(c,HuntProbeKey(enemy),HuntPower(enemy));Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} reason=native-assembly-empty-or-home-reserve");continue;}
+     if(!team){FailedProbe(c,HuntProbeKey(enemy),HuntPower(enemy));Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} reason=native-assembly-empty-or-home-reserve detail={supportGenerationFailure}");continue;}
      team.m_targetFoodDay=Math.Max(foodDays.Value,days*2+15);
      int actual=team.GetCombatVal(),required=HuntPower(enemy);
      RememberHuntPower(c,enemy,team);
      Note($"hunt-power-probe city={c.GNBJMIDPNMF} target={enemy.m_id} rawSelected={RawArmy(team)} actualAdjusted={actual} requiredAdjusted={required} soldiers={team.GetSoldierNum(false)} sameScale=true");
      if(actual<required){DismissSupport(team);FailedProbe(c,HuntProbeKey(enemy),required);Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} reason=assembled-power-insufficient actualAdjusted={actual} requiredAdjusted={required}");continue;}
-     if(!Raider(enemy)||IncomingHostile(c,f)||!AttackPermission(c,f,gov)||team.GetMorale()<60||!OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),CityFoodFloor(c,f.GOFNAOOIJBI),team.GetOneDayFood(),team.m_targetFoodDay,team.GetFood())){DismissSupport(team);continue;}
+     string finalBlock=!Raider(enemy)?"target-ended":IncomingHostile(c,f)?"source-invaded":!AttackPermission(c,f,gov)?"governor-policy":team.GetMorale()<60?"low-morale":!OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),CityFoodFloor(c,f.GOFNAOOIJBI),team.GetOneDayFood(),team.m_targetFoodDay,team.GetFood())?"source-food-reserve":null;
+     if(finalBlock!=null){
+      Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} team={team.m_id} reason={finalBlock} actualAdjusted={actual} requiredAdjusted={required} morale={team.GetMorale()} cityFood={c.AMPFPDCFKML.CJOMACINGIP} reservedFood={ReservedFood(c.GNBJMIDPNMF)} homeFoodFloor={CityFoodFloor(c,f.GOFNAOOIJBI)} loadedFood={team.GetFood()} dailyFood={team.GetOneDayFood()} plannedFoodDays={team.m_targetFoodDay}");
+      DismissSupport(team);FailedProbe(c,HuntProbeKey(enemy),required);continue;
+     }
      team.m_targetCity="";team.m_isEnterCity=false;team.m_attackTarget=enemy;
      huntOrders[team.Pointer]=new(){Team=team,Target=enemy,Id=team.m_id,TargetId=enemy.m_id,Faction=f.GOFNAOOIJBI,Source=c.GNBJMIDPNMF,Governor=gov,Started=FDJBDOAONLG.PLOCBFJAEHB,ProgressDay=FDJBDOAONLG.PLOCBFJAEHB,Position=team.GetPosition()};
      if(!team.gameObject.activeSelf)team.gameObject.SetActive(true);
@@ -86,9 +90,11 @@ public sealed partial class StrategicSupport {
  static string HuntBlock(HuntOrder o){
   if(!Raider(o.Target)||o.Target.m_id!=o.TargetId)return "target-ended";
   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.Source,out var c)||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(o.Faction,out var f)||!AttackPermission(c,f,o.Governor))return "source-policy-changed";
-  if(IncomingHostile(c,f)||!RaiderNear(c,f,o.Target))return "defense-priority-or-target-left";
+  var anchor=c;
+  if(!string.IsNullOrEmpty(o.RallyCity)&&(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.RallyCity,out anchor)||anchor.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI))return "rendezvous-owner-changed";
+  if(IncomingHostile(c,f)||!RaiderNear(anchor,f,o.Target))return "defense-priority-or-target-left";
   if(o.Team.GetCombatVal()<HuntPower(o.Target)||o.Team.GetMorale()<40)return "power-or-morale";
-  if(!HuntRoute(c,f,o.Target,out int days))return "route-unavailable";
+  if(!HuntRoute(anchor,f,o.Target,out int days))return "route-unavailable";
   if(o.Team.m_deployState!=BCLMBKEEEMG.Assemble&&o.Team.GetFood()<(long)Math.Max(1,o.Team.GetOneDayFood())*(days+5))return "return-food-reserve";
   return null;
  }
@@ -104,7 +110,11 @@ public sealed partial class StrategicSupport {
    ||t.m_warInfo!=null||t.m_targetWarInfo!=null||t.m_mergeTarget||!string.IsNullOrEmpty(t.m_targetCity)
    ||!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var source)||source?.AMPFPDCFKML?.FCCCAEMCIEL!=t.m_belongPower)return;
   double day=FDJBDOAONLG.PLOCBFJAEHB;
-  huntOrders[t.Pointer]=new(){Team=t,Target=t.m_attackTarget,Id=t.m_id,TargetId=t.m_attackTarget.m_id,Faction=t.m_belongPower,Source=t.m_assembleCity,Governor=source.AMPFPDCFKML.LDLIJCDHLGO,Started=day,ProgressDay=day,Position=t.GetPosition(),Departed=t.m_deployState!=BCLMBKEEEMG.Assemble};
+  // Native saves retain the attack order, but a merged rear-city leader keeps
+  // its original home. Restore the target-area anchor without rewriting home.
+  var rally=JGPEBEJLCDM.OMNPCANJLCK(t.m_attackTarget.GetPosition());
+  string rallyId=!RaiderNear(source,FDJBDOAONLG.FNILOFPFKJE[t.m_belongPower],t.m_attackTarget)&&rally?.AMPFPDCFKML?.FCCCAEMCIEL==t.m_belongPower?rally.GNBJMIDPNMF:null;
+  huntOrders[t.Pointer]=new(){Team=t,Target=t.m_attackTarget,Id=t.m_id,TargetId=t.m_attackTarget.m_id,Faction=t.m_belongPower,Source=t.m_assembleCity,RallyCity=rallyId,Governor=source.AMPFPDCFKML.LDLIJCDHLGO,Started=day,ProgressDay=day,Position=t.GetPosition(),Departed=t.m_deployState!=BCLMBKEEEMG.Assemble};
   Note($"hunt-order-restored team={t.m_id} target={t.m_attackTarget.m_id} source={t.m_assembleCity} existingNativeOrder=true");
  }
  static void CheckHunt(HuntOrder o){
