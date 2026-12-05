@@ -22,6 +22,14 @@ public sealed partial class StrategicSupport {
   days=Math.Max(1,(int)Math.Ceiling(length/speed/seconds));return days<=20;
  }
  static int HuntPower(Wo_DeployTeamCtrl target)=>(int)Math.Min(int.MaxValue,Math.Ceiling(Math.Max(1,target.GetCombatVal())*1.35));
+ // Departure needs an advantage; a committed march only withdraws for a
+ // major deficit, matching ordinary city attacks. Never reuse the 1.35 launch
+ // margin as an every-day retreat threshold when marching lowers morale.
+ static string HuntStrengthBlock(long power,Wo_DeployTeamCtrl target,bool committed){
+  long minimum=committed?(long)Math.Ceiling(Math.Max(1,target.GetCombatVal())*.5):HuntPower(target);
+  if(power<minimum)return committed?"major-power-deficit":"departure-power-insufficient";
+  return null;
+ }
  static IEnumerable<string> HuntSteps(GCABJCKPBLL f){
   if(!Ready()||!CurrentFaction(f))yield break;
   var targets=AttackTeams().Where(Raider).ToArray();
@@ -80,7 +88,7 @@ public sealed partial class StrategicSupport {
  }
  static void EndHunt(HuntOrder o,string reason){
   var t=o.Team;huntOrders.Remove(t.Pointer);
-  Note($"hunt-ended team={o.Id} target={o.TargetId} reason={reason} state={t.m_deployState}");
+  Note($"hunt-ended team={o.Id} target={o.TargetId} reason={reason} state={t.m_deployState} ownAdjusted={t.GetCombatVal()} ownSoldiers={t.GetSoldierNum(false)} morale={t.GetMorale()} food={t.GetFood()} enemyAdjusted={(LiveTeam(o.Target)&&o.Target.m_id==o.TargetId?o.Target.GetCombatVal():-1)} enemySoldiers={(LiveTeam(o.Target)&&o.Target.m_id==o.TargetId?o.Target.GetSoldierNum(false):-1)} committedMinimumRatio=0.50");
   if(t.m_warInfo!=null){campaignGoals[t.Pointer]=new(){Id=t.m_id,Faction=t.m_belongPower,Goal=o.Source,Returning=true};return;}
   if(t.m_deployState==BCLMBKEEEMG.Assemble){DismissSupport(t);return;}
   t.ClearTarget(false);t.StartCamp();
@@ -93,7 +101,9 @@ public sealed partial class StrategicSupport {
   var anchor=c;
   if(!string.IsNullOrEmpty(o.RallyCity)&&(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.RallyCity,out anchor)||anchor.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI))return "rendezvous-owner-changed";
   if(IncomingHostile(c,f)||!RaiderNear(anchor,f,o.Target))return "defense-priority-or-target-left";
-  if(o.Team.GetCombatVal()<HuntPower(o.Target)||o.Team.GetMorale()<40)return "power-or-morale";
+  string strength=HuntStrengthBlock(o.Team.GetCombatVal(),o.Target,o.Team.m_deployState!=BCLMBKEEEMG.Assemble);
+  if(strength!=null)return strength;
+  if(o.Team.GetMorale()<40)return "low-morale";
   if(!HuntRoute(anchor,f,o.Target,out int days))return "route-unavailable";
   if(o.Team.m_deployState!=BCLMBKEEEMG.Assemble&&o.Team.GetFood()<(long)Math.Max(1,o.Team.GetOneDayFood())*(days+5))return "return-food-reserve";
   return null;

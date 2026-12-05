@@ -40,6 +40,15 @@ public static class Hunt94Tests {
   Orders.Clear();Call("RestoreSavedHunt",hunter);Check(Orders.Count==1&&hunter.m_attackTarget==enemy,"load restores monitoring of existing raider target");
   Call("RestoreSavedHunt",hunter);Check(Orders.Count==1,"restored order is not duplicated");
   Orders.Clear();hunter.m_isPrivate=true;Call("RestoreSavedHunt",hunter);Check(Orders.Count==0,"private hunt remains untouched");
+  Setup();RunHunt();hunter=source.Last;enemy.Combat=439339;enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=100000;hunter.Combat=587553;
+  Check((string)Call("HuntStrengthBlock",587553L,enemy,false)=="departure-power-insufficient","observed under-margin army still cannot newly launch");
+  Check(Call("HuntStrengthBlock",587553L,enemy,true)==null,"observed 0.9 percent margin drop cannot recall committed hunt");
+  enemy.Combat=400000;
+  Check(Call("HuntStrengthBlock",200000L,enemy,true)==null,"exact half power and soldiers continue");
+  Check((string)Call("HuntStrengthBlock",199999L,enemy,true)=="major-power-deficit","strictly below half power withdraws");
+  enemy.Combat=165781;enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=34500;hunter.Combat=200000;
+  hunter.m_deployState=BCLMBKEEEMG.Assemble;Check((string)Call("HuntBlock",Orders[hunter.Pointer])=="departure-power-insufficient","assemble guard keeps original advantage");
+  hunter.m_deployState=BCLMBKEEEMG.Expedition;Check(Call("HuntBlock",Orders[hunter.Pointer])==null,"same valid force continues once marching");
   Call("ResetWork");Call("ResetOffense");Orders.Clear();JGPEBEJLCDM.RegionAt=null;Console.WriteLine($"PASS Hunt94 {count} observed scale-mismatch, native assembly, home reserve, failure retry and ordinary attack checks; native calls mocked, not gameplay.");
  }
 }

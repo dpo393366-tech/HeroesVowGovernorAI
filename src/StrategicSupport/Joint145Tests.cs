@@ -52,7 +52,7 @@ public static class Joint145Tests {
    Check(Groups.Count==1,"seeded joint plan "+seed);var wave=Hunters();long men=wave.Sum(t=>(long)t.GetSoldierNum(false));long supply=wave.Sum(t=>(long)t.GetFood());
    Check(wave.All(t=>t.m_attackTarget==null)&&wave.Count==2,"seeded no premature or excess dispatch "+seed);
    Check(a.AMPFPDCFKML.PBJLDMLAPFH.Count>=4&&b.AMPFPDCFKML.PBJLDMLAPFH.Count>=4,"seeded local garrison preserved "+seed);
-   if(seed%3==0){enemy.Combat=1000000;Tick();Check(Groups.Count==0&&wave.All(t=>t.m_attackTarget==null),"seeded enemy growth abort "+seed);}
+   if(seed%3==0){enemy.Combat=2000000;Tick();Check(Groups.Count==0&&wave.All(t=>t.m_attackTarget==null),"seeded enemy growth abort "+seed);}
    else if(seed%3==1){Arrive();Tick();Check(Groups.Count==0&&Hunters().Single().GetSoldierNum(false)==men&&Hunters().Single().GetFood()==supply,"seeded physical merge conservation "+seed);}
    else {foreach(var t in wave)t.m_deployState=BCLMBKEEEMG.Expedition;NavMesh.Blocked=true;Tick();Check(Groups.Count==0&&wave.All(t=>t.m_attackTarget==null),"seeded route failure no attack "+seed);NavMesh.Blocked=false;}
   }
@@ -82,6 +82,10 @@ public static class Joint145Tests {
   Arrive();Tick();Check(Hunters().Single().m_attackTarget==enemy,"single sufficient rear army proceeds after rendezvous");
   Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();a.Roster.Clear();b.Generated=()=>{b.Last.Combat=300000;b.Last.Food=10000000;};c.Generated=()=>{c.Last.Combat=300000;c.Last.Food=10000000;};
   Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().All(t=>t.m_assembleCity!=a.GNBJMIDPNMF),"native no-officer donor does not cancel other viable donors");
+  Setup();Drain("HuntSteps",faction);var committed=Hunters();foreach(var t in committed){t.Combat=210000;t.m_deployState=BCLMBKEEEMG.Expedition;}
+  Tick();Check(Groups.Count==1,"committed coalition below departure margin keeps gathering");Arrive();Tick();
+  Check(Groups.Count==0&&Hunters().Count==1&&Hunters()[0].m_attackTarget==enemy,"merge accepts still-capable force below launch margin");
+  Check((bool)Call("GuardHuntStart",Hunters()[0]),"post-merge hunt uses committed threshold");
   Call("ResetWork");Call("ResetOffense");Orders.Clear();JGPEBEJLCDM.RegionAt=null;Console.WriteLine($"PASS Joint145 {count} full-city coalition, real arrival, conservation, manual orders, policy, food, target changes and stalled routes; native actions mocked.");
  }
 }
