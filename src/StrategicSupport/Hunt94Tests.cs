@@ -33,6 +33,13 @@ public static class Hunt94Tests {
   Setup();source.ThrowGeneration=true;try{RunHunt();}catch(InvalidOperationException){}Check(!(bool)typeof(StrategicSupport).GetField("offenseGenerating",F).GetValue(null)&&Orders.Count==0,"native exception restores generation scope");
   Fixture(typeof(OffensiveTests),"Setup");var t=typeof(OffensiveTests);source=(DPEPLODJFLG)t.GetField("c",F).GetValue(null);var target=(DPEPLODJFLG)t.GetField("target",F).GetValue(null);faction=FDJBDOAONLG.FNILOFPFKJE["F"];
   target.Power=50000;source.Generated=()=>source.Last.Combat=500000;Fixture(t,"RunPlan");Check(source.Last!=null&&!source.Last.Dismissed&&(bool)Fixture(t,"Start"),"ordinary city attack no longer compares raw surplus against adjusted defenders");
+  Setup();RunHunt();var hunter=source.Last;var order=Orders[hunter.Pointer];
+  FDJBDOAONLG.PLOCBFJAEHB+=8;Call("CheckHunt",order);hunter.m_deployState=BCLMBKEEEMG.Expedition;
+  FDJBDOAONLG.PLOCBFJAEHB++;Call("CheckHunt",order);Check(Orders.Count==1&&hunter.m_attackTarget==enemy&&!hunter.Dismissed,"eight-day assembly is not counted as stationary marching");
+  FDJBDOAONLG.PLOCBFJAEHB+=3;Call("CheckHunt",order);Check(Orders.Count==1&&hunter.m_attackTarget==enemy&&hunter.NativeMarchRetries==1,"stationary valid hunt retries same raider without recall/disband loop");
+  Orders.Clear();Call("RestoreSavedHunt",hunter);Check(Orders.Count==1&&hunter.m_attackTarget==enemy,"load restores monitoring of existing raider target");
+  Call("RestoreSavedHunt",hunter);Check(Orders.Count==1,"restored order is not duplicated");
+  Orders.Clear();hunter.m_isPrivate=true;Call("RestoreSavedHunt",hunter);Check(Orders.Count==0,"private hunt remains untouched");
   Call("ResetWork");Call("ResetOffense");Orders.Clear();JGPEBEJLCDM.RegionAt=null;Console.WriteLine($"PASS Hunt94 {count} observed scale-mismatch, native assembly, home reserve, failure retry and ordinary attack checks; native calls mocked, not gameplay.");
  }
 }

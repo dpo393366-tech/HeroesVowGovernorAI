@@ -8,7 +8,7 @@ using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using UnityEngine;
 
-[BepInPlugin("local.heroesvow.strategicsupport","Strategic Support","1.5.47")]
+[BepInPlugin("local.heroesvow.strategicsupport","Strategic Support","1.5.51")]
 public sealed partial class StrategicSupport:BasePlugin
 {
     static ManualLogSource log;
@@ -37,14 +37,14 @@ public sealed partial class StrategicSupport:BasePlugin
         var h=new Harmony("local.heroesvow.strategicsupport");
         HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
         try {
-            HookConvoyAudit(h); HookArrivalReports(h); HookManualOrders(h); HookFamilyProtection(h); HookParcelPool(h); HookOffense(h); HookAdministration(h); HookBattle(h); HookInvestment(h);
+            HookNativeMarchLifecycle(h); HookConvoyAudit(h); HookArrivalReports(h); HookManualOrders(h); HookFamilyProtection(h); HookParcelPool(h); HookOffense(h); HookAdministration(h); HookBattle(h); HookInvestment(h);
             h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"NKJNCKCGDIA"),postfix:H(nameof(AfterPlan)));
             h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"KOHFPFADOEF"),prefix:H(nameof(BeginStaff)),finalizer:H(nameof(EndStaff)));
             h.Patch(AccessTools.Method(typeof(DPEPLODJFLG),"KOHFPFADOEF"),prefix:H(nameof(BeforeStaff)));
             h.Patch(AccessTools.Method(typeof(DPEPLODJFLG),"NCDCKAFIKBL"),prefix:H(nameof(BeforeRecruit)));
             HookRecruitmentQuality(h); HookOfficerSelection(h); StartWorkScheduler();
         } catch(Exception e) {Note("STARTUP FAILED "+e);h.UnpatchSelf();throw;}
-        Note("Strategic Support 1.5.47 loaded; build=compat27134488-r149; appointed NPC districts only for civic AI/officer transfers/automatic awards; cross-governor same-faction staffing enabled; player mayor/governor cities excluded; military aid remains faction-wide; attacked city owner distinguishes invading relief from defending relief; strict own/allied attack purpose before native interception, scoped field dismissal recovery; native-order whole-group return capacity planning; event-driven defense handoff, local defender retention and allied interception purpose; native wall socket registration and legacy zero-progress recovery; ready construction has a separate bounded execution share; corridor-aware support and bounded breakthrough planning; editor compatibility r125 retained; independent cached construction, background layout, research, maintenance and goal redevelopment; family protection, native construction time, costs, goal placement and civic safety retained.");
+        Note("Strategic Support 1.5.51 loaded; build=compat27134488-r153; appointed NPC districts only for civic AI/officer transfers/automatic awards; cross-governor same-faction staffing enabled; player mayor/governor cities excluded; military aid remains faction-wide; attacked city owner distinguishes invading relief from defending relief; strict own/allied attack purpose before native interception, scoped field dismissal recovery; native-order whole-group return capacity planning; event-driven defense handoff, local defender retention and allied interception purpose; native wall socket registration and legacy zero-progress recovery; ready construction has a separate bounded execution share; corridor-aware support and bounded breakthrough planning; editor compatibility r125 retained; independent cached construction, background layout, research, maintenance and goal redevelopment; family protection, native construction time, costs, goal placement and civic safety retained.");
     }
     static void Error(Exception e){if(Environment.TickCount64<nextError)return;nextError=Environment.TickCount64+30000;Note("ERROR "+e);log.LogWarning(e.ToString());}
     static bool Ready()

@@ -18,6 +18,10 @@ Invoke-HVCsc @('-target:exe',('-out:'+(Join-Path $out PreloaderTests.dll)),('-r:
 Copy-Item (Join-Path $repo src/StrategicSupport/IntegrationTests.runtimeconfig.json) (Join-Path $out PreloaderTests.runtimeconfig.json)
 & dotnet (Join-Path $out PreloaderTests.dll) $root $(if($Online){'online'}else{'offline'})
 if($LASTEXITCODE){throw 'Actual preloader test failed'}
+if(!$Online){foreach($n in 'StrategicSupport','TreasuryAwards','HeroesVowSettings'){
+ $dest=if($n -eq 'HeroesVowSettings'){"$root/BepInEx/plugins/$n.dll"}else{"$root/BepInEx/plugins/$n/$n.dll"}
+ if((Get-FileHash (Join-Path $PreviousDir "$n.dll")).Hash -ne (Get-FileHash $dest).Hash){throw 'Disabled/running-game guard changed installed fixture'}
+}}
 if($Online){foreach($n in 'StrategicSupport','TreasuryAwards','HeroesVowSettings'){
  $dest=if($n -eq 'HeroesVowSettings'){"$root/BepInEx/plugins/$n.dll"}else{"$root/BepInEx/plugins/$n/$n.dll"}
  if((Get-FileHash (Join-Path $ExpectedDir "$n.dll")).Hash -ne (Get-FileHash $dest).Hash){throw 'Actual preloader downloaded different payload'}

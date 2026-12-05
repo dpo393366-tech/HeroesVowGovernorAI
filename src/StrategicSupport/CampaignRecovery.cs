@@ -114,16 +114,21 @@ public sealed partial class StrategicSupport {
   var position=t.GetPosition();double day=FDJBDOAONLG.PLOCBFJAEHB;string target=t.m_targetCity+"|"+t.m_tmpTargetCity+"|"+t.m_isEnterCity;
   if(s.ProgressDay<0||day<s.ProgressDay||s.ProgressTarget!=target||Vector3.Distance(s.ProgressPosition,position)>.1f){s.ProgressDay=day;s.ProgressPosition=position;s.ProgressTarget=target;return;}
   if(day-s.ProgressDay<DecisionDays(t.m_belongPower))return;
-  double stalled=day-s.ProgressDay;int points=(t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0);
-  // A path that exists but never advances is a failed order too. Record it
-  // before StartCamp invokes the recovery callback synchronously.
-  string failedTarget=!string.IsNullOrEmpty(t.m_targetCity)?t.m_targetCity:!string.IsNullOrEmpty(t.m_tmpTargetCity)?t.m_tmpTargetCity:s.OrderTarget;
-  s.Failures++;
-  if(!string.IsNullOrEmpty(failedTarget))s.RetryAfter[failedTarget]=day+3;
+  double stalled=day-s.ProgressDay;
+  // A stationary army with a valid objective is still an ordered army. The
+  // former Camp transition let native NPC management dismiss it before queued
+  // recovery could run, creating assemble/march/dismiss loops in every faction.
+  if(Wo_DeployTeamCtrl.NDFIABLMDEC)return;
+  string key=!string.IsNullOrEmpty(t.m_targetCity)?t.m_targetCity:t.m_tmpTargetCity;
+  if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(key??"",out var destination)&&destination!=null){
+   if(RetryNativeMarch(t,destination.BKBGONADDJA,"stationary-city-order"))s.ProgressDay=day;
+   return;
+  }
+  int points=(t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0);
   s.ProgressDay=day;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;
   t.ClearTarget(false);t.m_targetCity="";t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
   work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,s).GetEnumerator());
-  Note($"campaign-march-stalled team={t.m_id} previous={target} idleDays={stalled:F3} stalePoints={points} failedTarget={failedTarget} failures={s.Failures} retryAfterDays=3 action=reassess-advance-support-partition-return");
+  Note($"campaign-march-stalled team={t.m_id} previous={target} idleDays={stalled:F3} stalePoints={points} action=reassess-advance-support-partition-return");
  }
  static bool SameCamp(Wo_DeployTeamCtrl t,CampaignGoal s)=>CampIdle(t)&&t.m_id==s.Id&&t.m_belongPower==s.Faction&&CampaignControlled(t,out _)&&campaignGoals.TryGetValue(t.Pointer,out var actual)&&ReferenceEquals(actual,s)&&
   (string.IsNullOrEmpty(t.m_targetCity)||t.m_targetCity==s.Goal||t.m_targetCity==s.OrderTarget);
@@ -134,7 +139,6 @@ public sealed partial class StrategicSupport {
  static string CampaignAttackBlock(Wo_DeployTeamCtrl t,CampaignGoal s,DPEPLODJFLG target,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,int days){
   if(NativeOffenseDisabled())return "native-no-war-option";
   if(s.Returning)return "return-already-selected";
-  if(s.RetryAfter.TryGetValue(target.GNBJMIDPNMF,out var retry)&&retry>FDJBDOAONLG.PLOCBFJAEHB)return "failed-route-cooldown";
   if(s.Failures>=2)return "repeated-no-movement";
   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var home)||!AttackPermission(home,f,home.AMPFPDCFKML.LDLIJCDHLGO,target.AMPFPDCFKML.FCCCAEMCIEL??""))return "governor-policy-or-origin-changed";
   if(!AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL))return "target-no-longer-hostile";
@@ -152,7 +156,6 @@ public sealed partial class StrategicSupport {
   return !enter||CapacityRoom(c,teams,t)>=TeamTroops(t).Count;
  }
  static bool CampaignMove(Wo_DeployTeamCtrl t,CampaignGoal s,DPEPLODJFLG target,bool enter,string reason,int days){
-  if(target==null||s.RetryAfter.TryGetValue(target.GNBJMIDPNMF,out var retry)&&retry>FDJBDOAONLG.PLOCBFJAEHB)return false;
   if(!SameCamp(t,s)||!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(target.GNBJMIDPNMF,out var ctrl)||!ctrl)return false;
   s.Position=t.GetPosition();s.OrderedDay=FDJBDOAONLG.PLOCBFJAEHB;s.OrderTarget=target.GNBJMIDPNMF;s.MovingLogged=false;s.Staging=s.Returning&&!enter;
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(s.Faction,out var owner)||!MoveRelief(t,target,null,enter,owner,true)){
@@ -205,6 +208,19 @@ public sealed partial class StrategicSupport {
    yield return lastPhase;
   }}
   finally{if(report&&t&&t.m_id==id)Note($"campaign-recovery-end team={id} elapsedMs={Environment.TickCount64-started} elapsedDays={FDJBDOAONLG.PLOCBFJAEHB-day:F3} state={t.m_deployState} target={t.m_targetCity} entry={t.m_isEnterCity} path={t.m_listMovePos?.Count} follow={t.m_responseToPlayer} war={t.m_warInfo!=null} targetWar={t.m_targetWarInfo!=null} stillIdle={CampIdle(t)} ordered={s.Ordered} steps={steps} cpuMs={cpuMs:F2} lastPhase={lastPhase}");}
+ }
+ // Keep ordinary marches, battle participants, private/player/manual armies,
+ // threatened defenders and armies outside friendly cities on their original path.
+ static bool DismissCapacityBlockedCamp(Wo_DeployTeamCtrl t,CampaignGoal s,DPEPLODJFLG city,GCABJCKPBLL f){
+  if(!s.Returning||!SameCamp(t,s)||city==null||Vector3.Distance(t.GetPosition(),city.BKBGONADDJA)>=5
+   ||!ReturnSafe(t,city,f,AttackTeams(),0,false)||RetainThreatenedLocalDefense(t,s,f)
+   ||CapacityRoom(city,AttackTeams(),t)>=TeamTroops(t).Count)return false;
+  // The native dismissal resolves each officer/troop's home and redistribution.
+  // Do not fake EnterCity, delete units or force all soldiers into the staging city.
+  if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var home)||home.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI)return false;
+  int id=t.m_id;long soldiers=t.GetSoldierNum(false);string source=t.m_assembleCity;
+  Note($"campaign-capacity-dismiss team={id} city={city.GNBJMIDPNMF} source={source} soldiers={soldiers} reason=no-compatible-officer-group-capacity action=native-dismiss");
+  DismissSupport(t);return true;
  }
  static IEnumerable<string> RecoverCampaignCore(Wo_DeployTeamCtrl t,CampaignGoal s){
   if(!SameCamp(t,s)||!CampaignControlled(t,out var f)){
@@ -272,9 +288,11 @@ public sealed partial class StrategicSupport {
    teams=AttackTeams();
    if(!SameCamp(t,s))yield break;
    if(!Eligible(city)||!CampaignRoute(t,city,f,out int days)||!ReturnSafe(t,city,f,teams,days,enter))continue;
-   // Full cities are staging points only: never dismiss into an overflowing
-   // garrison. Retry capacity each day instead of abandoning the army.
-   if(!enter&&Vector3.Distance(t.GetPosition(),city.BKBGONADDJA)<5){if(Gate("campaign-full:"+t.m_id,10))Note($"campaign-wait team={t.m_id} reason=no-compatible-officer-group-capacity city={city.GNBJMIDPNMF} retry=next-day no-futile-staging-tour=true");yield break;}
+   // Only after partitioning and all legal admission destinations fail, use
+   // native dismissal at the safe friendly staging city instead of camping forever.
+   if(!enter&&Vector3.Distance(t.GetPosition(),city.BKBGONADDJA)<5){
+    DismissCapacityBlockedCamp(t,s,city,f);yield break;
+   }
    if(CampaignMove(t,s,city,enter,reason,days))yield break;
    yield return "campaign-return-retry";
    }

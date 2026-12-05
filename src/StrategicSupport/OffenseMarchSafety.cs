@@ -35,13 +35,17 @@ public sealed partial class StrategicSupport {
   var resistance=AttackStrength(target,teams);int required=resistance.Required;
   if(Gate("offense-march-audit:"+id,15))Note($"offense-march-assess team={id} target={goal} ownAdjusted={t.GetCombatVal()} timelyCompanions={companions} combinedAdjusted={available} requiredAdjusted={required} ownSoldiers={men} defenderSoldiers={resistance.Soldiers} extraPathSearch=false");
   // Small shifts do not turn an otherwise adequate army around every day.
-  // Withdraw only when it loses the underlying parity, not the safety margin.
+  // Once committed, tolerate a power deficit up to 50%. Required includes
+  // the departure margin and integer ceiling; remove both before comparison.
   double parity=required/(Math.Round(attackAdvantage.Value,3)+NativeWarFrequencyMargin());
-  if(available>=parity&&men>=Math.Ceiling(resistance.Soldiers*.5))yield break;
+  double defenderPower=Math.Floor(parity+1e-7);
+  bool powerDeficit=available<Math.Ceiling(defenderPower*.50);
+  bool manpowerDeficit=men<Math.Ceiling(resistance.Soldiers*.5);
+  if(!powerDeficit&&!manpowerDeficit)yield break;
   RememberCampaign(t);if(!campaignGoals.TryGetValue(t.Pointer,out var s)||s.Id!=id)yield break;
   s.Returning=true;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;
   t.ClearTarget(false);t.m_targetCity="";t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
   work.Add("campaign:"+id,()=>RecoverCampaign(t,s).GetEnumerator());
-  Note($"offense-march-withdraw team={id} target={goal} combinedAdjusted={available} requiredAdjusted={required} reason=defender-strength-changed action=physical-return noInstantDismiss=true");
+  Note($"offense-march-withdraw team={id} target={goal} combinedAdjusted={available} requiredAdjusted={required} defenderAdjusted={defenderPower} minimumPowerRatio=0.50 ownSoldiers={men} defenderSoldiers={resistance.Soldiers} reason={(powerDeficit?"major-power-deficit":"major-manpower-deficit")} action=physical-return noInstantDismiss=true");
  }
 }

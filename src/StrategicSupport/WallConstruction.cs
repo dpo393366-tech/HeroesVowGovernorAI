@@ -22,7 +22,7 @@ public sealed partial class StrategicSupport {
   var ctrl=Ci_BuildingCtrl.GetOne(x);if(ctrl&&AKPDLMELHJO.OMIILBPGIPB!=null)AKPDLMELHJO.OMIILBPGIPB[x.GNBJMIDPNMF]=ctrl;
  }
  static void RemoveWallBuilding(FNAFEMNNBKP d,BKBIKJFPJJC x){
-  d.CDNCABICLKC(x);
+  d.HPGIBKCLPBH(x);
   if(AKPDLMELHJO.OMIILBPGIPB!=null&&AKPDLMELHJO.OMIILBPGIPB.TryGetValue(x.GNBJMIDPNMF,out var ctrl)&&ctrl){ctrl.RemoveBuilding(false);AKPDLMELHJO.OMIILBPGIPB.Remove(x.GNBJMIDPNMF);}
   RefreshDistrictZone(d);
  }

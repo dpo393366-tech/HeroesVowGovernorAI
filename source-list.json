@@ -104,7 +104,8 @@
     "WallConstruction.cs",
     "OffenseMarchSafety.cs",
     "AttackRoadPreparation.cs",
-    "JointHunt.cs"
+    "JointHunt.cs",
+    "NativeMarchLifecycle.cs"
   ],
   "StrategicSupportTests": [
     "IntegrationTests.cs",
@@ -197,7 +198,8 @@
     "Manual144Tests.cs",
     "Joint145Tests.cs",
     "Perf146Tests.cs",
-    "Jurisdiction147Tests.cs"
+    "Jurisdiction147Tests.cs",
+    "March152Tests.cs"
   ],
   "TreasuryAwards": [
     "TreasuryAwards.cs",

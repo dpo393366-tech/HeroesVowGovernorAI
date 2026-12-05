@@ -169,7 +169,7 @@ public sealed partial class StrategicSupport {
   bool Created()=>CreatedRows().Any(x=>x.POOICJGIGFM?.GNBJMIDPNMF==best.Building.GNBJMIDPNMF);
   void Replace(){
    try{
-    foreach(var x in best.Removed){best.District.CDNCABICLKC(x);if(AKPDLMELHJO.OMIILBPGIPB!=null&&AKPDLMELHJO.OMIILBPGIPB.TryGetValue(x.GNBJMIDPNMF,out var ctrl)&&ctrl)ctrl.RemoveBuilding(false);}
+    foreach(var x in best.Removed){best.District.HPGIBKCLPBH(x);if(AKPDLMELHJO.OMIILBPGIPB!=null&&AKPDLMELHJO.OMIILBPGIPB.TryGetValue(x.GNBJMIDPNMF,out var ctrl)&&ctrl)ctrl.RemoveBuilding(false);}
     if(!best.Place.CDCOIGLLMGL(best.Building))throw new InvalidOperationException("Rebuild parcel changed");
     best.District.LLBMGBBFGBK(best.Building,best.Place);changed=Created();
     if(!changed)throw new InvalidOperationException("Rebuild was not registered");
@@ -180,7 +180,7 @@ public sealed partial class StrategicSupport {
     changed=Created();
     if(changed&&(completedGoals==null||completedGoals.All(g=>g.AEALBPBCFNL(c))))return;
     foreach(var x in CreatedRows()){
-     best.District.CDNCABICLKC(x);if(AKPDLMELHJO.OMIILBPGIPB!=null&&AKPDLMELHJO.OMIILBPGIPB.TryGetValue(x.GNBJMIDPNMF,out var ctrl)&&ctrl)ctrl.RemoveBuilding(false);
+     best.District.HPGIBKCLPBH(x);if(AKPDLMELHJO.OMIILBPGIPB!=null&&AKPDLMELHJO.OMIILBPGIPB.TryGetValue(x.GNBJMIDPNMF,out var ctrl)&&ctrl)ctrl.RemoveBuilding(false);
     }
     foreach(var x in best.Removed)if(!Present(best.District,x)){best.District.FCHFMLKOBJB(x,false);if(FDJBDOAONLG.LFKFFHMDMCI?.Pointer==c.Pointer)Ci_BuildingCtrl.GetOne(x);}
     best.District.ILHJJHJILDA();best.District.BLGPFKKEFOP(false);changed=false;

@@ -49,6 +49,11 @@ public static class Relief86Tests {
   var army=new Wo_DeployTeamCtrl{m_id=999,m_belongPower="F",m_assembleCity="Runan",Position=a.BKBGONADDJA,m_deployState=BCLMBKEEEMG.Expedition};army.m_listMovePos.Add(new(100));army.EFKKOGLBEDJ.Add(new(100));
   Check((bool)Call("MoveRelief",army,dest,null,false,faction,false),"moving army accepts a complete validated native movement path");
   Check(army.m_listMovePos.Any(p=>p.x==-20)&&army.m_listMovePos.Last().x==-40&&!army.m_listMovePos.Any(p=>p.x>0)&&army.EFKKOGLBEDJ.Count==0,"Xinye waypoint retained and hostile stale path/queue removed");
+  Check(army.NativeRouteCommits==1&&army.COMPGLNOKBL.enabled,"disabled native movement is activated after exact corridor installation");
+  army.RejectNativeRouteCommit=true;
+  Check(!(bool)Call("MoveRelief",army,dest,null,false,faction,false),"failed native movement commit is not reported as accepted");army.RejectNativeRouteCommit=false;
+  army.COMPGLNOKBL=null;
+  Check(!(bool)Call("MoveRelief",army,dest,null,false,faction,false),"missing movement component safely defers route");army.COMPGLNOKBL=new();
   object[] quote={a.BKBGONADDJA,dest.BKBGONADDJA,faction,2f,0d,null};Check((bool)Call("RouteSeconds",quote)&&(double)quote[4]==20,"ETA measured from same complete corridor used by movement");
   b.AMPFPDCFKML.FCCCAEMCIEL="enemy";Check(!(bool)Call("MoveRelief",army,dest,null,false,faction,false),"captured intermediate cannot be traversed by relief");
   JGPEBEJLCDM.RegionAt=null;Call("ResetDefense");Call("ResetWork");Cadence();Console.WriteLine($"PASS R86 {count} regional-cover network, exact-route and cadence checks; native actions mocked, gameplay not yet verified.");

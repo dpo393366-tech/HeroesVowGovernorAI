@@ -11,7 +11,7 @@ using UnityEngine;
 public sealed class AIWorkDriver:MonoBehaviour
 {
  public AIWorkDriver(IntPtr p):base(p){}
- public void Update(){StrategicSupport.PumpEconomy();}
+ public void Update(){StrategicSupport.CheckNativeRouteLifecycle();StrategicSupport.PumpEconomy();}
  public void OnApplicationQuit(){for(int i=0;i<8;i++)AsyncJournal.Flush(true);}
 }
 public sealed partial class StrategicSupport

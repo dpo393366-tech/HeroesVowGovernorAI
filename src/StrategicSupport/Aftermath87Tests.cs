@@ -34,9 +34,9 @@ public static class Aftermath87Tests {
   Setup();t.m_targetCamp="manual";Decide();Check(t.CityMoves==0,"explicit camp command left intact");
   Setup();t.m_isStarting=true;Decide();Check(t.CityMoves==0,"native departure transition left intact");
   Setup();t.m_deployState=BCLMBKEEEMG.Assemble;Decide();Check(t.CityMoves==0,"assembly never mistaken for aftermath");
-  Setup();t.Combat=1;home.Capacity=0;Decide();Check(!t.m_isEnterCity&&!t.Dismissed,"full destination is not force-fed returning troops");home.Capacity=30;FDJBDOAONLG.PLOCBFJAEHB++;Decide();Check(t.m_isEnterCity,"capacity opening resumes return on next day");
+  Setup();t.Combat=1;home.Capacity=0;Decide();Check(!t.m_isEnterCity&&t.Dismissed,"full friendly staging uses native dismissal instead of forced admission");
   Setup();Call("RememberCampaign",t);var it=((IEnumerable<string>)Call("RecoverCampaign",t,Goals[t.Pointer])).GetEnumerator();Check(it.MoveNext(),"aftermath work yields");f.FCMJCOGCDFK["gov"].HJDLBLHKFGL=ALLNEMONIFJ.StopWar;while(it.MoveNext()){}Check(t.m_isEnterCity,"policy change during sliced planning honored");
-  Setup();FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL="other";t.Combat=1;home.Capacity=0;Decide();home.Capacity=30;FDJBDOAONLG.PLOCBFJAEHB++;Decide();Check(!t.m_isEnterCity,"NPC camp does not reevaluate at allied one-day interval");FDJBDOAONLG.PLOCBFJAEHB+=2;Decide();Check(t.m_isEnterCity,"NPC camp resumes on third day, not ninth day");
+  Setup();FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL="other";t.Combat=1;home.Capacity=0;Decide();Check(t.Dismissed&&!t.m_isEnterCity,"NPC full-capacity staging uses the same bounded native dismissal fallback");
   Setup();Call("RememberCampaign",t);it=((IEnumerable<string>)Call("RecoverCampaign",t,Goals[t.Pointer])).GetEnumerator();it.MoveNext();t.m_listMovePos.Add(new(4));while(it.MoveNext()){}Check(t.CityMoves==0,"new native movement during planning cancels stale plan");
   Setup();Call("AfterCampaignDay",t);FDJBDOAONLG.PLOCBFJAEHB+=.25;Call("AfterCampaignDay",t);Check(Queue.Count==1,"fractional day pulse does not enqueue repeat scans");Pump();
   Setup();foreach(var phase in (IEnumerable<string>)Call("DefensePulse")){}Pump();Check(t.CityMoves==1,"existing sliced world scan recovers save-loaded orphan without a StartCamp event");

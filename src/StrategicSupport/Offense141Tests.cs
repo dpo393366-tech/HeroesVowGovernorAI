@@ -15,6 +15,12 @@ public static class Offense141Tests {
  }
  static (int,long) Strength()=>(ValueTuple<int,long>)Call("AttackStrength",target,new List<Wo_DeployTeamCtrl>(JCCFMNEPIHL.NHMPIFHGAEK.Values));
  public static void Run(){
+  foreach(var sample in new[]{(1166704,1216562,true),(100000,104000,true),(100000,125000,true),(100000,140000,true),(70000,100000,true),(60000,100000,true),(50000,100000,true),(50005,100010,true),(49999,100000,false),(40000,100000,false)}){
+   Setup();army.Combat=sample.Item1;army.m_dicDeployArmy["troops"][0].CMHBAAEHCPF=20000;Enemy(15300,sample.Item2,20000);
+   Drain("CheckAttackMarch",army,army.m_id,target.GNBJMIDPNMF);
+   Check((army.m_deployState==BCLMBKEEEMG.Expedition)==sample.Item3,"committed march 50% boundary and observed live values "+sample);
+   Check(!army.Dismissed,"power check never instantly dismisses "+sample);
+  }
   Setup();Enemy(14100,1000,200000);JCCFMNEPIHL.NHMPIFHGAEK.Remove(army.m_id);home.Generated=()=>home.Last.Combat=10000000;
   Check(!(bool)Call("TryAttack",home,target,faction,"gov")&&home.Last!=null&&home.Last.Dismissed,"final native assembly rejects massive manpower deficit despite high commander score");
   Setup();var defender=Enemy(14101,200000,140000);var s=Strength();Check(s.Item1==270000&&s.Item2==140000,"empty native city power still counts local camp defender without targetCity");

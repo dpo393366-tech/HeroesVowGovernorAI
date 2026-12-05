@@ -7,6 +7,7 @@ namespace UnityEngine.AI {
  public struct NavMeshHit{public Vector3 position;}
  public class NavMeshPath{public Vector3[] corners;public NavMeshPathStatus status;}
  public static class NavMesh{
+  public static float AreaCost=1;public static float GetAreaCost(int a)=>AreaCost;public static void SetAreaCost(int a,float v){AreaCost=v;}
   public const int AllAreas=-1;public static bool Blocked;public static float Detour;
   public static bool SamplePosition(Vector3 p,out NavMeshHit hit,float distance,int area){hit=new(){position=p};return !Blocked;}
   public static int Calls105;

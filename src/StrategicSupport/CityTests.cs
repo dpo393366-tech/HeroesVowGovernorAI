@@ -68,7 +68,7 @@ public class FNAFEMNNBKP:Native{
  public int ONOELHPCIHK()=>FHEGCDAKJMK.Sum(x=>x.POOICJGIGFM.LKAFCIJDKIM);
  public bool NoRegister,ThrowAfterRegister;
  public void LLBMGBBFGBK(HLPPHMOHLGP b,KCAOHCMKIMB p){if(CGNMGLNJLLF)GroundWallCalls++;if(NoRegister)return;p.Occupied=true;var created=new BKBIKJFPJJC{GNBJMIDPNMF=10000+FHEGCDAKJMK.Count,POOICJGIGFM=b,CKACGEEMJAH=this,PNOHAKFCNCM=0,LKIDHIAAKLF=b.LKIDHIAAKLF,Cells=CGNMGLNJLLF?Array.Empty<GMLKPHPKKOK>():p.EDGHNCJEOKF.Take(p.INDGOCKMIOA*p.IELKFKHMMAH).ToArray()};FCHFMLKOBJB(created,false);if(ThrowAfterRegister)throw new InvalidOperationException("scene refresh failed");}
- public void CDNCABICLKC(BKBIKJFPJJC x){FHEGCDAKJMK.Remove(x);JAPMDGNEFOE?.CMMOBJPCLMH.Remove(x);foreach(var q in x.Cells)if(q.OMILGEBJBJK==x.GNBJMIDPNMF)q.OMILGEBJBJK=-9999;}
+ public void HPGIBKCLPBH(BKBIKJFPJJC x){FHEGCDAKJMK.Remove(x);JAPMDGNEFOE?.CMMOBJPCLMH.Remove(x);foreach(var q in x.Cells)if(q.OMILGEBJBJK==x.GNBJMIDPNMF)q.OMILGEBJBJK=-9999;}
 }
 public class KPDEIMJOKMH{public NBEOAEMKHIF DEDODPGACMI;public string KAHEPPKCPJB;public int IBGKPCKJFOG;}
 public class AKDIJHLFNGB{

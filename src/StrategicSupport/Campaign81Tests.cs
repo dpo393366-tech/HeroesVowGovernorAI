@@ -5,9 +5,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
-public class Ci_CityCtrl:Native {public DPEPLODJFLG City;public static implicit operator bool(Ci_CityCtrl c)=>c!=null;}
+public class Ci_CityCtrl:Native {public NavMeshObstacle m_navObstacle;public DPEPLODJFLG City;public static implicit operator bool(Ci_CityCtrl c)=>c!=null;}
 public static partial class JCCFMNEPIHL {public static Dictionary<string,Ci_CityCtrl> CCAGIJJGGCE=new();}
+public sealed class MockMovementAgent {public bool enabled;public static implicit operator bool(MockMovementAgent a)=>a!=null;}
 public partial class Wo_DeployTeamCtrl {
+ public MockMovementAgent COMPGLNOKBL=new();public int NativeRouteCommits;public bool RejectNativeRouteCommit;
+ public bool SetDestination(Vector3 end,Vector3 offset){NativeRouteCommits++;if(RejectNativeRouteCommit||COMPGLNOKBL==null||m_listMovePos.Count==0||Vector3.Distance(m_listMovePos.Last(),end)>.0001f)return false;COMPGLNOKBL.enabled=true;return true;}
+
  public Vector3 NBJKIDFNAGC,m_tmpTargetPos;
  public string m_belongGroup="gov",m_tmpTargetCity,m_targetCamp;
  public object m_targetVillage,m_targetPass;public Wo_DeployTeamCtrl m_attackTarget,m_mergeTarget;
@@ -50,13 +54,27 @@ public static class Campaign81Tests {
   Setup();t.m_id++;Run();Check(t.CityMoves==0,"recycled native pointer untouched");
   Setup();NavMesh.Blocked=true;Run();Check(t.CityMoves==0&&!t.Dismissed,"unreachable route no teleport or destruction");
   Setup();t.Combat=1;home.Capacity=0;Run();Check(t.CityMoves==1&&!t.m_isEnterCity&&t.m_targetCity==""&&t.m_listMovePos.Count>0&&Vector3.Distance(t.m_listMovePos.Last(),home.BKBGONADDJA)<.1f,"native friendly staging clears city target but keeps path without overflowing garrison");
-  Setup();t.Combat=1;home.Capacity=0;t.Position=home.BKBGONADDJA;Run();Check(t.CityMoves==0,"full staging point does not repeatedly issue zero-distance movement");
+  Setup();t.Combat=1;home.Capacity=0;t.Position=home.BKBGONADDJA;t.ReturnUnitsOnDismiss=true;
+  var returned=t.m_dicDeployArmy["troops"][0];Run();
+  Check(t.CityMoves==0&&t.Dismissed&&!JCCFMNEPIHL.NHMPIFHGAEK.ContainsKey(t.m_id),"full friendly staging point uses native dismissal instead of camping forever");
+  Check(home.AMPFPDCFKML.PBJLDMLAPFH.Count(x=>x.Pointer==returned.Pointer)==1&&returned.CMHBAAEHCPF==10000,"dismiss delegates troop return without deleting, duplicating or changing soldiers");
+  foreach(string protectedCase in new[]{"manual","private","battle","reinforcement","hostile-city","distant","capacity-open"}){
+   Setup();t.Combat=1;home.Capacity=0;t.Position=home.BKBGONADDJA;
+   if(protectedCase=="manual")t.m_responseToPlayer=true;
+   if(protectedCase=="private")t.m_isPrivate=true;
+   if(protectedCase=="battle")t.m_warInfo=new();
+   if(protectedCase=="reinforcement")t.m_targetWarInfo=new();
+   if(protectedCase=="hostile-city")home.AMPFPDCFKML.FCCCAEMCIEL="enemy";
+   if(protectedCase=="distant")t.Position=new(50);
+   if(protectedCase=="capacity-open")home.Capacity=30;
+   Run();Check(!t.Dismissed,"capacity fallback preserves "+protectedCase);
+  }
   Setup();var steps=((IEnumerable<string>)Call("RecoverCampaign",t,Goals[t.Pointer])).GetEnumerator();t.Combat=1;steps.MoveNext();t.m_warInfo=new();while(steps.MoveNext()){}Check(t.CityMoves==0,"battle starting between scheduler slices cancels order");
   Setup();t.Combat=1;home.Capacity=11;var inbound=new Wo_DeployTeamCtrl{m_id=999,m_belongPower="F",m_targetCity=home.GNBJMIDPNMF};inbound.m_dicDeployArmy["x"]=new(){new(),new()};JCCFMNEPIHL.NHMPIFHGAEK[999]=inbound;Run();Check(!t.m_isEnterCity,"incoming armies reserve destination capacity");
   Setup();Run();t.m_deployState=BCLMBKEEEMG.Camp;t.m_listMovePos.Clear();t.Combat=1;Run();Check(t.m_isEnterCity,"new battle losses cause reevaluation");
   Setup();t.Combat=1;Run();Check((bool)Call("GuardCampaignEntry",t,home),"valid arrival allowed");home.Capacity=0;Check(!(bool)Call("GuardCampaignEntry",t,home)&&t.m_deployState==BCLMBKEEEMG.Camp,"capacity shrinking during travel delays entry without desertion");
   Setup();t.Combat=1;Run();home.AMPFPDCFKML.FCCCAEMCIEL="enemy";Check(!(bool)Call("GuardCampaignEntry",t,home),"city captured during return blocks forced entry");
-  Setup();t.RejectCityMove=true;Run();Run();t.RejectCityMove=false;FDJBDOAONLG.PLOCBFJAEHB+=3;Run();Check(t.m_isEnterCity,"repeated rejected advance falls back to return after cooldown");
+  Setup();t.RejectCityMove=true;Run();Run();t.RejectCityMove=false;Run();Check(t.m_isEnterCity,"repeated rejected advance falls back to return");
   Setup();Call("AfterCampaignDay",t);var queue=(WorkQueue)typeof(StrategicSupport).GetField("work",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);Check(queue.Count==1,"native daily callback enqueues camp reassessment");Call("AfterCampaignDay",t);Check(queue.Count==1,"same day callback does not duplicate work");queue.Pump(10000,500,(s,ms)=>{},e=>throw e);Check(t.CityMoves==1,"daily scheduled work actually reaches native movement");
   Setup();t.Combat=1;home.Capacity=0;Run();t.Position=home.BKBGONADDJA;t.StartCamp();home.Capacity=30;FDJBDOAONLG.PLOCBFJAEHB++;Call("AfterCampaignDay",t);queue.Pump(10000,500,(s,ms)=>{},e=>throw e);Check(t.m_isEnterCity,"staged army retries and enters after capacity opens");
   Setup();Call("AfterCampaignCamp",t);queue.Pump(10000,500,(s,ms)=>{},e=>throw e);Check(t.CityMoves==1&&t.NativeControl,"delegated player-controllable army resumes despite vanilla CanControl exclusion");

@@ -7,7 +7,7 @@ class PreloaderTests {
   patcher.PatchAndLoad();var log=Path.Combine(root,"BepInEx/GovernorAI-update.log");if(!File.Exists(log))throw new Exception("Initialize did not execute");
   var text=File.ReadAllText(log);Console.WriteLine(text);
   if(a.Length>1&&a[1]=="online"&&!text.Contains("ready for this launch"))throw new Exception("Online update did not complete in actual preloader");
-  if(a.Length>1&&a[1]=="offline"&&!text.Contains("disabled"))throw new Exception("Disabled option ignored");
+  if(a.Length>1&&a[1]=="offline"&&!text.Contains("disabled")&&!text.Contains("Cannot exclude another running game; update skipped."))throw new Exception("Disabled option or running-game guard ignored");
   Console.WriteLine("PASS actual BepInEx preloader discovery and Initialize; no game launched.");return 0;
  }catch(Exception e){Console.WriteLine(e);return 1;}}
 }

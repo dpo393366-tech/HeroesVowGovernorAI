@@ -3,7 +3,7 @@ public sealed partial class StrategicSupport {
  // Explicit vanilla BigMapArmy definitions: exclude private/event armies and
  // groups which have already become diplomatic factions.
  static readonly HashSet<string> raiderDefinitions=new(){"BMA100108","BMA100209","BMA100109","BMA100309","BMA100409","BMA100509","BMA100609","BMA100709"};
- sealed class HuntOrder {public Wo_DeployTeamCtrl Team,Target;public int Id,TargetId;public string Faction,Source,Governor;public double Started,Checked=-1,ProgressDay;public Vector3 Position;public JointHunt Joint;public bool JointRouted;}
+ sealed class HuntOrder {public Wo_DeployTeamCtrl Team,Target;public int Id,TargetId;public string Faction,Source,Governor;public double Started,Checked=-1,ProgressDay;public Vector3 Position;public JointHunt Joint;public bool JointRouted,Departed;}
  static readonly Dictionary<IntPtr,HuntOrder> huntOrders=new();
  static bool LiveTeam(Wo_DeployTeamCtrl t)=>t&&JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(t.m_id,out var live)&&live?.Pointer==t.Pointer;
  static bool Raider(Wo_DeployTeamCtrl t)=>LiveTeam(t)&&string.IsNullOrEmpty(t.m_belongPower)&&t.m_bma!=null&&raiderDefinitions.Contains(t.m_bma.GNBJMIDPNMF)&&!t.m_isPrivate&&!t.IncludePlayer()&&!t.m_isInstantTeam&&t.GetSoldierNum(false)>0;
@@ -97,6 +97,16 @@ public sealed partial class StrategicSupport {
   if(o.Joint!=null){if(HandoffJointBattle(o.Joint))return true;string reason=JointHuntBlock(o.Joint);if(reason==null)return true;AbortJointHunt(o.Joint,reason);return false;}
   string block=HuntBlock(o);if(block==null)return true;EndHunt(o,block);return false;
  }
+ static void RestoreSavedHunt(Wo_DeployTeamCtrl t){
+  // Native saves preserve the existing attack target, not this mod's progress
+  // dictionary. Reattach monitoring to that SAME raider order after loading.
+  if(!t||huntOrders.ContainsKey(t.Pointer)||!Raider(t.m_attackTarget)||!CampaignControlled(t,out _)
+   ||t.m_warInfo!=null||t.m_targetWarInfo!=null||t.m_mergeTarget||!string.IsNullOrEmpty(t.m_targetCity)
+   ||!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var source)||source?.AMPFPDCFKML?.FCCCAEMCIEL!=t.m_belongPower)return;
+  double day=FDJBDOAONLG.PLOCBFJAEHB;
+  huntOrders[t.Pointer]=new(){Team=t,Target=t.m_attackTarget,Id=t.m_id,TargetId=t.m_attackTarget.m_id,Faction=t.m_belongPower,Source=t.m_assembleCity,Governor=source.AMPFPDCFKML.LDLIJCDHLGO,Started=day,ProgressDay=day,Position=t.GetPosition(),Departed=t.m_deployState!=BCLMBKEEEMG.Assemble};
+  Note($"hunt-order-restored team={t.m_id} target={t.m_attackTarget.m_id} source={t.m_assembleCity} existingNativeOrder=true");
+ }
  static void CheckHunt(HuntOrder o){
   if(o.Joint!=null){CheckJointHunt(o.Joint);return;}
   var t=o.Team;
@@ -104,12 +114,17 @@ public sealed partial class StrategicSupport {
   if(ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_responseToPlayer){huntOrders.Remove(t.Pointer);return;}
   if(t.m_warInfo!=null){EndHunt(o,"joined-battle");return;}
   if(t.m_attackTarget?.Pointer!=o.Target.Pointer){huntOrders.Remove(t.Pointer);return;}
+  if(Wo_DeployTeamCtrl.NDFIABLMDEC)return; // transient native city obstacles are not a failed hunt route
   double day=FDJBDOAONLG.PLOCBFJAEHB;
   if(!DecisionDue("hunt-progress:"+t.m_id,o.Faction,t.Pointer,"",true))return;o.Checked=Math.Floor(day);
   string block=HuntBlock(o);if(block!=null){EndHunt(o,block);return;}
-  if(t.m_deployState==BCLMBKEEEMG.Assemble){if(day-o.Started>30)EndHunt(o,"assembly-timeout");return;}
-  if(Vector3.Distance(t.GetPosition(),o.Position)>.5f){o.Position=t.GetPosition();o.ProgressDay=day;}
-  else if(day-o.ProgressDay>=3){EndHunt(o,"no-movement-safe-return");return;}
+  if(t.m_deployState==BCLMBKEEEMG.Assemble){o.Departed=false;o.ProgressDay=day;o.Position=t.GetPosition();if(day-o.Started>30)EndHunt(o,"assembly-timeout");return;}
   if(t.m_deployState==BCLMBKEEEMG.Camp)t.SetAttackTarget(o.Target,false);
+  if(!o.Departed){o.Departed=true;o.ProgressDay=day;o.Position=t.GetPosition();}
+  if(Vector3.Distance(t.GetPosition(),o.Position)>.5f){o.Position=t.GetPosition();o.ProgressDay=day;}
+  else if(day-o.ProgressDay>=3){
+   if(RetryNativeMarch(t,o.Target.GetPosition(),"stationary-hunt-order"))o.ProgressDay=day;
+   return;
+  }
  }
 }

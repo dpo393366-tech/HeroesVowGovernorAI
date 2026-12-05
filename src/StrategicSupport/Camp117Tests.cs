@@ -28,18 +28,10 @@ public static class Camp117Tests {
   Setup();changed=false;Partition(p=>{if(!changed){changed=true;t.m_warInfo=new();}});Check(t.CityMoves==0,"entering battle cancels in-flight recovery search");
   Setup();t.m_deployState=BCLMBKEEEMG.Expedition;t.m_targetCity=near.GNBJMIDPNMF;t.m_listMovePos.Add(near.BKBGONADDJA);
   Call("WatchCampaignMarch",t);FDJBDOAONLG.PLOCBFJAEHB+=.9;Call("WatchCampaignMarch",t);Check(t.m_deployState==BCLMBKEEEMG.Expedition,"new native march gets time to start");
-  FDJBDOAONLG.PLOCBFJAEHB+=.2;Call("WatchCampaignMarch",t);Check((bool)Call("CampIdle",t)&&Field<WorkQueue>("work").Count>0,"motionless march with stale path enters recovery after one allied period");Field<WorkQueue>("work").Pump(10000,10000,(_,__)=>{},e=>throw e);Check(t.m_isEnterCity&&t.m_listMovePos.Count>0,"watchdog reaches a fresh native movement command");
-  Setup();t.m_deployState=BCLMBKEEEMG.Expedition;t.m_targetCity=near.GNBJMIDPNMF;t.m_listMovePos.Add(near.BKBGONADDJA);Call("WatchCampaignMarch",t);
-  FDJBDOAONLG.PLOCBFJAEHB++;Call("WatchCampaignMarch",t);
-  var retry=(Dictionary<string,double>)goal.GetType().GetField("RetryAfter").GetValue(goal);
-  Check(retry[near.GNBJMIDPNMF]==FDJBDOAONLG.PLOCBFJAEHB+3&&(int)goal.GetType().GetField("Failures").GetValue(goal)==1,"stalled real path records failed destination before recovery");
-  Partition();Check(t.m_targetCity==home.GNBJMIDPNMF,"partition return does not reissue the stalled nearest destination");
-  t.m_listMovePos.Clear();t.m_targetCity="";t.m_tmpTargetCity="";t.SetDeployState(BCLMBKEEEMG.Camp);
-  Check(!(bool)Call("CampaignMove",t,goal,near,true,"test",1),"direct recovery callers also honor failed destination cooldown");
-  FDJBDOAONLG.PLOCBFJAEHB+=3;Check((bool)Call("CampaignMove",t,goal,near,true,"test",1),"failed destination becomes eligible after bounded cooldown");
+  FDJBDOAONLG.PLOCBFJAEHB+=.2;Call("WatchCampaignMarch",t);Check(t.m_deployState==BCLMBKEEEMG.Expedition&&t.m_targetCity==near.GNBJMIDPNMF&&t.NativeMarchRetries==1&&!t.Dismissed,"stationary march retries same goal without Camp/native dismissal race");
   Setup();t.m_deployState=BCLMBKEEEMG.Expedition;t.m_targetCity=near.GNBJMIDPNMF;Call("WatchCampaignMarch",t);FDJBDOAONLG.PLOCBFJAEHB++;t.Position=new(51);Call("WatchCampaignMarch",t);Check(t.m_targetCity==near.GNBJMIDPNMF&&t.CityMoves==0,"real movement resets watchdog");
   Setup();t.m_deployState=BCLMBKEEEMG.Expedition;t.m_targetCity="missing117";Call("WatchCampaignMarch",t);FDJBDOAONLG.PLOCBFJAEHB++;Call("WatchCampaignMarch",t);Check((bool)Call("CampIdle",t),"stale explicit target with no path no longer waits forever");
-  Setup();FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL="other";t.m_deployState=BCLMBKEEEMG.Expedition;t.m_targetCity=near.GNBJMIDPNMF;Call("WatchCampaignMarch",t);FDJBDOAONLG.PLOCBFJAEHB+=2;Call("WatchCampaignMarch",t);Check(t.m_targetCity==near.GNBJMIDPNMF,"NPC keeps three-day period");FDJBDOAONLG.PLOCBFJAEHB++;Call("WatchCampaignMarch",t);Check((bool)Call("CampIdle",t),"NPC stalled march recovers on third day");
+  Setup();FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL="other";t.m_deployState=BCLMBKEEEMG.Expedition;t.m_targetCity=near.GNBJMIDPNMF;Call("WatchCampaignMarch",t);FDJBDOAONLG.PLOCBFJAEHB+=2;Call("WatchCampaignMarch",t);Check(t.m_targetCity==near.GNBJMIDPNMF,"NPC keeps three-day period");FDJBDOAONLG.PLOCBFJAEHB++;Call("WatchCampaignMarch",t);Check(t.m_deployState==BCLMBKEEEMG.Expedition&&t.m_targetCity==near.GNBJMIDPNMF&&t.NativeMarchRetries==1,"NPC stalled march preserves objective on third day");
   foreach(string mode in new[]{"private","battle","reinforcement","manual"}){
    Setup();t.m_deployState=BCLMBKEEEMG.Expedition;t.m_targetCity=near.GNBJMIDPNMF;Call("WatchCampaignMarch",t);
    if(mode=="private")t.m_isPrivate=true;if(mode=="battle")t.m_warInfo=new();if(mode=="reinforcement")t.m_targetWarInfo=new();if(mode=="manual")EONGLFEHIGF.EANNGHPLPOJ["local.heroesvow.governor/manual/v1/F/team/"+t.m_id]=-1;

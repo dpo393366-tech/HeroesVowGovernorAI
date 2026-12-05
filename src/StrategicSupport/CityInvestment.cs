@@ -44,7 +44,7 @@ public sealed partial class StrategicSupport
         h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"KOHFPFADOEF"),postfix:H(nameof(AfterGovernorEconomy)));
         h.Patch(AccessTools.Method(typeof(DPEPLODJFLG),"NCDCKAFIKBL"),prefix:H(nameof(BeforeCapacityTick)),finalizer:H(nameof(AfterCapacityTick)));
         h.Patch(AccessTools.Method(typeof(BKBIKJFPJJC),"IIKDACALCJI"),prefix:H(nameof(BeforeBuildingChange)),finalizer:H(nameof(AfterBuildingChange)));
-        h.Patch(AccessTools.Method(typeof(FNAFEMNNBKP),"CDNCABICLKC"),prefix:H(nameof(BeforeBuildingRemoval)),finalizer:H(nameof(AfterBuildingRemoval)));
+        h.Patch(AccessTools.Method(typeof(FNAFEMNNBKP),"HPGIBKCLPBH"),prefix:H(nameof(BeforeBuildingRemoval)),finalizer:H(nameof(AfterBuildingRemoval)));
     }
     static bool RequiresStreet(HLPPHMOHLGP b)=>b!=null&&b.DHNKAJEHIBA&&!(enabled?.Value==true&&relaxBuildingAdjacency?.Value==true);
     // Only native needStreet is relaxed during the original parcel check.

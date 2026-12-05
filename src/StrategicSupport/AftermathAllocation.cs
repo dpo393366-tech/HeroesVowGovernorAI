@@ -106,7 +106,7 @@ public sealed partial class StrategicSupport {
  }
  static IEnumerable<string> ReturnPartitionSteps(Wo_DeployTeamCtrl t,CampaignGoal goal,GCABJCKPBLL f){
   var roads=new NearestReturnRoads(t.GetPosition(),f);
-  bool Eligible(DPEPLODJFLG c)=>(!goal.RetryAfter.TryGetValue(c.GNBJMIDPNMF,out var retry)||retry<=FDJBDOAONLG.PLOCBFJAEHB)&&c.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&ReturnGroupFits(t,CapacityRoom(c,AttackTeams(),t))&&!c.NPKOEOFGNCK()&&!IncomingHostile(c,f);
+  bool Eligible(DPEPLODJFLG c)=>c.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&ReturnGroupFits(t,CapacityRoom(c,AttackTeams(),t))&&!c.NPKOEOFGNCK()&&!IncomingHostile(c,f);
   while(SameCamp(t,goal)){
    if(RetainThreatenedLocalDefense(t,goal,f))yield break;
    foreach(var phase in roads.Next(()=>SameCamp(t,goal),Eligible))yield return "return-partition-"+phase;
@@ -114,7 +114,7 @@ public sealed partial class StrategicSupport {
    yield return "return-partition-order";if(!SameCamp(t,goal))yield break;
    if(RetainThreatenedLocalDefense(t,goal,f))yield break;
    var city=roads.City;var teams=AttackTeams();int room=CapacityRoom(city,teams,t),count=TeamTroops(t).Count;
-   if(!Eligible(city)||room<=0||!CampaignRoute(t,city,f,out int days)||!ReturnSafe(t,city,f,teams,days,false))continue;
+   if(room<=0||!CampaignRoute(t,city,f,out int days)||!ReturnSafe(t,city,f,teams,days,false))continue;
    if(count<=room){if(DestinationFoodSafe(city,teams,t)&&CampaignMove(t,goal,city,true,"distributed-return-remainder",days)){Note($"return-search team={t.m_id} routesChecked={roads.RoutesChecked} deferredFarCities={roads.Pruned} basis=validated-native-road");yield break;}continue;}
    int unitLimit=room;
    Wo_DeployTeamCtrl child=null;

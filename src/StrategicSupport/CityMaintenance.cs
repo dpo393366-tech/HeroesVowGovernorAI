@@ -169,7 +169,7 @@ public sealed partial class StrategicSupport
             if(!Completed(job.Replacement)||job.Replacement.LKIDHIAAKLF<b.LKIDHIAAKLF||!Retirable(c,job.Source,job.Old))yield break;
             if(!MaintenancePolicy.WorthMoving(LocationValue(job.Source,b,job.Old),LocationValue(job.Target,b,job.Replacement),b.EILLIPCJFLD)){remodelJobs.Remove(c.GNBJMIDPNMF);yield break;}
             if(!AIGate("remodel:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,120))yield break;
-            job.Source.CDNCABICLKC(job.Old);
+            job.Source.HPGIBKCLPBH(job.Old);
             if(!Present(job.Source,job.Old)){remodelJobs.Remove(c.GNBJMIDPNMF);Note($"maintain demolish city={c.GNBJMIDPNMF} building={b.GNBJMIDPNMF} replacement={job.Replacement.GNBJMIDPNMF}");yield return true;yield break;}
             yield break;
         }

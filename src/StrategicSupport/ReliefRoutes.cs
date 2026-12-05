@@ -148,7 +148,14 @@ public sealed partial class StrategicSupport {
   if(t.m_deployState!=BCLMBKEEEMG.Expedition||t.m_listMovePos==null)return false;
   t.EFKKOGLBEDJ?.Clear();t.m_listMovePos.Clear();foreach(var p in points)t.m_listMovePos.Add(p);
   t.NBJKIDFNAGC=end;t.m_tmpTargetPos=end;t.m_tmpTargetCity="";
-  Note($"relief-route-installed team={t.m_id} destination={target?.GNBJMIDPNMF} war={war?.DJCAONNAOAG} length={length:F1} corners={points.Count} nativeWaypoints={t.EFKKOGLBEDJ?.Count} start={t.GetPosition()} end={end} entry={enter} exactValidatedPath=true");return true;
+  // Supplying corners is not a native movement commit. A recycled/camped
+  // team's agent may still be disabled while MoveToCity's coroutine waits.
+  // SetDestination's same-endpoint branch activates the native agent and
+  // preserves the already validated corridor; no extra path search or speed edit.
+  if(!t.COMPGLNOKBL||!t.SetDestination(points[points.Count-1],new Vector3(0,0,0))||!t.COMPGLNOKBL.enabled){
+   Note($"relief-route-not-started team={t.m_id} destination={target?.GNBJMIDPNMF} reason=native-movement-commit-unavailable");return false;
+  }
+  Note($"relief-route-installed team={t.m_id} destination={target?.GNBJMIDPNMF} war={war?.DJCAONNAOAG} length={length:F1} corners={points.Count} nativeWaypoints={t.EFKKOGLBEDJ?.Count} start={t.GetPosition()} end={end} entry={enter} exactValidatedPath=true nativeMovementCommitted=true");return true;
  }
  static void RouteNewRelief(Wo_DeployTeamCtrl t){
   if(!t||ManualProtected(t)||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower,out var f))return;

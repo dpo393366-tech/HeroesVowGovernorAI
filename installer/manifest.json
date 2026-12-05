@@ -1,11 +1,11 @@
 {
   "id": "governorai",
   "title": "도독 AI · 국고 분배 · 자동 등용",
-  "version": "1.5.47 / 설정1.4.1",
+  "version": "1.5.51 / 설정1.4.1",
   "files": [
     {
       "path": "BepInEx/plugins/StrategicSupport/StrategicSupport.dll",
-      "sha256": "CB483210284FDE8CCC1B5A8CADECB72C22062DA9197A83111C32C49C24507F27"
+      "sha256": "DEF7EB11DF4BC79FBF8482F45A7225B03BE78AB6CFA74621F88BF93102E55516"
     },
     {
       "path": "BepInEx/plugins/TreasuryAwards/TreasuryAwards.dll",
