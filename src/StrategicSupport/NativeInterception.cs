@@ -1,4 +1,4 @@
-using System;using System.Collections.Generic;
+using System;using System.Collections.Generic;using System.Linq;
 public sealed partial class StrategicSupport {
  sealed class InterceptionSnapshot {
   public Wo_DeployTeamCtrl Team;public int Id;public string Faction;public bool DismissAttempt;
@@ -21,6 +21,13 @@ public sealed partial class StrategicSupport {
   &&!missions.ContainsKey(t.Pointer)&&!defenseOrders.ContainsKey(t.Pointer)&&!coverOrders.ContainsKey(t.Pointer)&&!fieldReliefOrders.ContainsKey(t.Pointer);
  static void BeforeNativeInterception(GCABJCKPBLL __instance,ref Il2CppSystem.Collections.Generic.List<Wo_DeployTeamCtrl> __0,out InterceptionScope __state){
   __state=null;if(!Ready()||__instance==null||__0==null)return;
+  // Detach committed support from obsolete interception ownership before cleanup.
+  if(__instance.GFIDIHDJKHJ!=null)foreach(var member in __instance.GFIDIHDJKHJ.ToArray()){
+   if(!member||member.m_belongPower!=__instance.GOFNAOOIJBI)continue;
+   if(CommittedSupportOrder(member))ReleaseInterceptionRegistry(member,"committed-support-order");
+   else if((member.m_targetPass!=null||member.m_targetVillage!=null)&&CaptureArmyEligible(member)&&CampSupportPermission(member,__instance))ReleaseInterceptionRegistry(member,"committed-capture-order");
+   else RepairOrphanResponse(member);
+  }
   var state=new InterceptionScope{Parent=interceptionScope,Faction=__instance};__state=state;interceptionScope=state;
   // Filter before native creates an army: canceling after StartDeploy is too
   // late, since the native response target is assigned after departure.

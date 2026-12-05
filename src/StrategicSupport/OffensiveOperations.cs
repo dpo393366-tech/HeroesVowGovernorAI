@@ -29,6 +29,7 @@ public sealed partial class StrategicSupport
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"EnterCity"),prefix:H(nameof(GuardCampaignEntry)));
   h.Patch(AccessTools.Method(typeof(GCABJCKPBLL),"GMHBKALIEDM"),prefix:H(nameof(BeforeNativeTeamRefresh)),finalizer:H(nameof(AfterNativeTeamRefresh)));
   h.Patch(AccessTools.Method(typeof(GCABJCKPBLL),"FCNNKGDJPKG"),prefix:H(nameof(BeforeNativeInterception)),finalizer:H(nameof(AfterNativeInterception)));
+  h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"UpdateSuppressProgress"),prefix:H(nameof(BeforeCaptureProgress)),postfix:H(nameof(AfterCaptureProgress)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"StartCamp"),postfix:H(nameof(AfterCampaignCamp)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"StartDeploy"),prefix:H(nameof(GuardAttackStart)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"StartDeploy"),postfix:H(nameof(RecordDeployResult)));

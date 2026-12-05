@@ -6,13 +6,13 @@ public sealed partial class StrategicSupport {
   eta=double.PositiveInfinity;need=0;side=-1;
   if(war?.MALCGFIEDGL==null||war.MALCGFIEDGL.Length!=2||t.GetMorale()<40||t.GetWoundNum()>t.GetSoldierNum(false)/2||!CampSupportPermission(t,f))return false;
   side=war.MALCGFIEDGL[0]==f.GOFNAOOIJBI?0:war.MALCGFIEDGL[1]==f.GOFNAOOIJBI?1:-1;
-  if(side<0||!War(f,war.MALCGFIEDGL[1-side])||!teams.Any(x=>Same(x.m_warInfo,war)))return false;
+  if(side<0||Soldiers(war,0,IsDirect(war))<=0||Soldiers(war,1,IsDirect(war))<=0||!War(f,war.MALCGFIEDGL[1-side])||!teams.Any(x=>Same(x.m_warInfo,war)))return false;
   if(!ReliefPath(t.GetPosition(),war.HBDCHNBAMFL,f,BattleTransitRegion(war,f),true,out _,out double length)||t.GetMoveSpeed()<=0)return false;
   eta=length/t.GetMoveSpeed();return CampBattleNeedAt(t,war,f,teams,eta,out need,out side);
  }
  static bool CampBattleNeedAt(Wo_DeployTeamCtrl t,BKEDHFGELMK war,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,double eta,out int need,out int side){
   need=0;side=WarSide(war,f.GOFNAOOIJBI);
-  if(side<0||!War(f,war.MALCGFIEDGL[1-side])||!CampSupportPermission(t,f)||!teams.Any(x=>Same(x.m_warInfo,war))||!double.IsFinite(eta)||eta>maxTravelSeconds.Value)return false;
+  if(side<0||Soldiers(war,0,IsDirect(war))<=0||Soldiers(war,1,IsDirect(war))<=0||!War(f,war.MALCGFIEDGL[1-side])||!CampSupportPermission(t,f)||!teams.Any(x=>Same(x.m_warInfo,war))||!double.IsFinite(eta)||eta>maxTravelSeconds.Value)return false;
   if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+15))return false;
   var friends=new List<ReinforcementTimeline.Wave>();var enemies=new List<ReinforcementTimeline.Wave>();
   foreach(var x in teams)if(x.Pointer!=t.Pointer&&x.m_warInfo==null&&Same(x.m_targetWarInfo,war)){

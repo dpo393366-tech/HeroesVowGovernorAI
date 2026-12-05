@@ -42,4 +42,4 @@ public static class Batch98Tests {
 namespace UnityEngine.EventSystems {public class EventSystem{public void Update(){}}}
 public class UI_DeployUI {public class JCFLJFCIGHD{public bool MoveNext()=>false;}}
 public class Wo_WorldPlaceCtrl {public void MouseLeftPress(){}}
-public class Wo_PassCtrl {public void MouseLeftPress(){}}
+public class Wo_PassCtrl:Native {public string m_id,m_belongPower;public void MouseLeftPress(){}}

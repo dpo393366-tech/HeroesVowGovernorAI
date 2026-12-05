@@ -135,7 +135,7 @@ public sealed partial class StrategicSupport {
   if(!t||!t.m_responseToPlayer||ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_warInfo!=null)return;
   var target=t.m_responseTeam;
   if(target&&JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(target.m_id,out var registered)&&registered&&registered.Pointer==target.Pointer&&target.gameObject.activeSelf)return;
-  t.m_responseToPlayer=false;t.m_responseTeam=null;t.m_responseTeamAI=null;
+  ReleaseInterceptionRegistry(t,"missing-registered-opponent");
   if(target&&t.m_attackTarget&&t.m_attackTarget.Pointer==target.Pointer)t.m_attackTarget=null;
   standoffs.Remove(t.Pointer);
   Note($"intercept-orphan-repaired team={t.m_id} target={target?.m_id} city={t.m_targetCity} targetWar={t.m_targetWarInfo!=null} reason=missing-registered-opponent");

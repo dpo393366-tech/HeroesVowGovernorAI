@@ -7,6 +7,7 @@ using UnityEngine.AI;
 public sealed partial class StrategicSupport {
  sealed class CampaignGoal {
   public int Id; public string Faction,Goal,OrderTarget,DeclinedDefenseCity; public bool Returning,Ordered,MovingLogged,Staging,CompletedOrder;
+  public bool CaptureHandoff;public string ResumeCity;public Wo_PassCtrl ResumePass;public Wo_VillageCtrl ResumeVillage;
   public Vector3 Position; public double OrderedDay,CheckedDay=-1; public int Failures,CheckedPeriod;
   public Vector3 ProgressPosition;public double ProgressDay=-1;public string ProgressTarget;
   public readonly Dictionary<string,double> RetryAfter=new();
@@ -228,9 +229,18 @@ public sealed partial class StrategicSupport {
    yield break;
   }
   if(RetainThreatenedLocalDefense(t,s,f))yield break;
+  bool captureChecked=s.CaptureHandoff;
+  if(s.CaptureHandoff){
+   foreach(var phase in CampBattleSteps(t,s,f))yield return phase;
+   if(!SameCamp(t,s))yield break;
+   s.CaptureHandoff=false;
+   if(!string.IsNullOrEmpty(s.ResumeCity)){s.Goal=s.ResumeCity;s.Returning=true;}
+   if(s.ResumePass!=null&&s.ResumePass.m_belongPower!=s.Faction&&AttackableOwner(f,s.ResumePass.m_belongPower)){t.MoveToPass(s.ResumePass,false);campaignGoals.Remove(t.Pointer);yield break;}
+   if(s.ResumeVillage?.m_village!=null&&s.ResumeVillage.m_village.FCCCAEMCIEL!=s.Faction&&AttackableOwner(f,s.ResumeVillage.m_village.FCCCAEMCIEL)){t.MoveToVillage(s.ResumeVillage,false);campaignGoals.Remove(t.Pointer);yield break;}
+  }
   foreach(var phase in AftermathHomeSteps(t,s,f))yield return phase;
   if(!SameCamp(t,s))yield break;
-  if(!s.Returning)foreach(var phase in CampBattleSteps(t,s,f))yield return phase;
+  if(!s.Returning&&!captureChecked)foreach(var phase in CampBattleSteps(t,s,f))yield return phase;
   if(!SameCamp(t,s))yield break;
   string reason="goal-missing";var teams=AttackTeams();
   if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(s.Goal??"",out var target)&&target.AMPFPDCFKML!=null){

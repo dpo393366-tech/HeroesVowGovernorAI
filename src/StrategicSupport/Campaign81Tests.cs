@@ -14,7 +14,7 @@ public partial class Wo_DeployTeamCtrl {
 
  public Vector3 NBJKIDFNAGC,m_tmpTargetPos;
  public string m_belongGroup="gov",m_tmpTargetCity,m_targetCamp;
- public object m_targetVillage,m_targetPass;public Wo_DeployTeamCtrl m_attackTarget,m_mergeTarget;
+ public Wo_VillageCtrl m_targetVillage;public Wo_PassCtrl m_targetPass;public Wo_DeployTeamCtrl m_attackTarget,m_mergeTarget;
  public int Wounds,CityMoves;public bool RejectCityMove;
  public bool MissingCampVisual;public void SetDeployState(BCLMBKEEEMG state){m_deployState=state;}
  public List<Vector3> EFKKOGLBEDJ=new();public bool NativeControl=true;public bool CanControl()=>NativeControl;

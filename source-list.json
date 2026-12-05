@@ -2,6 +2,7 @@
   "StrategicSupport": [
     "StrategicSupport.cs",
     "NativeInterception.cs",
+    "CaptureHandoff.cs",
     "ArrivalReports.cs",
     "StrategyPolicy.cs",
     "BattlePolicy.cs",
@@ -192,6 +193,7 @@
     "Intercept135Tests.cs",
     "Return137Tests.cs",
     "Intercept138Tests.cs",
+    "CaptureHandoff154Tests.cs",
     "Offense141Tests.cs",
     "Cold142Tests.cs",
     "Roads143Tests.cs",
