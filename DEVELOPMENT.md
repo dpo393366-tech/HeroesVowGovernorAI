@@ -1,3 +1,10 @@
+# 2026-12-06 · r166 defense/relief ownership
+
+- Current r165 log: support9835 departs towardCS1065 at01:38:50.586, then native orphan sweep dismisses it at01:38:51.766 with17route points remaining. RouteNewRelief intentionally clears native city destination; NonCityOrderPurpose omitted cover/defense registries. Shared TrackedReliefPurpose now validates identity, destination ownership and command replacement in both native refresh and cleanup.
+- Tianshui9958 completes assembly through StartDeploy into Camp with responseTeam9957 but responseToPlayer=false. Current native disassembly confirms StartDeploy camps without an immediate target, and FCNNKGDJPKG assigns/uses responseTeam independently of that flag. CampaignControlled previously took ownership before the next native defense decision. NativeDefensePending excludes that gap from orphan recovery while the registered opponent still has hostile purpose. It does not set flags, issue attack commands or change native strength thresholds.
+- Invalid/pooled enemy, canceled threat, lost destination, replaced order, empty army and true orphan continue to be handled normally. No per-frame world scan or additional pathfinding added.
+- Added22 ownership checks; all52 Orphan155 checks pass with existing full suite and native hook checks. Independently disabling each fix reproduces its regression failure. Runtime movement after r166 restart remains unverified.
+
 # 2026-12-06 공동 출진 r162 (1.5.52 교체 배포)
 
 - 적 세력과 아군 NPC 도독 모두 가까운 최대 3개 도시의 실제 여유 병력으로 공동 출진합니다. 제공 도시에서 집결지까지 검증된 실제 이동 기준 20일 이내, 집결은 승인 후 최대 50일입니다.

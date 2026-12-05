@@ -47,6 +47,50 @@ public static class Orphan155Tests {
   Check(!army.Dismissed,"daily orphan sweep between capture completion and queued handoff preserves army");
   typeof(CaptureHandoff154Tests).GetMethod("Pump",F).Invoke(null,null);Sweep();
   Check(!army.Dismissed&&army.m_targetWarInfo!=null,"capture -> handoff -> battle support survives actual second cleanup path");
+  ReliefOwnership();NativeDefenseOwnership();
   Setup();Call("ResetWork");Call("ResetBattleState");Console.WriteLine($"PASS Orphan155 {count} exact native predicate and daily cleanup regressions; native callbacks simulated.");
  }
+ static IDictionary Registry(string name)=>(IDictionary)typeof(StrategicSupport).GetField(name,F).GetValue(null);
+ static object Track(string name,string type){
+  army.m_targetWarInfo=null;var o=Activator.CreateInstance(typeof(StrategicSupport).GetNestedType(type,BindingFlags.NonPublic),true);
+  foreach(var kv in new Dictionary<string,object>{{"Team",army},{"Id",army.m_id},{"Faction",army.m_belongPower},{"Target",army.m_assembleCity}})o.GetType().GetField(kv.Key).SetValue(o,kv.Value);
+  Registry(name)[army.Pointer]=o;return o;
+ }
+ static void ReliefOwnership(){
+  foreach(var pair in new[]{("coverOrders","CoverOrder"),("defenseOrders","DefenseOrder")}){
+   Setup();Track(pair.Item1,pair.Item2);int soldiers=army.GetSoldierNum(false),food=army.GetFood();
+   Check(Vanilla(),pair.Item1+" actual native orphan predicate reproduced with coordinate movement");
+   for(int i=0;i<30;i++)Sweep();
+   Check(!army.Dismissed&&army.GetSoldierNum(false)==soldiers&&army.GetFood()==food,pair.Item1+" thirty sweeps conserve moving reinforcement");
+   army.StartCamp();Sweep();Check(!army.Dismissed,pair.Item1+" arrived defender remains owned while waiting for battle");
+   Registry(pair.Item1).Remove(army.Pointer);Sweep();Check(army.Dismissed,pair.Item1+" removed mission is not an immortal exemption");
+   Setup();var o=Track(pair.Item1,pair.Item2);o.GetType().GetField("Id").SetValue(o,army.m_id+1);Sweep();Check(army.Dismissed,pair.Item1+" recycled army identity rejected");
+   Setup();Track(pair.Item1,pair.Item2);AKPDLMELHJO.GLCKKGJNMFO[army.m_assembleCity].AMPFPDCFKML.FCCCAEMCIEL="enemy";Sweep();Check(army.Dismissed,pair.Item1+" lost destination cannot retain stale exemption");
+   Setup();Track(pair.Item1,pair.Item2);var overrideArmy=new Wo_DeployTeamCtrl{m_id=16601,m_belongPower="F"};JCCFMNEPIHL.NHMPIFHGAEK[overrideArmy.m_id]=overrideArmy;army.m_mergeTarget=overrideArmy;
+   Check(Call("TrackedReliefPurpose",army)==null,pair.Item1+" newer explicit merge is not claimed by obsolete support owner");
+  }
+ }
+ static void NativeDefenseOwnership(){
+  typeof(Intercept90Tests).GetMethod("Setup",F).Invoke(null,null);
+  army=(Wo_DeployTeamCtrl)typeof(Intercept90Tests).GetField("army",F).GetValue(null);
+  var enemy=(Wo_DeployTeamCtrl)typeof(Intercept90Tests).GetField("enemy",F).GetValue(null);
+  army.m_responseToPlayer=false;army.m_attackTarget=null;army.m_targetCity="";army.m_targetWarInfo=null;army.m_deployState=BCLMBKEEEMG.Camp;army.m_listMovePos.Clear();army.EFKKOGLBEDJ.Clear();
+  Registry("campaignGoals").Remove(army.Pointer);
+  Check((bool)Call("NativeDefensePending",army),"Tianshui: false response flag does not erase registered hostile defense intent");
+  Call("AfterCampaignDay",army);
+  Check(!Registry("campaignGoals").Contains(army.Pointer)&&!Registry("defenseOrders").Contains(army.Pointer),"native post-assembly camp not adopted into unrelated relief/return");
+  Check(army.m_responseTeam==enemy&&!army.m_responseToPlayer&&army.m_deployState==BCLMBKEEEMG.Camp,"ownership check does not force flags, movement, premature departure or merge");
+  // Native FCNNKGDJPKG assigns SetAttackTarget in its subsequent defense pass.
+  army.SetAttackTarget(enemy,true);Check(army.m_attackTarget==enemy,"original native defense can issue pursuit after assembly gap");
+  army.m_attackTarget=null;army.m_listMovePos.Clear();army.m_deployState=BCLMBKEEEMG.Camp;enemy.m_targetCity="";
+  Check(!(bool)Call("NativeDefensePending",army),"ended threat releases native ownership");
+  enemy.m_targetCity=army.m_assembleCity;JCCFMNEPIHL.NHMPIFHGAEK.Remove(enemy.m_id);
+  Check(!(bool)Call("NativeDefensePending",army),"removed opponent reference cannot suppress ordinary recovery");
+  JCCFMNEPIHL.NHMPIFHGAEK[enemy.m_id]=new Wo_DeployTeamCtrl{m_id=enemy.m_id};
+  Check(!(bool)Call("NativeDefensePending",army),"same id different native object is not original opponent");
+  JCCFMNEPIHL.NHMPIFHGAEK[enemy.m_id]=enemy;army.m_isPrivate=true;
+  Check(!(bool)Call("NativeDefensePending",army),"private/direct player army remains outside automatic ownership");
+  Call("ResetWork");Call("ResetBattleState");
+ }
+
 }

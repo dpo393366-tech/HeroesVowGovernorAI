@@ -9,12 +9,30 @@ public sealed partial class StrategicSupport
         public GCABJCKPBLL Faction;
         public Il2CppSystem.Collections.Generic.List<Wo_DeployTeamCtrl> Original,Filtered,Responses,FilteredResponses;
     }
+    // Native FCNNKGDJPKG assigns m_responseTeam independently of
+    // m_responseToPlayer. StartDeploy can camp before its next native decision.
+    // That gap is still owned by native defense, not an orphan to redistribute.
+    static bool NativeDefensePending(Wo_DeployTeamCtrl t){
+        if(!t||t.m_isPrivate||t.IncludePlayer()||ManualProtected(t)||t.m_warInfo!=null||t.m_targetWarInfo!=null
+            ||t.m_isEnterCity||!string.IsNullOrEmpty(t.m_targetCity)||OtherCampaignOrder(t)
+            ||defenseOrders.ContainsKey(t.Pointer)||coverOrders.ContainsKey(t.Pointer)||missions.ContainsKey(t.Pointer)||fieldReliefOrders.ContainsKey(t.Pointer))return false;
+        var enemy=t.m_responseTeam;
+        return enemy&&enemy.Pointer!=t.Pointer&&JCCFMNEPIHL.NHMPIFHGAEK!=null
+            &&JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(enemy.m_id,out var live)&&live&&live.Pointer==enemy.Pointer
+            &&InterceptRelevant(t,enemy,out _);
+    }
+    static string TrackedReliefPurpose(Wo_DeployTeamCtrl t){
+        bool OwnCity(string id)=>!string.IsNullOrEmpty(id)&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(id,out var c)&&c?.AMPFPDCFKML?.FCCCAEMCIEL==t.m_belongPower;
+        if(defenseOrders.TryGetValue(t.Pointer,out var d)&&SameDefense(d)&&OwnCity(d.Target)
+            &&!OtherCampaignOrder(t)&&(string.IsNullOrEmpty(t.m_targetCity)||t.m_targetCity==d.Target))return "city-defense";
+        if(coverOrders.TryGetValue(t.Pointer,out var c)&&ValidCover(c)&&OwnCity(c.Target))return "regional-cover";
+        return null;
+    }
     static bool HasDirectedMovement(Wo_DeployTeamCtrl t)
     {
         if(JointOperationOwned(t)||t.m_isEnterCity||t.m_targetWarInfo!=null||OtherCampaignOrder(t))return true;
         if(missions.TryGetValue(t.Pointer,out var mission)&&ValidMission(mission))return true;
-        if(defenseOrders.TryGetValue(t.Pointer,out var defense)&&SameDefense(defense))return true;
-        if(coverOrders.TryGetValue(t.Pointer,out var cover)&&ValidCover(cover))return true;
+        if(TrackedReliefPurpose(t)!=null||NativeDefensePending(t))return true;
         if(capacityOrders.TryGetValue(t.Pointer,out var capacity)&&capacity.Id==t.m_id&&capacity.Faction==t.m_belongPower&&capacity.Target==t.m_targetCity)return true;
         return campaignGoals.TryGetValue(t.Pointer,out var campaign)&&campaign.Id==t.m_id&&campaign.Faction==t.m_belongPower&&campaign.Ordered
             &&(campaign.OrderTarget==t.m_targetCity||(campaign.Staging&&string.IsNullOrEmpty(t.m_targetCity)));
@@ -80,6 +98,8 @@ public sealed partial class StrategicSupport
         &&(!t.m_responseTeam||t.m_responseTeam.m_warInfo!=null||(t.m_responseTeam.m_listHero?.Count??0)==0);
     static string NonCityOrderPurpose(Wo_DeployTeamCtrl t,System.Collections.Generic.HashSet<IntPtr> liveWars){
         if(!InterceptorHasSoldiers(t))return null;
+        var relief=TrackedReliefPurpose(t);if(relief!=null)return relief;
+        if(NativeDefensePending(t))return "native-defense";
         var war=t.m_targetWarInfo;
         if(war!=null&&liveWars.Contains(war.Pointer)&&WarSide(war,t.m_belongPower)>=0
             &&Soldiers(war,0,IsDirect(war))>0&&Soldiers(war,1,IsDirect(war))>0)return "battle-support";
