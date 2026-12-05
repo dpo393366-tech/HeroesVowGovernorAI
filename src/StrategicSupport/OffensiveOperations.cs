@@ -11,7 +11,7 @@ public sealed partial class StrategicSupport
  static ConfigEntry<bool> offensive;
  static ConfigEntry<int> attackTreasury,attackMaxDays;
  static ConfigEntry<float> attackAdvantage;
- sealed class AttackOrder {public Wo_DeployTeamCtrl Team;public int Id;public string City,Target,Faction,Governor,Enemy;public double Day;}
+ sealed class AttackOrder {public Wo_DeployTeamCtrl Team;public int Id;public string City,Target,Faction,Governor,Enemy,JournalKey;public double Day;public bool Committed;}
  static readonly Dictionary<IntPtr,AttackOrder> attackOrders=new();
  static readonly Dictionary<string,int> attackPlanning=new();
  static readonly Dictionary<string,(string Faction,int Cost)> attackPlanningCosts=new();
@@ -38,12 +38,13 @@ public sealed partial class StrategicSupport
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"LeaveCity"),postfix:H(nameof(RecordAttackDeparture)));
   h.Patch(AccessTools.Method(typeof(Wa_ArmyCtrl),"DrawNavigationPath"),prefix:H(nameof(BeforeArmyNavigationDrawing)));
  }
- static void ResetOffense(){failedCombatProbes.Clear();attackOrders.Clear();attackPlanning.Clear();attackPlanningCosts.Clear();huntMusters.Clear();huntPowerSamples.Clear();jointHunts.Clear();}
+ static void ResetOffense(){jointAttacks.Clear();jointAttackTeams.Clear();jointAttackRetries.Clear();jointRestoreWorld=IntPtr.Zero;failedCombatProbes.Clear();attackOrders.Clear();attackPlanning.Clear();attackPlanningCosts.Clear();huntMusters.Clear();huntPowerSamples.Clear();jointHunts.Clear();}
  static bool SameAttack(AttackOrder o)=>o.Team&&o.Team.m_id==o.Id&&o.Team.m_belongPower==o.Faction&&o.Team.m_assembleCity==o.City&&o.Team.m_targetCity==o.Target&&!o.Team.m_isEnterCity;
  static int OffenseCashReserve(GCABJCKPBLL f){
   if(f==null||offensive?.Value!=true)return 0;
   int floor=0;foreach(var p in attackPlanningCosts.Values)if(p.Faction==f.GOFNAOOIJBI)floor=Math.Max(floor,p.Cost);
   foreach(var o in attackOrders.Values)if(o.Faction==f.GOFNAOOIJBI&&SameAttack(o)&&o.Team.m_deployState==BCLMBKEEEMG.Assemble&&FDJBDOAONLG.PLOCBFJAEHB-o.Day<60&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.City,out var city))floor=Math.Max(floor,MobilizationCost(city));
+  foreach(var g in jointAttacks.Values)if(!g.Ending&&g.Faction==f.GOFNAOOIJBI){long pending=0;foreach(var o in g.Members)if(JointMemberSafe(o)&&o.Team.m_deployState==BCLMBKEEEMG.Assemble&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.City,out var source))pending+=MobilizationCost(source);floor=Math.Max(floor,(int)Math.Min(int.MaxValue,pending));}
   return floor;
  }
  static int ResearchFundsReserve(GCABJCKPBLL f)=>SharedReserve(f);
@@ -67,12 +68,13 @@ public sealed partial class StrategicSupport
  static string AttackReadiness(DPEPLODJFLG c,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams){
   if(NativeOffenseDisabled())return "native-no-war-option";
   if(!AttackPermission(c,f,governor))return "governor-or-control";
+  if(JointSourceHeld(c.GNBJMIDPNMF))return "joint-offense-committed";
   if(IncomingHostile(c,f))return "source-under-attack";
   var stock=AttackStock(c,f,teams);
   string reason=OffensivePolicy.Readiness(stock.Home,stock.Ready,minUnits.Value,f.HEJGKKKAHMB,MobilizationCost(c),Math.Max(0,c.DPEMKCJJGIM(false)));
   if(reason!=null)return reason;
   if(!DayReady("attack-source:"+c.GNBJMIDPNMF,7))return "offensive-planning-interval";
-  int active=0;foreach(var t in teams)if(t.m_belongPower==f.GOFNAOOIJBI&&!t.m_isPrivate){
+  int active=jointAttacks.Values.Count(g=>g.Approved&&!g.Ending&&g.Faction==f.GOFNAOOIJBI);foreach(var t in teams)if(t.m_belongPower==f.GOFNAOOIJBI&&!t.m_isPrivate){
    if(t.m_assembleCity==c.GNBJMIDPNMF)return "source-already-deployed";
    if(t.m_warInfo!=null||(!t.m_isEnterCity&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_targetCity??"",out var target)&&target.AMPFPDCFKML!=null&&AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL)))active++;
   }
@@ -96,7 +98,7 @@ public sealed partial class StrategicSupport
   return EnemyTargetChecked(c,target,f,governor,teams,false);
  }
  static bool EnemyTargetChecked(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams,bool knownFrontier){
-  if(NativeOffenseDisabled())return false;
+  if(NativeOffenseDisabled()||target!=null&&jointAttacks.ContainsKey(JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF)))return false;
   if(target?.AMPFPDCFKML==null||!AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL)||!AttackPermission(c,f,governor,target.AMPFPDCFKML.FCCCAEMCIEL??"")||target.NPKOEOFGNCK())return false;
   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(target.GNBJMIDPNMF,out var actual)||actual?.Pointer!=target.Pointer)return false;
   if(!knownFrontier&&!FrontierTargets(c,f).Any(n=>n.Pointer==target.Pointer))return false;
@@ -145,6 +147,7 @@ public sealed partial class StrategicSupport
 
  }
  static IEnumerable<string> OffensiveSteps(DPEPLODJFLG c,GCABJCKPBLL f,string governor){
+  RestoreJointAttacks();
   if(offensive?.Value!=true||!AIGate("attack-check:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,30))yield break;
   // Dropped/recycled/redirected teams must not retain resources indefinitely.
   foreach(var pair in attackOrders.ToArray()){
@@ -170,8 +173,8 @@ public sealed partial class StrategicSupport
     // and the frontier from scratch after all cooperative yields.
     if(EnemyTargetChecked(c,target,f,governor,teams,true)){
      int required=AttackDefense(target,teams);
-     if(!CombatProbeReady(c,"city:"+target.Pointer,required,teams))continue;
-     else {
+     if(!CombatProbeReady(c,"city:"+target.Pointer,required,teams)&&!JointAttackWorthTrying(c,target,f,teams,required))continue;
+     {
       var plannedRoute=new RoutePlan();foreach(var phase in AttackRouteSteps(c,target,f,plannedRoute)){yield return phase;if(!CurrentCity(c,f,governor))yield break;}
       bool route=plannedRoute.Success;double distance=plannedRoute.Length;
       if(!route)AttackSkip(c,f,teams,"route-blocked",target);
@@ -187,6 +190,8 @@ public sealed partial class StrategicSupport
     if(!AttackPermission(c,f,governor))yield break;
     bool sent=TryAttack(c,candidate.City,f,governor);yield return "offense-dispatch";
     if(sent)yield break;
+    foreach(var phase in JointAttackSteps(c,candidate.City,f))yield return phase;
+    if(jointAttacks.ContainsKey(JointAttackKey(f.GOFNAOOIJBI,candidate.City.GNBJMIDPNMF)))yield break;
    }
   }finally{attackPlanningCosts.Remove(c.GNBJMIDPNMF);if(attackPlanning.TryGetValue(f.GOFNAOOIJBI,out int n)){if(n<=1)attackPlanning.Remove(f.GOFNAOOIJBI);else attackPlanning[f.GOFNAOOIJBI]=n-1;}}
  }
@@ -209,7 +214,7 @@ public sealed partial class StrategicSupport
    var order=new AttackOrder{Team=team,Id=team.m_id,City=c.GNBJMIDPNMF,Target=target.GNBJMIDPNMF,Faction=f.GOFNAOOIJBI,Enemy=target.AMPFPDCFKML.FCCCAEMCIEL,Governor=governor,Day=FDJBDOAONLG.PLOCBFJAEHB};
    reason=ValidateAttack(order,c,target,f);
    if(reason!=null){int actual=team.GetCombatVal();Note($"offense-power-probe city={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} team={team.m_id} actualAdjusted={actual} requiredAdjusted={required} soldiers={team.GetSoldierNum(false)} rejected={reason} phase=before-dismiss");DismissSupport(team);FailedAttackProbe(c,target,required,actual,reason);AttackSkip(c,f,AttackTeams(),reason,target);return false;}
-   attackOrders[team.Pointer]=order;DayReady("attack-source:"+c.GNBJMIDPNMF,0,true);
+   order.Committed=true;attackOrders[team.Pointer]=order;DayReady("attack-source:"+c.GNBJMIDPNMF,0,true);
    if(!team.gameObject.activeSelf)team.gameObject.SetActive(true);
    Note($"offense-ordered faction={f.GOFNAOOIJBI} source={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} governor={governor} team={team.m_id} power={team.GetCombatVal()} required={required} soldiers={team.GetSoldierNum(false)} treasury={f.HEJGKKKAHMB} assembly=true");return true;
   }catch{if(team){attackOrders.Remove(team.Pointer);try{DismissSupport(team);}catch{}}throw;}
@@ -224,8 +229,11 @@ public sealed partial class StrategicSupport
   if(!AttackRoute(c,target,f,out double attackLength))return "route-blocked";
   var teams=AttackTeams();var others=teams.Where(x=>x.Pointer!=t.Pointer).ToList();
   if(!EnemyTarget(c,target,f,o.Governor,others))return "duplicate-or-invalid-target";
-  var resistance=AttackStrength(target,others);int required=resistance.Required;if(t.GetCombatVal()<required)return "insufficient-attack-power";
-  if(t.GetSoldierNum(false)<Math.Ceiling(resistance.Soldiers*.75))return "insufficient-attack-manpower";
+  var resistance=AttackStrength(target,others);int required=resistance.Required;
+  if(o.Committed)required=(int)Math.Ceiling(Math.Floor(required/(Math.Round(attackAdvantage.Value,3)+NativeWarFrequencyMargin())+1e-7)*.5);
+  if(t.GetCombatVal()<required)return "insufficient-attack-power";
+  // Commander-adjusted combat power already reflects this army; do not veto elite armies by raw headcount.
+  if(t.GetSoldierNum(false)<=0)return "empty-attack-army";
   var sent=new HashSet<IntPtr>();long sentPower=0,sentSoldiers=0;
   if(t.m_dicDeployArmy!=null)foreach(var group in t.m_dicDeployArmy)if(group.Value!=null)foreach(var a in group.Value){if(a==null||!sent.Add(a.Pointer))return "invalid-army";sentPower+=Math.Max(0,a.KCDPGJMNHBD());sentSoldiers+=Math.Max(0,a.CMHBAAEHCPF);}
   var reserved=AttackReserved(others);long homePower=0,homeSoldiers=0;int homeUnits=0;var present=new HashSet<IntPtr>();
@@ -253,6 +261,7 @@ public sealed partial class StrategicSupport
   // automatic cancellation guard, not in the StartDeploy postfix afterward.
   AfterManualTeamCommand(__instance);
   if(ManualProtected(__instance))return true;
+  RestoreJointAttacks();if(JointAttackOwned(__instance))return GuardJointAttack(__instance);
   if(!GuardFailedIntercept(__instance))return false;
   if(!GuardHuntStart(__instance))return false;
   if(!GuardCapacityTransfer(__instance))return false;

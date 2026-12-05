@@ -15,7 +15,7 @@ public sealed partial class StrategicSupport {
  static readonly Dictionary<IntPtr,CampaignGoal> campaignGoals=new();
  static bool CampaignControlled(Wo_DeployTeamCtrl t,out GCABJCKPBLL f){
   f=null;
-  if(!t||ManualProtected(t)||JointHuntOwned(t)||defenseOrders.ContainsKey(t.Pointer)||coverOrders.ContainsKey(t.Pointer)||t.m_isPrivate||t.m_responseToPlayer||t.IncludePlayer()||t.m_isStarting||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower??"",out f))return false;
+  if(!t||ManualProtected(t)||JointOperationOwned(t)||defenseOrders.ContainsKey(t.Pointer)||coverOrders.ContainsKey(t.Pointer)||t.m_isPrivate||t.m_responseToPlayer||t.IncludePlayer()||t.m_isStarting||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower??"",out f))return false;
   if(campaignGoals.TryGetValue(t.Pointer,out var completed)&&completed.Id==t.m_id&&completed.Faction==t.m_belongPower&&completed.CompletedOrder)return true;
   if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var home)&&home.AMPFPDCFKML?.FCCCAEMCIEL==t.m_belongPower)return DistributionCity(home,out _);
   // An army whose origin was conquered can still return. Protect personal armies.

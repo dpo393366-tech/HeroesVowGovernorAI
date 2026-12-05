@@ -159,6 +159,8 @@ public sealed partial class StrategicSupport {
  }
  static void RouteNewRelief(Wo_DeployTeamCtrl t){
   if(!t||ManualProtected(t)||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower,out var f))return;
+  RestoreJointAttacks();
+  if(JointAttackOwned(t)){var group=jointAttackTeams[t.Pointer];var member=group.Members.First(o=>o.Id==t.m_id);RouteJointAttack(member,group);return;}
   if(huntOrders.TryGetValue(t.Pointer,out var joint)&&joint.Id==t.m_id&&joint.Joint!=null){RouteJointHunt(joint);return;}
   RestoreCampaignDeparture(t,f);
   if(t.m_deployState!=BCLMBKEEEMG.Expedition)return;

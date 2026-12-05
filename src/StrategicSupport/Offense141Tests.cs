@@ -22,18 +22,18 @@ public static class Offense141Tests {
    Check(!army.Dismissed,"power check never instantly dismisses "+sample);
   }
   Setup();Enemy(14100,1000,200000);JCCFMNEPIHL.NHMPIFHGAEK.Remove(army.m_id);home.Generated=()=>home.Last.Combat=10000000;
-  Check(!(bool)Call("TryAttack",home,target,faction,"gov")&&home.Last!=null&&home.Last.Dismissed,"final native assembly rejects massive manpower deficit despite high commander score");
+  Check((bool)Call("TryAttack",home,target,faction,"gov")&&home.Last!=null&&!home.Last.Dismissed,"sufficient actual combat power permits elite army despite lower headcount");
   Setup();var defender=Enemy(14101,200000,140000);var s=Strength();Check(s.Item1==270000&&s.Item2==140000,"empty native city power still counts local camp defender without targetCity");
   JCCFMNEPIHL.NHMPIFHGAEK[14102]=defender;s=Strength();Check(s.Item1==270000&&s.Item2==140000,"same field pointer cannot be counted twice");
   target.AMPFPDCFKML.PBJLDMLAPFH.Add(defender.m_dicDeployArmy["commander"][0]);s=Strength();Check(s.Item2==140000,"roster references to deployed soldiers excluded from home census");
   Setup();target.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){CMHBAAEHCPF=15000});s=Strength();Check(s.Item2==15000&&s.Item1>1350,"no commander expedition power does not erase defending garrison");
   Setup();defender=Enemy(14103,200000,140000);JGPEBEJLCDM.RegionAt=p=>home;s=Strength();Check(s.Item1==1350&&s.Item2==0,"remote unrelated army excluded");defender.m_targetCity=target.GNBJMIDPNMF;s=Strength();Check(s.Item2==140000,"explicit incoming enemy support counted outside target region");
   Setup();defender=Enemy(14104,100000,50000);defender.m_deployState=BCLMBKEEEMG.Assemble;s=Strength();Check(s.Item2==0,"assembly references do not duplicate city troops");
-  Setup();defender=Enemy(14105,200000,140000);Drain("CheckAttackMarch",army,army.m_id,target.GNBJMIDPNMF);Check(army.m_deployState==BCLMBKEEEMG.Camp&&!army.Dismissed,"weaker autonomous march stops for physical recovery, not dismissal");
+  Setup();defender=Enemy(14105,240000,140000);Drain("CheckAttackMarch",army,army.m_id,target.GNBJMIDPNMF);Check(army.m_deployState==BCLMBKEEEMG.Camp&&!army.Dismissed,"weaker autonomous march stops for physical recovery, not dismissal");
   var goal=Field<IDictionary>(typeof(StrategicSupport),"campaignGoals")[army.Pointer];Check((bool)goal.GetType().GetField("Returning").GetValue(goal),"return commitment prevents next-day attack oscillation");
   int men=army.GetSoldierNum(false),food=army.Food;var position=army.Position;
   var queue=Field<WorkQueue>(typeof(StrategicSupport),"work");queue.Pump(10000,500,(p,ms)=>{},e=>throw e);Check(army.GetSoldierNum(false)==men&&army.Food==food&&army.Position.x==position.x&&!army.Dismissed,"return preserves soldiers food and physical position");
-  Setup();Enemy(14106,1000,200000);army.Combat=1000000;Drain("CheckAttackMarch",army,army.m_id,target.GNBJMIDPNMF);Check(army.m_deployState==BCLMBKEEEMG.Camp,"extreme officer multiplier cannot send ten thousand into two hundred thousand");
+  Setup();Enemy(14106,1000,200000);army.Combat=1000000;Drain("CheckAttackMarch",army,army.m_id,target.GNBJMIDPNMF);Check(army.m_deployState==BCLMBKEEEMG.Expedition,"headcount alone does not reverse an approved elite attack");
   foreach(int protectedKind in new[]{0,1,2,3,4}){
    Setup();Enemy(14107,200000,140000);if(protectedKind==0)army.m_isPrivate=true;if(protectedKind==1)army.m_targetWarInfo=new();if(protectedKind==2)army.m_warInfo=new();if(protectedKind==3)army.m_isEnterCity=true;if(protectedKind==4)army.m_attackTarget=new();
    Drain("CheckAttackMarch",army,army.m_id,target.GNBJMIDPNMF);Check(army.m_listMovePos.Count==1&&!army.Dismissed,"private/support/combat/return/explicit army order untouched "+protectedKind);

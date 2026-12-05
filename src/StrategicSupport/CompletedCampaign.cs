@@ -11,7 +11,7 @@ public sealed partial class StrategicSupport {
   return t.m_isStatic&&!t.m_isEnterCity&&(t.m_listMovePos?.Count??0)==0&&(t.EFKKOGLBEDJ?.Count??0)==0&&JGPEBEJLCDM.OMNPCANJLCK(t.GetPosition())?.Pointer==city.Pointer;
  }
  static bool AdoptCompletedCityOrder(Wo_DeployTeamCtrl t){
-  if(!t||ManualProtected(t)||t.m_deployState!=BCLMBKEEEMG.Expedition||t.m_isStarting||t.m_isEnterCity||t.m_isPrivate||t.m_responseToPlayer||t.IncludePlayer()||t.m_warInfo!=null||t.m_targetWarInfo!=null||OtherCampaignOrder(t)||defenseOrders.ContainsKey(t.Pointer)||coverOrders.ContainsKey(t.Pointer)||huntOrders.ContainsKey(t.Pointer))return false;
+  if(!t||ManualProtected(t)||JointAttackOwned(t)||t.m_deployState!=BCLMBKEEEMG.Expedition||t.m_isStarting||t.m_isEnterCity||t.m_isPrivate||t.m_responseToPlayer||t.IncludePlayer()||t.m_warInfo!=null||t.m_targetWarInfo!=null||OtherCampaignOrder(t)||defenseOrders.ContainsKey(t.Pointer)||coverOrders.ContainsKey(t.Pointer)||huntOrders.ContainsKey(t.Pointer))return false;
   if((t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0)>0)return false;
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower??"",out var f)||f==null)return false;
   string id=!string.IsNullOrEmpty(t.m_targetCity)?t.m_targetCity:t.m_tmpTargetCity;

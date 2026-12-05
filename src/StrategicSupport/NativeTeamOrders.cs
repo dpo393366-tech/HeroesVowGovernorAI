@@ -11,7 +11,7 @@ public sealed partial class StrategicSupport
     }
     static bool HasDirectedMovement(Wo_DeployTeamCtrl t)
     {
-        if(JointHuntOwned(t)||t.m_isEnterCity||t.m_targetWarInfo!=null||OtherCampaignOrder(t))return true;
+        if(JointOperationOwned(t)||t.m_isEnterCity||t.m_targetWarInfo!=null||OtherCampaignOrder(t))return true;
         if(missions.TryGetValue(t.Pointer,out var mission)&&ValidMission(mission))return true;
         if(defenseOrders.TryGetValue(t.Pointer,out var defense)&&SameDefense(defense))return true;
         if(coverOrders.TryGetValue(t.Pointer,out var cover)&&ValidCover(cover))return true;
@@ -25,7 +25,7 @@ public sealed partial class StrategicSupport
         var original=__instance.JNOICMKBPII;
         var filtered=new Il2CppSystem.Collections.Generic.List<Wo_DeployTeamCtrl>();
         foreach(var t in original.ToArray()){
-            if(!t||ManualProtected(t)||JointHuntOwned(t))continue;
+            if(!t||ManualProtected(t)||JointOperationOwned(t))continue;
             if(t.m_deployState!=BCLMBKEEEMG.Expedition){filtered.Add(t);continue;}
             bool valid=!string.IsNullOrEmpty(t.m_targetCity)&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_targetCity,out var city)&&city!=null;
             bool directed=HasDirectedMovement(t);
@@ -59,7 +59,7 @@ public sealed partial class StrategicSupport
     }
 
     static bool NativeResponseRefreshAllowed(Wo_DeployTeamCtrl t){
-        if(!t||ManualProtected(t)||JointHuntOwned(t))return false;
+        if(!t||ManualProtected(t)||JointOperationOwned(t))return false;
         if(t.m_isPrivate||t.IncludePlayer())return true;
         RepairOrphanResponse(t);
         if(!t.m_responseToPlayer)return false;
@@ -88,7 +88,7 @@ public sealed partial class StrategicSupport
         if(LiveTeam(t.m_attackTarget)&&t.m_attackTarget.Pointer!=t.Pointer)return "army-attack";
         if(LiveTeam(t.m_mergeTarget)&&t.m_mergeTarget.Pointer!=t.Pointer)return "army-merge";
         if(!string.IsNullOrEmpty(t.m_targetCamp))return "camp-order";
-        if(JointHuntOwned(t))return "joint-hunt";
+        if(JointOperationOwned(t))return "joint-hunt";
         if(campaignGoals.TryGetValue(t.Pointer,out var goal)&&goal.Id==t.m_id&&goal.Faction==t.m_belongPower
             &&goal.CaptureHandoff&&SameCamp(t,goal))return "capture-handoff";
         if(ManualProtected(t)&&((t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0)>0))return "manual-movement";
@@ -96,6 +96,7 @@ public sealed partial class StrategicSupport
     }
     static bool BeforeNativeOrphanCleanup(){
         if(!Ready()||JCCFMNEPIHL.NHMPIFHGAEK==null)return true;
+        RestoreJointAttacks();
         Wo_DeployTeamCtrl orphan=null;
         try {
             var teams=AttackTeams();var liveWars=new System.Collections.Generic.HashSet<IntPtr>();

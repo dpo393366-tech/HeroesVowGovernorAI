@@ -39,9 +39,9 @@ public sealed partial class StrategicSupport {
   // A rendezvous is a committed movement order, not a free camp available
   // for the native opportunistic interception selector.
   if(__instance.GFIDIHDJKHJ!=null){
-   foreach(var t in __instance.GFIDIHDJKHJ)if(JointHuntOwned(t)){
+   foreach(var t in __instance.GFIDIHDJKHJ)if(JointOperationOwned(t)){
     state.OriginalField=__instance.GFIDIHDJKHJ;state.FilteredField=new();
-    foreach(var member in state.OriginalField)if(!JointHuntOwned(member))state.FilteredField.Add(member);
+    foreach(var member in state.OriginalField)if(!JointOperationOwned(member))state.FilteredField.Add(member);
     __instance.GFIDIHDJKHJ=state.FilteredField;break;
    }
   }

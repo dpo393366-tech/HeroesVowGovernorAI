@@ -40,7 +40,7 @@ public sealed partial class StrategicSupport {
   double parity=required/(Math.Round(attackAdvantage.Value,3)+NativeWarFrequencyMargin());
   double defenderPower=Math.Floor(parity+1e-7);
   bool powerDeficit=available<Math.Ceiling(defenderPower*.50);
-  bool manpowerDeficit=men<Math.Ceiling(resistance.Soldiers*.5);
+  bool manpowerDeficit=men<=0; // Do not immediately undo an elite army departure with a headcount-only retreat.
   if(!powerDeficit&&!manpowerDeficit)yield break;
   RememberCampaign(t);if(!campaignGoals.TryGetValue(t.Pointer,out var s)||s.Id!=id)yield break;
   s.Returning=true;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;

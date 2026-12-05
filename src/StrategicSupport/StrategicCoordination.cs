@@ -8,7 +8,18 @@ public sealed partial class StrategicSupport {
  // Unspent recruitment quotas are not permanently locked away from research.
  static int SharedReserve(GCABJCKPBLL f)=>Math.Max(ResearchReserve,Math.Max(investmentTreasuryReserve.Value,OffenseCashReserve(f)));
  static bool ActiveFront(DPEPLODJFLG c,GCABJCKPBLL f){if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(f,n.AMPFPDCFKML.FCCCAEMCIEL))return true;return false;}
- static double Retention(DPEPLODJFLG c,GCABJCKPBLL f)=>Math.Round(ActiveFront(c,f)?retain.Value:Math.Max(.35,retain.Value-.20),3);
+ static double Retention(DPEPLODJFLG c,GCABJCKPBLL f)=>OffensiveRetention(c,f);
+ static double OffensiveRetention(DPEPLODJFLG c,GCABJCKPBLL f){
+  // No path search here: cheap conservative risk classification used by both selection and validation.
+  double baseline=Math.Round(retain.Value,3);if(IncomingHostile(c,f))return baseline;
+  long home=0,threat=0;var seen=new HashSet<string>();
+  if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null)home+=Math.Max(0,a.KCDPGJMNHBD());
+  if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(f,n.AMPFPDCFKML.FCCCAEMCIEL)&&seen.Add(n.GNBJMIDPNMF)){
+   if(n.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in n.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null)threat+=Math.Max(0,a.KCDPGJMNHBD());
+  }
+  double risk=home<=0?1:Math.Clamp(threat/(double)home,0,1);
+  return Math.Round(Math.Min(baseline,.35+Math.Max(0,baseline-.35)*Math.Clamp(risk/.4,0,1)),3);
+ }
  static int ExpeditionLimit(GCABJCKPBLL f){int readyCities=0;foreach(var kv in AKPDLMELHJO.GLCKKGJNMFO)if(kv.Value?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&Eligible(kv.Value,out _)&&!kv.Value.NPKOEOFGNCK())readyCities++;return Math.Clamp(1+readyCities/3,2,6);}
  static int MobilizationCost(DPEPLODJFLG c)=>Math.Max(3000,Math.Min(attackTreasury.Value,(int)Math.Min(int.MaxValue,Math.Max(3000L,c.DPEMKCJJGIM(false)*3L))));
  static HashSet<string> ProtectedCivilOfficers(DPEPLODJFLG c){

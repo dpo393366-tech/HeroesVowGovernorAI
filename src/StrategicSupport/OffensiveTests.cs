@@ -35,7 +35,7 @@ public static class OffensiveTests
   Setup();var corridor=new DPEPLODJFLG{GNBJMIDPNMF="corridor"};corridor.AMPFPDCFKML.FCCCAEMCIEL="F";AKPDLMELHJO.GLCKKGJNMFO[corridor.GNBJMIDPNMF]=corridor;c.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Add(corridor);corridor.PPDFGFECLKN.Add(target);target.AMPFPDCFKML.FCCCAEMCIEL="";RunPlan();Check(c.Calls==1&&Start(),"frontier neutral reachable through own city corridor");
   Setup();corridor=new DPEPLODJFLG{GNBJMIDPNMF="blocked-corridor"};corridor.AMPFPDCFKML.FCCCAEMCIEL="third-party";c.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Add(corridor);corridor.PPDFGFECLKN.Add(target);Check(!((List<DPEPLODJFLG>)Call("FrontierTargets",c,f)).Contains(target),"search cannot cross another faction corridor");
   Setup();RunPlan();Check(c.Calls==1&&c.Last.gameObject.activeSelf&&!c.Last.m_isEnterCity&&c.Last.m_targetCity==target.GNBJMIDPNMF,"full wealthy city orders native attack");
-  Check(c.Last.GetSoldierNum(false)<=8000,"60 percent soldier reserve retained");
+  Check(c.Last.GetSoldierNum(false)<=13000,"low-risk source retains at least 35 percent soldiers");
   Check((int)Call("OffenseCashReserve",f)==3000&&(int)Call("InvestmentReserve",f)>=30000,"assembly funds protected from investment");
   Check((int)Call("ResearchFundsReserve",f)>=30000,"assembly funds protected from research");
   Check(Start(),"valid assembly allowed");Call("RecordAttackDeparture",c.Last,c);Check((int)Call("OffenseCashReserve",f)==0,"departure releases money hold");
@@ -54,7 +54,7 @@ public static class OffensiveTests
   Setup();RunPlan();target.AMPFPDCFKML.FCCCAEMCIEL="F";Check(!Start(),"captured target cancels departure");
   Setup();c.AMPFPDCFKML.LDLIJCDHLGO="player";Rejected("personal player district protected");
   Setup();c.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(0,2);RunPlan();Check(c.Calls==1&&Start(),"80 percent occupied city can safely attack weaker target");
-  foreach(int capacity in new[]{10,30,1000}){Setup();c.Capacity=capacity;RunPlan();Check(c.Calls==1&&Start()&&c.Last.GetSoldierNum(false)==8000,"capacity expansion does not alter safe expedition");}
+  foreach(int capacity in new[]{10,30,1000}){Setup();c.Capacity=capacity;RunPlan();Check(c.Calls==1&&Start()&&c.Last.GetSoldierNum(false)==12000,"capacity expansion does not alter safe expedition");}
   Setup();foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)a.CMHBAAEHCPF=1000;RunPlan();Check(c.Calls==1&&Start(),"half filled but sufficient actual force can attack");
   Setup();for(int i=0;i<6;i++)c.AMPFPDCFKML.PBJLDMLAPFH[i].CMHBAAEHCPF=100;RunPlan();Check(c.Calls==1&&Start(),"unfinished recruits do not veto ready units");
   Setup();foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)a.HBNILBFAPJA=LGEJGPLIEHN.Transport;Rejected("busy troops cannot serve as available attack force");

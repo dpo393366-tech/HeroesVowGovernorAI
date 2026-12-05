@@ -99,6 +99,8 @@ public sealed partial class StrategicSupport {
    }
   }
   foreach(int id in defenseSignatures.Keys.ToArray())if(!ids.Contains(id))defenseSignatures.Remove(id);
+  RestoreJointAttacks();
+  foreach(var group in jointAttacks.Values.ToArray()){yield return "joint-offense-progress";try{CheckJointAttack(group);}catch(Exception e){Error(e);EndJointAttack(group,"monitor-error");}}
   foreach(var hunt in huntOrders.Values.ToArray()){yield return "hunt-progress";try{CheckHunt(hunt);}catch(Exception e){Error(e);}}
   foreach(var cover in coverOrders.Values.ToArray()){yield return "regional-cover-progress";try{if(AIGate("cover-watch:"+cover.Id,cover.Faction,2))CheckRegionalCover(cover);}catch(Exception e){Error(e);}}
   foreach(var phase in RegionalLoanSteps())yield return phase;

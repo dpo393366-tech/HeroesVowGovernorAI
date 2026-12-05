@@ -17,7 +17,7 @@ public sealed partial class StrategicSupport {
  static bool CaptureArmyEligible(Wo_DeployTeamCtrl t)=>t&&t.gameObject.activeSelf&&!t.m_isPrivate&&!t.IncludePlayer()&&!ManualProtected(t)
   &&!t.m_isStarting&&t.m_warInfo==null&&InterceptorHasSoldiers(t)
   &&JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(t.m_id,out var registered)&&registered&&registered.Pointer==t.Pointer
-  &&!JointHuntOwned(t)&&!defenseOrders.ContainsKey(t.Pointer)&&!coverOrders.ContainsKey(t.Pointer)
+  &&!JointOperationOwned(t)&&!defenseOrders.ContainsKey(t.Pointer)&&!coverOrders.ContainsKey(t.Pointer)
   &&!(missions.TryGetValue(t.Pointer,out var mission)&&ValidMission(mission));
  static void AfterCaptureProgress(Wo_DeployTeamCtrl __instance,CaptureSnapshot __state){
   try {
