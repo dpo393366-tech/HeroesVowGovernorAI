@@ -91,7 +91,7 @@ public sealed partial class StrategicSupport {
  static void AfterCampaignDay(Wo_DeployTeamCtrl __instance){
   try{
    if(!Ready())return;ObserveManualTeam(__instance);if(ManualProtected(__instance))return;AdoptCompletedCityOrder(__instance);if(!CampaignControlled(__instance,out _))return;
-   var t=__instance;RememberCampaign(t);ScheduleAttackMarch(t);WatchCampaignMarch(t);ScheduleReturnWatch(t);
+   var t=__instance;if(DismissUnprovisioned(t))return;RememberCampaign(t);ScheduleAttackMarch(t);WatchCampaignMarch(t);ScheduleReturnWatch(t);
    if(!campaignGoals.TryGetValue(t.Pointer,out var s))return;
    if(s.Ordered&&(s.OrderTarget==t.m_targetCity||(s.Staging&&string.IsNullOrEmpty(t.m_targetCity)))){
     float moved=Vector3.Distance(s.Position,t.GetPosition());
@@ -159,7 +159,7 @@ public sealed partial class StrategicSupport {
   return !enter||CapacityRoom(c,teams,t)>=TeamTroops(t).Count;
  }
  // Keep journey provisions mandatory before detaching additional troops from
- // an ongoing winning battle. Already-returning armies must still reach home.
+ // an ongoing winning battle. ReturnProvisionSteps handles existing armies.
  static bool ReturnSafe(Wo_DeployTeamCtrl t,DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,int days,bool enter)
   =>ReturnEndpointSafe(t,c,f,teams,enter)&&t.GetFood()>=(long)Math.Max(1,t.GetOneDayFood())*(days+2);
  static bool CampaignMove(Wo_DeployTeamCtrl t,CampaignGoal s,DPEPLODJFLG target,bool enter,string reason,int days){
@@ -234,6 +234,7 @@ public sealed partial class StrategicSupport {
    if(t&&Gate("campaign-skip:"+t.m_id,15))Note($"campaign-recovery-skipped team={t.m_id} idle={CampIdle(t)} controlled={CampaignControlled(t,out _)} sameIdentity={t.m_id==s.Id&&t.m_belongPower==s.Faction} currentGoal={campaignGoals.TryGetValue(t.Pointer,out var current)&&ReferenceEquals(current,s)} manual={ManualProtected(t)} state={t.m_deployState} target={t.m_targetCity} intended={s.Goal} path={t.m_listMovePos?.Count}");
    yield break;
   }
+  if(DismissUnprovisioned(t))yield break;
   if(RetainThreatenedLocalDefense(t,s,f))yield break;
   bool captureChecked=s.CaptureHandoff;
   if(s.CaptureHandoff){

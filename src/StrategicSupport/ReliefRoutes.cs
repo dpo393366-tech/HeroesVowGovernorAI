@@ -177,6 +177,7 @@ public sealed partial class StrategicSupport {
   // order. Restore that same validated order after native initialization.
   if(!campaignGoals.TryGetValue(t.Pointer,out var goal)||goal.Id!=t.m_id||goal.Faction!=t.m_belongPower||!goal.Ordered||!CampaignControlled(t,out _)||t.m_warInfo!=null||t.m_targetWarInfo!=null||OtherCampaignOrder(t))return;
   if(t.m_deployState!=BCLMBKEEEMG.Expedition&&t.m_deployState!=BCLMBKEEEMG.Camp)return;
+  if(goal.Returning&&DismissUnprovisioned(t))return;
   bool enter=goal.Returning&&!goal.Staging;
   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(goal.OrderTarget??"",out var city))return;
   if(goal.Returning&&!ReturnEndpointSafe(t,city,f,AttackTeams(),enter)){

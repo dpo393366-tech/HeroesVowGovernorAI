@@ -1,5 +1,38 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
 public sealed partial class StrategicSupport {
+ // One native dismissal, never raw deletion or a fabricated city entry. Only
+ // autonomous, noncombat world armies are eligible; pending work rechecks ID.
+ static bool ProvisionControlled(Wo_DeployTeamCtrl t)=>t&&CampaignControlled(t,out _)&&t.m_warInfo==null&&t.m_targetWarInfo==null
+  &&(t.m_deployState==BCLMBKEEEMG.Camp||t.m_deployState==BCLMBKEEEMG.Expedition)
+  &&JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(t.m_id,out var live)&&live.Pointer==t.Pointer;
+ static bool DismissUnprovisioned(Wo_DeployTeamCtrl t,int returnDays=-1,string destination=null){
+  if(!ProvisionControlled(t))return false;
+  long food=t.GetFood(),daily=Math.Max(0,t.GetOneDayFood());
+  long need=returnDays<0?0:daily*(long)returnDays;
+  if(food>0&&(returnDays<0||food>=need))return false;
+  int id=t.m_id;string faction=t.m_belongPower;long men=t.GetSoldierNum(false);
+  Note($"campaign-provisions-dismiss team={id} faction={faction} food={food} dailyFood={daily} returnDays={returnDays} required={need} destination={destination} soldiers={men} reason={(food<=0?"food-exhausted":"insufficient-nearest-return-food")} action=native-field-dismiss");
+  DismissSupport(t);campaignGoals.Remove(t.Pointer);return true;
+ }
+ static IEnumerable<string> ReturnProvisionSteps(Wo_DeployTeamCtrl t,CampaignGoal s,GCABJCKPBLL f){
+  if(!s.Returning||!ProvisionControlled(t))yield break;
+  if(DismissUnprovisioned(t))yield break;
+  var start=t.GetPosition();int id=t.m_id;var world=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
+  bool Valid()=>Ready()&&world==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&CurrentFaction(f)&&ProvisionControlled(t)&&t.m_id==id&&s.Id==id&&s.Faction==t.m_belongPower
+   &&campaignGoals.TryGetValue(t.Pointer,out var current)&&ReferenceEquals(current,s)&&s.Returning&&(SameCamp(t,s)||ReturningMarch(t,s));
+  var roads=new NearestReturnRoads(start,f);
+  // A full friendly city may still accept native dismissal on arrival. Test
+  // the nearest safe physical endpoint, not a distant former assembly city.
+  bool Safe(DPEPLODJFLG c)=>ReturnEndpointSafe(t,c,f,AttackTeams(),false);
+  foreach(var phase in roads.Next(Valid,Safe))yield return "return-provisions-"+phase;
+  if(!Valid()||roads.City==null||!Safe(roads.City))yield break; // Unknown path is not proof of insufficient food.
+  double length=roads.Length;
+  if(Vector3.Distance(start,t.GetPosition())>.1f&&!CampaignRouteDistance(t,roads.City,f,out _,out length))yield break;
+  double speed=t.GetMoveSpeed(),seconds=JGPEBEJLCDM.LFNFDGLKAMD();
+  if(speed<=0||seconds<=0||!double.IsFinite(length)||length<0)yield break;
+  double eta=Math.Ceiling(length/speed/seconds);if(!double.IsFinite(eta)||eta>int.MaxValue)yield break;
+  DismissUnprovisioned(t,(int)Math.Max(0,eta),roads.City.GNBJMIDPNMF);
+ }
  static bool ReturnGroupFits(Wo_DeployTeamCtrl t,int room){
   if(room<=0)return false;if(TeamTroops(t).Count<=room)return true;
   if(t.m_listHero==null||t.m_listHero.Count<2||t.m_dicDeployArmy==null)return false;
@@ -18,6 +51,8 @@ public sealed partial class StrategicSupport {
  }
  static IEnumerable<string> ReturnWatchSteps(Wo_DeployTeamCtrl t,CampaignGoal s){
   if(!ReturningMarch(t,s)||!CampaignControlled(t,out var f))yield break;
+  foreach(var phase in ReturnProvisionSteps(t,s,f))yield return phase;
+  if(!ReturningMarch(t,s))yield break;
   var world=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;string previous=t.m_targetCity;var start=t.GetPosition();
   string committed=s.Staging?s.OrderTarget:previous;
   bool Valid()=>Ready()&&ReturningMarch(t,s)&&CurrentFaction(f)&&world==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&t.m_targetCity==previous;

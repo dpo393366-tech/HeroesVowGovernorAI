@@ -105,6 +105,8 @@ public sealed partial class StrategicSupport {
   return (long)Math.Ceiling(nativeBudget*1.100001);
  }
  static IEnumerable<string> ReturnPartitionSteps(Wo_DeployTeamCtrl t,CampaignGoal goal,GCABJCKPBLL f){
+  foreach(var phase in ReturnProvisionSteps(t,goal,f))yield return phase;
+  if(!SameCamp(t,goal))yield break;
   var roads=new NearestReturnRoads(t.GetPosition(),f);
   bool Eligible(DPEPLODJFLG c)=>c.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&ReturnGroupFits(t,CapacityRoom(c,AttackTeams(),t))&&!c.NPKOEOFGNCK()&&!IncomingHostile(c,f);
   while(SameCamp(t,goal)){
