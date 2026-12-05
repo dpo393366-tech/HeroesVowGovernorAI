@@ -100,12 +100,19 @@ public sealed partial class StrategicSupport
   return EnemyTargetChecked(c,target,f,governor,teams,false);
  }
  static bool EnemyTargetChecked(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams,bool knownFrontier){
-  if(NativeOffenseDisabled()||target!=null&&jointAttacks.ContainsKey(JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF)))return false;
-  if(target?.AMPFPDCFKML==null||!AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL)||!AttackPermission(c,f,governor,target.AMPFPDCFKML.FCCCAEMCIEL??"")||target.NPKOEOFGNCK())return false;
-  if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(target.GNBJMIDPNMF,out var actual)||actual?.Pointer!=target.Pointer)return false;
-  if(!knownFrontier&&!FrontierTargets(c,f).Any(n=>n.Pointer==target.Pointer))return false;
-  foreach(var t in teams)if(t.m_belongPower==f.GOFNAOOIJBI&&(t.m_targetCity==target.GNBJMIDPNMF||t.m_warInfo?.OMPCBHNDCGN?.Pointer==target.Pointer))return false;
-  return true;
+  return AttackTargetBlock(c,target,f,governor,teams,knownFrontier)==null;
+ }
+ static string AttackTargetBlock(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams,bool knownFrontier){
+  if(NativeOffenseDisabled())return "target-native-no-war-option";
+  if(target!=null&&jointAttacks.TryGetValue(JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF),out var joint))return joint.Approved?"target-joint-committed":"target-joint-preparing";
+  if(target?.AMPFPDCFKML==null)return "target-missing";
+  if(!AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL))return "target-owner-not-hostile";
+  if(!AttackPermission(c,f,governor,target.AMPFPDCFKML.FCCCAEMCIEL??""))return "target-governor-policy";
+  if(target.NPKOEOFGNCK())return "target-in-battle";
+  if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(target.GNBJMIDPNMF,out var actual)||actual?.Pointer!=target.Pointer)return "target-identity-changed";
+  if(!knownFrontier&&!FrontierTargets(c,f).Any(n=>n.Pointer==target.Pointer))return "target-frontier-changed";
+  foreach(var t in teams)if(t.m_belongPower==f.GOFNAOOIJBI&&(t.m_targetCity==target.GNBJMIDPNMF||t.m_warInfo?.OMPCBHNDCGN?.Pointer==target.Pointer))return "target-already-assigned";
+  return null;
  }
  static int AttackDefense(DPEPLODJFLG target,List<Wo_DeployTeamCtrl> teams)=>AttackStrength(target,teams).Required;
  static (int Required,long Soldiers) AttackStrength(DPEPLODJFLG target,List<Wo_DeployTeamCtrl> teams){
@@ -199,7 +206,7 @@ public sealed partial class StrategicSupport
  }
  static bool TryAttack(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor){
   var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams);
-  if(reason==null&&!EnemyTarget(c,target,f,governor,teams))reason="target-changed";
+  if(reason==null)reason=AttackTargetBlock(c,target,f,governor,teams,false);
   if(reason==null&&!AttackRoute(c,target,f,out _))reason="route-blocked";
   if(reason==null&&AttackStock(c,f,teams).Budget<=0)reason="no-safe-raw-surplus";
   if(reason==null&&!CombatProbeReady(c,"city:"+target.Pointer,AttackDefense(target,teams),teams))reason="unchanged-failed-assembly";
@@ -253,9 +260,24 @@ public sealed partial class StrategicSupport
   foreach(var h in t.m_listHero)if(h==null)return "invalid-officer";
   days=CapacityJourneyDays(attackLength,t.GetMoveSpeed(),JGPEBEJLCDM.LFNFDGLKAMD());if(days<=0||days>attackMaxDays.Value)return "travel-too-long";
   int foodDaysNeeded=Math.Max(days+30,t.m_targetFoodDay);
-  if(!OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),CityFoodFloor(c,f.GOFNAOOIJBI),t.GetOneDayFood(),foodDaysNeeded,t.GetFood()))return "food-reserve";
+  if(!AttackFoodSafe(c,f,t,foodDaysNeeded))return "food-reserve";
   if(t.GetMorale()<70)return "low-morale";
   return null;
+ }
+ // Native assembly still references selected troops in the city's roster.
+ // Only the real remaining garrison needs the city's 30/60-day reserve;
+ // this army's expedition rations are charged separately by FoodSafe.
+ static long AttackHomeFoodFloor(DPEPLODJFLG city,GCABJCKPBLL faction,Wo_DeployTeamCtrl departing){
+  var leaving=TeamTroops(departing);var seen=new HashSet<IntPtr>();long soldiers=0;
+  if(city.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in city.AMPFPDCFKML.PBJLDMLAPFH)
+   if(a!=null&&!leaving.Contains(a.Pointer)&&seen.Add(a.Pointer))soldiers+=Math.Max(0,a.CMHBAAEHCPF);
+  return Math.Max(10000,soldiers*(ActiveFront(city,faction)?60L:30L));
+ }
+ static bool AttackFoodSafe(DPEPLODJFLG city,GCABJCKPBLL faction,Wo_DeployTeamCtrl army,int days){
+  long floor=AttackHomeFoodFloor(city,faction,army),reserved=ReservedFood(city.GNBJMIDPNMF);int daily=army.GetOneDayFood(),loaded=army.GetFood();
+  bool safe=OffensivePolicy.FoodSafe(city.AMPFPDCFKML.CJOMACINGIP,reserved,floor,daily,days,loaded);
+  if(!safe&&Gate("attack-food:"+army.m_id,15))Note($"attack-food-block source={city.GNBJMIDPNMF} team={army.m_id} stock={city.AMPFPDCFKML.CJOMACINGIP} reserved={reserved} remainingGarrisonFloor={floor} expeditionDaily={daily} expeditionDays={days} loaded={loaded} departingSoldiers={army.GetSoldierNum(false)}");
+  return safe;
  }
  static bool GuardAttackStart(Wo_DeployTeamCtrl __instance){
   if(__instance==null)return true;

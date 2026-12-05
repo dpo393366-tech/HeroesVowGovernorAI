@@ -42,6 +42,7 @@ public sealed partial class StrategicSupport {
   foreach(var c in donors){var teams=AttackTeams();if(JointAttackSource(c,target,f,teams))capacity+=AttackStock(c,f,teams).Budget;}
   if(jointAttackRetries.TryGetValue(key,out var retry)&&(FDJBDOAONLG.PLOCBFJAEHB<retry.Until||(capacity<=retry.Capacity*1.1&&required>=retry.Required*.9)))yield break;
   var g=new JointAttack{Key=key,Faction=f.GOFNAOOIJBI,Enemy=target.AMPFPDCFKML.FCCCAEMCIEL,Target=target,Stage=stage,World=AKPDLMELHJO.GLCKKGJNMFO.Pointer,Required=required,Capacity=capacity};jointAttacks[key]=g;
+  Note($"offense-joint-preparing faction={g.Faction} target={target.GNBJMIDPNMF} stage={stage.GNBJMIDPNMF} requiredAdjusted={required} donorCandidates={donors.Count}");
   bool committed=false;string preparationReason="preparation-incomplete";
   try{
    var attackPath=new RoutePlan();foreach(var phase in AttackRouteSteps(stage,target,f,attackPath))yield return "joint-offense-"+phase;
@@ -72,7 +73,7 @@ public sealed partial class StrategicSupport {
     if(t.gameObject.activeSelf)t.gameObject.SetActive(false);
     int attackDays=CapacityJourneyDays(attackPath.Length,t.GetMoveSpeed(),JGPEBEJLCDM.LFNFDGLKAMD());
     if(!JointMemberSafe(o)||attackDays<=0||attackDays>attackMaxDays.Value||t.GetMorale()<70||!AttackPermission(c,f,o.Governor,g.Enemy)
-     ||!OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),CityFoodFloor(c,f.GOFNAOOIJBI),t.GetOneDayFood(),t.m_targetFoodDay,t.GetFood())){preparationReason=$"member-not-ready source={o.City} travelDays={attackDays} morale={t.GetMorale()}";yield break;}
+     ||!AttackFoodSafe(c,f,t,t.m_targetFoodDay)){preparationReason=$"member-not-ready source={o.City} travelDays={attackDays} morale={t.GetMorale()}";yield break;}
    }
    if(g.Ending)yield break;
    if(g.Members.Count==0||JointAttackPower(g)<required){preparationReason=$"insufficient-combined-power actual={JointAttackPower(g)} required={required}";yield break;}
@@ -127,7 +128,7 @@ public sealed partial class StrategicSupport {
    if(!JointMemberSafe(o))return "member-lost-or-player-command";
    if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.City,out var c)||!AttackPermission(c,f,o.Governor,g.Enemy))return "source-protected-or-policy";
    if(t.m_deployState==BCLMBKEEEMG.Assemble&&IncomingHostile(c,f))return "source-under-attack";
-   if(t.m_deployState==BCLMBKEEEMG.Assemble&&!OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),CityFoodFloor(c,f.GOFNAOOIJBI),t.GetOneDayFood(),t.m_targetFoodDay,t.GetFood()))return "source-food-reserve";
+   if(t.m_deployState==BCLMBKEEEMG.Assemble&&!AttackFoodSafe(c,f,t,t.m_targetFoodDay))return "source-food-reserve";
    if(t.m_warInfo!=null||t.m_targetWarInfo!=null)continue;
    if(t.GetMorale()<40)return "low-morale";
    if(t.m_deployState!=BCLMBKEEEMG.Assemble&&t.GetFood()<=0)return "no-food";

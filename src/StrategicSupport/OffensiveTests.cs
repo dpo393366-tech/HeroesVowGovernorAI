@@ -28,6 +28,10 @@ public static class OffensiveTests
  static bool Start()=> (bool)Call("GuardAttackStart",c.Last);
  static void Rejected(string why){RunPlan();Check(c.Last==null||c.Last.Dismissed,why);}
  public static void Run(){
+  Setup();int beforeFoodSoldiers=c.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF);c.Generated=()=>{var t=c.Last;t.Combat=t.m_dicDeployArmy.Values.SelectMany(x=>x).Sum(a=>a.KCDPGJMNHBD());t.Food=0;t.DailyFood=100;c.AMPFPDCFKML.CJOMACINGIP=(beforeFoodSoldiers-t.GetSoldierNum(false))*60+7500;};
+  RunPlan();Check(c.Last!=null&&!c.Last.Dismissed&&Start(),"exact remaining-garrison plus expedition food is sufficient without charging departing soldiers twice");
+  Check((long)Call("CityFoodFloor",c,"F")>c.AMPFPDCFKML.CJOMACINGIP,"ordinary city supply floor is unchanged outside offensive departure");
+  c.AMPFPDCFKML.CJOMACINGIP--;Check(!Start()&&c.Last.Dismissed,"even one missing ration still blocks departure");
   foreach(bool playerFaction in new[]{true,false}){
    Setup();FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL=playerFaction?"F":"unrelated-player";
    var away=new Wo_DeployTeamCtrl{m_id=91230,m_belongPower="F",m_assembleCity=c.GNBJMIDPNMF,m_deployState=BCLMBKEEEMG.Expedition,m_targetWarInfo=new(){DJCAONNAOAG="other-front"}};
