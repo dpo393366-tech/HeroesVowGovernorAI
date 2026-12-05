@@ -29,18 +29,18 @@ public sealed partial class StrategicSupport {
    if(roads.City==null)break;
    yield return "return-live-choice";if(!Valid())yield break;
    var city=roads.City;var teams=AttackTeams();int room=CapacityRoom(city,teams,t),units=TeamTroops(t).Count;
-   if(!ReturnGroupFits(t,room)||!CampaignRouteDistance(t,city,f,out int days,out double distance)||!ReturnSafe(t,city,f,teams,days,false))continue;
+   if(!ReturnGroupFits(t,room)||!CampaignRouteDistance(t,city,f,out int days,out double distance)||!ReturnEndpointSafe(t,city,f,teams,false))continue;
    if(room>=units&&!DestinationFoodSafe(city,teams,t))continue;
    // A moving origin can change while the yielded scan runs. Keep a still
    // valid current order when its fresh real road is already shorter.
-   if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(committed??"",out var current)&&ReturnSafe(t,current,f,teams,0,true)&&DestinationFoodSafe(current,teams,t)&&CampaignRouteDistance(t,current,f,out int oldDays,out double oldDistance)&&ReturnSafe(t,current,f,teams,oldDays,true)){
+   if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(committed??"",out var current)&&ReturnEndpointSafe(t,current,f,teams,true)&&DestinationFoodSafe(current,teams,t)&&CampaignRouteDistance(t,current,f,out int oldDays,out double oldDistance)){
     if(current.Pointer==city.Pointer||oldDistance-distance<=Math.Max(t.GetMoveSpeed(),oldDistance*.1))yield break;
    }
    if(room<units){
     // Keep a valid staging journey intact. The ordinary arrival/day recovery
     // retries actual partitioning; don't cancel it every two seconds merely
     // because it was intentionally too large to enter as a single army.
-    if(s.Staging&&s.Ordered&&committed==city.GNBJMIDPNMF&&ReturnSafe(t,city,f,teams,days,false))yield break;
+    if(s.Staging&&s.Ordered&&committed==city.GNBJMIDPNMF&&ReturnEndpointSafe(t,city,f,teams,false))yield break;
     t.ClearTarget(false);t.StartCamp();s.Ordered=false;s.Staging=false;
     Note($"return-live-replan team={t.m_id} previous={previous} nearest={city.GNBJMIDPNMF} room={room} units={units} road={distance:F2} action=split-nearest-compatible-groups");
     work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,s).GetEnumerator());yield break;
@@ -51,7 +51,7 @@ public sealed partial class StrategicSupport {
   }
   if(!Valid())yield break;
   var fresh=AttackTeams();
-  if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(committed??"",out var old)&&CampaignRoute(t,old,f,out int remaining)&&ReturnSafe(t,old,f,fresh,remaining,!s.Staging)&&(s.Staging||DestinationFoodSafe(old,fresh,t)))yield break;
+  if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(committed??"",out var old)&&CampaignRoute(t,old,f,out int remaining)&&ReturnEndpointSafe(t,old,f,fresh,!s.Staging)&&(s.Staging||DestinationFoodSafe(old,fresh,t)))yield break;
   t.ClearTarget(false);t.StartCamp();s.Ordered=false;s.Staging=false;
   Note($"return-live-replan team={t.m_id} previous={previous} action=reassess-split-or-safe-staging reason=no-longer-admissible");
   work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,s).GetEnumerator());

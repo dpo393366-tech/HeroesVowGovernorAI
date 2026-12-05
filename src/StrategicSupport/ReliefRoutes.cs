@@ -179,7 +179,7 @@ public sealed partial class StrategicSupport {
   if(t.m_deployState!=BCLMBKEEEMG.Expedition&&t.m_deployState!=BCLMBKEEEMG.Camp)return;
   bool enter=goal.Returning&&!goal.Staging;
   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(goal.OrderTarget??"",out var city))return;
-  if(goal.Returning&&!ReturnSafe(t,city,f,AttackTeams(),0,enter)){
+  if(goal.Returning&&!ReturnEndpointSafe(t,city,f,AttackTeams(),enter)){
    goal.Ordered=false;t.ClearTarget(false);t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
    work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,goal).GetEnumerator());return;
   }

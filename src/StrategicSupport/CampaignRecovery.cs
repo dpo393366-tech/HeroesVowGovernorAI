@@ -151,11 +151,17 @@ public sealed partial class StrategicSupport {
   if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days*2+15))return "insufficient-roundtrip-food";
   return null;
  }
- static bool ReturnSafe(Wo_DeployTeamCtrl t,DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,int days,bool enter){
-  if(c.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI||c.NPKOEOFGNCK()||IncomingHostile(c,f))return false;
-  if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days+2))return false;
+ // Return destination safety is independent of food carried by the army.
+ // Cancelling a retreat because its provisions fall below ETA+2 strands it
+ // outside the city and rejects every subsequent rescue/return attempt.
+ static bool ReturnEndpointSafe(Wo_DeployTeamCtrl t,DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,bool enter){
+  if(c?.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI||c.NPKOEOFGNCK()||IncomingHostile(c,f))return false;
   return !enter||CapacityRoom(c,teams,t)>=TeamTroops(t).Count;
  }
+ // Keep journey provisions mandatory before detaching additional troops from
+ // an ongoing winning battle. Already-returning armies must still reach home.
+ static bool ReturnSafe(Wo_DeployTeamCtrl t,DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,int days,bool enter)
+  =>ReturnEndpointSafe(t,c,f,teams,enter)&&t.GetFood()>=(long)Math.Max(1,t.GetOneDayFood())*(days+2);
  static bool CampaignMove(Wo_DeployTeamCtrl t,CampaignGoal s,DPEPLODJFLG target,bool enter,string reason,int days){
   if(!SameCamp(t,s)||!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(target.GNBJMIDPNMF,out var ctrl)||!ctrl)return false;
   s.Position=t.GetPosition();s.OrderedDay=FDJBDOAONLG.PLOCBFJAEHB;s.OrderTarget=target.GNBJMIDPNMF;s.MovingLogged=false;s.Staging=s.Returning&&!enter;
@@ -214,7 +220,7 @@ public sealed partial class StrategicSupport {
  // threatened defenders and armies outside friendly cities on their original path.
  static bool DismissCapacityBlockedCamp(Wo_DeployTeamCtrl t,CampaignGoal s,DPEPLODJFLG city,GCABJCKPBLL f){
   if(!s.Returning||!SameCamp(t,s)||city==null||Vector3.Distance(t.GetPosition(),city.BKBGONADDJA)>=5
-   ||!ReturnSafe(t,city,f,AttackTeams(),0,false)||RetainThreatenedLocalDefense(t,s,f)
+   ||!ReturnEndpointSafe(t,city,f,AttackTeams(),false)||RetainThreatenedLocalDefense(t,s,f)
    ||CapacityRoom(city,AttackTeams(),t)>=TeamTroops(t).Count)return false;
   // The native dismissal resolves each officer/troop's home and redistribution.
   // Do not fake EnterCity, delete units or force all soldiers into the staging city.
@@ -291,13 +297,13 @@ public sealed partial class StrategicSupport {
   // not rescan the entire empire again just to choose a safe staging city.
   foreach(bool enter in new[]{true,false}){
    var roads=new NearestReturnRoads(t.GetPosition(),f);
-   bool Eligible(DPEPLODJFLG c)=>(!s.RetryAfter.TryGetValue(c.GNBJMIDPNMF,out var until)||until<=FDJBDOAONLG.PLOCBFJAEHB)&&ReturnSafe(t,c,f,AttackTeams(),0,enter)&&(!enter||DestinationFoodSafe(c,AttackTeams(),t));
+   bool Eligible(DPEPLODJFLG c)=>(!s.RetryAfter.TryGetValue(c.GNBJMIDPNMF,out var until)||until<=FDJBDOAONLG.PLOCBFJAEHB)&&ReturnEndpointSafe(t,c,f,AttackTeams(),enter)&&(!enter||DestinationFoodSafe(c,AttackTeams(),t));
    while(SameCamp(t,s)){
    foreach(var phase in roads.Next(()=>SameCamp(t,s),Eligible))yield return "campaign-return-"+phase;
    var city=roads.City;if(city==null)break;
    teams=AttackTeams();
    if(!SameCamp(t,s))yield break;
-   if(!Eligible(city)||!CampaignRoute(t,city,f,out int days)||!ReturnSafe(t,city,f,teams,days,enter))continue;
+   if(!Eligible(city)||!CampaignRoute(t,city,f,out int days)||!ReturnEndpointSafe(t,city,f,teams,enter))continue;
    // Only after partitioning and all legal admission destinations fail, use
    // native dismissal at the safe friendly staging city instead of camping forever.
    if(!enter&&Vector3.Distance(t.GetPosition(),city.BKBGONADDJA)<5){

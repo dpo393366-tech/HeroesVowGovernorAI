@@ -195,6 +195,7 @@
     "Intercept138Tests.cs",
     "CaptureHandoff154Tests.cs",
     "Orphan155Tests.cs",
+    "Return156Tests.cs",
     "Offense141Tests.cs",
     "Cold142Tests.cs",
     "Roads143Tests.cs",

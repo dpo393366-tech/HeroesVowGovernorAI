@@ -114,7 +114,7 @@ public sealed partial class StrategicSupport {
    yield return "return-partition-order";if(!SameCamp(t,goal))yield break;
    if(RetainThreatenedLocalDefense(t,goal,f))yield break;
    var city=roads.City;var teams=AttackTeams();int room=CapacityRoom(city,teams,t),count=TeamTroops(t).Count;
-   if(room<=0||!CampaignRoute(t,city,f,out int days)||!ReturnSafe(t,city,f,teams,days,false))continue;
+   if(room<=0||!CampaignRoute(t,city,f,out int days)||!ReturnEndpointSafe(t,city,f,teams,false))continue;
    if(count<=room){if(DestinationFoodSafe(city,teams,t)&&CampaignMove(t,goal,city,true,"distributed-return-remainder",days)){Note($"return-search team={t.m_id} routesChecked={roads.RoutesChecked} deferredFarCities={roads.Pruned} basis=validated-native-road");yield break;}continue;}
    int unitLimit=room;
    Wo_DeployTeamCtrl child=null;
@@ -122,7 +122,7 @@ public sealed partial class StrategicSupport {
     long limit=ReturnSplitPower(t,unitLimit);if(limit<2)break;
     child=SplitFieldArmy(t,limit);if(!child)break;
     var fresh=AttackTeams();int free=CapacityRoom(city,fresh,child),selected=TeamTroops(child).Count;
-    string failure=selected>free?"unit-capacity":!DestinationFoodSafe(city,fresh,child)?"destination-food":!CampaignRoute(child,city,f,out days)?"child-route:"+reliefRouteFailure:child.GetFood()<(long)child.GetOneDayFood()*(days+2)?"journey-food":null;
+    string failure=selected>free?"unit-capacity":!DestinationFoodSafe(city,fresh,child)?"destination-food":!CampaignRoute(child,city,f,out days)?"child-route:"+reliefRouteFailure:!ReturnEndpointSafe(child,city,f,fresh,true)?"destination-changed":null;
     if(failure==null)break;
     Note($"return-split-rejected original={t.m_id} child={child.m_id} city={city.GNBJMIDPNMF} reason={failure} units={selected} room={free} position={child.GetPosition()} state={child.m_deployState} food={child.GetFood()} days={days}");
     child.MergeToTeam(t);child=null;unitLimit=Math.Min(free,selected-1);
