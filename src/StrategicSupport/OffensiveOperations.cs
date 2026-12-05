@@ -27,6 +27,7 @@ public sealed partial class StrategicSupport
   HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"UpdateOneDay"),prefix:H(nameof(BeforeCampaignDay)),postfix:H(nameof(AfterCampaignDay)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"EnterCity"),prefix:H(nameof(GuardCampaignEntry)));
+  h.Patch(AccessTools.Method(typeof(JCCFMNEPIHL),"CAPLIFBELEB"),prefix:H(nameof(BeforeNativeOrphanCleanup)));
   h.Patch(AccessTools.Method(typeof(GCABJCKPBLL),"GMHBKALIEDM"),prefix:H(nameof(BeforeNativeTeamRefresh)),finalizer:H(nameof(AfterNativeTeamRefresh)));
   h.Patch(AccessTools.Method(typeof(GCABJCKPBLL),"FCNNKGDJPKG"),prefix:H(nameof(BeforeNativeInterception)),finalizer:H(nameof(AfterNativeInterception)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"UpdateSuppressProgress"),prefix:H(nameof(BeforeCaptureProgress)),postfix:H(nameof(AfterCaptureProgress)));

@@ -70,4 +70,53 @@ public sealed partial class StrategicSupport
         if(t.m_attackTarget&&t.m_responseTeam&&t.m_attackTarget.Pointer==t.m_responseTeam.Pointer&&t.m_deployState==BCLMBKEEEMG.Expedition&&((t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0)>0))return false;
         return true;
     }
+
+    // Native CAPLIFBELEB is the once-per-day orphan sweep (called by
+    // LEICLJFMNMO.MoveNext). Its old predicate only recognizes targetCity and
+    // responseTeam, so ordinary MoveToWarInfo / MoveToPass orders look orphaned.
+    // Correct the candidate selection here, not Dismiss itself or team flags.
+    static bool NativeOrphanCandidate(Wo_DeployTeamCtrl t)=>t&&!t.IsPlayerTeam()&&t.m_id>=100
+        &&!t.m_responseToPlayer&&t.m_warInfo==null&&t.m_bma==null&&t.m_targetCity==""
+        &&(!t.m_responseTeam||t.m_responseTeam.m_warInfo!=null||(t.m_responseTeam.m_listHero?.Count??0)==0);
+    static string NonCityOrderPurpose(Wo_DeployTeamCtrl t,System.Collections.Generic.HashSet<IntPtr> liveWars){
+        if(!InterceptorHasSoldiers(t))return null;
+        var war=t.m_targetWarInfo;
+        if(war!=null&&liveWars.Contains(war.Pointer)&&WarSide(war,t.m_belongPower)>=0
+            &&Soldiers(war,0,IsDirect(war))>0&&Soldiers(war,1,IsDirect(war))>0)return "battle-support";
+        if(t.m_targetPass!=null)return "pass-order";
+        if(t.m_targetVillage?.m_village!=null)return "village-order";
+        if(LiveTeam(t.m_attackTarget)&&t.m_attackTarget.Pointer!=t.Pointer)return "army-attack";
+        if(LiveTeam(t.m_mergeTarget)&&t.m_mergeTarget.Pointer!=t.Pointer)return "army-merge";
+        if(!string.IsNullOrEmpty(t.m_targetCamp))return "camp-order";
+        if(JointHuntOwned(t))return "joint-hunt";
+        if(campaignGoals.TryGetValue(t.Pointer,out var goal)&&goal.Id==t.m_id&&goal.Faction==t.m_belongPower
+            &&goal.CaptureHandoff&&SameCamp(t,goal))return "capture-handoff";
+        if(ManualProtected(t)&&((t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0)>0))return "manual-movement";
+        return null;
+    }
+    static bool BeforeNativeOrphanCleanup(){
+        if(!Ready()||JCCFMNEPIHL.NHMPIFHGAEK==null)return true;
+        Wo_DeployTeamCtrl orphan=null;
+        try {
+            var teams=AttackTeams();var liveWars=new System.Collections.Generic.HashSet<IntPtr>();
+            foreach(var t in teams)if(t.m_warInfo!=null)liveWars.Add(t.m_warInfo.Pointer);
+            if(!Wa_Controller.m_isQuiting&&Wa_Controller.m_warInfo!=null)liveWars.Add(Wa_Controller.m_warInfo.Pointer);
+            foreach(var t in teams){
+                if(!NativeOrphanCandidate(t))continue;
+                string purpose=NonCityOrderPurpose(t,liveWars);
+                if(purpose!=null){
+                    if(Gate("native-orphan-purpose:"+t.m_belongPower+":"+t.m_assembleCity+":"+purpose,30))
+                        Note($"native-orphan-order-valid team={t.m_id} source={t.m_assembleCity} purpose={purpose} targetWar={t.m_targetWarInfo?.DJCAONNAOAG} state={t.m_deployState} selector=JCCFMNEPIHL.CAPLIFBELEB");
+                    continue;
+                }
+                orphan=t;break; // Native sweep dismisses at most one per call.
+            }
+        }catch(Exception e){Error(e);return true;}
+        if(orphan){
+            Note($"native-orphan-dismiss team={orphan.m_id} source={orphan.m_assembleCity} state={orphan.m_deployState} reason=no-current-order");
+            orphan.Dismiss(true,false);
+        }
+        return false;
+    }
+
 }
