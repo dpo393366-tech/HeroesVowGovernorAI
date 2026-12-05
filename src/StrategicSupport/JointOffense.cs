@@ -42,38 +42,45 @@ public sealed partial class StrategicSupport {
   foreach(var c in donors){var teams=AttackTeams();if(JointAttackSource(c,target,f,teams))capacity+=AttackStock(c,f,teams).Budget;}
   if(jointAttackRetries.TryGetValue(key,out var retry)&&(FDJBDOAONLG.PLOCBFJAEHB<retry.Until||(capacity<=retry.Capacity*1.1&&required>=retry.Required*.9)))yield break;
   var g=new JointAttack{Key=key,Faction=f.GOFNAOOIJBI,Enemy=target.AMPFPDCFKML.FCCCAEMCIEL,Target=target,Stage=stage,World=AKPDLMELHJO.GLCKKGJNMFO.Pointer,Required=required,Capacity=capacity};jointAttacks[key]=g;
-  bool committed=false;
+  bool committed=false;string preparationReason="preparation-incomplete";
   try{
    var attackPath=new RoutePlan();foreach(var phase in AttackRouteSteps(stage,target,f,attackPath))yield return "joint-offense-"+phase;
-   if(!attackPath.Success)yield break;
+   if(!attackPath.Success){preparationReason="attack-route-blocked";yield break;}
    foreach(var c in donors){
     yield return "joint-offense-source";
-    if(g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer||!CurrentCity(stage,f,stage.AMPFPDCFKML.LDLIJCDHLGO)||!AttackableOwner(f,g.Enemy)||target.AMPFPDCFKML.FCCCAEMCIEL!=g.Enemy)yield break;
+    if(g.Ending||g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer||!CurrentCity(stage,f,stage.AMPFPDCFKML.LDLIJCDHLGO)||!AttackableOwner(f,g.Enemy)||target.AMPFPDCFKML.FCCCAEMCIEL!=g.Enemy){preparationReason="planning-context-changed";yield break;}
     if(!JointAttackSource(c,target,f,AttackTeams()))continue;
     var road=new RoutePlan();foreach(var phase in ReliefPathSteps(c.BKBGONADDJA,stage.BKBGONADDJA,f,null,false,road))yield return "joint-offense-"+phase;
     if(!road.Success||FirstCorridorBlock(road.Points,null,f)!=null)continue;
     int days=c.Pointer==stage.Pointer?0:CapacityJourneyDays(road.Length,Wo_DeployTeamCtrl.GetMoveSpeed(f.GOFNAOOIJBI,false),JGPEBEJLCDM.LFNFDGLKAMD());
     if(days<0||days>20)continue;choices.Add((c,days));
    }
-   if(choices.Count<2)yield break;
+   if(choices.Count<2){preparationReason="fewer-than-two-reachable-sources";yield break;}
    foreach(var choice in choices.OrderBy(x=>x.Days)){
     if(g.Members.Count>=3||JointAttackPower(g)>=required)break;
     yield return "joint-offense-assemble";var c=choice.City;var teams=AttackTeams();
+    if(g.Ending){preparationReason="planning-ended";yield break;}
     if(!JointAttackSource(c,target,f,teams)||!CurrentFaction(f))continue;
     Wo_DeployTeamCtrl t;int previous=capacityTransferFoodDays;offenseGenerating=true;
     try{capacityTransferFoodDays=attackMaxDays.Value+80;t=GenerateSupport(c,int.MaxValue,teams,AttackReserved(teams));}finally{offenseGenerating=false;capacityTransferFoodDays=previous;}
     if(!t)continue;
     var o=new AttackOrder{Team=t,Id=t.m_id,City=c.GNBJMIDPNMF,Target=target.GNBJMIDPNMF,Faction=f.GOFNAOOIJBI,Enemy=g.Enemy,Governor=c.AMPFPDCFKML.LDLIJCDHLGO,Day=FDJBDOAONLG.PLOCBFJAEHB};
     g.Members.Add(o);jointAttackTeams[t.Pointer]=g;t.m_targetCity="";t.m_isEnterCity=false;t.m_attackTarget=null;t.m_tmpTargetPos=stage.BKBGONADDJA;t.m_targetFoodDay=attackMaxDays.Value+80;
+    // A frame may elapse before the next donor is built. Keep the native
+    // assembly dormant until the whole group is approved; StartDeploy also
+    // guards callbacks already queued by the native generator.
+    if(t.gameObject.activeSelf)t.gameObject.SetActive(false);
     int attackDays=CapacityJourneyDays(attackPath.Length,t.GetMoveSpeed(),JGPEBEJLCDM.LFNFDGLKAMD());
     if(!JointMemberSafe(o)||attackDays<=0||attackDays>attackMaxDays.Value||t.GetMorale()<70||!AttackPermission(c,f,o.Governor,g.Enemy)
-     ||!OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),CityFoodFloor(c,f.GOFNAOOIJBI),t.GetOneDayFood(),t.m_targetFoodDay,t.GetFood()))yield break;
+     ||!OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),CityFoodFloor(c,f.GOFNAOOIJBI),t.GetOneDayFood(),t.m_targetFoodDay,t.GetFood())){preparationReason=$"member-not-ready source={o.City} travelDays={attackDays} morale={t.GetMorale()}";yield break;}
    }
-   if(g.Members.Count<2||JointAttackPower(g)<required||JointAttackBlock(g)!=null)yield break;
+   if(g.Ending)yield break;
+   if(g.Members.Count==0||JointAttackPower(g)<required){preparationReason=$"insufficient-combined-power actual={JointAttackPower(g)} required={required}";yield break;}
+   var approvalBlock=JointAttackBlock(g);if(approvalBlock!=null){preparationReason="approval-"+approvalBlock;yield break;}
    g.Deadline=FDJBDOAONLG.PLOCBFJAEHB+50;g.Approved=true;SaveJointAttack(g);committed=true;
    foreach(var o in g.Members){DayReady("attack-source:"+o.City,0,true);if(!o.Team.gameObject.activeSelf)o.Team.gameObject.SetActive(true);}
    Note($"offense-joint-approved faction={g.Faction} target={target.GNBJMIDPNMF} stage={stage.GNBJMIDPNMF} teams=[{string.Join(",",g.Members.Select(o=>o.Id))}] combinedAdjusted={JointAttackPower(g)} requiredAdjusted={required} deadline={g.Deadline} physicalRendezvous=true");
-  }finally{if(!committed)EndJointAttack(g,"preparation-incomplete");}
+  }finally{if(!committed)EndJointAttack(g,preparationReason);}
  }
  static bool RouteJointAttack(AttackOrder o,JointAttack g){
   var t=o.Team;if(!g.Approved||!JointMemberSafe(o)||t.m_isStarting||t.m_deployState==BCLMBKEEEMG.Assemble||t.m_warInfo!=null||t.m_targetWarInfo!=null)return false;
@@ -104,8 +111,11 @@ public sealed partial class StrategicSupport {
  static bool GuardJointAttack(Wo_DeployTeamCtrl t){
   if(!JointAttackOwned(t))return true;var g=jointAttackTeams[t.Pointer];var o=g.Members.First(x=>x.Team.Pointer==t.Pointer&&x.Id==t.m_id);
   if(!JointMemberSafe(o)){EndJointAttack(g,"member-player-command");return true;}
-  if(g.Approved&&JointAttackBlock(g)==null)return true;
-  EndJointAttack(g,"departure-policy-or-supply");return false;
+  // Preparation is cooperative, not a rejected plan. A native callback in
+  // between donor steps must wait rather than dismiss the first contingent.
+  if(!g.Approved)return false;
+  string block=JointAttackBlock(g);if(block==null)return true;
+  EndJointAttack(g,"departure-"+block);return false;
  }
  static string JointAttackBlock(JointAttack g){
   if(g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)return "world-changed";

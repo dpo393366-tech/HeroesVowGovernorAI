@@ -21,6 +21,20 @@ public static class JointOffense162Tests {
  }
  static void Arrive(){foreach(var t in Members()){t.m_deployState=BCLMBKEEEMG.Camp;t.Position=home.BKBGONADDJA;t.m_listMovePos.Clear();t.EFKKOGLBEDJ.Clear();}}
  public static void Run(){
+  Setup();int interrupted=0;foreach(var phase in (IEnumerable<string>)Call("JointAttackSteps",home,target,faction)){
+   foreach(var t in Members()){
+    bool approved=(bool)Groups.Values.Cast<object>().First().GetType().GetField("Approved").GetValue(Groups.Values.Cast<object>().First());
+    if(!approved){interrupted++;Check(!(bool)Call("GuardAttackStart",t)&&!t.Dismissed&&Groups.Count==1,"native departure during cooperative preparation waits without canceling group");}
+   }
+  }
+  Check(interrupted>0&&Groups.Count==1&&Members().Count==2,"preparation survives native departure callbacks between donor assemblies");
+  Check(Members().All(t=>t.gameObject.activeSelf),"approved participants resume native assembly updates");
+  Setup();bool canceled=false;int canceledCalls=0;
+  foreach(var phase in (IEnumerable<string>)Call("JointAttackSteps",home,target,faction)){
+   if(!canceled&&Members().Count>0){var g=Groups.Values.Cast<object>().First();Call("EndJointAttack",g,"test-cancel-during-preparation");canceled=true;canceledCalls=home.Calls+b.Calls+c.Calls+d.Calls;}
+  }
+  Check(canceled&&Groups.Count==0&&home.Calls+b.Calls+c.Calls+d.Calls==canceledCalls,"resuming canceled planning never creates an orphan contingent");
+  Setup(600000);Drain();Check(Groups.Count==1&&Members().Count==1,"one sufficient donor does not fail merely because no second army is needed");Arrive();Tick();Check(Groups.Count==0&&JCCFMNEPIHL.NHMPIFHGAEK.Values.Any(t=>t.m_targetCity==target.GNBJMIDPNMF&&!t.Dismissed),"sufficient single donor follows physical arrival and attack validation");
   Setup();Drain();Check(Groups.Count==1&&Members().Count==2,"two individually weak cities pool sufficient real power");var members=Members();Check(members.All(t=>t.GetCombatVal()<550000),"each contingent is individually insufficient");
   Check(members.All(t=>(bool)Call("GuardAttackStart",t)),"departure guard uses approved joint intent, not each city's solo power");
   int calls=home.Calls+b.Calls+c.Calls+d.Calls,paths=NavMesh.Calls105;for(int i=0;i<1000;i++)Drain();Check(calls==home.Calls+b.Calls+c.Calls+d.Calls&&paths==NavMesh.Calls105,"1000 duplicate decisions create no army or path search");
