@@ -33,7 +33,7 @@ public sealed partial class StrategicSupport {
    if(CampBattleNeed(t,war,f,teams,out double eta,out int need,out _))candidates.Add((war,Math.Min(need,t.GetSoldierNum(false))/(1+eta)));
    yield return "campaign-battle-candidate";
   }
-  foreach(var candidate in candidates.OrderByDescending(x=>x.Score)){
+  foreach(var candidate in candidates.OrderByDescending(x=>Same(x.War,goal.ResumeWar)&&x.War.DJCAONNAOAG==goal.ResumeWarName).ThenByDescending(x=>x.Score)){
    if(!SameCamp(t,goal))yield break;
    var war=candidate.War;
    if(!CampBattleNeed(t,war,f,AttackTeams(),out double eta,out int need,out int side))continue;

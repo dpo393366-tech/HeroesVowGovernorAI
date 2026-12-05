@@ -85,6 +85,7 @@ public static class Corridor132Tests {
   Check(NavMesh.Calls105==beforeHold,"50 held-army decisions reuse blocked geometry without native navigation");
   blocker.CMHBAAEHCPF=new[]{10000,20000};RunSteps("RepairCorridorSteps",waiting,mission,faction);
   Check(waiting.m_targetWarInfo==blocker&&waiting.m_deployState==BCLMBKEEEMG.Expedition,"reversal at blocking front reuses held army immediately for breakthrough");
+  Check(Get<BKEDHFGELMK>(mission,"ResumeWar")==target&&Get<string>(mission,"ResumeWarName")==target.DJCAONNAOAG,"breakthrough keeps original front independently of current target");
   Setup();waiting=new(){m_id=99003,m_belongPower="F",m_assembleCity=source.GNBJMIDPNMF,m_targetWarInfo=target,Position=new(0),m_deployState=BCLMBKEEEMG.Expedition,Food=100000};waiting.m_listMovePos.Add(new(100));waiting.m_dicDeployArmy["u"]=new(){new KABCPBBBEHB()};JCCFMNEPIHL.NHMPIFHGAEK[waiting.m_id]=waiting;
   blocker.CMHBAAEHCPF=new[]{50000,1000};Call("CorridorArrivalClear",waiting,target,faction);mission=Field<IDictionary>("missions")[waiting.Pointer];RunSteps("RepairCorridorSteps",waiting,mission,faction);
   JCCFMNEPIHL.NHMPIFHGAEK.Remove(99001);Call("RefreshBattleCorridors",Teams());RunSteps("RepairCorridorSteps",waiting,mission,faction);

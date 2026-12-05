@@ -34,8 +34,9 @@ public sealed partial class StrategicSupport
         if(missions.TryGetValue(t.Pointer,out var mission)&&ValidMission(mission))return true;
         if(TrackedReliefPurpose(t)!=null||NativeDefensePending(t))return true;
         if(capacityOrders.TryGetValue(t.Pointer,out var capacity)&&capacity.Id==t.m_id&&capacity.Faction==t.m_belongPower&&capacity.Target==t.m_targetCity)return true;
-        return campaignGoals.TryGetValue(t.Pointer,out var campaign)&&campaign.Id==t.m_id&&campaign.Faction==t.m_belongPower&&campaign.Ordered
-            &&(campaign.OrderTarget==t.m_targetCity||(campaign.Staging&&string.IsNullOrEmpty(t.m_targetCity)));
+        return campaignGoals.TryGetValue(t.Pointer,out var campaign)&&campaign.Id==t.m_id&&campaign.Faction==t.m_belongPower
+            &&((campaign.ReliefHandoff&&SameCamp(t,campaign))||(campaign.Ordered
+            &&(campaign.OrderTarget==t.m_targetCity||(campaign.Staging&&string.IsNullOrEmpty(t.m_targetCity)))));
     }
     static void BeforeNativeTeamRefresh(GCABJCKPBLL __instance,out TeamRefreshScope __state)
     {
@@ -110,7 +111,7 @@ public sealed partial class StrategicSupport
         if(!string.IsNullOrEmpty(t.m_targetCamp))return "camp-order";
         if(JointOperationOwned(t))return "joint-hunt";
         if(campaignGoals.TryGetValue(t.Pointer,out var goal)&&goal.Id==t.m_id&&goal.Faction==t.m_belongPower
-            &&goal.CaptureHandoff&&SameCamp(t,goal))return "capture-handoff";
+            &&(goal.CaptureHandoff||goal.ReliefHandoff)&&SameCamp(t,goal))return goal.ReliefHandoff?"battle-end-handoff":"capture-handoff";
         if(ManualProtected(t)&&((t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0)>0))return "manual-movement";
         return null;
     }

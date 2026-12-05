@@ -19,6 +19,7 @@ public sealed partial class StrategicSupport
     }
     sealed class Mission {
         public Wo_DeployTeamCtrl Team;public BKEDHFGELMK War;public int Id,Side;
+        public BKEDHFGELMK ResumeWar;public string ResumeWarName;
         public string Name,Faction,Source;public double ReadyAt;
         public bool Direct,Departed;public string ProbeSignature;public double ProbeEta;public long ProbeFood;
         public RoutePlan FailedCorridor;public long FailedCorridorRevision;public string FailedCorridorPolicy;public Vector3 FailedCorridorStart;public List<Vector3> PlannedRoad;public long DepartureTick;public double DepartureDay;public Vector3 DeparturePosition;
@@ -54,8 +55,10 @@ public sealed partial class StrategicSupport
     static void ForgetBattle(BKEDHFGELMK __instance)
     {
         if(__instance==null)return;
+        try{if(Ready())HandoffRetiringBattle(__instance);}catch(Exception e){Error(e);}
         ForgetCorridor(__instance);battles.Remove(__instance.Pointer);ForgetSupply(__instance);ForgetBattleDispatchRetries(__instance);
-        // Hand any still-travelling army back to native destination/lifecycle handling.
+        // Travelling armies have been handed to campaign recovery before native
+        // Recycle empties the battle roster and Update clears their destination.
         removeMissions.Clear();foreach(var p in missions)if(Same(p.Value.War,__instance))removeMissions.Add(p.Key);
         foreach(var key in removeMissions)missions.Remove(key);
     }

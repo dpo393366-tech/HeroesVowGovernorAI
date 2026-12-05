@@ -158,7 +158,9 @@ public sealed partial class StrategicSupport {
    yield break;
   }
   if(!MoveRelief(t,blocker.OMPCBHNDCGN,blocker,false,f))yield break;
-  string original=mission.Name;mission.War=blocker;mission.Name=blocker.DJCAONNAOAG;mission.Side=side;mission.Direct=IsDirect(blocker);mission.ReadyAt=battleClock;
+  string original=mission.Name;
+  if(mission.ResumeWar==null){mission.ResumeWar=mission.War;mission.ResumeWarName=mission.Name;}
+  mission.War=blocker;mission.Name=blocker.DJCAONNAOAG;mission.Side=side;mission.Direct=IsDirect(blocker);mission.ReadyAt=battleClock;
   Note($"battle-corridor-reroute team={t.m_id} original={original} blocker={mission.Name} action=breakthrough soldiers={t.GetSoldierNum(false)} need={need} originalArrivalCredit=0");
  }
  static double CorridorLength(IReadOnlyList<Vector3> points){double length=0;for(int i=1;i<points.Count;i++)length+=Vector3.Distance(points[i-1],points[i]);return length;}

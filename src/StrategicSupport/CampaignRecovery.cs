@@ -8,6 +8,7 @@ public sealed partial class StrategicSupport {
  sealed class CampaignGoal {
   public int Id; public string Faction,Goal,OrderTarget,DeclinedDefenseCity; public bool Returning,Ordered,MovingLogged,Staging,CompletedOrder;
   public bool CaptureHandoff;public string ResumeCity;public Wo_PassCtrl ResumePass;public Wo_VillageCtrl ResumeVillage;
+  public bool ReliefHandoff;public BKEDHFGELMK ResumeWar;public string ResumeWarName;
   public Vector3 Position; public double OrderedDay,CheckedDay=-1; public int Failures,CheckedPeriod;
   public Vector3 ProgressPosition;public double ProgressDay=-1;public string ProgressTarget;
   public readonly Dictionary<string,double> RetryAfter=new();

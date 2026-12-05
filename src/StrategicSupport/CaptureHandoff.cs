@@ -67,6 +67,6 @@ public sealed partial class StrategicSupport {
    &&Soldiers(m.War,0,IsDirect(m.War))>0&&Soldiers(m.War,1,IsDirect(m.War))>0)return true;
   if(defenseOrders.TryGetValue(t.Pointer,out var d)&&SameDefense(d))return true;
   if(coverOrders.TryGetValue(t.Pointer,out var c)&&ValidCover(c))return true;
-  return campaignGoals.TryGetValue(t.Pointer,out var g)&&g.Id==t.m_id&&g.Faction==t.m_belongPower&&g.CaptureHandoff&&SameCamp(t,g);
+  return campaignGoals.TryGetValue(t.Pointer,out var g)&&g.Id==t.m_id&&g.Faction==t.m_belongPower&&(g.CaptureHandoff||g.ReliefHandoff)&&SameCamp(t,g);
  }
 }
