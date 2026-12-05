@@ -28,6 +28,16 @@ public static class OffensiveTests
  static bool Start()=> (bool)Call("GuardAttackStart",c.Last);
  static void Rejected(string why){RunPlan();Check(c.Last==null||c.Last.Dismissed,why);}
  public static void Run(){
+  foreach(bool playerFaction in new[]{true,false}){
+   Setup();FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL=playerFaction?"F":"unrelated-player";
+   var away=new Wo_DeployTeamCtrl{m_id=91230,m_belongPower="F",m_assembleCity=c.GNBJMIDPNMF,m_deployState=BCLMBKEEEMG.Expedition,m_targetWarInfo=new(){DJCAONNAOAG="other-front"}};
+   away.m_dicDeployArmy["away"]=c.AMPFPDCFKML.PBJLDMLAPFH.Take(2).ToList();away.m_listHero.Add(c.Roster[0]);JCCFMNEPIHL.NHMPIFHGAEK[away.m_id]=away;
+   RunPlan();Check(c.Calls==1&&c.Last!=null&&!c.Last.Dismissed&&Start(),"existing relief army permits another safe attack from its source; player faction="+playerFaction);
+   var sent=c.Last.m_dicDeployArmy.Values.SelectMany(x=>x).ToList();
+   Check(!sent.Intersect(away.m_dicDeployArmy["away"]).Any()&&!c.Last.m_listHero.Any(h=>h.GNBJMIDPNMF==away.m_listHero[0].GNBJMIDPNMF),"second departure never reuses deployed troops or officers");
+   Check(!away.Dismissed&&away.m_targetWarInfo?.DJCAONNAOAG=="other-front","existing army order is preserved");
+   int generated=c.Calls;RunPlan();Check(c.Calls==generated,"repeated planning cannot duplicate the newly assigned attack");
+  }
   Setup();target.AMPFPDCFKML.FCCCAEMCIEL="";foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)a.NDCPPOJGCEL=false;RunPlan();Check(c.Calls==1&&Start(),"neutral occupation and native-eligible troops are not excluded by unrelated flag");
   target.AMPFPDCFKML.FCCCAEMCIEL="other";Check(!Start()&&c.Last.Dismissed,"neutral occupied by another faction before departure cancels");
   Setup();target.AMPFPDCFKML.FCCCAEMCIEL="";g.HJDLBLHKFGL=ALLNEMONIFJ.StopWar;Rejected("StopWar also forbids neutral occupation");

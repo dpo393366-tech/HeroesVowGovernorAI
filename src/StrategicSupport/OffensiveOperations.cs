@@ -75,7 +75,9 @@ public sealed partial class StrategicSupport
   if(reason!=null)return reason;
   if(!DayReady("attack-source:"+c.GNBJMIDPNMF,7))return "offensive-planning-interval";
   int active=jointAttacks.Values.Count(g=>g.Approved&&!g.Ending&&g.Faction==f.GOFNAOOIJBI);foreach(var t in teams)if(t.m_belongPower==f.GOFNAOOIJBI&&!t.m_isPrivate){
-   if(t.m_assembleCity==c.GNBJMIDPNMF)return "source-already-deployed";
+   // An existing expedition does not monopolize its source city. The stock,
+   // native candidate selection and departure checks exclude its troops and
+   // officers and retain the remaining garrison and provisions.
    if(t.m_warInfo!=null||(!t.m_isEnterCity&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_targetCity??"",out var target)&&target.AMPFPDCFKML!=null&&AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL)))active++;
   }
   return active>=ExpeditionLimit(f)?"faction-expedition-limit":null;
