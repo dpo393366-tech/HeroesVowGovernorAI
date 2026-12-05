@@ -1,5 +1,7 @@
 # 입지전 도독 AI 1.5.52
 
+전자동 편제로 직접 출정한 새 부대의 명령 보호 누락을 수정했습니다. 실제 부대 등록부터 사용자 명령을 보호하며, AI 출정에는 기존 도독 정책을 유지합니다.
+
 [최신 설치 ZIP](https://github.com/dpo393366-tech/HeroesVowGovernorAI/releases/download/v1.5.52/HeroesVow_GovernorAI_API2.zip) · 압축 해제 후 GovernorAI/install.bat 실행
 
 전투 지원은 양쪽의 관측 손실을 같은 기간으로 예측합니다. 적 손실은 멈추고 아군 손실만 계속 계산해 먼 도시까지 과도하게 지원을 요청하던 오류를 수정했습니다. 실제 열세·적 증원에 대한 지원과 기존 설정은 유지합니다.

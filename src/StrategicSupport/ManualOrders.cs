@@ -31,12 +31,19 @@ public sealed partial class StrategicSupport {
  }
  static void EndManualDeploy(ManualDeployScope __state){manualInputDepth=__state.Input;manualDeployDepth=__state.Deploy;}
  static void AfterManualAssembly(Wo_DeployTeamCtrl __instance){
-  // The native confirmation coroutine writes the army fields directly, then
-  // RefreshLeader commits its roster. StartDeploy runs in a later coroutine,
+  // Capture a completed roster from native registration or RefreshLeader.
+  // The confirmation writes fields directly; StartDeploy runs in a later coroutine,
   // after the input scope has ended. Capture ownership at this commit point.
   // Ordinary HUD/AI leader refreshes must never acquire player authority.
   if(manualDeployDepth<=0||!ManualInput||!__instance||(__instance.m_listHero?.Count??0)==0||(__instance.m_dicDeployArmy?.Count??0)==0)return;
   AfterManualTeamCommand(__instance);
+ }
+ static void AfterManualArmyRegistered(Wo_DeployTeamCtrl __0){
+  // Fresh regular armies bypass RefreshLeader in the confirmation coroutine.
+  // This native registration assigns m_id before adding the completed roster
+  // to the world. Only capture after registration, inside this UI confirmation;
+  // never grant authority to a pooled pre-registration ID or an AI-created army.
+  AfterManualAssembly(__0);
  }
  static void BeginManualGovernor(){manualGovernorDepth++;}
  static void EndManualGovernor(){manualGovernorDepth=Math.Max(0,manualGovernorDepth-1);}
@@ -48,6 +55,7 @@ public sealed partial class StrategicSupport {
   h.Patch(AccessTools.Method(typeof(EventSystem),"Update"),prefix:H(nameof(BeginManualInput)),finalizer:H(nameof(EndManualInput)));
   h.Patch(AccessTools.Method(typeof(DeployConfirmation),"MoveNext"),prefix:H(nameof(BeginManualDeploy)),finalizer:H(nameof(EndManualDeploy)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"RefreshLeader"),postfix:H(nameof(AfterManualAssembly)));
+  h.Patch(AccessTools.Method(typeof(JCCFMNEPIHL),"JBIMEHIEAAL"),postfix:H(nameof(AfterManualArmyRegistered)));
   h.Patch(AccessTools.Method(typeof(Ci_CityCtrl),"MouseLeftPress"),prefix:H(nameof(BeginManualInput)),finalizer:H(nameof(EndManualInput)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"MouseLeftPress"),prefix:H(nameof(BeginManualInput)),finalizer:H(nameof(EndManualInput)));
   h.Patch(AccessTools.Method(typeof(Wo_PassCtrl),"MouseLeftPress"),prefix:H(nameof(BeginManualInput)),finalizer:H(nameof(EndManualInput)));
