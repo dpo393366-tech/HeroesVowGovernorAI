@@ -109,7 +109,8 @@
     "NativeMarchLifecycle.cs",
     "JointOffense.cs",
     "JointOffenseSave.cs",
-    "BattleEndHandoff.cs"
+    "BattleEndHandoff.cs",
+    "WorldAgentPlacement.cs"
   ],
   "StrategicSupportTests": [
     "IntegrationTests.cs",
@@ -208,7 +209,8 @@
     "Jurisdiction147Tests.cs",
     "March152Tests.cs",
     "JointOffense162Tests.cs",
-    "BattleEnd167Tests.cs"
+    "BattleEnd167Tests.cs",
+    "Recovery168Tests.cs"
   ],
   "TreasuryAwards": [
     "TreasuryAwards.cs",

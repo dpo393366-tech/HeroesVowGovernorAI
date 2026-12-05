@@ -73,14 +73,27 @@ public sealed partial class StrategicSupport {
  static bool InterceptIdle(Wo_DeployTeamCtrl t)=>t&&!t.m_isStarting&&t.m_warInfo==null&&t.m_targetWarInfo==null&&!t.m_mergeTarget&&t.m_targetVillage==null&&t.m_targetPass==null&&string.IsNullOrEmpty(t.m_targetCamp)&&string.IsNullOrEmpty(t.m_targetCity)&&
   (t.m_deployState==BCLMBKEEEMG.Camp||t.m_deployState==BCLMBKEEEMG.Expedition)&&(t.m_listMovePos==null||t.m_listMovePos.Count==0)&&(t.EFKKOGLBEDJ==null||t.EFKKOGLBEDJ.Count==0)&&(!t.m_attackTarget||t.m_attackTarget==t.m_responseTeam);
  static void ReleaseIntercept(Wo_DeployTeamCtrl t,Standoff s,string why,bool returning){
-  t.m_responseToPlayer=false;t.m_responseTeam=null;t.m_responseTeamAI=null;t.m_attackTarget=null;
-  t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();
-  if(t.m_deployState==BCLMBKEEEMG.Expedition)t.StartCamp();
-  standoffs.Remove(t.Pointer);
-  var goal=new CampaignGoal{Id=t.m_id,Faction=t.m_belongPower,Goal=t.m_assembleCity,Returning=returning};campaignGoals[t.Pointer]=goal;
+  if(t.m_attackTarget&&t.m_attackTarget.m_id==s.Target)t.m_attackTarget=null;
+  ReleaseInterceptionRegistry(t,"interception-ended");
+  HandoffReleasedIntercept(t,returning,why);
   Note($"standoff-release team={t.m_id} opponent={s.Target} idleDays={FDJBDOAONLG.PLOCBFJAEHB-s.Day:F2} action={(returning?"safe-return":"reassess-support-or-return")} reason={why}");
-  work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,goal).GetEnumerator());
  }
+ // Transfer ownership before callbacks or the daily orphan sweep can observe
+ // a targetless army. Old pursuit geometry must not inhibit CampIdle recovery.
+ static void HandoffReleasedIntercept(Wo_DeployTeamCtrl t,bool returning,string reason){
+  if(!t||ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.IsPlayerTeam()||t.m_warInfo!=null
+   ||t.m_isStarting||t.m_isEnterCity||t.m_targetWarInfo!=null||!string.IsNullOrEmpty(t.m_targetCity)
+   ||!string.IsNullOrEmpty(t.m_tmpTargetCity)||OtherCampaignOrder(t)||JointOperationOwned(t)
+   ||missions.ContainsKey(t.Pointer)||defenseOrders.ContainsKey(t.Pointer)||coverOrders.ContainsKey(t.Pointer)||fieldReliefOrders.ContainsKey(t.Pointer)
+   ||!CampaignControlled(t,out _))return;
+  var goal=new CampaignGoal{Id=t.m_id,Faction=t.m_belongPower,Goal=t.m_assembleCity,Returning=returning,InterceptHandoff=true};
+  campaignGoals[t.Pointer]=goal;standoffs.Remove(t.Pointer);
+  t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
+  if(!t||t.m_id!=goal.Id||t.m_belongPower!=goal.Faction||!t.gameObject.activeSelf)return;
+  work.Add("campaign:"+t.m_id,()=>SafePhases(RecoverCampaign(t,goal)).GetEnumerator());
+  Note($"intercept-end-handoff team={t.m_id} reason={reason} oldPathCleared=true recoveryQueued=true returning={returning}");
+ }
+
  static void RecoverHostileStandoff(Wo_DeployTeamCtrl t){
   if(!t||ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_warInfo!=null)return;
   RepairOrphanResponse(t);
@@ -139,6 +152,7 @@ public sealed partial class StrategicSupport {
   if(target&&t.m_attackTarget&&t.m_attackTarget.Pointer==target.Pointer)t.m_attackTarget=null;
   standoffs.Remove(t.Pointer);
   Note($"intercept-orphan-repaired team={t.m_id} target={target?.m_id} city={t.m_targetCity} targetWar={t.m_targetWarInfo!=null} reason=missing-registered-opponent");
+  HandoffReleasedIntercept(t,false,"missing-registered-opponent");
   if(CampIdle(t))AfterCampaignDay(t);
  }
 }

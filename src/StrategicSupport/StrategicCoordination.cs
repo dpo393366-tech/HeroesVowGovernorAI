@@ -8,10 +8,25 @@ public sealed partial class StrategicSupport {
  // Unspent recruitment quotas are not permanently locked away from research.
  static int SharedReserve(GCABJCKPBLL f)=>Math.Max(ResearchReserve,Math.Max(investmentTreasuryReserve.Value,OffenseCashReserve(f)));
  static bool ActiveFront(DPEPLODJFLG c,GCABJCKPBLL f){if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(f,n.AMPFPDCFKML.FCCCAEMCIEL))return true;return false;}
+ static bool SafeInterior(DPEPLODJFLG c,GCABJCKPBLL f){
+  if(c?.AMPFPDCFKML==null||f==null||c.PPDFGFECLKN==null||c.PPDFGFECLKN.Count==0||c.NPKOEOFGNCK()
+    ||OccupationVulnerable(c)||IncomingHostile(c,f))return false;
+  string player=FDJBDOAONLG.NAOOFCELAOB;
+  if(!string.IsNullOrEmpty(player)&&(c.AMPFPDCFKML.LDLIJCDHLGO==player||c.AMPFPDCFKML.BBDPNDGIEFN==player))return false;
+  foreach(var n in c.PPDFGFECLKN){
+   string owner=n?.AMPFPDCFKML?.FCCCAEMCIEL;
+   if(string.IsNullOrEmpty(owner))return false;
+   if(owner!=f.GOFNAOOIJBI&&(f.LJLGEILIFKP==null||!f.LJLGEILIFKP.TryGetValue(owner,out var relation)||relation?.PAEABACMIMN!=EENMIPKGEJO.Ally))return false;
+  }
+  return true;
+ }
+ static int HomeUnitFloor(DPEPLODJFLG c,GCABJCKPBLL f)=>SafeInterior(c,f)?1:minUnits.Value;
+ static double SupportRetention(DPEPLODJFLG c,GCABJCKPBLL f)=>SafeInterior(c,f)?.10:Math.Round(retain.Value,3);
  static double Retention(DPEPLODJFLG c,GCABJCKPBLL f)=>OffensiveRetention(c,f);
  static double OffensiveRetention(DPEPLODJFLG c,GCABJCKPBLL f){
   // No path search here: cheap conservative risk classification used by both selection and validation.
   double baseline=Math.Round(retain.Value,3);if(IncomingHostile(c,f))return baseline;
+  if(SafeInterior(c,f))return .10;
   long home=0,threat=0;var seen=new HashSet<string>();
   if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null)home+=Math.Max(0,a.KCDPGJMNHBD());
   if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(f,n.AMPFPDCFKML.FCCCAEMCIEL)&&seen.Add(n.GNBJMIDPNMF)){

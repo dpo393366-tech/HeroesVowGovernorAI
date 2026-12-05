@@ -8,7 +8,7 @@ public sealed partial class StrategicSupport {
  sealed class CampaignGoal {
   public int Id; public string Faction,Goal,OrderTarget,DeclinedDefenseCity; public bool Returning,Ordered,MovingLogged,Staging,CompletedOrder;
   public bool CaptureHandoff;public string ResumeCity;public Wo_PassCtrl ResumePass;public Wo_VillageCtrl ResumeVillage;
-  public bool ReliefHandoff;public BKEDHFGELMK ResumeWar;public string ResumeWarName;
+  public bool OrphanMarch;public bool InterceptHandoff;public bool ReliefHandoff;public BKEDHFGELMK ResumeWar;public string ResumeWarName;
   public Vector3 Position; public double OrderedDay,CheckedDay=-1; public int Failures,CheckedPeriod;
   public Vector3 ProgressPosition;public double ProgressDay=-1;public string ProgressTarget;
   public readonly Dictionary<string,double> RetryAfter=new();
@@ -37,13 +37,15 @@ public sealed partial class StrategicSupport {
   if(!CampaignControlled(t,out _)||OtherCampaignOrder(t))return;
   string goal=!string.IsNullOrEmpty(t.m_targetCity)?t.m_targetCity:t.m_tmpTargetCity;
   if(string.IsNullOrEmpty(goal)){
-   if(!CampIdle(t))return;
-   if(campaignGoals.TryGetValue(t.Pointer,out var known)&&known.Id==t.m_id&&known.Faction==t.m_belongPower)return;
+   bool orphanMarch=!CampIdle(t)&&(t.m_deployState==BCLMBKEEEMG.Expedition||t.m_deployState==BCLMBKEEEMG.Camp)&&t.m_warInfo==null&&t.m_targetWarInfo==null
+    &&!missions.ContainsKey(t.Pointer)&&!capacityOrders.ContainsKey(t.Pointer)&&!fieldReliefOrders.ContainsKey(t.Pointer)&&!huntOrders.ContainsKey(t.Pointer);
+   if(!CampIdle(t)&&!orphanMarch)return;
+   if(campaignGoals.TryGetValue(t.Pointer,out var known)&&known.Id==t.m_id&&known.Faction==t.m_belongPower){if(orphanMarch)known.OrphanMarch=true;return;}
    // A surviving/merged battle army can be a NEW native object. Reconstruct
    // intent from current position, not from a lost pre-battle pointer.
    goal=JGPEBEJLCDM.OMNPCANJLCK(t.GetPosition())?.GNBJMIDPNMF??t.m_assembleCity;
-   campaignGoals[t.Pointer]=new CampaignGoal{Id=t.m_id,Faction=t.m_belongPower,Goal=goal};
-   Note($"campaign-orphan-adopted team={t.m_id} faction={t.m_belongPower} state={t.m_deployState} source={t.m_assembleCity} location={goal} soldiers={t.GetSoldierNum(false)} reason=no-goal-no-path");return;
+   campaignGoals[t.Pointer]=new CampaignGoal{Id=t.m_id,Faction=t.m_belongPower,Goal=goal,OrphanMarch=orphanMarch};
+   Note($"campaign-orphan-adopted team={t.m_id} faction={t.m_belongPower} state={t.m_deployState} source={t.m_assembleCity} location={goal} soldiers={t.GetSoldierNum(false)} reason={(orphanMarch?"targetless-native-waypoints":"no-goal-no-path")}");return;
   }
   if(!campaignGoals.TryGetValue(t.Pointer,out var s)||s.Id!=t.m_id||s.Faction!=t.m_belongPower)
    campaignGoals[t.Pointer]=new CampaignGoal{Id=t.m_id,Faction=t.m_belongPower,Goal=goal,Returning=t.m_isEnterCity};
@@ -115,7 +117,7 @@ public sealed partial class StrategicSupport {
   // A pending native order gets a full decision period to start. Watch actual
   // position, not the Expedition label or merely having a path. Dedicated
   // support/interception owners and manual commands retain their own control.
-  if(!t||t.m_deployState!=BCLMBKEEEMG.Expedition||t.m_warInfo!=null||t.m_targetWarInfo!=null||OtherCampaignOrder(t)||!CampaignControlled(t,out _)
+  if(!t||(t.m_deployState!=BCLMBKEEEMG.Expedition&&t.m_deployState!=BCLMBKEEEMG.Camp)||t.m_warInfo!=null||t.m_targetWarInfo!=null||OtherCampaignOrder(t)||!CampaignControlled(t,out _)
    ||missions.ContainsKey(t.Pointer)||capacityOrders.ContainsKey(t.Pointer)||fieldReliefOrders.ContainsKey(t.Pointer)||huntOrders.ContainsKey(t.Pointer))return;
   RememberCampaign(t);if(!campaignGoals.TryGetValue(t.Pointer,out var s)||s.Id!=t.m_id||s.Faction!=t.m_belongPower)return;
   var position=t.GetPosition();double day=FDJBDOAONLG.PLOCBFJAEHB;string target=t.m_targetCity+"|"+t.m_tmpTargetCity+"|"+t.m_isEnterCity;
@@ -132,7 +134,7 @@ public sealed partial class StrategicSupport {
    return;
   }
   int points=(t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0);
-  s.ProgressDay=day;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;
+  s.ProgressDay=day;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;s.OrphanMarch=false;s.InterceptHandoff=true;
   t.ClearTarget(false);t.m_targetCity="";t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
   work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,s).GetEnumerator());
   Note($"campaign-march-stalled team={t.m_id} previous={target} idleDays={stalled:F3} stalePoints={points} action=reassess-advance-support-partition-return");

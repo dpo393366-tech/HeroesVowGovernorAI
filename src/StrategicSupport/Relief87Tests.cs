@@ -21,7 +21,7 @@ public static class Relief87Tests {
   Check(b.Last.GetSoldierNum(false)==1000,"backfill chooses only the unit needed instead of all forty percent surplus");
   var teams=JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList();var reserved=(HashSet<IntPtr>)Call("AttackReserved",teams);
   var first=(Wo_DeployTeamCtrl)Call("GenerateSupport",a,10000,teams,reserved);Check(first!=null&&first.GetSoldierNum(false)==1000,"Xinye first wave unlocked against the actual committed minimum backfill");
-  teams=JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList();reserved=(HashSet<IntPtr>)Call("AttackReserved",teams);var follow=(Wo_DeployTeamCtrl)Call("GenerateSupport",b,10000,teams,reserved);Check(follow!=null&&follow.GetSoldierNum(false)==3000,"donor retains unused surplus for a direct follow-up wave");
+  teams=JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList();reserved=(HashSet<IntPtr>)Call("AttackReserved",teams);var follow=(Wo_DeployTeamCtrl)Call("GenerateSupport",b,10000,teams,reserved);Check(follow!=null&&follow.GetSoldierNum(false)>=3000&&follow.GetSoldierNum(false)<=8000,"donor retains unused surplus for a direct follow-up wave");
   foe.m_targetCity=a.GNBJMIDPNMF;Check((bool)Call("IsCounterattackCandidate",foe,a)&&(double)Call("CoverDeadline",a,f,JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList())==0,"real redirection to Xinye immediately blocks further lending");
   foe.m_targetCity="";Check((bool)Call("IsCounterattackCandidate",foe,a),"unassigned field army remains a possible local threat");
   foe.m_warInfo=new(){OMPCBHNDCGN=AKPDLMELHJO.GLCKKGJNMFO["front"]};Check(!(bool)Call("IsCounterattackCandidate",foe,a),"army already fighting elsewhere is not duplicated");

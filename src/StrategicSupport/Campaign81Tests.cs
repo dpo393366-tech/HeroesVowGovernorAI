@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.AI;
 public class Ci_CityCtrl:Native {public NavMeshObstacle m_navObstacle;public DPEPLODJFLG City;public static implicit operator bool(Ci_CityCtrl c)=>c!=null;}
 public static partial class JCCFMNEPIHL {public static Dictionary<string,Ci_CityCtrl> CCAGIJJGGCE=new();}
-public sealed class MockMovementAgent {public bool enabled;public static implicit operator bool(MockMovementAgent a)=>a!=null;}
+public sealed class MockMovementAgent:UnityEngine.AI.NavMeshAgent {}
 public partial class Wo_DeployTeamCtrl {
  public MockMovementAgent COMPGLNOKBL=new();public int NativeRouteCommits;public bool RejectNativeRouteCommit;
  public bool SetDestination(Vector3 end,Vector3 offset){NativeRouteCommits++;if(RejectNativeRouteCommit||COMPGLNOKBL==null||m_listMovePos.Count==0||Vector3.Distance(m_listMovePos.Last(),end)>.0001f)return false;COMPGLNOKBL.enabled=true;return true;}

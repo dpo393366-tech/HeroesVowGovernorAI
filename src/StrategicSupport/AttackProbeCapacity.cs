@@ -16,7 +16,7 @@ public sealed partial class StrategicSupport {
   foreach(var h in commanders.OrderByDescending(h=>h.Slots).ThenByDescending(h=>h.Quality).Take(allowed)){result.Slots+=h.Slots;result.Quality=Math.Max(result.Quality,h.Quality);}
   var stock=AttackStock(c,f,teams);var reserved=AttackReserved(teams);var seen=new HashSet<IntPtr>();var raw=new List<int>();
   foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null&&seen.Add(a.Pointer)&&!reserved.Contains(a.Pointer)&&Available(a))raw.Add(Math.Max(0,a.KCDPGJMNHBD()));
-  int slots=(int)Math.Min(int.MaxValue,Math.Min(result.Slots,Math.Max(0,stock.Home-minUnits.Value)));
+  int slots=(int)Math.Min(int.MaxValue,Math.Min(result.Slots,Math.Max(0,stock.Home-HomeUnitFloor(c,f))));
   result.Raw=Math.Min(stock.Budget,raw.OrderByDescending(x=>x).Take(slots).Sum(x=>(long)x));return result;
  }
 }

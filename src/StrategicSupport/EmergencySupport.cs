@@ -15,6 +15,7 @@ public sealed partial class StrategicSupport {
  static double EmergencyFraction(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,double eta){
   // Potential border armies raise retention, but do not impose an impossible
   // sum-of-all-neighbours veto. Actual incoming attacks still prohibit lending.
+  if(SafeInterior(c,f))return .10;
   var waves=CounterattackWaves(c,f,teams,out _);double first=waves.Count>0?waves.Min(w=>w.At):double.PositiveInfinity;
   double day=Math.Max(1,JGPEBEJLCDM.LFNFDGLKAMD());
   return first<=2*day?.6:first<=eta?.5:.35;

@@ -11,7 +11,7 @@ public sealed partial class StrategicSupport
         var troops=c.AMPFPDCFKML.PBJLDMLAPFH;if(troops==null)return "no-troop-roster";
         long total=0;int home=0,ready=0;
         foreach(var a in troops)if(a!=null&&!reserved.Contains(a.Pointer)){total+=Math.Max(0,a.CMHBAAEHCPF);if(a.CMHBAAEHCPF>0)home++;if(Available(a))ready++;}
-        if(ready==0)return "no-ready-units";if(home<=(urgent?1:minUnits.Value))return "minimum-garrison";
+        if(ready==0)return "no-ready-units";if(home<=(urgent?1:HomeUnitFloor(c,f)))return "minimum-garrison";
         return c.AMPFPDCFKML.CJOMACINGIP>=total*5?null:"source-food-reserve";
     }
     [ThreadStatic] static HashSet<int> battleOriginalReserveExclusions;
@@ -45,7 +45,7 @@ public sealed partial class StrategicSupport
         string sourceFaction=row.FCCCAEMCIEL,sourceGovernor=row.LDLIJCDHLGO;
         if(original==null)return Fail("no-roster");
         bool urgent=EmergencyFor(city)&&!offenseGenerating&&!rebalancing&&capacityTransferLimit==0;
-        int minimumUnits=urgent?1:minUnits.Value;
+        int minimumUnits=urgent?1:HomeUnitFloor(city,faction);
         var officers=HomeOfficers(city,teams);int keepOfficers=urgent?Math.Max(1,(officers.Count+3)/4):Math.Max(2,(officers.Count+2)/3);
         if(officers.Count<=keepOfficers)return Fail($"home-command home={officers.Count} keep={keepOfficers}");
         long border=offenseGenerating?AttackBorderThreat(city,faction,teams):BorderThreat(city,faction,teams);if(border==long.MaxValue)return Fail("incoming-attack");
@@ -64,7 +64,7 @@ public sealed partial class StrategicSupport
             if(t.m_dicDeployArmy!=null)foreach(var group in t.m_dicDeployArmy)if(group.Value!=null)foreach(var a in group.Value)if(a!=null)awayCombat+=Math.Max(0,a.KCDPGJMNHBD());
         }
         int homeUnits=0;foreach(var a in original)if(a!=null&&!reserved.Contains(a.Pointer)&&a.CMHBAAEHCPF>0)homeUnits++;
-        long keep=capacityTransferLimit>0?0:(long)Math.Ceiling((total+away)*(offenseGenerating?Retention(city,faction):Math.Round(retain.Value,3)));
+        long keep=capacityTransferLimit>0?0:(long)Math.Ceiling((total+away)*(offenseGenerating?Retention(city,faction):SupportRetention(city,faction)));
         long budget=Math.Max(0,total-keep);
         if(urgent){
             var baseline=EmergencyBaseline(city,emergencyContext.War,teams,total,homeCombat);emergencyContext.Budget=baseline;
@@ -80,7 +80,7 @@ public sealed partial class StrategicSupport
             if(urgent){border=Math.Max(border,(long)Math.Ceiling(emergencyContext.Budget.Power*.2));keep=Math.Max((long)Math.Ceiling(emergencyContext.Budget.Soldiers*.2),Math.Max(0,keep-coverSoldiers));}
             else keep=Math.Max(keep,Math.Max(0,coverBaselineSoldiers-coverSoldiers));budget=Math.Max(0,total-keep);
         }
-        long keepCombat=urgent||capacityTransferLimit>0?border:Math.Max(border,(long)Math.Ceiling((homeCombat+awayCombat)*(offenseGenerating?Retention(city,faction):Math.Round(retain.Value,3))));
+        long keepCombat=urgent||capacityTransferLimit>0?border:Math.Max(border,(long)Math.Ceiling((homeCombat+awayCombat)*(offenseGenerating?Retention(city,faction):SupportRetention(city,faction))));
         long combatBudget=Math.Max(0,homeCombat-keepCombat);
         int slots=Math.Max(0,homeUnits-minimumUnits);
         if(rebalancing)slots=Math.Min(1,slots);

@@ -71,7 +71,7 @@ public sealed partial class StrategicSupport
   if(JointSourceHeld(c.GNBJMIDPNMF))return "joint-offense-committed";
   if(IncomingHostile(c,f))return "source-under-attack";
   var stock=AttackStock(c,f,teams);
-  string reason=OffensivePolicy.Readiness(stock.Home,stock.Ready,minUnits.Value,f.HEJGKKKAHMB,MobilizationCost(c),Math.Max(0,c.DPEMKCJJGIM(false)));
+  string reason=OffensivePolicy.Readiness(stock.Home,stock.Ready,HomeUnitFloor(c,f),f.HEJGKKKAHMB,MobilizationCost(c),Math.Max(0,c.DPEMKCJJGIM(false)));
   if(reason!=null)return reason;
   if(!DayReady("attack-source:"+c.GNBJMIDPNMF,7))return "offensive-planning-interval";
   int active=jointAttacks.Values.Count(g=>g.Approved&&!g.Ending&&g.Faction==f.GOFNAOOIJBI);foreach(var t in teams)if(t.m_belongPower==f.GOFNAOOIJBI&&!t.m_isPrivate){
@@ -249,8 +249,8 @@ public sealed partial class StrategicSupport
   if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null&&!reserved.Contains(a.Pointer)&&a.CMHBAAEHCPF>0&&present.Add(a.Pointer)){homePower+=Math.Max(0,a.KCDPGJMNHBD());homeSoldiers+=a.CMHBAAEHCPF;homeUnits++;}
   long keepPower=Math.Max(AttackBorderThreat(c,f,others),(long)Math.Ceiling(homePower*Retention(c,f)));
   long keepSoldiers=(long)Math.Ceiling(homeSoldiers*Retention(c,f));
-  if(sent.Count==0||!sent.IsSubsetOf(present)||homeUnits-sent.Count<minUnits.Value||homePower-sentPower<keepPower||homeSoldiers-sentSoldiers<keepSoldiers){
-   Note($"attack-reserve-block team={o.Id} faction={o.Faction} source={o.City} target={o.Target} homeUnits={homeUnits} sentUnits={sent.Count} sentInRoster={sent.Count(p=>present.Contains(p))} keptUnits={homeUnits-sent.Count} minUnits={minUnits.Value} homePower={homePower} sentPower={sentPower} keepPower={keepPower} homeSoldiers={homeSoldiers} sentSoldiers={sentSoldiers} keepSoldiers={keepSoldiers}");
+  if(sent.Count==0||!sent.IsSubsetOf(present)||homeUnits-sent.Count<HomeUnitFloor(c,f)||homePower-sentPower<keepPower||homeSoldiers-sentSoldiers<keepSoldiers){
+   Note($"attack-reserve-block team={o.Id} faction={o.Faction} source={o.City} target={o.Target} homeUnits={homeUnits} sentUnits={sent.Count} sentInRoster={sent.Count(p=>present.Contains(p))} keptUnits={homeUnits-sent.Count} minUnits={HomeUnitFloor(c,f)} homePower={homePower} sentPower={sentPower} keepPower={keepPower} homeSoldiers={homeSoldiers} sentSoldiers={sentSoldiers} keepSoldiers={keepSoldiers}");
    return "defense-reserve-changed";
   }
   int days=0;if(t.m_listHero==null||t.m_listHero.Count==0)return "no-officer";

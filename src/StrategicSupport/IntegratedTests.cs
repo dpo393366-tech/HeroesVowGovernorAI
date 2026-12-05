@@ -32,7 +32,7 @@ public static class IntegratedTests {
   Setup(typeof(OffensiveTests));c=Field<DPEPLODJFLG>(typeof(OffensiveTests),"c");f=Field<GCABJCKPBLL>(typeof(OffensiveTests),"f");var target=Field<DPEPLODJFLG>(typeof(OffensiveTests),"target");
   target.AMPFPDCFKML.FCCCAEMCIEL="";f.HEJGKKKAHMB=50000;foreach(var step in (IEnumerable<string>)Call("OffensiveSteps",c,f,"gov")){}
   Check(c.Last!=null&&!c.Last.Dismissed,"50k treasury can mobilize a cheap safe neutral occupation");
-  Check(c.Last.GetSoldierNum(false)<=12000,"safe interior keeps at least 40 percent soldiers");
+  Check(c.Last.GetSoldierNum(false)<=18000,"safe interior retains at least 10 percent soldiers");
   Field<IDictionary>(typeof(StrategicSupport),"attackOrders").Clear();f.FCMJCOGCDFK["gov"].HJDLBLHKFGL=ALLNEMONIFJ.StopWar;
   Check(!(bool)Call("GuardAttackStart",c.Last)&&c.Last.Dismissed,"untracked vanilla or loaded-save army respects StopWar");
   Setup(typeof(OffensiveTests));c=Field<DPEPLODJFLG>(typeof(OffensiveTests),"c");f=Field<GCABJCKPBLL>(typeof(OffensiveTests),"f");foreach(var step in (IEnumerable<string>)Call("OffensiveSteps",c,f,"gov")){}Field<IDictionary>(typeof(StrategicSupport),"attackOrders").Clear();c.Last.m_responseToPlayer=true;f.FCMJCOGCDFK["gov"].HJDLBLHKFGL=ALLNEMONIFJ.StopWar;Check((bool)Call("GuardAttackStart",c.Last),"explicit player response remains under player control");

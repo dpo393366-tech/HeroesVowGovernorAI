@@ -111,7 +111,15 @@ public sealed partial class StrategicSupport
         if(!string.IsNullOrEmpty(t.m_targetCamp))return "camp-order";
         if(JointOperationOwned(t))return "joint-hunt";
         if(campaignGoals.TryGetValue(t.Pointer,out var goal)&&goal.Id==t.m_id&&goal.Faction==t.m_belongPower
-            &&(goal.CaptureHandoff||goal.ReliefHandoff)&&SameCamp(t,goal))return goal.ReliefHandoff?"battle-end-handoff":"capture-handoff";
+            &&(goal.CaptureHandoff||goal.ReliefHandoff||goal.InterceptHandoff)&&SameCamp(t,goal))return goal.InterceptHandoff?"intercept-end-handoff":goal.ReliefHandoff?"battle-end-handoff":"capture-handoff";
+        // Adopt only targetless ordinary movement; a bounded progress watcher,
+        // not the orphan sweep, decides whether its leftover waypoints stalled.
+        if(!ManualProtected(t)&&!JointOperationOwned(t)&&!missions.ContainsKey(t.Pointer)&&!capacityOrders.ContainsKey(t.Pointer)
+          &&!defenseOrders.ContainsKey(t.Pointer)&&!coverOrders.ContainsKey(t.Pointer)&&!fieldReliefOrders.ContainsKey(t.Pointer)&&!huntOrders.ContainsKey(t.Pointer)){
+            if(goal!=null&&goal.Id==t.m_id&&goal.Faction==t.m_belongPower&&goal.InterceptHandoff)RememberCampaign(t);
+            if(campaignGoals.TryGetValue(t.Pointer,out var march)&&march.Id==t.m_id&&march.Faction==t.m_belongPower&&march.OrphanMarch
+              &&CampaignControlled(t,out _)&&(t.m_deployState==BCLMBKEEEMG.Expedition||t.m_deployState==BCLMBKEEEMG.Camp)&&string.IsNullOrEmpty(t.m_targetCity)&&string.IsNullOrEmpty(t.m_tmpTargetCity))return "orphan-march-progress-watch";
+        }
         if(ManualProtected(t)&&((t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0)>0))return "manual-movement";
         return null;
     }
