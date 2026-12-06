@@ -24,7 +24,7 @@ public sealed partial class StrategicSupport {
     ||t.m_warInfo!=null||t.m_isEnterCity||t.m_deployState!=BCLMBKEEEMG.Expedition||OtherCampaignOrder(t)
     ||!string.IsNullOrEmpty(t.m_targetCity)||t.GetMorale()<=0)return false;
   var war=t.m_targetWarInfo;
-  if(war==null||WarSide(war,t.m_belongPower)<0||Soldiers(war,0,IsDirect(war))<=0||Soldiers(war,1,IsDirect(war))<=0
+  if(war==null||(WarSide(war,t.m_belongPower)<0&&!AlliedTransit(t,war))||Soldiers(war,0,IsDirect(war))<=0||Soldiers(war,1,IsDirect(war))<=0
     ||!missions.TryGetValue(t.Pointer,out var mission)||!ValidMission(mission))return false;
   int food=t.GetFood(),daily=t.GetOneDayFood();int cutoff=t.m_responseToPlayer?10:20;
   if(food<=0||daily<=0||food/(long)daily>=cutoff)return false;

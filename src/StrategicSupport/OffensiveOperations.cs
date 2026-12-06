@@ -104,7 +104,7 @@ public sealed partial class StrategicSupport
  }
  static string AttackTargetBlock(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams,bool knownFrontier){
   if(NativeOffenseDisabled())return "target-native-no-war-option";
-  if(target!=null&&jointAttacks.TryGetValue(JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF),out var joint))return joint.Approved?"target-joint-committed":"target-joint-preparing";
+  if(target!=null&&jointAttacks.TryGetValue(JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF),out var joint)&&(joint.Approved||joint.Members.Count>0))return joint.Approved?"target-joint-committed":"target-joint-preparing";
   if(target?.AMPFPDCFKML==null)return "target-missing";
   if(!AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL))return "target-owner-not-hostile";
   if(!AttackPermission(c,f,governor,target.AMPFPDCFKML.FCCCAEMCIEL??""))return "target-governor-policy";
@@ -157,7 +157,7 @@ public sealed partial class StrategicSupport
  }
  static IEnumerable<string> OffensiveSteps(DPEPLODJFLG c,GCABJCKPBLL f,string governor){
   RestoreJointAttacks();
-  if(offensive?.Value!=true||!AIGate("attack-check:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,30))yield break;
+  if(offensive?.Value!=true||!AIGate("attack-check:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,10))yield break;
   // Dropped/recycled/redirected teams must not retain resources indefinitely.
   foreach(var pair in attackOrders.ToArray()){
    var o=pair.Value;
@@ -176,6 +176,16 @@ public sealed partial class StrategicSupport
    // A zero budget already prevents every candidate. Do not repeat the
    // whole source census and native target power query for each enemy city.
    if(powerBudget<=0){AttackSkip(c,f,teams,"no-safe-raw-surplus");Note($"offense-scan-blocked city={c.GNBJMIDPNMF} targets=[{string.Join(",",targets.Select(t=>t.GNBJMIDPNMF))}] reason=no-safe-raw-surplus scope=single-source allTargetPathsScanned=false");yield break;}
+   // 인접 전선은 먼 도시의 경로 계산을 기다리지 않는다. 편성 직전 기존 승인 조건을 재검사한다.
+   var close=new HashSet<IntPtr>();
+   if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n!=null)close.Add(n.Pointer);
+   var local=targets.Where(n=>close.Contains(n.Pointer)&&EnemyTargetChecked(c,n,f,governor,teams,true)).OrderBy(n=>AttackDefense(n,teams)).ToList();
+   foreach(var near in local.Take(2)){
+    yield return "offense-neighbor";
+    if(!CurrentCity(c,f,governor))yield break;
+    if(TryAttack(c,near,f,governor))yield break;
+    teams=AttackTeams();
+   }
    foreach(var target in targets){
     if(!AttackPermission(c,f,governor))yield break;
     // Reuse this scan's frontier walk; dispatch rechecks current ownership
@@ -197,7 +207,7 @@ public sealed partial class StrategicSupport
    // one, yielding between attempts. Keep work bounded in crowded mod maps.
    foreach(var candidate in candidates.OrderByDescending(x=>x.Score).Take(4)){
     if(!AttackPermission(c,f,governor))yield break;
-    bool sent=TryAttack(c,candidate.City,f,governor);yield return "offense-dispatch";
+    bool sent=!local.Take(2).Any(n=>n.Pointer==candidate.City.Pointer)&&TryAttack(c,candidate.City,f,governor);yield return "offense-dispatch";
     if(sent)yield break;
     foreach(var phase in JointAttackSteps(c,candidate.City,f))yield return phase;
     if(jointAttacks.ContainsKey(JointAttackKey(f.GOFNAOOIJBI,candidate.City.GNBJMIDPNMF)))yield break;
@@ -223,6 +233,10 @@ public sealed partial class StrategicSupport
    var order=new AttackOrder{Team=team,Id=team.m_id,City=c.GNBJMIDPNMF,Target=target.GNBJMIDPNMF,Faction=f.GOFNAOOIJBI,Enemy=target.AMPFPDCFKML.FCCCAEMCIEL,Governor=governor,Day=FDJBDOAONLG.PLOCBFJAEHB};
    reason=ValidateAttack(order,c,target,f);
    if(reason!=null){int actual=team.GetCombatVal();Note($"offense-power-probe city={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} team={team.m_id} actualAdjusted={actual} requiredAdjusted={required} soldiers={team.GetSoldierNum(false)} rejected={reason} phase=before-dismiss");DismissSupport(team);FailedAttackProbe(c,target,required,actual,reason);AttackSkip(c,f,AttackTeams(),reason,target);return false;}
+   if(jointAttacks.TryGetValue(JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF),out var pending)){
+    if(pending.Approved||pending.Members.Count>0){DismissSupport(team);return false;}
+    ReleaseJointAttack(pending);Note($"offense-solo-priority source={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} team={team.m_id} supersededStage={pending.Stage?.GNBJMIDPNMF}");
+   }
    order.Committed=true;attackOrders[team.Pointer]=order;DayReady("attack-source:"+c.GNBJMIDPNMF,0,true);
    if(!team.gameObject.activeSelf)team.gameObject.SetActive(true);
    Note($"offense-ordered faction={f.GOFNAOOIJBI} source={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} governor={governor} team={team.m_id} power={team.GetCombatVal()} required={required} soldiers={team.GetSoldierNum(false)} treasury={f.HEJGKKKAHMB} assembly=true");return true;

@@ -21,6 +21,36 @@ public static class JointOffense162Tests {
  }
  static void Arrive(){foreach(var t in Members()){t.m_deployState=BCLMBKEEEMG.Camp;t.Position=home.BKBGONADDJA;t.m_listMovePos.Clear();t.EFKKOGLBEDJ.Clear();}}
  public static void Run(){
+  DPEPLODJFLG Extra(string id,float distance,int strength){
+   var x=City(id,-distance);home.PPDFGFECLKN.Add(x);x.PPDFGFECLKN.Add(home);
+   x.Generated=()=>{x.Last.Combat=strength;x.Last.Food=10000000;x.Last.Position=x.BKBGONADDJA;};return x;
+  }
+  Setup(100000);Wo_DeployTeamCtrl.Speed105=2;Extra("E",50,100000);var last=Extra("F6",160,100000);Drain();
+  Check(Members().Count==6&&last.Calls==1,"day 40 sixth source admitted");
+  Call("ResetOffense");Call("RestoreJointAttacks");Check(Members().Count==6,"six armies restored");
+  Arrive();Tick();Check(Groups.Count==0&&JCCFMNEPIHL.NHMPIFHGAEK.Values.Any(x=>x.m_targetCity==target.GNBJMIDPNMF&&!x.Dismissed),"six arrivals merged and departed");
+  Setup(100000);Extra("E",50,100000);var far=Extra("F6",161,100000);Drain();
+  Check(Groups.Count==0&&far.Calls==0,"day 41 excluded");
+  Setup(85000);Extra("E",50,85000);Extra("F6",60,85000);var seventh=Extra("G",70,85000);Drain();
+  Check(Groups.Count==0&&seventh.Calls==0,"seventh source excluded");
+  Console.WriteLine("PASS r177 40/41 days, 6/7 donors, restore, merge and departure");
+  Setup(150000);Drain();Check(Members().Count==4,"four real donors meet threshold");Arrive();Tick();Check(Groups.Count==0&&JCCFMNEPIHL.NHMPIFHGAEK.Values.Any(x=>x.m_targetCity==target.GNBJMIDPNMF&&!x.Dismissed),"four-donor physical merge and attack");
+  Setup();home.Generated=()=>{home.Last.Combat=300000;home.Last.Food=10000000;home.Last.Morale=35;};Drain();
+  Check(Groups.Count==1&&Members().Count==2&&home.Last.Dismissed,"reject weak first donor without canceling the rest");
+  Setup();NavMesh.Blocked=true;Drain();NavMesh.Blocked=false;Check(Groups.Count==0,"blocked stage");
+  foreach(var phase in (IEnumerable<string>)Call("JointAttackSteps",b,target,faction)){}
+  Check(Groups.Count==1,"new staging city not blocked by previous failure");
+  Console.WriteLine("PASS stage-specific retry, donor substitution and four-city advance");
+  Setup(3000000);
+  using(var scan=((IEnumerable<string>)Call("JointAttackSteps",home,target,faction)).GetEnumerator()){
+   Check(scan.MoveNext()&&Groups.Count==1,"joint route scan started");
+   Check((bool)Call("TryAttack",home,target,faction,home.AMPFPDCFKML.LDLIJCDHLGO),"solo can preempt route scan");
+   Check(!scan.MoveNext()&&Groups.Count==0&&Members().Count==0,"no second dispatch after solo");
+  }
+  Setup(3000000);
+  foreach(var phase in (IEnumerable<string>)Call("OffensiveSteps",home,faction,home.AMPFPDCFKML.LDLIJCDHLGO)){}
+  Check(home.Last!=null&&home.Last.m_targetCity==target.GNBJMIDPNMF&&!home.Last.Dismissed,"adjacent launch");
+  Console.WriteLine("PASS neighboring attack and solo priority");
   Setup();foreach(var source in new[]{home,b,c,d}){
    int originalSoldiers=source.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF);int reserveDays=ReferenceEquals(source,home)?60:30;
    source.Generated=()=>{var t=source.Last;t.Combat=300000;t.Food=0;t.DailyFood=100;t.Position=source.BKBGONADDJA;source.AMPFPDCFKML.CJOMACINGIP=(originalSoldiers-t.GetSoldierNum(false))*reserveDays+12500;};
@@ -51,7 +81,7 @@ public static class JointOffense162Tests {
   target.Power=600000;Arrive();Tick();Check(Groups.Count==0,"modest enemy growth does not cancel approved assembly");var leader=JCCFMNEPIHL.NHMPIFHGAEK.Values.Single(t=>t.m_targetCity==target.GNBJMIDPNMF);Check(leader.m_deployState==BCLMBKEEEMG.Expedition&&!leader.Dismissed,"merged army really starts attack");
   Check(leader.GetSoldierNum(false)==men&&leader.GetFood()==food&&troopIds.SetEquals(leader.m_dicDeployArmy.Values.SelectMany(v=>v).Select(t=>t.Pointer)),"merge conserves all troop identities soldiers and provisions");
   Setup(200000);Drain();Check(Members().Count==3&&d.Calls==0,"three city cap and no unnecessary fourth donor");
-  Setup(100000);Drain();Check(Groups.Count==0&&d.Calls==0,"insufficient three-city force never activates");calls=home.Calls+b.Calls+c.Calls+d.Calls;FDJBDOAONLG.PLOCBFJAEHB+=100;for(int i=0;i<1000;i++)Drain();Check(calls==home.Calls+b.Calls+c.Calls+d.Calls,"unchanged failed capacity does not repeatedly assemble and dismiss");
+  Setup(100000);Drain();Check(Groups.Count==0&&d.Calls==1,"insufficient four-city force never activates");calls=home.Calls+b.Calls+c.Calls+d.Calls;FDJBDOAONLG.PLOCBFJAEHB+=100;for(int i=0;i<1000;i++)Drain();Check(calls==home.Calls+b.Calls+c.Calls+d.Calls,"unchanged failed capacity does not repeatedly assemble and dismiss");
   foreach(string protection in new[]{"governor","mayor","stop-war"}){
    Setup();if(protection=="governor")b.AMPFPDCFKML.LDLIJCDHLGO=FDJBDOAONLG.NAOOFCELAOB;
    if(protection=="mayor")b.AMPFPDCFKML.BBDPNDGIEFN=FDJBDOAONLG.NAOOFCELAOB;

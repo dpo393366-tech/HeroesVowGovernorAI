@@ -129,7 +129,7 @@ public sealed partial class StrategicSupport {
   string policy=RoadPolicyStamp(f);
   if(mission.FailedCorridor?.CorridorBlocker!=null&&mission.FailedCorridorRevision==revision&&mission.FailedCorridorPolicy==policy&&mission.FailedCorridorStart.Equals(start))route=mission.FailedCorridor;
   else {
-   foreach(var phase in ReliefPathSteps(start,target.HBDCHNBAMFL,f,BattleTransitRegion(target,f),false,route)){yield return phase;if(!Valid()||revision!=corridorRevision)yield break;}
+   foreach(var phase in ReliefPathSteps(start,target.HBDCHNBAMFL,f,mission.Partner==null?BattleTransitRegion(target,f):ArmyBattleRegion(target,f),false,route)){yield return phase;if(!Valid()||revision!=corridorRevision)yield break;}
    foreach(var phase in AvoidBattleCorridors(start,target,f,route)){yield return phase;if(!Valid()||revision!=corridorRevision)yield break;}
   }
   if(policy!=RoadPolicyStamp(f))yield break;
@@ -141,6 +141,7 @@ public sealed partial class StrategicSupport {
    if(FirstCorridorBlock(install,target,f)!=null)yield break;
    InstallCorridorRoad(t,target,install);mission.PlannedRoad=install;Note($"battle-corridor-reroute team={t.m_id} original={mission.Name} action=detour corners={install.Count}");yield break;
   }
+  if(mission.Partner!=null){WatchAlliedMarch(mission,true);yield break;}
   var blocker=route.CorridorBlocker;if(blocker==null||WarSide(blocker,f.GOFNAOOIJBI)<0)yield break;
   mission.FailedCorridor=route;mission.FailedCorridorRevision=revision;mission.FailedCorridorPolicy=policy;mission.FailedCorridorStart=start;
   var teams=AttackTeams();

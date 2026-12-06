@@ -14,7 +14,93 @@ public static class Hunt94Tests {
   JGPEBEJLCDM.RegionAt=p=>source;NavMesh.Blocked=false;NavMesh.Detour=0;
  }
  static void RunHunt(){int n=0;foreach(var phase in (IEnumerable<string>)Call("HuntSteps",faction))if(++n>10000)throw new Exception("unbounded hunt");}
+ static void Allied178(){
+  for(int mode=0;mode<15;mode++){
+   Setup();Call("ResetBattleState");FDJBDOAONLG.PLOCBFJAEHB=300+mode*20;
+   foreach(var unit in source.AMPFPDCFKML.PBJLDMLAPFH)unit.CMHBAAEHCPF=10000;
+   var a=new GCABJCKPBLL{GOFNAOOIJBI="ally"};FDJBDOAONLG.FNILOFPFKJE["ally"]=a;
+   faction.LJLGEILIFKP["ally"]=new(){PAEABACMIMN=EENMIPKGEJO.Ally};a.LJLGEILIFKP["F"]=new(){PAEABACMIMN=EENMIPKGEJO.Ally};
+   a.LJLGEILIFKP["enemy"]=new(){PAEABACMIMN=EENMIPKGEJO.War};
+   int side=mode==1?1:0;var w=new BKEDHFGELMK{HBDCHNBAMFL=new(20),DJCAONNAOAG="aid"+mode};
+   w.MALCGFIEDGL[side]="ally";w.MALCGFIEDGL[1-side]="enemy";w.CMHBAAEHCPF[side]=10000;w.CMHBAAEHCPF[1-side]=40000;
+   enemy.m_bma=null;enemy.m_belongPower="enemy";enemy.m_warInfo=w;w.CAEGJINKHHG[1-side].Add(enemy);
+   var own=new Wo_DeployTeamCtrl{m_id=1333,m_belongPower="ally",m_warInfo=w};w.CAEGJINKHHG[side].Add(own);JCCFMNEPIHL.NHMPIFHGAEK[1333]=own;
+   if(mode==12){
+    var siege=new DPEPLODJFLG{GNBJMIDPNMF="siege"};siege.AMPFPDCFKML.FCCCAEMCIEL="enemy";w.OMPCBHNDCGN=siege;
+    Check((string)Call("ArmyBattleRegion",w,faction)=="siege"&&Call("BattleTransitRegion",w,faction)==null,"isolated army passage");
+    siege.AMPFPDCFKML.FCCCAEMCIEL="neutral";Check(Call("ArmyBattleRegion",w,faction)==null,"no neutral bypass");w.OMPCBHNDCGN=null;
+   }
+   if(mode==2)faction.LJLGEILIFKP.Remove("ally");
+   if(mode==3)faction.LJLGEILIFKP.Remove("enemy");
+   if(mode==4)JCCFMNEPIHL.NHMPIFHGAEK[1444]=new(){m_belongPower="F",m_targetCity="target"};
+   if(mode==5)w.CMHBAAEHCPF[side]=80000;
+   if(mode==6)NavMesh.Blocked=true;
+   if(mode==7)source.AMPFPDCFKML.CJOMACINGIP=0;
+   bool direct=mode==11;Wa_Controller.m_warInfo=direct?w:null;GameObject.WorldVisible=!direct;
+   Call("Assess",w,0d,direct);
+   var t=source.Last;
+   if(mode>=2&&mode<=7){Check(t==null||t.Dismissed,"blocked "+mode);continue;}
+   Check(t!=null&&!t.Dismissed&&t.m_targetWarInfo==w&&t.m_belongPower=="F"&&t.m_warInfo==null,"allied dispatch "+mode+" calls="+source.Calls);
+   Check((bool)Call("AlliedTransit",t,w,side)&&!(bool)Call("AlliedTransit",t,w,1-side)&&t.GetSoldierNum(false)<=33333,"right side and reserve");
+   Call("Assess",w,100d,direct);Check(source.Calls==1,"no duplicate");
+   if(mode==0){a.LJLGEILIFKP.Clear();Call("OwnedMovement",t);Check(t.Dismissed,"treaty recall");}
+   if(mode==1){Call("ForgetBattle",w);Check(t.Dismissed,"ended battle");}
+   if(mode==8){t.m_targetCity="manual";Call("OwnedMovement",t);Check(!t.Dismissed&&t.m_targetCity=="manual","manual preserved");}
+   if(mode==9){faction.LJLGEILIFKP.Remove("enemy");Call("OwnedMovement",t);Check(t.Dismissed,"peace recall");}
+   if(mode==13){FDJBDOAONLG.PLOCBFJAEHB++;JCCFMNEPIHL.NHMPIFHGAEK[1777]=new(){m_belongPower="F",m_targetCity="new"};Call("OwnedMovement",t);Check(t.Dismissed,"domestic reprioritization");}
+   if(mode==14){t.StartDeploy();a.LJLGEILIFKP.Clear();Call("OwnedMovement",t);Check(!t.Dismissed&&t.m_warInfo==null&&t.m_targetWarInfo==null&&t.m_listMovePos.Count==0,"physical return");}
+   if(mode==10){var ms=(IDictionary)typeof(StrategicSupport).GetField("missions",F).GetValue(null);ms.Clear();Call("RestoreAlliedMarch",t,w);Check(ms.Count==1,"reload mission");}
+   if(direct){typeof(StrategicSupport).GetField("battleClock",F).SetValue(null,100d);for(int i=0;i<15;i++)Call("AdvanceMissions",w,1f);Check(t.m_warInfo==w&&t.m_belongPower=="F"&&t.Moves==10,"physical tactical arrival");}
+  }
+  Wa_Controller.m_warInfo=null;GameObject.WorldVisible=true;Call("ResetBattleState");Console.WriteLine("PASS Allied178 both sides, home priority, diplomacy, route, food, manual, reload, expiry and simulated tactical arrival");
+ }
+ static void PatrolTest(){
+  Setup();foreach(var unit in source.AMPFPDCFKML.PBJLDMLAPFH)unit.CMHBAAEHCPF=10000;
+  var ally=new GCABJCKPBLL{GOFNAOOIJBI="ally"};FDJBDOAONLG.FNILOFPFKJE["ally"]=ally;
+  faction.LJLGEILIFKP["ally"]=new(){PAEABACMIMN=EENMIPKGEJO.Ally};ally.LJLGEILIFKP["F"]=new(){PAEABACMIMN=EENMIPKGEJO.Ally};
+  ally.LJLGEILIFKP["enemy"]=new(){PAEABACMIMN=EENMIPKGEJO.War};
+  var city=new DPEPLODJFLG{GNBJMIDPNMF="allyCity"};city.AMPFPDCFKML.FCCCAEMCIEL="ally";AKPDLMELHJO.GLCKKGJNMFO["allyCity"]=city;
+  enemy.m_bma=null;enemy.m_belongPower="enemy";enemy.m_targetCity="allyCity";enemy.m_deployState=BCLMBKEEEMG.Expedition;enemy.Combat=15000;enemy.gameObject.SetActive(true);
+  Check((string)Call("AttackedAlly",enemy,faction)=="ally","mutual ally and common enemy");
+  foreach(var step in (IEnumerable<string>)Call("AllyPatrol",faction)){}
+  Check(source.Last!=null&&source.Last.m_attackTarget==enemy&&!source.Last.Dismissed,"actual allied interception order "+source.Calls);
+  var guards=(IDictionary)typeof(StrategicSupport).GetField("allyGuards",F).GetValue(null);
+  ally.LJLGEILIFKP.Clear();Call("WatchAllyGuard",guards[source.Last.Pointer]);Check(guards.Count==0&&source.Last.Dismissed,"cancel allied muster");
+  Console.WriteLine("PASS ally interception and treaty revocation");
+ }
  public static void Run(){
+  PatrolTest();Allied178();
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100108";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100108");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100208";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100208");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100209";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100209");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100109";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100109");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100309";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100309");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100409";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100409");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100509";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100509");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100609";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100609");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100709";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100709");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100160";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100160");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100260";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100260");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100118";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100118");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100360";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100360");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA101160";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA101160");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100460";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100460");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA101360";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA101360");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100760";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100760");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA101060";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA101060");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100860";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100860");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA101260";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA101260");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100560";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100560");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100960";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100960");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA100660";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100660");
+  Setup();enemy.m_bma.GNBJMIDPNMF="UNKNOWN";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "UNKNOWN");
+  Setup();enemy.m_bma.GNBJMIDPNMF="BMA1001eyqs2";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA1001eyqs2");
+  Setup();enemy.m_bma=null;RunHunt();Check(Orders.Count==0&&source.Calls==0,"removed mod: missing definition");
+  Setup();enemy.m_bma.GNBJMIDPNMF=null;RunHunt();Check(Orders.Count==0&&source.Calls==0,"missing ID");
+  Setup();enemy.m_bma.GNBJMIDPNMF="";RunHunt();Check(Orders.Count==0&&source.Calls==0,"empty ID");
+  Setup();RunHunt();Check(Orders.Count==1,"initial hunt");enemy.m_bma=null;Check(!(bool)Call("GuardHuntStart",source.Last)&&Orders.Count==0,"definition removed before departure");
+  Setup();enemy.m_belongPower="Other";Check(!(bool)Call("Raider",enemy),"faction protection");enemy.m_belongPower="";enemy.m_isPrivate=true;Check(!(bool)Call("Raider",enemy),"private protection");
+  Console.WriteLine("PASS 24 definitions + unknown + ownership guards");
   Setup();Check((int)Call("HuntPower",enemy)==223805,"reproduce observed 34500 raiders with required adjusted power223805");
   RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy&&!source.Last.Dismissed,"low raw surplus and high commander-adjusted real assembly can hunt");
   Check((long)Call("RawArmy",source.Last)<223805&&source.Last.GetCombatVal()>=223805,"raw retention and actual battle power are kept distinct");

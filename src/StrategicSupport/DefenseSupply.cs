@@ -59,7 +59,7 @@ public sealed partial class StrategicSupport {
   }
   // If a legacy battle convoy cannot yet be rerouted, retain/count its real
   // cargo; never dispatch another merely because the destination conversion failed.
-  foreach(var o in b.Orders)if(o.Convoy&&o.Faction==faction&&seen.Add(o.Convoy.Pointer))f.Add(Math.Max(0,o.Due-b.Last)+5,0,o.Convoy.m_food);
+  foreach(var o in b.Orders)if(o.Convoy&&(o.Faction==faction||o.Watch?.Team?.m_belongPower==faction)&&seen.Add(o.Convoy.Pointer))f.Add(Math.Max(0,o.Due-b.Last)+5,0,o.Convoy.m_food);
   f.Sort();return f;
  }
  static bool DispatchDefenseConvoy(DPEPLODJFLG source,DPEPLODJFLG city,BKEDHFGELMK war,int amount){
@@ -80,7 +80,7 @@ public sealed partial class StrategicSupport {
  }
  static void DefenseSupplyTick(FoodBattle b,DPEPLODJFLG city,List<IncomingFoodDemand> incoming){
   WakeCityDefenders(b.War,city);
-  foreach(var m in PhysicalSupplies()){var t=SupplyRecipient(m);if(t&&Same(t.m_warInfo,b.War)&&t.m_belongPower==city.AMPFPDCFKML.FCCCAEMCIEL)ConvertDefenseCargo(m,city,b.War);}
+  foreach(var m in PhysicalSupplies()){var t=SupplyRecipient(m);if(m.Ally==null&&t&&Same(t.m_warInfo,b.War)&&t.m_belongPower==city.AMPFPDCFKML.FCCCAEMCIEL)ConvertDefenseCargo(m,city,b.War);}
   string faction=city.AMPFPDCFKML.FCCCAEMCIEL;var forecast=DefenseForecast(b,city,incoming);double safety=supplyBuffer.Value+DecisionInterval(faction,5)+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD());
   double emptyAt=forecast.EmptyAt(supplyMaxTravel.Value+safety);
   bool audit=Gate("supply-defense-watch:"+city.GNBJMIDPNMF,30);
@@ -93,6 +93,10 @@ public sealed partial class StrategicSupport {
    int amount=forecast.Shipment(eta+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()),supplyCover.Value,safety,spare);
    if(amount<=0){notDue++;continue;}
    if(DispatchDefenseConvoy(source,city,b.War,amount)){sent=true;break;}failed++;
+  }
+  if(!sent){
+   var defender=b.Watches.Values.FirstOrDefault(v=>v.Team&&v.Team.m_belongPower==faction&&FoodMember(b,v));
+   if(defender!=null)sent=TryAllyCargo(b,defender,forecast,safety);
   }
   if(audit&&!sent)Note($"supply-defense-result city={city.GNBJMIDPNMF} sources={sources.Count} inspected={probes} noSpare={noSpare} noRoute={noRoute} pendingOrNotDue={notDue} dispatchFailed={failed}");
  }

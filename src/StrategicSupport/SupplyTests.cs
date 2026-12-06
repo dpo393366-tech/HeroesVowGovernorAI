@@ -50,7 +50,34 @@ public static class SupplyTests
  public static int Cargo()=>JCCFMNEPIHL.MAFOJGCMMMI.Values.Where(c=>c&&!c.Recycled).Sum(c=>c.m_food);
  public static void Travel(BKEDHFGELMK battle,int seconds){for(int i=0;i<seconds;i++){Time.unscaledTime++;Call("AdvanceSupplyConvoys",battle,1f);}}
  static Wo_TransportTeamCtrl First()=>JCCFMNEPIHL.MAFOJGCMMMI.Values.First();
+ static void Allied176(){
+  void Prepare(){
+   Setup();Call("ResetSupply");FDJBDOAONLG.PLOCBFJAEHB+=100;
+   var f=FDJBDOAONLG.FNILOFPFKJE["F"];f.FCMJCOGCDFK["gov"]=new(){FCCCAEMCIEL="F"};
+   city.AMPFPDCFKML.LDLIJCDHLGO="gov";city.AMPFPDCFKML.CJOMACINGIP=1000000;
+   FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL="F";
+   var ally=new GCABJCKPBLL{GOFNAOOIJBI="ally"};FDJBDOAONLG.FNILOFPFKJE["ally"]=ally;
+   f.LJLGEILIFKP["ally"]=new(){PAEABACMIMN=EENMIPKGEJO.Ally};
+   ally.LJLGEILIFKP["F"]=new(){PAEABACMIMN=EENMIPKGEJO.Ally};ally.LJLGEILIFKP["enemy"]=new(){PAEABACMIMN=EENMIPKGEJO.War};
+   army.m_belongPower=war.MALCGFIEDGL[0]="ally";
+  }
+  Prepare();Tick(0);int amount=Cargo();Check(amount>0&&city.AMPFPDCFKML.CJOMACINGIP==1000000-amount,"allied physical debit");
+  Tick(5);Check(Cargo()==amount,"no duplicate");Travel(war,20);Check(army.Food==200+amount,"allied physical credit");
+  Prepare();Tick(0);FDJBDOAONLG.FNILOFPFKJE["ally"].LJLGEILIFKP.Remove("F");Travel(war,20);Check(army.Food==200,"broken alliance");
+  Prepare();FDJBDOAONLG.FNILOFPFKJE["ally"].LJLGEILIFKP.Remove("F");Tick(0);Check(Cargo()==0,"unilateral");
+  Prepare();JCCFMNEPIHL.NHMPIFHGAEK[789]=new(){m_id=789,m_belongPower="F",m_targetCity="attack"};Tick(0);Check(Cargo()==0,"domestic attack first");
+  Prepare();JCCFMNEPIHL.NHMPIFHGAEK[789]=new(){m_id=789,m_belongPower="enemy",m_targetCity="C"};Tick(0);Check(Cargo()==0,"domestic defense first");
+  Prepare();UnityEngine.AI.NavMesh.Blocked=true;Tick(0);Check(Cargo()==0,"no route");UnityEngine.AI.NavMesh.Blocked=false;
+  Prepare();war.MALCGFIEDGL=new[]{"enemy","ally"};war.CAEGJINKHHG[0].Clear();war.CAEGJINKHHG[1].Add(army);
+  var fort=new DPEPLODJFLG{GNBJMIDPNMF="fort",BKBGONADDJA=war.HBDCHNBAMFL,Siege=true};fort.AMPFPDCFKML.FCCCAEMCIEL="ally";fort.AMPFPDCFKML.CJOMACINGIP=0;
+  AKPDLMELHJO.GLCKKGJNMFO["fort"]=fort;war.OMPCBHNDCGN=fort;war.DEDODPGACMI=1;Tick(0);int siegeCargo=Cargo();
+  Check(siegeCargo>0,"allied siege departure");Call("ForgetSupplyConvoy",First());Call("RestoreSupplyConvoy",First());Tick(5);Check(Cargo()==siegeCargo,"siege save restore no duplicate");
+  Travel(war,20);Check(fort.AMPFPDCFKML.CJOMACINGIP==siegeCargo&&army.Food==200&&Cargo()==0,"siege credit once to actual city");
+  Console.WriteLine("PASS allied siege and saved cargo");
+  Console.WriteLine("PASS allied food dispatch, arrival, duplicate, revocation, unilateral, attack, defense, route");
+ }
  public static void Run(){
+  Allied176();
   Setup();Tick(0);int cargo=Cargo();Check(cargo>0,"low supply dispatches actual registered cargo");
   Check(city.AMPFPDCFKML.CJOMACINGIP==100000-cargo&&army.Food==200&&Reserved()==0,"departure debits once, cargo not also reserved");
   Tick(5);Check(Cargo()==cargo,"sufficient moving cargo prevents duplicate shipment");Tick(100);Check(army.Food==200,"elapsed ETA cannot grant food without physical travel");

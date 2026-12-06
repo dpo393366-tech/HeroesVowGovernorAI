@@ -232,6 +232,8 @@ public sealed partial class StrategicSupport
    double enemyPower=0;var otherCities=other.LHGKFIOICMM();if(otherCities!=null)foreach(var c in otherCities.ToArray()){yield return "diplomacy-other-power";if(c?.AMPFPDCFKML?.FCCCAEMCIEL==other.GOFNAOOIJBI)enemyPower+=Power(c);}
    double v=StatecraftPolicy.Diplomacy((int)rel.Value.PAEABACMIMN,wars,shared,own,enemyPower,attacked);
    DPEPLODJFLG source=null;if(v>0&&rel.Value.PAEABACMIMN==EENMIPKGEJO.Ally){
+    if(HomeFirst(other,AttackTeams()))continue;
+    if(shared)v=325;
     var alliedCities=other.LHGKFIOICMM();int strength=0;
     if(alliedCities!=null)foreach(var c in alliedCities.ToArray()){
      yield return "diplomacy-aid-source";
@@ -257,7 +259,7 @@ public sealed partial class StrategicSupport
   if(!f.LJLGEILIFKP.TryGetValue(target.GOFNAOOIJBI,out var relation)||relation==null)yield break;
   var currentAction=relation.PAEABACMIMN==EENMIPKGEJO.War?IIDJKNAKBOM.StopWar:relation.PAEABACMIMN==EENMIPKGEJO.Ally?IIDJKNAKBOM.AskForHelp:IIDJKNAKBOM.Ally1;
   if(action!=currentAction||!DayReady("diplomacy:"+f.GOFNAOOIJBI+":"+target.GOFNAOOIJBI,5*DecisionDays(f.GOFNAOOIJBI)))yield break;
-  if(aid!=null&&(aid.AMPFPDCFKML?.FCCCAEMCIEL!=target.GOFNAOOIJBI||IncomingHostile(aid,target)||StateBorder(aid,target)||FoodEmergency(aid)||!f.ICFKADBHMMA(target.GOFNAOOIJBI,aid.GNBJMIDPNMF)))yield break;
+  if(aid!=null&&(HomeFirst(target,AttackTeams())||aid.AMPFPDCFKML?.FCCCAEMCIEL!=target.GOFNAOOIJBI||IncomingHostile(aid,target)||StateBorder(aid,target)||FoodEmergency(aid)||!f.ICFKADBHMMA(target.GOFNAOOIJBI,aid.GNBJMIDPNMF)))yield break;
   DayReady("diplomacy:"+f.GOFNAOOIJBI+":"+target.GOFNAOOIJBI,0,true);
   envoy.Hero.PGPOHNHKHLI(target.GOFNAOOIJBI,new DAMJCPDFIMD{DEDODPGACMI=action,HHDEKBPPBEO=aid?.GNBJMIDPNMF??""});
   Note($"statecraft-diplomacy faction={f.GOFNAOOIJBI} target={target.GOFNAOOIJBI} action={action} aidSource={aid?.GNBJMIDPNMF} envoy={envoy.Hero.GNBJMIDPNMF} job={envoy.Hero.IPKIALENLGH.DEDODPGACMI} started={MissionJob(envoy.Hero.IPKIALENLGH.DEDODPGACMI)} proposalOnly=true");yield return "diplomacy-commit";

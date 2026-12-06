@@ -78,6 +78,31 @@ public sealed partial class StrategicSupport
         eta=10+length/speed;
         return double.IsFinite(eta)&&eta<=supplyMaxTravel.Value;
     }
+    // 자국 공급 후보를 먼저 평가한다. 동맹 수송은 실물 화물을 사용하고 도착 때 재검증한다.
+    static bool TryAllyCargo(FoodBattle b,FoodWatch watch,SupplyForecast forecast,double safety){
+        var t=watch.Team;string ally=t.m_belongPower;
+        if(!FoodMember(b,watch)||b.Orders.Count>=16||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(ally,out var recipient)||recipient?.LJLGEILIFKP==null)return false;
+        int side=WarSide(b.War,ally);if(side<0)return false;string foe=b.War.MALCGFIEDGL[1-side];
+        if(b.Orders.Any(o=>o.Convoy&&o.Watch?.Team?.m_belongPower==ally&&o.Faction!=ally))return false;
+        int probes=0;
+        foreach(var link in recipient.LJLGEILIFKP){
+            string id=link.Key;
+            if(link.Value?.PAEABACMIMN!=EENMIPKGEJO.Ally||!AllyCargoAllowed(id,t)||!DayReady("aid-food:"+id,5)||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(id,out var f)||HomeFirst(f,AttackTeams()))continue;
+            foreach(var c in ProtectedCities(f).OrderBy(c=>Vector3.Distance(c.BKBGONADDJA,b.War.HBDCHNBAMFL))){
+                if(!AidBase(c,f,foe))continue;
+                int spare=FoodSpare(c,id)/4;if(spare<=0)continue;
+                if(++probes>2)return false;
+                if(!SupplyRoute(c,b.War,id,out double eta))continue;
+                int amount=forecast.Shipment(eta+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()),supplyCover.Value,safety,spare);
+                if(amount<=0)continue;
+                var order=new FoodOrder{Watch=watch,City=c,CityId=c.GNBJMIDPNMF,Faction=id,Amount=amount,Due=b.Last+eta,RouteSeconds=eta,Destination=b.War.HBDCHNBAMFL};
+                if(!DispatchFoodConvoy(b,order))continue;
+                b.Orders.Add(order);DayReady("aid-food:"+id,0,true);
+                Note($"ally-supply donor={id} ally={ally} source={c.GNBJMIDPNMF} team={t.m_id} convoy={order.Convoy.m_id} food={amount} eta={eta:F1}");return true;
+            }
+        }
+        return false;
+    }
     static void SupplyTick(BKEDHFGELMK war,double now,bool direct)
     {
         if(!autoSupply.Value){ResetSupply();return;}
@@ -133,7 +158,7 @@ public sealed partial class StrategicSupport
                     bestEta=eta;best=new FoodOrder{Watch=watch,City=city,CityId=city.GNBJMIDPNMF,Faction=faction,Amount=amount,Due=now+eta,RouteSeconds=eta,CoverSeconds=Math.Max(supplyCover.Value,eta+safety),Destination=war.HBDCHNBAMFL};
                 }
                 if(cities.Count>0)b.Cursor[side]=(b.Cursor[side]+Math.Max(1,inspected))%cities.Count;
-                if(best==null||best.Amount<=0){if(Gate("supply-unfilled:"+watch.Id,30))Note($"supply-unfilled war={b.Name} team={watch.Id} food={watch.Trend.Food} rankedSources={cities.Count} inspected={inspected} routesUsed={sideRoutes[side]} burn={watch.Trend.Burn:F2} soldierLoss={watch.Trend.Loss:F2} reason={(cities.Count==0?"no-ready-safe-source-route":best!=null&&best.Amount<=0?"pending-covered-or-not-due":"source-policy-or-route-rejected")}");continue;}if(!DispatchFoodConvoy(b,best))continue;b.Orders.Add(best);ordered++;
+                if(best==null||best.Amount<=0){if(TryAllyCargo(b,watch,forecast,safety)){ordered++;continue;}if(Gate("supply-unfilled:"+watch.Id,30))Note($"supply-unfilled war={b.Name} team={watch.Id} food={watch.Trend.Food} rankedSources={cities.Count} inspected={inspected} routesUsed={sideRoutes[side]} burn={watch.Trend.Burn:F2} soldierLoss={watch.Trend.Loss:F2} reason={(cities.Count==0?"no-ready-safe-source-route":best!=null&&best.Amount<=0?"pending-covered-or-not-due":"source-policy-or-route-rejected")}");continue;}if(!DispatchFoodConvoy(b,best))continue;b.Orders.Add(best);ordered++;
                 Note($"supply-request war={b.Name} team={watch.Id} source={best.CityId} food={best.Amount} eta={bestEta:F1}s projectedEmpty={emptyAt:F1}s incomingArmies={incoming.Count(x=>x.Faction==faction)} pendingForArmy={b.Orders.Count(o=>ReferenceEquals(o.Watch,watch))} safeArrival={bestEta+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD())<emptyAt} coverSeconds={best.CoverSeconds:F1} endurance={watch.Trend.Food/Math.Max(.001,watch.Trend.Burn):F1}s morale={watch.Trend.Morale} moraleLoss={watch.Trend.MoraleLoss:F3}/s soldierLoss={watch.Trend.Loss:F3}/s");
             }
         }catch(Exception e){Error(e);}finally{foodBusy=false;}

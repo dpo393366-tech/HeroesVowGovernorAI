@@ -20,7 +20,7 @@ public sealed partial class StrategicSupport
     sealed class Mission {
         public Wo_DeployTeamCtrl Team;public BKEDHFGELMK War;public int Id,Side;
         public BKEDHFGELMK ResumeWar;public string ResumeWarName;
-        public string Name,Faction,Source;public double ReadyAt;
+        public string Partner,Foe,Marker;public double HomeCheck=double.NegativeInfinity;public string Name,Faction,Source;public double ReadyAt;
         public bool Direct,Departed;public string ProbeSignature;public double ProbeEta;public long ProbeFood;
         public RoutePlan FailedCorridor;public long FailedCorridorRevision;public string FailedCorridorPolicy;public Vector3 FailedCorridorStart;public List<Vector3> PlannedRoad;public long DepartureTick;public double DepartureDay;public Vector3 DeparturePosition;
     }
@@ -55,7 +55,10 @@ public sealed partial class StrategicSupport
     static void ForgetBattle(BKEDHFGELMK __instance)
     {
         if(__instance==null)return;
-        try{if(Ready())HandoffRetiringBattle(__instance);}catch(Exception e){Error(e);}
+        try{if(Ready()){
+            foreach(var m in missions.Values.Where(x=>x.Partner!=null&&Same(x.War,__instance)).ToArray())WatchAlliedMarch(m,true);
+            HandoffRetiringBattle(__instance);
+        }}catch(Exception e){Error(e);}
         ForgetCorridor(__instance);battles.Remove(__instance.Pointer);ForgetSupply(__instance);ForgetBattleDispatchRetries(__instance);
         // Travelling armies have been handed to campaign recovery before native
         // Recycle empties the battle roster and Update clears their destination.
@@ -91,6 +94,7 @@ public sealed partial class StrategicSupport
     {
         if(!enabled.Value||(!battleSupport.Value&&!autoSupply.Value)||__instance==null)return true;
         if(!missions.TryGetValue(__instance.Pointer,out var m)||!ValidMission(m))return true;
+        if(m.Partner!=null){try{if(!WatchAlliedMarch(m))return true;}catch(Exception e){Error(e);return true;}}
         // Do not intercept initialization/assembly, battles, or any replacement order.
         return !(IsDirect(m.War)&&__instance.m_warInfo==null&&Same(__instance.m_targetWarInfo,m.War)
             &&__instance.m_deployState==BCLMBKEEEMG.Expedition);
@@ -101,9 +105,9 @@ public sealed partial class StrategicSupport
         // the dictionary across that callback; reuse a snapshot without frame allocations.
         moving.Clear();foreach(var p in missions)moving.Add(p.Value);
         foreach(var m in moving){var t=m.Team;
-            if(!ValidMission(m)){if(t!=null)missions.Remove(t.Pointer);continue;}
+            if(!ValidMission(m)){EndAlly(m);if(t!=null)missions.Remove(t.Pointer);continue;}
             if(!missions.TryGetValue(t.Pointer,out var current)||!ReferenceEquals(current,m))continue;
-            if(!Same(m.War,w))continue;
+            if(!Same(m.War,w)||!WatchAlliedMarch(m))continue;
             if(!m.Direct){m.Direct=true;m.ReadyAt=battleClock+mobilizeSeconds.Value;}
             if(battleClock<m.ReadyAt||t.m_isStarting||t.m_deployState!=BCLMBKEEEMG.Expedition||Time.deltaTime<=0)continue;
             if(t.m_listMovePos==null||t.m_listMovePos.Count==0)continue;
@@ -120,7 +124,7 @@ public sealed partial class StrategicSupport
         &&m.War!=null&&m.War.DJCAONNAOAG==m.Name&&m.Team.m_warInfo==null&&Same(m.Team.m_targetWarInfo,m.War);
     static void CleanMissions()
     {
-        removeMissions.Clear();foreach(var p in missions)if(!ValidMission(p.Value)){ObserveCorridorOutcome(p.Value);removeMissions.Add(p.Key);}
+        removeMissions.Clear();foreach(var p in missions)if(!ValidMission(p.Value)){EndAlly(p.Value);ObserveCorridorOutcome(p.Value);removeMissions.Add(p.Key);}
         foreach(var p in removeMissions)missions.Remove(p);
     }
     static int Soldiers(BKEDHFGELMK w,int side,bool direct)
@@ -159,6 +163,7 @@ public sealed partial class StrategicSupport
             if(JCCFMNEPIHL.NHMPIFHGAEK==null)return;
             foreach(var kv in JCCFMNEPIHL.NHMPIFHGAEK)if(kv.Value){teams.Add(kv.Value);Reserve(kv.Value,reserved);}
             RefreshBattleCorridors(teams);
+            foreach(var team in teams)if(Same(team.m_targetWarInfo,w))RestoreAlliedMarch(team,w);
             // Register already marching native reinforcements before the
             // per-side decision gate: the gate must not delay their movement.
             if(direct)foreach(var t in teams)if(t.m_warInfo==null&&Same(t.m_targetWarInfo,w)&&!t.m_isPrivate&&t.m_deployState==BCLMBKEEEMG.Expedition&&!missions.ContainsKey(t.Pointer)){

@@ -3,7 +3,7 @@ public sealed partial class StrategicSupport {
  // Public food-only convoys save this mission in the native group string. The
  // ordinary destination stays a real friendly city for safe vanilla fallback.
  const string SupplyTag="HVSUP1:";
- sealed class CargoMission {public Wo_TransportTeamCtrl Convoy;public int Id,Target;public string Leader,War,Tag;public double CheckAt,InstantCheckAt,RecipientAt=-1;public Wo_DeployTeamCtrl Recipient;}
+ sealed class CargoMission {public Wo_TransportTeamCtrl Convoy;public int Id,Target;public string Leader,War,Tag,Ally;public double CheckAt,InstantCheckAt,RecipientAt=-1;public Wo_DeployTeamCtrl Recipient;}
  static readonly Dictionary<IntPtr,CargoMission> supplyConvoys=new();
  static readonly List<CargoMission> movingSupplies=new();
  static bool LiveCargo(CargoMission m)=>m!=null&&m.Convoy&&m.Convoy.m_id==m.Id&&m.Convoy.m_belongGroup==m.Tag&&JCCFMNEPIHL.MAFOJGCMMMI!=null&&JCCFMNEPIHL.MAFOJGCMMMI.TryGetValue(m.Id,out var current)&&current&&current.Pointer==m.Convoy.Pointer;
@@ -12,12 +12,19 @@ public sealed partial class StrategicSupport {
   if(!c||c.m_isPrivate||c.m_listArmy==null||c.m_listArmy.Count!=0)return null;
   string tag=c.m_belongGroup;if(tag==null||!tag.StartsWith(SupplyTag,StringComparison.Ordinal))return null;
   if(supplyConvoys.TryGetValue(c.Pointer,out var cached)&&cached.Id==c.m_id&&cached.Tag==tag)return cached;
-  try{var parts=tag.Substring(SupplyTag.Length).Split(':');if(parts.Length!=3||!int.TryParse(parts[0],out int target))return null;
-   var m=new CargoMission{Convoy=c,Id=c.m_id,Target=target,Leader=Encoding.UTF8.GetString(Convert.FromBase64String(parts[1])),War=Encoding.UTF8.GetString(Convert.FromBase64String(parts[2])),Tag=tag};supplyConvoys[c.Pointer]=m;return m;
+  try{var parts=tag.Substring(SupplyTag.Length).Split(':');if((parts.Length!=3&&parts.Length!=4)||!int.TryParse(parts[0],out int target))return null;
+   var m=new CargoMission{Convoy=c,Id=c.m_id,Target=target,Ally=parts.Length==4?Encoding.UTF8.GetString(Convert.FromBase64String(parts[3])):null,Leader=Encoding.UTF8.GetString(Convert.FromBase64String(parts[1])),War=Encoding.UTF8.GetString(Convert.FromBase64String(parts[2])),Tag=tag};supplyConvoys[c.Pointer]=m;return m;
   }catch(FormatException){return null;}
  }
+ static bool AllyCargoAllowed(string donor,Wo_DeployTeamCtrl t){
+  if(!t||t.m_isPrivate||!Treaty(donor,t.m_belongPower))return false;
+  int side=WarSide(t.m_warInfo,t.m_belongPower);if(side<0)return false;
+  string foe=t.m_warInfo.MALCGFIEDGL[1-side];
+  return !string.IsNullOrEmpty(foe)&&foe!=donor&&!InterceptProtectedFaction(donor,foe)&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower,out var ally)&&War(ally,foe);
+ }
+ static bool CargoOwner(CargoMission m,Wo_DeployTeamCtrl t)=>m.Ally==null?t.m_belongPower==m.Convoy.m_belongPower:t.m_belongPower==m.Ally&&AllyCargoAllowed(m.Convoy.m_belongPower,t);
  static Wo_DeployTeamCtrl SupplyRecipient(CargoMission m){
-  if(!LiveCargo(m)||JCCFMNEPIHL.NHMPIFHGAEK==null||!JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(m.Target,out var t)||!t||t.m_id!=m.Target||t.m_belongPower!=m.Convoy.m_belongPower||t.m_warInfo==null||t.m_warInfo.DJCAONNAOAG!=m.War||t.GetSoldierNum(false)<=0)return null;
+  if(!LiveCargo(m)||JCCFMNEPIHL.NHMPIFHGAEK==null||!JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(m.Target,out var t)||!t||t.m_id!=m.Target||!CargoOwner(m,t)||t.m_warInfo==null||t.m_warInfo.DJCAONNAOAG!=m.War||t.GetSoldierNum(false)<=0)return null;
   if(m.Leader.Length>0){bool found=false;if(t.m_listHero!=null)foreach(var h in t.m_listHero)if(h!=null&&h.GNBJMIDPNMF==m.Leader){found=true;break;}if(!found)return null;}
   bool participant=false;if(t.m_warInfo.CAEGJINKHHG!=null)foreach(var group in t.m_warInfo.CAEGJINKHHG)if(group!=null)foreach(var member in group)if(member&&member.Pointer==t.Pointer&&member.m_id==t.m_id){participant=true;break;}if(!participant)return null;
   return t;
@@ -26,7 +33,7 @@ public sealed partial class StrategicSupport {
   if(!LiveCargo(m))return null;
   // Full roster validation is needed at delivery, not once per rendered frame.
   double now=Time.unscaledTime;var t=m.Recipient;
-  if(m.RecipientAt<0||now<m.RecipientAt||now-m.RecipientAt>=1||!t||t.m_id!=m.Target||t.m_belongPower!=m.Convoy.m_belongPower||t.m_warInfo==null||t.m_warInfo.DJCAONNAOAG!=m.War){m.Recipient=SupplyRecipient(m);m.RecipientAt=now;}
+  if(m.RecipientAt<0||now<m.RecipientAt||now-m.RecipientAt>=1||!t||t.m_id!=m.Target||!CargoOwner(m,t)||t.m_warInfo==null||t.m_warInfo.DJCAONNAOAG!=m.War){m.Recipient=SupplyRecipient(m);m.RecipientAt=now;}
   return m.Recipient;
  }
  static List<CargoMission> PhysicalSupplies(){
@@ -47,12 +54,14 @@ public sealed partial class StrategicSupport {
  }
  static bool DispatchFoodConvoy(FoodBattle b,FoodOrder order){
   var source=order.City;var army=order.Watch.Team;
+  bool allied=army.m_belongPower!=order.Faction;
+  if(allied&&!AllyCargoAllowed(order.Faction,army))return false;
   if(!FoodMember(b,order.Watch)||order.Amount<=0||FoodSpare(source,order.Faction)<order.Amount||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(order.Faction,out var faction))return false;
   if(!ReliefPath(source.BKBGONADDJA,b.War.HBDCHNBAMFL,faction,BattleTransitRegion(b.War,faction),false,out var points,out _)||points==null||points.Count==0)return false;
   Wo_TransportTeamCtrl c=null;int before=source.AMPFPDCFKML.CJOMACINGIP;bool debited=false,done=false;
   try{
    c=Wo_TransportTeamCtrl.GetOne(false,false);if(!c)return false;
-   c.m_belongPower=order.Faction;c.m_fromCity=source.GNBJMIDPNMF;c.m_toCity=source.GNBJMIDPNMF;c.m_belongGroup=PackSupply(army,b.War);c.m_money=0;c.m_food=order.Amount;c.m_listArmy.Clear();
+   c.m_belongPower=order.Faction;c.m_fromCity=source.GNBJMIDPNMF;c.m_toCity=source.GNBJMIDPNMF;c.m_belongGroup=PackSupply(army,b.War)+(allied?":"+Convert.ToBase64String(Encoding.UTF8.GetBytes(army.m_belongPower)):"");c.m_money=0;c.m_food=order.Amount;c.m_listArmy.Clear();
    c.SetPosition(source.BKBGONADDJA);c.SetDestination(b.War.HBDCHNBAMFL);
    // The complete validated route is already the active path. A second
    // copy in the coarse waypoint queue would replay the journey backwards.
@@ -74,7 +83,7 @@ public sealed partial class StrategicSupport {
   var available=new List<DPEPLODJFLG>();foreach(var kv in AKPDLMELHJO.GLCKKGJNMFO)if(kv.Value?.AMPFPDCFKML?.FCCCAEMCIEL==c.m_belongPower&&!kv.Value.NPKOEOFGNCK())available.Add(kv.Value);
   var cities=available.OrderBy(x=>Vector3.Distance(c.GetPosition(),x.BKBGONADDJA)).Take(6);
   foreach(var city in cities){if(!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(city.GNBJMIDPNMF,out var ctrl)||!ctrl)continue;
-   if(!ReliefPath(c.GetPosition(),city.BKBGONADDJA,faction,null,false,out var points,out _))continue;
+   if(!ReliefPath(c.GetPosition(),city.BKBGONADDJA,faction,null,m.Ally!=null,out var points,out _))continue;
    c.MoveToCity(ctrl,true,false);c.m_toCity=city.GNBJMIDPNMF;c.EFKKOGLBEDJ.Clear();c.m_listMovePos.Clear();foreach(var p in points){c.m_listMovePos.Add(p);}c.NBJKIDFNAGC=city.BKBGONADDJA;
    c.m_belongGroup="";supplyConvoys.Remove(c.Pointer);Note($"supply-convoy-return convoy={c.m_id} city={city.GNBJMIDPNMF} food={c.m_food} actualTravelRequired=true");return true;
   }
@@ -85,9 +94,15 @@ public sealed partial class StrategicSupport {
   try{
    if(!LiveCargo(m)||FDJBDOAONLG.MLPIBOOODNN==null||AKPDLMELHJO.GLCKKGJNMFO==null)return false;
    var c=__instance;var t=SupplyRecipient(m);
-   var defense=t?DefenseSupplyCity(t.m_warInfo,t.m_belongPower):null;if(defense!=null){ConvertDefenseCargo(m,defense,t.m_warInfo);return false;}
+   var defense=t?DefenseSupplyCity(t.m_warInfo,t.m_belongPower):null;if(defense!=null&&m.Ally==null){ConvertDefenseCargo(m,defense,t.m_warInfo);return false;}
    if(!t||enabled?.Value!=true||autoSupply?.Value!=true){ReturnSupplyConvoy(m);return false;}
    if(Vector3.Distance(c.GetPosition(),t.m_warInfo.HBDCHNBAMFL)>2||(c.m_listMovePos?.Count??0)>0)return false;
+   if(defense!=null&&m.Ally!=null){
+    var row=defense.AMPFPDCFKML;int stock=row.CJOMACINGIP,load=c.m_food;
+    int add=(int)Math.Clamp((long)int.MaxValue-stock,0L,Math.Max(0,load));row.CJOMACINGIP=stock+add;c.m_food=load-add;
+    Note($"ally-siege-arrive convoy={c.m_id} donor={c.m_belongPower} ally={m.Ally} city={defense.GNBJMIDPNMF} food={add}");
+    if(c.m_food==0)RemoveSupplyConvoy(c);else ReturnSupplyConvoy(m);return false;
+   }
    int before=t.GetFood(),cargo=Math.Max(0,c.m_food),amount=(int)Math.Min(cargo,Math.Max(0L,(long)int.MaxValue-before));
    Exception error=null;try{if(amount>0)t.AddFood(amount);}catch(Exception e){error=e;}
    int credited=(int)Math.Clamp((long)t.GetFood()-before,0,amount);c.m_food=cargo-credited;
@@ -99,7 +114,7 @@ public sealed partial class StrategicSupport {
  }
  struct SupplyUpdateState {public int Id;public string City;public bool Masked;}
  static bool InstantSupply(CargoMission m){
-  if(Time.unscaledTime<m.InstantCheckAt)return false;m.InstantCheckAt=Time.unscaledTime+2;
+  if(m.Ally!=null)return false;if(Time.unscaledTime<m.InstantCheckAt)return false;m.InstantCheckAt=Time.unscaledTime+2;
   if(!LiveCargo(m)||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(m.Convoy.m_belongPower,out var f)||!f.FOEGLEKLBIB())return false;
   var t=SupplyRecipient(m);if(!t||enabled?.Value!=true||autoSupply?.Value!=true)return false;
   // The same vanilla faction predicate used by Transport.Update permits

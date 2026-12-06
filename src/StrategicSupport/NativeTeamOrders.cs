@@ -102,7 +102,7 @@ public sealed partial class StrategicSupport
         var relief=TrackedReliefPurpose(t);if(relief!=null)return relief;
         if(NativeDefensePending(t))return "native-defense";
         var war=t.m_targetWarInfo;
-        if(war!=null&&liveWars.Contains(war.Pointer)&&WarSide(war,t.m_belongPower)>=0
+        if(war!=null&&liveWars.Contains(war.Pointer)&&(WarSide(war,t.m_belongPower)>=0||AlliedTransit(t,war))
             &&Soldiers(war,0,IsDirect(war))>0&&Soldiers(war,1,IsDirect(war))>0)return "battle-support";
         if(t.m_targetPass!=null)return "pass-order";
         if(t.m_targetVillage?.m_village!=null)return "village-order";

@@ -5,12 +5,84 @@ using UnityEngine;
 using UnityEngine.AI;
 
 public sealed partial class StrategicSupport {
+
+ // 동맹 지원은 자국의 방어·출진·보급을 먼저 확인한 뒤 남는 자원만 사용한다.
+ static bool Treaty(string a,string b){
+  if(string.IsNullOrEmpty(a)||string.IsNullOrEmpty(b)||a==b)return false;
+  var powers=FDJBDOAONLG.FNILOFPFKJE;
+  return powers!=null&&powers.TryGetValue(a,out var x)&&powers.TryGetValue(b,out var y)&&x?.LJLGEILIFKP!=null&&y?.LJLGEILIFKP!=null
+   &&x.LJLGEILIFKP.TryGetValue(b,out var ab)&&ab?.PAEABACMIMN==EENMIPKGEJO.Ally&&y.LJLGEILIFKP.TryGetValue(a,out var ba)&&ba?.PAEABACMIMN==EENMIPKGEJO.Ally;
+ }
+ static bool HomeFirst(GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams){
+  string id=f.GOFNAOOIJBI;
+  if(CoverPlanning(id)||jointAttacks.Values.Any(g=>g.Faction==id&&!g.Ending)||attackOrders.Values.Any(o=>o.Faction==id&&SameAttack(o)))return true;
+  foreach(var t in teams){
+   if(!t)continue;
+   if(t.m_belongPower==id){
+    if(t.m_deployState==BCLMBKEEEMG.Assemble||t.m_targetWarInfo!=null||t.m_warInfo!=null||(!t.m_isEnterCity&&!string.IsNullOrEmpty(t.m_targetCity))||t.m_attackTarget)return true;
+   }else if(War(f,t.m_belongPower)&&((t.m_attackTarget&&t.m_attackTarget.m_belongPower==id)||(!t.m_isEnterCity&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_targetCity??"",out var dest)&&dest?.AMPFPDCFKML?.FCCCAEMCIEL==id)))return true;
+  }
+  return false;
+ }
+ static bool AidBase(DPEPLODJFLG c,GCABJCKPBLL f,string foe){
+  return c?.AMPFPDCFKML!=null&&SupportCity(c,f)&&AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO,foe)
+    &&!StateBorder(c,f)&&!IncomingHostile(c,f)&&!FoodEmergency(c)&&!c.NPKOEOFGNCK();
+ }
+ sealed class AllyGuard {public Wo_DeployTeamCtrl Team,Enemy;public int Id,Target;public string Owner,Ally,Foe;public double Start;}
+ static readonly Dictionary<IntPtr,AllyGuard> allyGuards=new();
+ static string AttackedAlly(Wo_DeployTeamCtrl e,GCABJCKPBLL f){
+  if(NativeOffenseDisabled()||!LiveArmy(e)||e.m_warInfo!=null||e.m_targetWarInfo!=null||e.m_isEnterCity||e.m_isPrivate||e.IncludePlayer()||!War(f,e.m_belongPower)||e.m_deployState!=BCLMBKEEEMG.Expedition)return null;
+  string a=LiveArmy(e.m_attackTarget)?e.m_attackTarget.m_belongPower:AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(e.m_targetCity??"",out var c)?c?.AMPFPDCFKML?.FCCCAEMCIEL:null;
+  return Treaty(f.GOFNAOOIJBI,a)&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(a,out var ally)&&War(ally,e.m_belongPower)?a:null;
+ }
+ static IEnumerable<string> AllyPatrol(GCABJCKPBLL f){
+  string id=f.GOFNAOOIJBI;
+  if(battleSupport?.Value!=true||f.LJLGEILIFKP==null||!AIGate("ally-scan:"+id,id,4))yield break;
+  bool any=false;foreach(var rel in f.LJLGEILIFKP)if(rel.Value?.PAEABACMIMN==EENMIPKGEJO.Ally){any=true;break;}
+  if(!any)yield break;
+  var teams=AttackTeams();if(HomeFirst(f,teams))yield break;
+  foreach(var e in teams){
+   string ally=AttackedAlly(e,f);if(ally==null)continue;
+   int target=e.m_id;string foe=e.m_belongPower;
+   if(teams.Any(t=>t&&t.m_attackTarget?.Pointer==e.Pointer&&(t.m_belongPower==id||Treaty(t.m_belongPower,ally))))continue;
+   foreach(var c in ProtectedCities(f).OrderBy(c=>Vector3.Distance(c.BKBGONADDJA,e.GetPosition())).Take(10)){
+    yield return "allied-source";
+    if(!Ready()||!CurrentFaction(f)||!e||e.m_id!=target||AttackedAlly(e,f)!=ally)yield break;
+    if(!AidBase(c,f,foe))continue;
+    var route=new RoutePlan();var pos=e.GetPosition();
+    foreach(var phase in ReliefPathSteps(c.BKBGONADDJA,pos,f,null,false,route))yield return phase;
+    if(!route.Success||!Ready()||!CurrentFaction(f)||!e||e.m_id!=target||e.m_belongPower!=foe||AttackedAlly(e,f)!=ally||!AidBase(c,f,foe))continue;
+    teams=AttackTeams();if(HomeFirst(f,teams)||teams.Any(t=>t&&t.m_attackTarget?.Pointer==e.Pointer&&Treaty(t.m_belongPower,ally)))yield break;
+    var reserved=AttackReserved(teams);if(!ViableSource(c,teams,reserved))continue;
+    long home=0;foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null&&!reserved.Contains(a.Pointer))home+=Math.Max(0,a.CMHBAAEHCPF);
+    if(home<40000||!DayReady("ally-guard:"+id,10))continue;
+    Wo_DeployTeamCtrl t;int oldSlots=supportDestinationSlots;
+    try{supportDestinationSlots=Math.Max(1,c.AMPFPDCFKML.PBJLDMLAPFH.Count/3);t=GenerateSupport(c,Math.Max(1,Power(c)/4),teams,reserved);}finally{supportDestinationSlots=oldSlots;}
+    if(!t)continue;
+    double eta=route.Length/Math.Max(.01,t.GetMoveSpeed())+mobilizeSeconds.Value;
+    if(t.GetMoveSpeed()<=0||t.GetMorale()<40||t.GetSoldierNum(false)>home/3||t.GetCombatVal()<e.GetCombatVal()*1.1||eta>maxTravelSeconds.Value||!RelayFoodSafe(t,c,eta)||AttackedAlly(e,f)!=ally||!AidBase(c,f,foe)){DismissSupport(t);continue;}
+    t.m_targetCity="";t.m_isEnterCity=false;t.m_attackTarget=e;
+    allyGuards[t.Pointer]=new(){Team=t,Id=t.m_id,Owner=id,Ally=ally,Enemy=e,Target=target,Foe=foe,Start=FDJBDOAONLG.PLOCBFJAEHB};
+    DayReady("ally-guard:"+id,0,true);if(!t.gameObject.activeSelf)t.gameObject.SetActive(true);
+    Note($"ally-intercept owner={id} ally={ally} team={t.m_id} enemy={target} source={c.GNBJMIDPNMF} soldiers={t.GetSoldierNum(false)} eta={eta:F1}");yield break;
+   }
+  }
+ }
+ static void WatchAllyGuard(AllyGuard g){
+  var t=g.Team;if(!allyGuards.TryGetValue(t.Pointer,out var live)||!ReferenceEquals(g,live))return;
+  if(!LiveArmy(t)||t.m_id!=g.Id||t.m_belongPower!=g.Owner||t.m_warInfo!=null||t.m_targetWarInfo!=null||ManualProtected(t)||t.IncludePlayer()||t.m_isPrivate||t.m_responseToPlayer||t.m_attackTarget?.Pointer!=g.Enemy.Pointer){allyGuards.Remove(t.Pointer);return;}
+  if(support.Value&&battleSupport.Value&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Owner,out var f)&&LiveArmy(g.Enemy)&&g.Enemy.m_id==g.Target&&g.Enemy.m_belongPower==g.Foe&&AttackedAlly(g.Enemy,f)==g.Ally&&FDJBDOAONLG.PLOCBFJAEHB-g.Start<45&&!HomeFirst(f,AttackTeams().Where(x=>x.Pointer!=t.Pointer).ToList()))return;
+  allyGuards.Remove(t.Pointer);Note($"ally-recall team={g.Id} owner={g.Owner} ally={g.Ally}");
+  if(t.m_deployState==BCLMBKEEEMG.Assemble){DismissSupport(t);return;}
+  t.ClearTarget(false);t.StartCamp();var goal=new CampaignGoal{Id=g.Id,Faction=g.Owner,Goal=t.m_assembleCity,Returning=true};campaignGoals[t.Pointer]=goal;
+  work.Add("campaign:"+g.Id,()=>RecoverCampaign(t,goal).GetEnumerator());
+ }
  sealed class DefenseOrder {public Wo_DeployTeamCtrl Team;public int Id;public string Faction,Source,Target;public bool Routed,Moving;public Vector3 Position,ProgressPosition;public double Day,ProgressDay;}
  static readonly Dictionary<IntPtr,DefenseOrder> defenseOrders=new();
  static readonly Dictionary<string,(double Eta,long Until,string Stamp)> battleRoutes=new();
  static readonly Dictionary<int,string> defenseSignatures=new();
  static double defenseDay=-1;static long defensePollAt;
- static void ResetDefense(){fieldReliefOrders.Clear();coverPlanning.Clear();coverPlannedDay.Clear();reliefLoans.Clear();coverOrders.Clear();defenseOrders.Clear();defenseSignatures.Clear();battleRoutes.Clear();savedBattleRoads.Clear();defenseDay=-1;defensePollAt=0;}
+ static void ResetDefense(){allyGuards.Clear();fieldReliefOrders.Clear();coverPlanning.Clear();coverPlannedDay.Clear();reliefLoans.Clear();coverOrders.Clear();defenseOrders.Clear();defenseSignatures.Clear();battleRoutes.Clear();savedBattleRoads.Clear();defenseDay=-1;defensePollAt=0;}
  static void ScheduleRegularDefense(GCABJCKPBLL f){
   string key="regular-defense:"+f.GOFNAOOIJBI;if(!DecisionDue(key,f.GOFNAOOIJBI,f.Pointer,"",false))return;
   if(ScheduleDefense(f))DecisionDue(key,f.GOFNAOOIJBI,f.Pointer,"",true);
@@ -27,6 +99,7 @@ public sealed partial class StrategicSupport {
   bool report=Gate("defense-work:"+f.GOFNAOOIJBI,10);
   if(report)Note($"defense-work-start faction={f.GOFNAOOIJBI} queuedDay={queuedDay:F4} startDay={FDJBDOAONLG.PLOCBFJAEHB:F4} queueWaitMs={Environment.TickCount64-queuedAt}");
   foreach(var phase in DefenseSteps(f))yield return phase;
+  if(Ready()&&CurrentFaction(f)&&support.Value)foreach(var phase in AllyPatrol(f))yield return phase;
   if(report)Note($"defense-work-end faction={f.GOFNAOOIJBI} endDay={FDJBDOAONLG.PLOCBFJAEHB:F4} totalMs={Environment.TickCount64-queuedAt}");
  }
  static void NotifyDefense(Wo_DeployTeamCtrl t){
@@ -85,6 +158,7 @@ public sealed partial class StrategicSupport {
   }
   var teams=AttackTeams();var ids=new HashSet<int>();
   foreach(var faction in teams.Select(t=>t.m_belongPower).Distinct())if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(faction??"",out var owner)&&owner!=null&&teams.Any(t=>t&&((t.m_belongPower==faction&&(t.m_warInfo!=null||t.m_targetWarInfo!=null))||FieldThreat(t,owner,out _)))&&AIGate("mobile-relief:"+faction,faction,2))work.Add("mobile-relief:"+faction,()=>SafePhases(MobileReliefSteps(owner)).GetEnumerator());
+  foreach(var guard in allyGuards.Values.ToArray()){yield return "allied-watch";WatchAllyGuard(guard);}
   foreach(var order in fieldReliefOrders.Values.ToArray()){yield return "field-relief-watch";CheckFieldRelief(order);}
   foreach(var t in teams){yield return "incoming-order";if(!t)continue;ids.Add(t.m_id);
    // Reuse the existing sliced scan; do not add a per-frame global army scan.

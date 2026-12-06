@@ -26,7 +26,7 @@ public sealed partial class StrategicSupport {
     ||t.m_isEnterCity||t.m_warInfo!=null||t.m_deployState!=BCLMBKEEEMG.Expedition||OtherCampaignOrder(t)
     ||!string.IsNullOrEmpty(t.m_targetCity)||t.GetFood()<=0||t.GetMorale()<=0||!InterceptorHasSoldiers(t))return false;
   var war=t.m_targetWarInfo;
-  if(war==null||war.OMPCBHNDCGN?.Pointer!=cityTriggerCity.Pointer||WarSide(war,t.m_belongPower)<0
+  if(war==null||war.OMPCBHNDCGN?.Pointer!=cityTriggerCity.Pointer||(WarSide(war,t.m_belongPower)<0&&!AlliedTransit(t,war))
     ||Soldiers(war,0,IsDirect(war))<=0||Soldiers(war,1,IsDirect(war))<=0
     ||!missions.TryGetValue(t.Pointer,out var m)||!ValidMission(m))return false;
   if(Gate("city-support-retirement:"+t.m_id,30))Note($"city-reinforcement-retained team={t.m_id} city={cityTriggerCity.GNBJMIDPNMF} war={war.DJCAONNAOAG} reason=committed-reinforcement-not-solo-raid nativeJoinPreserved=true");

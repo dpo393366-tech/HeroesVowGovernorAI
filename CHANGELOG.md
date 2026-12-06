@@ -1,3 +1,13 @@
+## 1.5.52 r178 · 공동 공격과 동맹 지원
+
+- 자국 공격과 방어를 우선합니다. 공동 공격에 최대 6개 도시가 참여하며 집결지까지 이동은 최대 40일입니다.
+- 상호 동맹이 공동의 적과 전투 중이면 후방 가용 병력 4만 이상인 도시에서 가용 병력의 3분의 1까지 정규군을 보냅니다. 세력당 10일 간격과 진영별 동맹 지원 1부대 제한을 적용합니다.
+- 동맹 요격과 군량 수송을 유지하고 인접 공격 우선순위와 공동 출진 대기 처리를 개선했습니다.
+
+자동 업데이트가 켜진 구형·현행 업데이트 모듈은 게임을 다시 시작할 때 최신판을 확인합니다. 업데이트 모듈이 없는 설치본은 아래 설치 ZIP으로 한 번 설치하세요. 모의 회귀검사를 통과했으며 실제 전투 검증은 남아 있습니다.
+
+[설치 ZIP 다운로드](https://github.com/dpo393366-tech/HeroesVowGovernorAI/releases/latest/download/HeroesVow_GovernorAI_API2.zip)
+
 ## 2026-12-06 · 집결·지원군 조기해산·보급 수정
 
 집결이 취소되거나 지원군이 합류 직전에 해산되는 오류를 수정하고, 수성·공성·야전의 보급 처리를 보완했습니다.
@@ -11,7 +21,7 @@
 
 검증: 최신 수정 재현검사 58개, 집결 시작 상태 검사 35개, 기존 전체 회귀검사 및 현재 게임의 함수 연결 검사 140개를 통과했습니다. 이는 모의·연결 검사이며, r175의 실제 플레이 검증은 아직 남아 있습니다. 이전 실행 기록에서는 야전 보급 27회 도착·지급과 해당 도착 기록의 중복 없음이 확인됐습니다.
 
-[설치 ZIP 다운로드](https://github.com/dpo393366-tech/HeroesVowGovernorAI/releases/download/v1.5.52/HeroesVow_GovernorAI_API2.zip) · [전체 기능·사용 설명](https://github.com/dpo393366-tech/HeroesVowGovernorAI#readme)
+[설치 ZIP 다운로드](https://github.com/dpo393366-tech/HeroesVowGovernorAI/releases/latest/download/HeroesVow_GovernorAI_API2.zip) · [전체 기능·사용 설명](https://github.com/dpo393366-tech/HeroesVowGovernorAI#readme)
 
 기존 자동 업데이트 사용자는 게임을 완전히 종료한 뒤 다시 실행하면 갱신됩니다. 구버전 업데이트 경로도 동일한 수정본을 제공하며 설정값을 초기화하지 않습니다.
 

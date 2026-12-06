@@ -82,7 +82,7 @@ public sealed partial class StrategicSupport {
   }
   var direct=new RoutePlan();foreach(var phase in ReliefPathCoreSteps(from,to,f,allowed,escape,null,direct,reuseGeometry)){yield return phase;if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=generation)yield break;}
   if(direct.Success&&passage!=null&&!passage(direct.Points))direct.Success=false;
-  if(direct.Success){direct.Legs.Add(to);CopyRoad(result,direct);}
+  if(!direct.Success)result.Failure=direct.Failure;else {direct.Legs.Add(to);CopyRoad(result,direct);}
   var origin=JGPEBEJLCDM.OMNPCANJLCK(from);var destination=JGPEBEJLCDM.OMNPCANJLCK(to);
   if(origin!=null&&destination!=null&&origin.Pointer!=destination.Pointer){
    bool Friendly(DPEPLODJFLG c){string owner=c?.AMPFPDCFKML?.FCCCAEMCIEL;return c!=null&&(string.IsNullOrEmpty(owner)||owner==f.GOFNAOOIJBI||(f.LJLGEILIFKP.TryGetValue(owner,out var rel)&&rel!=null&&(rel.PAEABACMIMN==EENMIPKGEJO.Ally||rel.PAEABACMIMN==EENMIPKGEJO.ArmyPass)));}
@@ -125,7 +125,7 @@ public sealed partial class StrategicSupport {
    FixedRoadLeg geometry=null;
    if(!reuseGeometry||!SavedFixedRoad(at,leg,out geometry)){
     yield return "route-native-path";if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=generation)yield break;
-    if(!CalculateFixedRoad(at,leg,out geometry))yield break;
+    if(!CalculateFixedRoad(at,leg,out geometry)){result.Failure="native-path-incomplete:"+origin?.GNBJMIDPNMF+"-"+dest?.GNBJMIDPNMF;yield break;}
    }
    length+=geometry.Length;
    foreach(var p in geometry.Points)if(points.Count==0||Vector3.Distance(points[points.Count-1],p)>.01f){points.Add(p);if(points.Count>1024)yield break;}
@@ -170,6 +170,7 @@ public sealed partial class StrategicSupport {
   }else if(coverOrders.TryGetValue(t.Pointer,out var cover)&&ValidCover(cover)&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(cover.Target,out var target)){
    cover.Routed=MoveRelief(t,target,null,false,f);if(!cover.Routed)t.StartCamp();
   }else if(missions.TryGetValue(t.Pointer,out var m)&&ValidMission(m)){
+   if(!WatchAlliedMarch(m))return;
    if(!MoveRelief(t,m.War.OMPCBHNDCGN,m.War,false,f)){t.StartCamp();work.Add("battle-route:reroute:"+t.m_id,()=>RepairCorridorSteps(t,m,f).GetEnumerator());Note($"battle-route-install-failed team={t.m_id} war={m.Name} repairQueued=true");}
   }
  }
