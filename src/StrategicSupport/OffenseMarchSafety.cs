@@ -37,15 +37,13 @@ public sealed partial class StrategicSupport {
   // Small shifts do not turn an otherwise adequate army around every day.
   // Once committed, tolerate a power deficit up to 50%. Required includes
   // the departure margin and integer ceiling; remove both before comparison.
-  double parity=required/(Math.Round(attackAdvantage.Value,3)+NativeWarFrequencyMargin());
-  double defenderPower=Math.Floor(parity+1e-7);
+  double defenderPower=DefenderPower(required);
   bool powerDeficit=available<Math.Ceiling(defenderPower*.50);
-  bool manpowerDeficit=men<=0; // Do not immediately undo an elite army departure with a headcount-only retreat.
-  if(!powerDeficit&&!manpowerDeficit)yield break;
+  if(!powerDeficit&&men>0)yield break;
   RememberCampaign(t);if(!campaignGoals.TryGetValue(t.Pointer,out var s)||s.Id!=id)yield break;
   s.Returning=true;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;
   t.ClearTarget(false);t.m_targetCity="";t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
   work.Add("campaign:"+id,()=>RecoverCampaign(t,s).GetEnumerator());
-  Note($"offense-march-withdraw team={id} target={goal} combinedAdjusted={available} requiredAdjusted={required} defenderAdjusted={defenderPower} minimumPowerRatio=0.50 ownSoldiers={men} defenderSoldiers={resistance.Soldiers} reason={(powerDeficit?"major-power-deficit":"major-manpower-deficit")} action=physical-return noInstantDismiss=true");
+  Note($"offense-march-withdraw team={id} target={goal} combinedAdjusted={available} requiredAdjusted={required} defenderAdjusted={defenderPower} minimumPowerRatio=0.50 ownSoldiers={men} defenderSoldiers={resistance.Soldiers} reason={(powerDeficit?"major-power-deficit":"empty-attack-army")} action=physical-return noInstantDismiss=true");
  }
 }

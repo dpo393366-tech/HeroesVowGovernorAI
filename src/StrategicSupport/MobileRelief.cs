@@ -103,12 +103,18 @@ public sealed partial class StrategicSupport {
    if(best!=null&&CampBattleNeed(t,best,f,AttackTeams(),out _,out _,out int side)&&MoveRelief(t,best.OMPCBHNDCGN,best,false,f,true)){
     missions[t.Pointer]=new(){Team=t,Id=t.m_id,War=best,Name=best.DJCAONNAOAG,Side=side,Faction=f.GOFNAOOIJBI,Source=t.m_assembleCity,Direct=IsDirect(best),ReadyAt=battleClock};
     Note($"surplus-redirect team={t.m_id} from={old} to={best.DJCAONNAOAG} eta={bestEta:F1} enemyArrivalsIncluded=true");
-   }else if(best==null){
-    missions.Remove(t.Pointer);t.ClearTarget(false);var goal=new CampaignGoal{Id=t.m_id,Faction=f.GOFNAOOIJBI,Goal=t.m_assembleCity,Returning=true};campaignGoals[t.Pointer]=goal;t.StartCamp();
-    work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,goal).GetEnumerator());Note($"surplus-return team={t.m_id} from={old} reason=present-forces-cover-all-enemy-arrivals action=capacity-safe-distributed-return");
    }
+   // Keep a dispatched reinforcement on its route while its battle is active.
+   // Only an actual replacement mission can supersede the march.
   }
   foreach(var phase in WorldSurplusReturnSteps(f))yield return phase;
+ }
+ // Native battle triggers can absorb detached units again before the next assessment.
+ // Allocation can run before the first battle sample, so track the battle lifecycle directly.
+ static readonly Dictionary<IntPtr,(string Name,HashSet<IntPtr> Units)> releasedFrontUnits=new();
+ static bool AlreadyReleased(Wo_DeployTeamCtrl parent,BKEDHFGELMK war){
+  return releasedFrontUnits.TryGetValue(war.Pointer,out var state)&&state.Name==war.DJCAONNAOAG
+   &&state.Units.Overlaps(TeamTroops(parent));
  }
  static IEnumerable<string> WorldSurplusReturnSteps(GCABJCKPBLL f){
   var teams=AttackTeams();var wars=teams.Where(t=>t&&t.m_warInfo!=null&&WarSide(t.m_warInfo,f.GOFNAOOIJBI)>=0).Select(t=>t.m_warInfo).GroupBy(w=>w.Pointer).Select(g=>g.First()).ToList();
@@ -116,6 +122,7 @@ public sealed partial class StrategicSupport {
    yield return "surplus-withdraw-scan";if(!CurrentFaction(f))yield break;
    if(!MobileCandidate(parent,f)||parent.m_warInfo==null||IsDirect(parent.m_warInfo)||parent.m_listHero?.Count<2)continue;
    var origin=parent.m_warInfo;int parentId=parent.m_id;string originName=origin.DJCAONNAOAG;int side=WarSide(origin,f.GOFNAOOIJBI);if(side<0)continue;
+   if(AlreadyReleased(parent,origin))continue;
    var budget=FrontBudget(origin,side,60,AttackTeams(),1.3);if(budget.Men<10000||budget.Power<=0)continue;
    // Unresolved fighting or pursuit elsewhere takes priority over dismissal.
    bool emergency=false;foreach(var w in wars){yield return "surplus-withdraw-other-front";if(!CurrentFaction(f))yield break;if(!Same(w,origin)&&FrontBudget(w,WarSide(w,f.GOFNAOOIJBI),60,AttackTeams(),1.15).Men<=0){emergency=true;break;}}
@@ -132,10 +139,14 @@ public sealed partial class StrategicSupport {
     if(otherWars.Any(w=>FrontBudget(w,WarSide(w,f.GOFNAOOIJBI),60,fresh,1.15).Men<=0)||fresh.Any(e=>FieldThreat(e,f,out var v)&&FieldNeed(e,v,f,0)>0))break;
     budget=FrontBudget(origin,side,60,fresh,1.3);int total=parent.GetSoldierNum(false),units=TeamTroops(parent).Count;if(total<=0||units<=0||budget.Men<10000)break;
     long cap=(long)Math.Min(budget.Power,parent.GetCombatVal()*Math.Min(.9,Math.Min(budget.Men/total,room/(double)units)));
+    if(AlreadyReleased(parent,origin))break;
     var child=SplitArmyCore(parent,cap,true);if(!child)continue;
     if(child.GetSoldierNum(false)>budget.Men||TeamTroops(child).Count>CapacityRoom(city,AttackTeams(),child)||!DestinationFoodSafe(city,AttackTeams(),child)||!CampaignRoute(child,city,f,out int days)||!ReturnSafe(child,city,f,AttackTeams(),days,true)){child.MergeToTeam(parent);continue;}
     var goal=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=city.GNBJMIDPNMF,Returning=true};campaignGoals[child.Pointer]=goal;
     if(!CampaignMove(child,goal,city,true,"winning-front-surplus-release",days)){campaignGoals.Remove(child.Pointer);child.MergeToTeam(parent);continue;}
+    if(!releasedFrontUnits.TryGetValue(origin.Pointer,out var state)||state.Name!=originName)
+     releasedFrontUnits[origin.Pointer]=state=(originName,new HashSet<IntPtr>());
+    state.Units.UnionWith(TeamTroops(child));
     AccountFrontDetachment(origin,side,child);Note($"front-surplus-return war={origin.DJCAONNAOAG} parent={parent.m_id} child={child.m_id} city={city.GNBJMIDPNMF} detached={child.GetSoldierNum(false)} remaining={Soldiers(origin,side,false)} enemyIncludingArrivals={budget.EnemyMen:F0} reassessableUntilEntry=true");break;
    }
   }

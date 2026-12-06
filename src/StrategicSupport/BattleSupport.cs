@@ -51,7 +51,7 @@ public sealed partial class StrategicSupport
     }
     static bool Same(BKEDHFGELMK a,BKEDHFGELMK b)=>a!=null&&b!=null&&a.Pointer==b.Pointer;
     static bool IsDirect(BKEDHFGELMK w)=>Same(Wa_Controller.m_warInfo,w)&&!Wa_Controller.m_isQuiting;
-    static void ResetBattleState(){ResetBattleCorridors();ResetSupply();rejectedBattleDispatches.Clear();emergencyBudgets.Clear();battles.Clear();missions.Clear();directWar=IntPtr.Zero;battleClock=0;nextMissionPoll=0;}
+    static void ResetBattleState(){ResetBattleCorridors();ResetSupply();rejectedBattleDispatches.Clear();emergencyBudgets.Clear();releasedFrontUnits.Clear();battles.Clear();missions.Clear();directWar=IntPtr.Zero;battleClock=0;nextMissionPoll=0;}
     static void ForgetBattle(BKEDHFGELMK __instance)
     {
         if(__instance==null)return;
@@ -59,7 +59,7 @@ public sealed partial class StrategicSupport
             foreach(var m in missions.Values.Where(x=>x.Partner!=null&&Same(x.War,__instance)).ToArray())WatchAlliedMarch(m,true);
             HandoffRetiringBattle(__instance);
         }}catch(Exception e){Error(e);}
-        ForgetCorridor(__instance);battles.Remove(__instance.Pointer);ForgetSupply(__instance);ForgetBattleDispatchRetries(__instance);
+        ForgetCorridor(__instance);releasedFrontUnits.Remove(__instance.Pointer);battles.Remove(__instance.Pointer);ForgetSupply(__instance);ForgetBattleDispatchRetries(__instance);
         // Travelling armies have been handed to campaign recovery before native
         // Recycle empties the battle roster and Update clears their destination.
         removeMissions.Clear();foreach(var p in missions)if(Same(p.Value.War,__instance))removeMissions.Add(p.Key);

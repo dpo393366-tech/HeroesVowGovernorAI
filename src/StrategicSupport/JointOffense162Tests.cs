@@ -25,6 +25,10 @@ public static class JointOffense162Tests {
    var x=City(id,-distance);home.PPDFGFECLKN.Add(x);x.PPDFGFECLKN.Add(home);
    x.Generated=()=>{x.Last.Combat=strength;x.Last.Food=10000000;x.Last.Position=x.BKBGONADDJA;};return x;
   }
+  Setup();
+  var review=Activator.CreateInstance(typeof(StrategicSupport).GetNestedType("JointCapacity",BindingFlags.NonPublic),true);
+  var stages=(IEnumerable<string>)Call("JointCapacitySteps",home,target,faction,550000,review);
+  Check(stages.Count()==2&&(bool)review.GetType().GetField("Ready").GetValue(review),"candidate review yields per donor and stops when two qualify");
   Setup(100000);Wo_DeployTeamCtrl.Speed105=2;Extra("E",50,100000);var last=Extra("F6",160,100000);Drain();
   Check(Members().Count==6&&last.Calls==1,"day 40 sixth source admitted");
   Call("ResetOffense");Call("RestoreJointAttacks");Check(Members().Count==6,"six armies restored");

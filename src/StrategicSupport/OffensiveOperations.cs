@@ -65,12 +65,13 @@ public sealed partial class StrategicSupport
    }
   }return result;
  }
- static string AttackReadiness(DPEPLODJFLG c,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams){
+ static string AttackReadiness(DPEPLODJFLG c,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams,out long budget){
+  budget=0;
   if(NativeOffenseDisabled())return "native-no-war-option";
   if(!AttackPermission(c,f,governor))return "governor-or-control";
   if(JointSourceHeld(c.GNBJMIDPNMF))return "joint-offense-committed";
   if(IncomingHostile(c,f))return "source-under-attack";
-  var stock=AttackStock(c,f,teams);
+  var stock=AttackStock(c,f,teams);budget=stock.Budget;
   string reason=OffensivePolicy.Readiness(stock.Home,stock.Ready,HomeUnitFloor(c,f),f.HEJGKKKAHMB,MobilizationCost(c),Math.Max(0,c.DPEMKCJJGIM(false)));
   if(reason!=null)return reason;
   if(!DayReady("attack-source:"+c.GNBJMIDPNMF,7))return "offensive-planning-interval";
@@ -143,6 +144,7 @@ public sealed partial class StrategicSupport
  // mode 0 vs .4 otherwise to its variable strength margin. Preserve that
  // .4 difference in our deterministic extra-attack threshold as well.
  // Defense/support/return timing is deliberately unaffected.
+ static double DefenderPower(int required)=>Math.Floor(required/(Math.Round(attackAdvantage.Value,3)+NativeWarFrequencyMargin())+1e-7);
  static double NativeWarFrequencyMargin()=>KOGPOGOOCEH.HJNPHCKEEID==0?.4:0;
  // Native GCABJCKPBLL.NKJNCKCGDIA skips governor attack planning for mode 2.
  // Do not put this in AttackPermission: that also serves defensive bandit
@@ -164,7 +166,7 @@ public sealed partial class StrategicSupport
    if(!SameAttack(o)||o.Team.m_deployState!=BCLMBKEEEMG.Assemble){attackOrders.Remove(pair.Key);continue;}
    if(FDJBDOAONLG.PLOCBFJAEHB-o.Day>=60){attackOrders.Remove(pair.Key);o.Team.Dismiss(true,false);Note($"offense-cancel team={o.Id} reason=assembly-timeout");}
   }
-  var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams);
+  var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams,out long powerBudget);
   if(reason==null&&HuntMusterCity(c))reason="raider-muster-incoming";
   if(reason!=null){AttackSkip(c,f,teams,reason);yield break;}
   attackPlanning.TryGetValue(f.GOFNAOOIJBI,out int holders);attackPlanning[f.GOFNAOOIJBI]=holders+1;
@@ -172,7 +174,7 @@ public sealed partial class StrategicSupport
   try{
    var targets=FrontierTargets(c,f);
    var candidates=new List<(DPEPLODJFLG City,double Score)>();
-   long powerBudget=AttackStock(c,f,teams).Budget;
+
    // A zero budget already prevents every candidate. Do not repeat the
    // whole source census and native target power query for each enemy city.
    if(powerBudget<=0){AttackSkip(c,f,teams,"no-safe-raw-surplus");Note($"offense-scan-blocked city={c.GNBJMIDPNMF} targets=[{string.Join(",",targets.Select(t=>t.GNBJMIDPNMF))}] reason=no-safe-raw-surplus scope=single-source allTargetPathsScanned=false");yield break;}
@@ -192,7 +194,14 @@ public sealed partial class StrategicSupport
     // and the frontier from scratch after all cooperative yields.
     if(EnemyTargetChecked(c,target,f,governor,teams,true)){
      int required=AttackDefense(target,teams);
-     if(!CombatProbeReady(c,"city:"+target.Pointer,required,teams)&&!JointAttackWorthTrying(c,target,f,teams,required))continue;
+     if(!CombatProbeReady(c,"city:"+target.Pointer,required,teams)){
+      var review=new JointCapacity();
+      foreach(var step in JointCapacitySteps(c,target,f,required,review)){
+       yield return step;
+       if(!CurrentCity(c,f,governor))yield break;
+      }
+      if(!review.Ready)continue;
+     }
      {
       var plannedRoute=new RoutePlan();foreach(var phase in AttackRouteSteps(c,target,f,plannedRoute)){yield return phase;if(!CurrentCity(c,f,governor))yield break;}
       bool route=plannedRoute.Success;double distance=plannedRoute.Length;
@@ -215,24 +224,26 @@ public sealed partial class StrategicSupport
   }finally{attackPlanningCosts.Remove(c.GNBJMIDPNMF);if(attackPlanning.TryGetValue(f.GOFNAOOIJBI,out int n)){if(n<=1)attackPlanning.Remove(f.GOFNAOOIJBI);else attackPlanning[f.GOFNAOOIJBI]=n-1;}}
  }
  static bool TryAttack(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor){
-  var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams);
+  var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams,out long powerBudget);
   if(reason==null)reason=AttackTargetBlock(c,target,f,governor,teams,false);
   if(reason==null&&!AttackRoute(c,target,f,out _))reason="route-blocked";
-  if(reason==null&&AttackStock(c,f,teams).Budget<=0)reason="no-safe-raw-surplus";
-  if(reason==null&&!CombatProbeReady(c,"city:"+target.Pointer,AttackDefense(target,teams),teams))reason="unchanged-failed-assembly";
+  if(reason==null&&powerBudget<=0)reason="no-safe-raw-surplus";
+  // This snapshot only spans synchronous preflight. ValidateAttack reads live forces again after assembly.
+  var strength=reason==null?AttackStrength(target,teams):default;
+  if(reason==null&&!CombatProbeReady(c,"city:"+target.Pointer,strength.Required,teams))reason="unchanged-failed-assembly";
   if(reason!=null){AttackSkip(c,f,teams,reason,target);return false;}
   var reserved=AttackReserved(teams);if(!ViableSource(c,teams,reserved)){AttackSkip(c,f,teams,"source-food-officer-or-troop-readiness",target);return false;}
   Wo_DeployTeamCtrl team=null;
   try{
-   int required=AttackDefense(target,teams);
-   offenseGenerating=true;try{team=GenerateSupport(c,AttackStrength(target,teams).Soldiers>0?int.MaxValue:required,teams,reserved);}finally{offenseGenerating=false;}if(!team){FailedProbe(c,"city:"+target.Pointer,required);AttackSkip(c,f,AttackTeams(),"native-assembly-or-garrison-reserve",target);return false;}
+   int required=strength.Required;
+   offenseGenerating=true;try{team=GenerateSupport(c,strength.Soldiers>0?int.MaxValue:required,teams,reserved);}finally{offenseGenerating=false;}if(!team){FailedProbe(c,"city:"+target.Pointer,required);AttackSkip(c,f,AttackTeams(),"native-assembly-or-garrison-reserve",target);return false;}
    // The same native generator and assembly/food lifecycle used by support.
    // Only the destination is hostile; no forced StartDeploy or teleport.
    team.m_targetCity=target.GNBJMIDPNMF;team.m_isEnterCity=false;
    team.m_targetFoodDay=Math.Max(foodDays.Value,attackMaxDays.Value+30);
    var order=new AttackOrder{Team=team,Id=team.m_id,City=c.GNBJMIDPNMF,Target=target.GNBJMIDPNMF,Faction=f.GOFNAOOIJBI,Enemy=target.AMPFPDCFKML.FCCCAEMCIEL,Governor=governor,Day=FDJBDOAONLG.PLOCBFJAEHB};
    reason=ValidateAttack(order,c,target,f);
-   if(reason!=null){int actual=team.GetCombatVal();Note($"offense-power-probe city={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} team={team.m_id} actualAdjusted={actual} requiredAdjusted={required} soldiers={team.GetSoldierNum(false)} rejected={reason} phase=before-dismiss");DismissSupport(team);FailedAttackProbe(c,target,required,actual,reason);AttackSkip(c,f,AttackTeams(),reason,target);return false;}
+   if(reason!=null){int actual=team.GetCombatVal();Note($"offense-power-probe city={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} team={team.m_id} actualAdjusted={actual} requiredAdjusted={required} soldiers={team.GetSoldierNum(false)} rejected={reason} phase=before-dismiss");DismissSupport(team);FailedAttackProbe(c,target,required,actual,reason);return false;}
    if(jointAttacks.TryGetValue(JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF),out var pending)){
     if(pending.Approved||pending.Members.Count>0){DismissSupport(team);return false;}
     ReleaseJointAttack(pending);Note($"offense-solo-priority source={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} team={team.m_id} supersededStage={pending.Stage?.GNBJMIDPNMF}");
@@ -253,7 +264,7 @@ public sealed partial class StrategicSupport
   var teams=AttackTeams();var others=teams.Where(x=>x.Pointer!=t.Pointer).ToList();
   if(!EnemyTarget(c,target,f,o.Governor,others))return "duplicate-or-invalid-target";
   var resistance=AttackStrength(target,others);int required=resistance.Required;
-  if(o.Committed)required=(int)Math.Ceiling(Math.Floor(required/(Math.Round(attackAdvantage.Value,3)+NativeWarFrequencyMargin())+1e-7)*.5);
+  if(o.Committed)required=(int)Math.Ceiling(DefenderPower(required)*.5);
   if(t.GetCombatVal()<required)return "insufficient-attack-power";
   // Commander-adjusted combat power already reflects this army; do not veto elite armies by raw headcount.
   if(t.GetSoldierNum(false)<=0)return "empty-attack-army";

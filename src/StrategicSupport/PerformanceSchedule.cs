@@ -183,11 +183,24 @@ public sealed partial class StrategicSupport
  }
  // Sparse managed-scheduler diagnostics only: no hooks on native game Update,
  // no allocation census, and no per-step text/file writes. Existing async log.
+ static long lastDriverStart,lastDriverEnd;
+ static int collectionsAtStart;
+ static string longestStage;
+ static double longestMs;
  static void SlowWorkSlice(string phase,double elapsed){
+  if(elapsed>longestMs){longestMs=elapsed;longestStage=phase;}
   if(Gate("work-slice-overrun",5))Note($"work-slice-overrun stage={phase} cpuMs={elapsed:F2} queued={work.Count} frameBudgetMs={workBudget.Value:F2} nativeCallMayBeIndivisible=true");
  }
  internal static void PumpEconomy(){
   if(!schedulerOnline||pumping)return;
+  long start=Stopwatch.GetTimestamp();
+  int collections=GC.CollectionCount(0);
+  if(lastDriverStart!=0&&start-lastDriverStart>=Stopwatch.Frequency/10){
+   double interval=(start-lastDriverStart)*1000d/Stopwatch.Frequency;
+   double driver=(lastDriverEnd-lastDriverStart)*1000d/Stopwatch.Frequency;
+   Note($"frame-gap intervalMs={interval:F2} aiDriverMs={driver:F2} outsideDriverMs={interval-driver:F2} longestSliceMs={longestMs:F2} stage={longestStage??"none-over-8ms"} managedCollections={collections-collectionsAtStart} queued={work.Count}");
+  }
+  lastDriverStart=start;collectionsAtStart=collections;longestMs=0;longestStage=null;
   try{
    pumping=true;
    SyncWorldVisuals();
@@ -200,6 +213,6 @@ public sealed partial class StrategicSupport
     // Retain the frame budget and priority lanes without profiling game Update.
     work.Pump(workBudget.Value,128,null,Error,campaignRunning?null:CurrentBattleJob,SlowWorkSlice);
    }
-  }catch(Exception e){Error(e);}finally{pumping=false;}
+  }catch(Exception e){Error(e);}finally{lastDriverEnd=Stopwatch.GetTimestamp();pumping=false;}
  }
 }

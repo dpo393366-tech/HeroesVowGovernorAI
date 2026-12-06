@@ -20,6 +20,13 @@ public static class Allocation95Tests {
   var donor=Army(1642,f.GOFNAOOIJBI,20000,20000,15);var war=new BKEDHFGELMK{DJCAONNAOAG="Yeoreung",MALCGFIEDGL=new[]{f.GOFNAOOIJBI,"enemy"},CMHBAAEHCPF=new[]{100000,48000}};donor.m_targetWarInfo=war;
   Army(1519,f.GOFNAOOIJBI,100000,100000,100).m_warInfo=war;Army(1592,"enemy",48000,48000,100).m_warInfo=war;
   Check((bool)Call("SpareMarch",donor,f),"already present Yeoreung force suffices without Dong army");
+  enemyArmy.m_attackTarget=null;
+  donor.m_listMovePos.Add(war.HBDCHNBAMFL);
+  bool audited=false;
+  foreach(var phase in (IEnumerable<string>)Call("MobileReliefSteps",f))
+   if(phase=="surplus-arrival-audit")audited=true;
+  Check(audited&&donor.m_targetWarInfo==war&&!donor.m_isEnterCity&&donor.m_listMovePos.Count>0,"reinforcement keeps marching when local balance improves and no replacement mission exists");
+  enemyArmy.m_attackTarget=victim;
   Check((bool)Call("InstallFieldRelief",donor,enemyArmy,victim,f)&&donor.m_attackTarget==enemyArmy&&donor.m_targetWarInfo==null,"real production command changes surplus incoming army to urgent interception");
   Check(donor.m_listMovePos.Count>0&&!donor.m_isEnterCity,"interception installs validated world path without entering a full city");
   Check((int)Call("FieldNeed",enemyArmy,victim,f,30d,null)<chasingNeed,"committed mobile relief reduces remaining shared demand");
@@ -57,6 +64,11 @@ public static class Allocation95Tests {
   var returning=JCCFMNEPIHL.NHMPIFHGAEK.Values.Where(t=>t.m_isEnterCity).ToList();
   Check(returning.Count==1&&big.GetSoldierNum(false)>=13000,"winning world battle releases only surplus to a real return destination");
   Check(returning[0].GetSoldierNum(false)+big.GetSoldierNum(false)==100000&&won.CMHBAAEHCPF[0]==big.GetSoldierNum(false),"released troops removed from battle accounting without casualty or duplication");
+  Check(!(bool)Call("AlreadyReleased",big,won),"remaining parent has no detached units");
+  foreach(var row in returning[0].m_dicDeployArmy)big.m_dicDeployArmy[row.Key]=row.Value;
+  Check((bool)Call("AlreadyReleased",big,won),"native remerge blocks repeated detachment from this battle");
+  Call("ResetBattleState");
+  Check(!(bool)Call("AlreadyReleased",big,won),"new battle can allocate those units again");
   Call("ResetDefense");Call("ResetWork");JGPEBEJLCDM.Region=null;
   Console.WriteLine($"PASS Allocation95 {checks} multi-front budget, enemy arrivals, pursuit identity and actual command-path tests; native actions mocked.");
  }

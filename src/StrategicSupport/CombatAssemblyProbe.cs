@@ -1,6 +1,6 @@
 using System;using System.Collections.Generic;using System.Linq;
 public sealed partial class StrategicSupport {
- sealed class FailedCombatProbe {public string Signature,Reason,TargetOwner,TargetCity,SourceOwner;public double Day;public int Actual,Required;public long RequiredMen;public AttackProbeCapacity Capacity;}
+ sealed class FailedCombatProbe {public string Signature,Reason,TargetOwner,TargetCity,SourceOwner;public double Day;public int Actual,Required;public AttackProbeCapacity Capacity;}
  static readonly Dictionary<string,FailedCombatProbe> failedCombatProbes=new();
  // Raw unit power is ONLY a home-retention budget. It cannot be compared to
  // commander-adjusted enemy power. Admission needs some safe raw surplus;
@@ -19,14 +19,6 @@ public sealed partial class StrategicSupport {
   // regenerated merely because the required power changed by a few points.
   bool nowStrongEnough=old.Reason=="insufficient-attack-power"&&old.Actual>=required;
   bool ownerChanged=cityTarget&&old.TargetCity!=null&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(old.TargetCity,out var destination)&&(destination.AMPFPDCFKML?.FCCCAEMCIEL??"")!=old.TargetOwner;
-  if(cityTarget&&old.Reason=="insufficient-attack-manpower"&&old.Capacity!=null&&!ownerChanged&&day>=old.Day&&old.SourceOwner==c.AMPFPDCFKML.FCCCAEMCIEL){
-   var current=ReadAttackProbeCapacity(c,teams);
-   long needed=AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(old.TargetCity,out var defender)?(long)Math.Ceiling(AttackStrength(defender,teams).Soldiers*.75):old.RequiredMen;
-   if(needed>old.RequiredMen*.9&&current.Slots<=old.Capacity.Slots&&current.Raw<Math.Max(1,old.Capacity.Raw*1.1)){
-    if(Gate("attack-manpower-wait:"+key,30))Note($"attack-manpower-wait city={c.GNBJMIDPNMF} target={old.TargetCity} requiredSoldiers={needed} reason=unchanged-insufficient-assembly noArmyCreated=true");return false;
-   }
-   failedCombatProbes.Remove(key);return true;
-  }
   if(cityTarget&&old.Reason=="insufficient-attack-power"&&old.Capacity!=null&&!nowStrongEnough&&!ownerChanged&&day>=old.Day&&old.SourceOwner==c.AMPFPDCFKML.FCCCAEMCIEL){
    var capacity=ReadAttackProbeCapacity(c,teams);double estimate=old.Actual*(old.Capacity.Raw>0?(double)capacity.Raw/old.Capacity.Raw:0);
    bool commanderImproved=capacity.Slots>old.Capacity.Slots||capacity.Quality>=old.Capacity.Quality+Math.Max(5,old.Capacity.Quality*.1);
@@ -48,8 +40,7 @@ public sealed partial class StrategicSupport {
  static void FailedAttackProbe(DPEPLODJFLG c,DPEPLODJFLG target,int required,int actual,string reason){
   string key="city:"+target.Pointer;FailedProbe(c,key,required);
   var failed=failedCombatProbes[c.GNBJMIDPNMF+"/"+key];failed.Actual=actual;failed.Reason=reason;failed.TargetOwner=target.AMPFPDCFKML?.FCCCAEMCIEL??"";failed.TargetCity=target.GNBJMIDPNMF;failed.SourceOwner=c.AMPFPDCFKML.FCCCAEMCIEL;
-  if(reason=="insufficient-attack-power"||reason=="insufficient-attack-manpower")failed.Capacity=ReadAttackProbeCapacity(c,AttackTeams());
-  if(reason=="insufficient-attack-manpower")failed.RequiredMen=(long)Math.Ceiling(AttackStrength(target,AttackTeams()).Soldiers*.75);
+  if(reason=="insufficient-attack-power")failed.Capacity=ReadAttackProbeCapacity(c,AttackTeams());
   Note($"attack-dispatch-rejected source={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} reason={reason} actualAdjusted={actual} requiredAdjusted={required} retry={(failed.Capacity!=null?"capability-change":(failed.Day+3*DecisionDays(c.AMPFPDCFKML.FCCCAEMCIEL)).ToString())} scope=this-city-this-target");
  }
  static string HuntProbeKey(Wo_DeployTeamCtrl t)=>"raider:"+t.Pointer+":"+t.m_id;

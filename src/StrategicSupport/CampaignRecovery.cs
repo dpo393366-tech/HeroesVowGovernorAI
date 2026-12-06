@@ -154,8 +154,10 @@ public sealed partial class StrategicSupport {
   if(target.NPKOEOFGNCK())return "target-already-in-battle";
   if(t.GetMorale()<40)return "low-morale";
   if(t.GetWoundNum()>t.GetSoldierNum(false)/2)return "heavy-wounds";
-  var resistance=AttackStrength(target,teams);if(t.GetCombatVal()<resistance.Required)return "insufficient-power";
-  if(t.GetSoldierNum(false)<Math.Ceiling(resistance.Soldiers*.75))return "insufficient-manpower";
+  int required=AttackDefense(target,teams);
+  if(s.Goal==target.GNBJMIDPNMF&&!s.CompletedOrder)required=(int)Math.Ceiling(DefenderPower(required)*.5);
+  if(t.GetCombatVal()<required)return "insufficient-power";
+  if(t.GetSoldierNum(false)<=0)return "empty-attack-army";
   if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days*2+TransitArrivalReserveDays))return "insufficient-roundtrip-food";
   return null;
  }

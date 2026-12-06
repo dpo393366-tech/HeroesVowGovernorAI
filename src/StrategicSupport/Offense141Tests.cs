@@ -44,9 +44,23 @@ public static class Offense141Tests {
   var war=new BKEDHFGELMK{OMPCBHNDCGN=target,HBDCHNBAMFL=target.BKBGONADDJA};object[] args={home,war,faction,"prewarm-test",Call("RoadPolicyStamp",faction),0d};Check((bool)Call("SavedBattleQuote",args)&&double.IsFinite((double)args[5]),"battle at prepared endpoint reuses distance and validates corridors");
   target.AMPFPDCFKML.FCCCAEMCIEL="changed";args[4]=Call("RoadPolicyStamp",faction);Check(!(bool)Call("SavedBattleQuote",args),"ownership change invalidates prewar quote");
   Setup();NavMesh.Blocked=true;Drain("WarmAttackRoads",army,army.m_id,target.GNBJMIDPNMF);Check(Field<IDictionary>(typeof(StrategicSupport),"savedBattleRoads").Count==0,"unreachable prewar road is never published as reachable");NavMesh.Blocked=false;
-  Setup();Enemy(14110,100000,140000);Call("FailedAttackProbe",home,target,200000,500000,"insufficient-attack-manpower");
-  for(int day=1;day<=73;day++){FDJBDOAONLG.PLOCBFJAEHB+=1;Check(!(bool)Call("CombatProbeReady",home,"city:"+target.Pointer,200000,new List<Wo_DeployTeamCtrl>(JCCFMNEPIHL.NHMPIFHGAEK.Values)),"unchanged manpower rejection does not rebuild armies day="+day);}
-  JCCFMNEPIHL.NHMPIFHGAEK.Remove(14110);Check((bool)Call("CombatProbeReady",home,"city:"+target.Pointer,1350,new List<Wo_DeployTeamCtrl>(JCCFMNEPIHL.NHMPIFHGAEK.Values)),"real loss of defenders reopens manpower probe");
+  Setup();Enemy(14110,210000,180599);
+  army.m_dicDeployArmy["troops"][0].CMHBAAEHCPF=70000;
+  army.Combat=708025;army.Food=315516;army.Morale=93;
+  army.m_deployState=BCLMBKEEEMG.Camp;army.m_listMovePos.Clear();
+  Drain("RecoverCampaign",army,Field<IDictionary>(typeof(StrategicSupport),"campaignGoals")[army.Pointer]);
+  Check(army.CityMoves==1&&!army.m_isEnterCity&&army.m_targetCity==target.GNBJMIDPNMF,"Jian Ning 70000 resumes after village suppression against 180599 defenders");
+  foreach(int power in new[]{99999,100000}){
+   Setup();Enemy(14111,200000,180599);army.Combat=power;army.Food=315516;
+   army.m_deployState=BCLMBKEEEMG.Camp;army.m_listMovePos.Clear();
+   var currentGoal=Field<IDictionary>(typeof(StrategicSupport),"campaignGoals")[army.Pointer];
+   var block=(string)Call("CampaignAttackBlock",army,currentGoal,target,faction,new List<Wo_DeployTeamCtrl>(JCCFMNEPIHL.NHMPIFHGAEK.Values),5);
+   Check(block==(power<100000?"insufficient-power":null),"resumed march half-power threshold "+power+" result="+block);
+   Drain("RecoverCampaign",army,currentGoal);
+   Check((army.CityMoves>0&&!army.m_isEnterCity&&army.m_targetCity==target.GNBJMIDPNMF)==(power>=100000),"resumed march dispatch threshold "+power+" moves="+army.CityMoves+" entry="+army.m_isEnterCity);
+  }
+  Check(!(bool)Call("BeforeRelationChange",faction,"F"),"self diplomacy delta is discarded");
+  Check((bool)Call("BeforeRelationChange",faction,"enemy"),"foreign diplomacy delta reaches native code");
   Muster();JGPEBEJLCDM.RegionAt=null;JGPEBEJLCDM.Region=null;Call("ResetWork");Call("ResetOffense");Call("ResetDefense");Console.WriteLine($"PASS Offense141 {checks} defender census, march protection, staged hunt and prewar road regressions; native actions mocked.");
  }
  static void Muster(){
