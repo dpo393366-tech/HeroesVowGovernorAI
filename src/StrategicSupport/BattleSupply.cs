@@ -10,11 +10,11 @@ public sealed partial class StrategicSupport
     static ConfigEntry<bool> autoSupply;
     static ConfigEntry<float> supplyCover,supplyBuffer,supplyMaxTravel;
     sealed class FoodWatch {
-        public Wo_DeployTeamCtrl Team;public int Id;public SupplyObservation Trend=new();
+        public Wo_DeployTeamCtrl Team;public int Id;public double NativeBurn;public SupplyObservation Trend=new();
     }
     sealed class FoodOrder {
         public FoodWatch Watch;public DPEPLODJFLG City;public string CityId,Faction;
-        public int Amount;public double Due,RouteSeconds;public Vector3 Destination;
+        public int Amount;public double Due,RouteSeconds,CoverSeconds;public Vector3 Destination;
     }
     sealed class FoodBattle {
         public BKEDHFGELMK War;public string Name;public bool Direct;public double Next,Last;
@@ -23,6 +23,7 @@ public sealed partial class StrategicSupport
         public readonly int[] Cursor=new int[2];
         public readonly double[] NextDecision={double.NegativeInfinity,double.NegativeInfinity};
         public readonly int[] DecisionPeriod=new int[2];
+        public readonly long[] IncomingStamp=new long[2];
     }
     static readonly Dictionary<IntPtr,FoodBattle> foodBattles=new();
     static bool foodBusy;
@@ -88,6 +89,7 @@ public sealed partial class StrategicSupport
             if(!foodBattles.TryGetValue(war.Pointer,out var b)||b.Name!=war.DJCAONNAOAG||b.Direct!=direct||now<b.Last)
                 {if(b!=null&&b.Orders.Count>0)Note($"supply-reset war={b.Name} reason=identity-mode-or-clock pending={b.Orders.Count} previousClock={b.Last:F1} clock={now:F1}");foodBattles[war.Pointer]=b=new FoodBattle{War=war,Name=war.DJCAONNAOAG,Direct=direct};}
             b.Last=now;if(now<b.Next)return;b.Next=now+5;
+            var incoming=IncomingFood(war,direct);
             // Each queued quantity is only a reservation. Cancellation, loading another save,
             // leaving battle, or a mode change cannot lose/duplicate food. Native city expenses
             // can consume reservations, so delivery revalidates current stock and defense needs.
@@ -112,7 +114,8 @@ public sealed partial class StrategicSupport
                 if(currentRoute>o.RouteSeconds+.01){o.Due+=currentRoute-o.RouteSeconds;o.RouteSeconds=currentRoute;Note($"supply-detour war={b.Name} team={o.Watch.Id} source={o.CityId} remainingSimulationSeconds={o.Due-now:F1} newEta={currentRoute:F1}");if(now<o.Due)continue;}
                 var team=o.Watch.Team;int beforeFood=Math.Max(0,team.GetFood());
                 double burn=Math.Max(o.Watch.Trend.Burn,Math.Max(0,team.GetOneDayFood())/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()));
-                int need=(int)Math.Clamp(Math.Ceiling(burn*supplyCover.Value-beforeFood),0,int.MaxValue);
+                var arrivalForecast=FoodForecast(b,o.Watch,now,incoming,o,burn,beforeFood);
+                int need=arrivalForecast.Deficit(Math.Max(supplyCover.Value,o.CoverSeconds),int.MaxValue);
                 int amount=Math.Min(o.Amount,Math.Min(need,Math.Min(FoodSpare(current,o.Faction,o),int.MaxValue-beforeFood)));
                 b.Orders.RemoveAt(i); // Remove before credit; a callback/retry cannot credit twice.
                 if(amount<=0){Note($"supply-no-credit war={b.Name} team={o.Watch.Id} source={o.CityId} need={need} spare={FoodSpare(current,o.Faction,o)} food={beforeFood}");continue;}
@@ -136,39 +139,45 @@ public sealed partial class StrategicSupport
             for(int side=0;side<Math.Min(2,war.CAEGJINKHHG.Length);side++){
                 var group=war.CAEGJINKHHG[side];if(group==null)continue;
                 string sideFaction=war.MALCGFIEDGL[side];int period=DecisionDays(sideFaction);
-                bool assess=b.DecisionPeriod[side]!=period||now>=b.NextDecision[side];
+                long stamp=IncomingFoodStamp(incoming,sideFaction);
+                bool assess=b.DecisionPeriod[side]!=period||now>=b.NextDecision[side]||b.IncomingStamp[side]!=stamp;b.IncomingStamp[side]=stamp;
                 if(assess){b.DecisionPeriod[side]=period;b.NextDecision[side]=now+DecisionInterval(sideFaction,5);}
                 foreach(var t in group){if(!t||!Same(t.m_warInfo,war)||t.m_belongPower!=war.MALCGFIEDGL[side]||!seen.Add(t.Pointer))continue;
                     if(!b.Watches.TryGetValue(t.Pointer,out var watch)||watch.Id!=t.m_id)b.Watches[t.Pointer]=watch=new FoodWatch{Team=t,Id=t.m_id};
                     int food=t.GetFood(),dailyFood=Math.Max(0,t.GetOneDayFood());double nativeBurn=dailyFood/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD());
                     int previousFood=watch.Trend.Food;double sampleSeconds=now-watch.Trend.Time;
-                    bool sampled=watch.Trend.Samples>0;
+                    bool sampled=watch.Trend.Samples>0;bool demandChanged=sampled&&nativeBurn>watch.NativeBurn+.001;watch.NativeBurn=nativeBurn;
                     watch.Trend.Sample(now,food,t.GetSoldierNum(false),t.GetMorale(),nativeBurn);
                     if(Gate("supply-watch:"+t.m_id,30))Note($"supply-watch war={b.Name} team={t.m_id} food={food} soldiers={watch.Trend.Soldiers} nativeDailyFood={dailyFood} nativeBurn={nativeBurn:F2}/s measuredBurn={watch.Trend.Burn:F2}/s netFoodChange={(sampled?food-previousFood:0)} sampleSimulationSeconds={sampleSeconds:F1} morale={watch.Trend.Morale} attribution=net-sample-not-strategy-proof");
-                    bool pending=false;foreach(var o in b.Orders)if(ReferenceEquals(o.Watch,watch)){pending=true;break;}
-                    if(assess&&!pending&&watch.Trend.Soldiers>0&&!deferredCredits.Contains(t.Pointer))requests.Add(watch);
+                    if((assess||demandChanged)&&watch.Trend.Soldiers>0&&!deferredCredits.Contains(t.Pointer))requests.Add(watch);
                 }
             }
             var obsolete=new List<IntPtr>();foreach(var p in b.Watches)if(!seen.Contains(p.Key))obsolete.Add(p.Key);foreach(var key in obsolete)b.Watches.Remove(key);
-            requests.Sort((a,z)=>SupplyPolicy.Priority(a.Trend).CompareTo(SupplyPolicy.Priority(z.Trend)));
+            var forecasts=new Dictionary<FoodWatch,SupplyForecast>();
+            foreach(var watch in requests)forecasts[watch]=FoodForecast(b,watch,now,incoming);
+            double horizon=supplyMaxTravel.Value+supplyBuffer.Value+20;
+            requests.Sort((a,z)=>forecasts[a].EmptyAt(horizon).CompareTo(forecasts[z].EmptyAt(horizon)));
             // Bounded path work per assessment, across both sides. Requests do not require troop losses.
             int routes=0,ordered=0;var sideRoutes=new int[2];
             foreach(var watch in requests){if(routes>=6||ordered>=2||b.Orders.Count>=16)break;
                 string faction=watch.Team.m_belongPower;int side=war.MALCGFIEDGL[0]==faction?0:1;
-                if(sideRoutes[side]>=3||SupplyPolicy.Priority(watch.Trend)>supplyMaxTravel.Value+supplyBuffer.Value)continue;
+                double safety=supplyBuffer.Value+DecisionInterval(faction,5)+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD());
+                var forecast=forecasts[watch];double emptyAt=forecast.EmptyAt(supplyMaxTravel.Value+safety);
+                if(sideRoutes[side]>=3||emptyAt>supplyMaxTravel.Value+safety)continue;
                 var cities=new List<DPEPLODJFLG>();foreach(var kv in AKPDLMELHJO.GLCKKGJNMFO)if(kv.Value?.AMPFPDCFKML?.FCCCAEMCIEL==faction)cities.Add(kv.Value);
                 cities=cities.Select(c=>(City:c,Eta:SupplyRank(c,war,faction))).Where(x=>double.IsFinite(x.Eta)).OrderBy(x=>x.Eta).Select(x=>x.City).ToList();
                 FoodOrder best=null;double bestEta=double.PositiveInfinity;int inspected=0;
                 for(int j=0;j<cities.Count&&routes<6&&sideRoutes[side]<3&&inspected<3;j++){
                     var city=cities[j];int spare=FoodSpare(city,faction);if(spare<=0)continue;
                     routes++;sideRoutes[side]++;inspected++;if(!SupplyRoute(city,war,faction,out double eta)){RememberSupplyRoute(city,war,faction,double.PositiveInfinity);continue;}RememberSupplyRoute(city,war,faction,eta);
-                    int amount=SupplyPolicy.Amount(watch.Trend,eta,supplyCover.Value,supplyBuffer.Value,spare);
-                    if(amount<=0||eta>=bestEta)continue;
-                    bestEta=eta;best=new FoodOrder{Watch=watch,City=city,CityId=city.GNBJMIDPNMF,Faction=faction,Amount=amount,Due=now+eta,RouteSeconds=eta,Destination=war.HBDCHNBAMFL};
+                    int amount=forecast.Shipment(eta+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()),supplyCover.Value,safety,spare);
+                    if(!incoming.Any(x=>x.Faction==faction)&&watch.Trend.Loss>0&&watch.Trend.Soldiers/watch.Trend.Loss<=eta*1.25)amount=0;
+                    if(eta>=bestEta)continue;
+                    bestEta=eta;best=new FoodOrder{Watch=watch,City=city,CityId=city.GNBJMIDPNMF,Faction=faction,Amount=amount,Due=now+eta,RouteSeconds=eta,CoverSeconds=Math.Max(supplyCover.Value,eta+safety),Destination=war.HBDCHNBAMFL};
                 }
                 if(cities.Count>0)b.Cursor[side]=(b.Cursor[side]+Math.Max(1,inspected))%cities.Count;
-                if(best==null){if(Gate("supply-unfilled:"+watch.Id,30))Note($"supply-unfilled war={b.Name} team={watch.Id} food={watch.Trend.Food} rankedSources={cities.Count} inspected={inspected} routesUsed={sideRoutes[side]} burn={watch.Trend.Burn:F2} soldierLoss={watch.Trend.Loss:F2} reason={(cities.Count==0?"no-ready-safe-source-route":"source-policy-or-route-rejected")}");continue;}b.Orders.Add(best);ordered++;
-                Note($"supply-request war={b.Name} team={watch.Id} source={best.CityId} food={best.Amount} eta={bestEta:F1}s endurance={watch.Trend.Food/Math.Max(.001,watch.Trend.Burn):F1}s morale={watch.Trend.Morale} moraleLoss={watch.Trend.MoraleLoss:F3}/s soldierLoss={watch.Trend.Loss:F3}/s");
+                if(best==null||best.Amount<=0){if(Gate("supply-unfilled:"+watch.Id,30))Note($"supply-unfilled war={b.Name} team={watch.Id} food={watch.Trend.Food} rankedSources={cities.Count} inspected={inspected} routesUsed={sideRoutes[side]} burn={watch.Trend.Burn:F2} soldierLoss={watch.Trend.Loss:F2} reason={(cities.Count==0?"no-ready-safe-source-route":best!=null&&best.Amount<=0?"pending-covered-or-not-due":"source-policy-or-route-rejected")}");continue;}b.Orders.Add(best);ordered++;
+                Note($"supply-request war={b.Name} team={watch.Id} source={best.CityId} food={best.Amount} eta={bestEta:F1}s projectedEmpty={emptyAt:F1}s incomingArmies={incoming.Count(x=>x.Faction==faction)} pendingForArmy={b.Orders.Count(o=>ReferenceEquals(o.Watch,watch))} safeArrival={bestEta+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD())<emptyAt} coverSeconds={best.CoverSeconds:F1} endurance={watch.Trend.Food/Math.Max(.001,watch.Trend.Burn):F1}s morale={watch.Trend.Morale} moraleLoss={watch.Trend.MoraleLoss:F3}/s soldierLoss={watch.Trend.Loss:F3}/s");
             }
         }catch(Exception e){Error(e);}finally{foodBusy=false;}
     }

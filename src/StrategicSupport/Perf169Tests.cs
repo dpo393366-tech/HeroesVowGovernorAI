@@ -46,7 +46,7 @@ public static class Perf169Tests {
   Set("schedulerOnline",true);try{
    Check((double)Call("SupplyRank",c,w,"F")==20,"expired near quote remains advisory while refresh waits");
    Call("SupplyTick",w,0d,true);var state=Field<IDictionary>("foodBattles")[w.Pointer];var orders=Data<IList>(state,"Orders");Check(orders.Count==1&&Data<string>(orders[0],"CityId")==c.GNBJMIDPNMF,"queued refresh cannot force 110s distant supply instead of 20s nearby route");
-   army.Food=0;Call("SupplyTick",w,5d,true);Check(army.Food==0&&orders.Count==1,"empty army never teleports reserved food before ETA");Call("SupplyTick",w,24d,true);Check(army.Food==1200&&c.AMPFPDCFKML.CJOMACINGIP==98800,"fresh path commit preserves exact debit-credit conservation");
+   army.Food=0;Call("SupplyTick",w,5d,true);Check(army.Food==0&&orders.Count>=1&&Data<double>(orders[0],"Due")==20,"empty army never teleports reserved food or restarts original ETA; changed consumption may add a reservation");Call("SupplyTick",w,24d,true);Check(army.Food>0&&army.Food+c.AMPFPDCFKML.CJOMACINGIP==100000,"fresh path commit preserves exact debit-credit conservation with supplemental orders");
    c.AMPFPDCFKML.FCCCAEMCIEL="enemy";Check(double.IsPositiveInfinity((double)Call("SupplyRank",c,w,"F")),"captured source rejected despite cached route");
   }finally{Set("schedulerOnline",false);Field<WorkQueue>("work").Clear();}
   Setup(typeof(SupplyTests));c=Fix<DPEPLODJFLG>(typeof(SupplyTests),"city");w=Fix<BKEDHFGELMK>(typeof(SupplyTests),"war");Call("RememberSupplyRoute",c,w,"F",double.PositiveInfinity);Check(double.IsPositiveInfinity((double)Call("SupplyRank",c,w,"F")),"rejected fresh route cannot recycle stale positive quote");
