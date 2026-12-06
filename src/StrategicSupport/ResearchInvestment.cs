@@ -34,7 +34,10 @@ public sealed partial class StrategicSupport
         int before=faction.HEJGKKKAHMB,points=faction.MILFBNOMBDM;
         researchNativeCandidates=researchAffordable=researchStaffable=0;researchSelected=null;
         researchOwner=faction;researchGovernor=governor;
+        long start=System.Diagnostics.Stopwatch.GetTimestamp(),allocated=GC.GetAllocatedBytesForCurrentThread();
         try{governor.NFFNJFDHNIA();}catch(Exception e){Error(e);}finally{researchOwner=null;researchGovernor=null;}
+        double ms=(System.Diagnostics.Stopwatch.GetTimestamp()-start)*1000d/System.Diagnostics.Stopwatch.Frequency;
+        if(ms>=8)Note($"research-native-slow faction={faction.GOFNAOOIJBI} tech={researchSelected} candidates={researchNativeCandidates} staffable={researchStaffable} elapsedMs={ms:F2} allocated={GC.GetAllocatedBytesForCurrentThread()-allocated}");
         if(before!=faction.HEJGKKKAHMB)Note($"research-invest faction={faction.GOFNAOOIJBI} governor={city.AMPFPDCFKML.LDLIJCDHLGO} selected={researchSelected} spent={before-faction.HEJGKKKAHMB} treasury={faction.HEJGKKKAHMB} reserve={ResearchReserve}");
         if(!Gate("research-detail:"+faction.GOFNAOOIJBI+":"+governor.Pointer,30))return;
         bool explain=before==faction.HEJGKKKAHMB&&researchNativeCandidates==0;
@@ -55,10 +58,16 @@ public sealed partial class StrategicSupport
     }
     sealed class ResearchNeeds {public bool Food,Front;public double MoneyGoal,FoodGoal,SecurityGoal,PopularGoal,MoneyBase,FoodBase;public int DefenseConstruction;public double[] Troops=new double[5];public HashSet<string> UnlockGoals=new();}
     static string BuildingUnlockTechnology(string id)=>id switch {"JZ10006"=>"34","JZ10007"=>"35","JZ20005"=>"36","JZ50015"=>"37","JZ30004"=>"38",_=>null};
+    [ThreadStatic] static ResearchNeeds scheduledNeeds;
+    [ThreadStatic] static IntPtr scheduledGovernor;
     static ResearchNeeds ReadResearchNeeds(MKDMPIHLAFE governor,GCABJCKPBLL faction)
     {
         var result=new ResearchNeeds();var cities=governor?.LHGKFIOICMM();if(cities==null)return result;
-        foreach(var c in cities){if(c==null||!Eligible(c,out _))continue;
+        foreach(var c in cities)AccumulateResearchNeeds(result,c,faction);
+        return result;
+    }
+    static void AccumulateResearchNeeds(ResearchNeeds result,DPEPLODJFLG c,GCABJCKPBLL faction){
+            if(c==null||!Eligible(c,out var current)||current.Pointer!=faction.Pointer)return;
             result.Food|=FoodEmergency(c);
             if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var army in c.AMPFPDCFKML.PBJLDMLAPFH){var kind=army?.NPJKMAFKCFK;if(kind==null)continue;int role=(int)kind.IMHLPCCPBIP;if(role>=0&&role<5)result.Troops[role]+=Math.Max(0,army.CMHBAAEHCPF);}
             if(c.PPDFGFECLKN!=null)foreach(var other in c.PPDFGFECLKN)if(other?.AMPFPDCFKML!=null&&War(faction,other.AMPFPDCFKML.FCCCAEMCIEL))result.Front=true;
@@ -81,8 +90,6 @@ public sealed partial class StrategicSupport
                 if(x?.POOICJGIGFM==null)continue;result.MoneyBase+=Math.Max(0,x.POOICJGIGFM.GIIPKLLADOL);result.FoodBase+=Math.Max(0,x.POOICJGIGFM.HEMDOBOJALD);
                 if(!Completed(x)&&x.POOICJGIGFM.DEDODPGACMI==BCOOOJIGDJK.Wall)result.DefenseConstruction++;
             }
-        }
-        return result;
     }
     // IDs and meanings verified against installed Technology.json. Unknown mod
     // technologies retain a neutral score; native eligibility is never invented.
@@ -158,14 +165,16 @@ public sealed partial class StrategicSupport
             var local=c.OHMPACBIHCJ(1,false,false,false,false,false,false);if(local==null||local.Count<=1)continue;
             foreach(var h in local)if(h!=null&&seen.Add(h.Pointer)){idle.Add(h);researchHomes[h.Pointer]=c;}
         }
-        Dictionary<string,double> inherited=null;var pool=new ResearchPool(idle);var needs=ReadResearchNeeds(researchGovernor,faction);double best=double.NegativeInfinity,bestUrgency=0;selected=null;int selectedQualified=0,selectedRequired=0;var staffBlocks=new List<string>();List<COAEICEFHJA> bestTeam=null;
+        Dictionary<string,double> inherited=null;var pool=new ResearchPool(idle);ResearchNeeds needs=null;double best=double.NegativeInfinity,bestUrgency=0;selected=null;int selectedQualified=0,selectedRequired=0;var staffBlocks=new List<string>();List<COAEICEFHJA> bestTeam=null;
         foreach(var t in affordable){
             if(OOAOLFDEOIM.HJMOGPOMJDN==null||!OOAOLFDEOIM.HJMOGPOMJDN.TryGetValue(t.LEKEIDCCIDP,out var def)||def==null)continue;
             int level=t.FDEOIMBOCNN;if(level<0||def.MJNMACCGIIH==null||level>=def.MJNMACCGIIH.Length||def.JAMBOLFOCOB==null||level>=def.JAMBOLFOCOB.Length)continue;
             if(t.BOHHODIGJPA>=def.JAMBOLFOCOB[level]||(t.KMPECJMDLEB?.Count??0)>0)continue;
             int required=Math.Max(1,def.MJNMACCGIIH[level]);var team=ChooseResearchTeam(def,level,pool,required);int qualified=team.Count;
             if(qualified<required){if(staffBlocks.Count<8)staffBlocks.Add(t.LEKEIDCCIDP+":"+qualified+"/"+required);continue;}
-            researchStaffable++;inherited??=PrerequisiteScores(needs,faction);
+            researchStaffable++;
+            needs??=scheduledGovernor==researchGovernor.Pointer&&scheduledNeeds!=null?scheduledNeeds:ReadResearchNeeds(researchGovernor,faction);
+            inherited??=PrerequisiteScores(needs,faction);
             double urgency=Math.Max(ResearchUrgency(t.LEKEIDCCIDP,needs),inherited.TryGetValue(t.LEKEIDCCIDP,out var bonus)?bonus:0);
             double remaining=Math.Max(1,def.JAMBOLFOCOB[level]-t.BOHHODIGJPA);
             // Cost, work and occupied officers can change decisions within the
@@ -174,7 +183,7 @@ public sealed partial class StrategicSupport
             if(score>best){best=score;selected=t;bestUrgency=urgency;selectedQualified=qualified;selectedRequired=required;bestTeam=team;}
         }
         researchSelected=selected?.LEKEIDCCIDP;
-        if(bestTeam!=null)ReserveResearchTeam(bestTeam,idle,OOAOLFDEOIM.HJMOGPOMJDN[selected.LEKEIDCCIDP],selected.FDEOIMBOCNN);
+        if(bestTeam!=null)ReserveResearchTeam(bestTeam,idle,pool,OOAOLFDEOIM.HJMOGPOMJDN[selected.LEKEIDCCIDP],selected.FDEOIMBOCNN);
         if(selected==null&&Gate("research-staff:"+faction.GOFNAOOIJBI+":"+researchGovernor.Pointer,10))Note($"research-staff-block faction={faction.GOFNAOOIJBI} idle={idle.Count} qualified/required=[{string.Join(",",staffBlocks)}]");
         if(selected!=null&&Gate("research-choice:"+faction.GOFNAOOIJBI+":"+researchGovernor.Pointer,10))Note($"research-choice faction={faction.GOFNAOOIJBI} tech={researchSelected} level={selected.FDEOIMBOCNN} cost={selected.HPABPGOEIDD()} after={faction.HEJGKKKAHMB-selected.HPABPGOEIDD()} urgency={bestUrgency:F1} qualified={selectedQualified}/{selectedRequired} foodEmergency={needs.Food} foodGoal={needs.FoodGoal:F2} moneyGoal={needs.MoneyGoal:F2} securityGoal={needs.SecurityGoal:F2} popularGoal={needs.PopularGoal:F2} front={needs.Front}");
         // The original governor routine still assigns qualified heroes, pays

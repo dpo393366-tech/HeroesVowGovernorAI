@@ -14,15 +14,15 @@ public sealed partial class StrategicSupport
     static void IncludeResearchWorkers(DPEPLODJFLG __instance,int __0,ref bool __2)
     {try{if(__0==1&&ResearchCity(__instance))__2=true;}catch(Exception e){Error(e);}}
     static bool CivilResearchCandidate(DPEPLODJFLG c,COAEICEFHJA h)
-        =>CivilResearchCandidateCounted(c,h,null);
-    static bool CivilResearchCandidateCounted(DPEPLODJFLG c,COAEICEFHJA h,Dictionary<DOAHFMMBMJC,int> counts)
+        {bool? threatened=null;return CivilResearchCandidateCounted(c,h,null,ref threatened);}
+    static bool CivilResearchCandidateCounted(DPEPLODJFLG c,COAEICEFHJA h,Dictionary<DOAHFMMBMJC,int> counts,ref bool? threatened)
     {
         if(h?.AMPFPDCFKML==null||ManualProtected(h)||h.GNBJMIDPNMF==FDJBDOAONLG.NAOOFCELAOB||h.GNBJMIDPNMF==c.AMPFPDCFKML.LDLIJCDHLGO||h.GNBJMIDPNMF==c.AMPFPDCFKML.BBDPNDGIEFN
             ||h.AMPFPDCFKML.FCCCAEMCIEL!=c.AMPFPDCFKML.FCCCAEMCIEL||h.AMPFPDCFKML.GDOGLAMADHM!=c.GNBJMIDPNMF||h.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None)return false;
         if(h.HGJDKKPPEKO==null||h.HGJDKKPPEKO.DEDODPGACMI==DOAHFMMBMJC.None)return true;
         var duty=h.HGJDKKPPEKO?.DEDODPGACMI;
         if(duty==DOAHFMMBMJC.Explore)return true;
-        if(researchOwner==null||IncomingHostile(c,researchOwner)||c.NPKOEOFGNCK())return false;
+        if(researchOwner==null||(threatened??=IncomingHostile(c,researchOwner)))return false;
         // A civil assignment alone is not an active primary mission. Native
         // research can borrow surplus workers; keep the actual local role staffed.
         int workers=counts==null?ResearchDutyCount(c,duty.Value):counts.TryGetValue(duty.Value,out int count)?count:0;
@@ -54,9 +54,9 @@ public sealed partial class StrategicSupport
         if(pool==null||!ResearchCity(c))return;
         // Scoped to this synchronous native callback; never retained across
         // assignment changes. Avoid one full roster scan for every candidate.
-        var duties=ResearchDutyCounts(c);
+        var duties=ResearchDutyCounts(c);bool? threatened=null;
         var filtered=new Il2CppSystem.Collections.Generic.List<COAEICEFHJA>();
-        foreach(var h in pool)if(CivilResearchCandidateCounted(c,h,duties)&&(researchTeam==null||researchTeam.Contains(h.Pointer)))filtered.Add(h);
+        foreach(var h in pool)if(h!=null&&(researchTeam==null||researchTeam.Contains(h.Pointer))&&CivilResearchCandidateCounted(c,h,duties,ref threatened))filtered.Add(h);
         pool=filtered;
         }catch(Exception e){pool=new();Error(e);}
     }
@@ -112,16 +112,24 @@ public sealed partial class StrategicSupport
         }
         return chosen;
     }
-    static void ReserveResearchTeam(List<COAEICEFHJA> chosen,List<COAEICEFHJA> pool,NHFJBJJBAKC def,int level)
+    static void ReserveResearchTeam(List<COAEICEFHJA> chosen,List<COAEICEFHJA> pool,ResearchPool snapshot,NHFJBJJBAKC def,int level)
     {
         researchTeam=new();foreach(var h in chosen)researchTeam.Add(h.Pointer);
         // Native OHBN ignores a city when its list has <=1 entries. Keep one
         // additional candidate for a single chosen researcher; the native
         // required-count limit still assigns exactly the requested number.
         foreach(var group in chosen.GroupBy(h=>researchHomes[h.Pointer].Pointer))if(group.Count()==1){
-            var protectedIds=ProtectedCivilOfficers(researchHomes[group.First().Pointer]);
+            var protectedIds=snapshot.Protected;
+            var first=group.First();var firstDuty=first.HGJDKKPPEKO?.DEDODPGACMI??DOAHFMMBMJC.None;
+            bool ExtraRoom(COAEICEFHJA h){
+                if(snapshot.Slots[group.Key]<=1)return false;
+                var duty=h.HGJDKKPPEKO?.DEDODPGACMI??DOAHFMMBMJC.None;
+                if(duty==DOAHFMMBMJC.None||duty==DOAHFMMBMJC.Explore)return true;
+                int keep=duty==DOAHFMMBMJC.Military?ResearchMilitaryKeep(researchHomes[h.Pointer]):1;
+                return snapshot.Duties[group.Key].TryGetValue(duty,out int count)&&count>keep+(firstDuty==duty?1:0);
+            }
             var extra=pool.Where(h=>researchHomes[h.Pointer].Pointer==group.Key&&!researchTeam.Contains(h.Pointer)&&!protectedIds.Contains(h.GNBJMIDPNMF)
-                &&(!def.CCFLNDKPNCI(h,level)||(ResearchCitySlots(researchHomes[h.Pointer])>group.Count()&&ResearchDutyRoom(researchHomes[h.Pointer],h,chosen))))
+                &&(!def.CCFLNDKPNCI(h,level)||ExtraRoom(h)))
                 .OrderBy(h=>def.CCFLNDKPNCI(h,level)?1:0).ThenBy(ResearchOpportunity).FirstOrDefault();if(extra!=null)researchTeam.Add(extra.Pointer);
         }
     }

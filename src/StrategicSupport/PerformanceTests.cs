@@ -52,6 +52,13 @@ public static class PerformanceTests
    Check(f.HEJGKKKAHMB==treasury&&d.FHEGCDAKJMK.Count==0,"mid-scan governance change aborts safely");
   }
   Setup();c=Get<DPEPLODJFLG>(typeof(CityIntegrationTests),"c");f=Get<GCABJCKPBLL>(typeof(CityIntegrationTests),"f");var governor=f.FCMJCOGCDFK["gov"];f.HEJGKKKAHMB=415349;
+  var second=new DPEPLODJFLG{GNBJMIDPNMF="second"};second.AMPFPDCFKML.FCCCAEMCIEL="F";second.AMPFPDCFKML.LDLIJCDHLGO="gov";
+  AKPDLMELHJO.GLCKKGJNMFO["second"]=second;
+  using(var probe=(IEnumerator<string>)Call("CityResearchWork",c,f,"gov")){
+   Check(probe.MoveNext()&&probe.Current=="research-city"&&governor.ResearchCalls==0,"multi-city priorities yield before native call");
+   c.AMPFPDCFKML.LDLIJCDHLGO="changed";Check(!probe.MoveNext()&&governor.ResearchCalls==0,"governor changed during research preparation");
+   c.AMPFPDCFKML.LDLIJCDHLGO="gov";
+  }
   governor.OnResearch=()=>f.HEJGKKKAHMB-=10000;
   using(var tasks=(IEnumerator<string>)Call("CityResearchWork",c,f,c.AMPFPDCFKML.LDLIJCDHLGO)){while(tasks.MoveNext()){} }
   Check(governor.ResearchCalls==4&&f.HEJGKKKAHMB==375349,"wealthy research cycle launches four paid native projects with yields");

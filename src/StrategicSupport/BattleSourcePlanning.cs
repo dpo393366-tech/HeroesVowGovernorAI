@@ -81,26 +81,38 @@ public sealed partial class StrategicSupport {
   bool Live()=>Ready()&&enabled.Value&&support.Value&&battleSupport.Value&&CurrentFaction(partner)&&world==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&battles.TryGetValue(w.Pointer,out var cur)&&ReferenceEquals(cur,state)&&state.Name==w.DJCAONNAOAG&&IsDirect(w)==direct&&WarSide(w,ally)==side&&w.MALCGFIEDGL[1-side]==foe&&Vector3.Distance(dest,w.HBDCHNBAMFL)<.01f&&Soldiers(w,side,direct)>0&&Soldiers(w,1-side,direct)>0;
   if(!Live()||string.IsNullOrEmpty(foe))yield break;
   var donors=new List<GCABJCKPBLL>();
-  foreach(var rel in partner.LJLGEILIFKP)if(rel.Value?.PAEABACMIMN==EENMIPKGEJO.Ally&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(rel.Key,out var donor)&&AlliedSide(w,donor)==side)donors.Add(donor);
+  foreach(var rel in partner.LJLGEILIFKP){
+   if(rel.Value?.PAEABACMIMN!=EENMIPKGEJO.Ally||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(rel.Key,out var donor))continue;
+   if(AlliedSide(w,donor)==side)donors.Add(donor);
+   else if(Gate("ally-diplomacy:"+w.Pointer+":"+rel.Key+":"+side,30))Note($"ally-battle-hold owner={rel.Key} ally={ally} enemy={foe} war={state.Name} reason=side-or-treaty-or-common-enemy");
+  }
+  if(donors.Count==0&&Gate("ally-no-donor:"+w.Pointer+":"+side,30))Note($"ally-battle-review ally={ally} enemy={foe} war={state.Name} eligibleDonors=0");
   foreach(var f in donors){
    string id=f.GOFNAOOIJBI;
    bool Free()=>Live()&&CurrentFaction(f)&&AlliedSide(w,f)==side&&DayReady("ally-battle:"+id,10)&&!NativeOffenseDisabled();
-   if(!Free())continue;
+   void Hold(string why){
+    if(Gate("ally-hold:"+w.Pointer+":"+id+":"+why,30))Note($"ally-battle-hold owner={id} ally={ally} enemy={foe} war={state.Name} reason={why}");
+   }
+   if(!Free()){Hold("cooldown-or-context");continue;}
    var snapshot=AttackTeams();
    if(snapshot.Any(t=>t&&AlliedTransit(t,w,side)))yield break;
-   if(HomeFirst(f,snapshot))continue;
+   if(HomeFirst(f,snapshot)){Hold("home-priority");continue;}
+   string held="no-eligible-city";
    foreach(var c in ProtectedCities(f).OrderBy(x=>Vector3.Distance(dest,x.BKBGONADDJA)).Take(10)){
     yield return "ally-battle-source";if(!Free())break;
     if(!AidBase(c,f,foe))continue;
+    held="route-or-source-changed";
     string stamp=RoadPolicyStamp(f);var route=new RoutePlan();
     foreach(var step in ReliefPathSteps(c.BKBGONADDJA,dest,f,ArmyBattleRegion(w,f),false,route)){yield return step;if(!Free())yield break;}
     if(!route.Success||stamp!=RoadPolicyStamp(f)||!AidBase(c,f,foe))continue;
     var teams=AttackTeams();RefreshBattleCorridors(teams);
     if(teams.Any(t=>t&&WarSide(w,t.m_belongPower)<0&&(Same(t.m_targetWarInfo,w)||Same(t.m_warInfo,w))&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower??"",out var x)&&AlliedSide(w,x)==side))yield break;
-    if(HomeFirst(f,teams))break;
+    if(HomeFirst(f,teams)){held="home-priority";break;}
+    held="reserve-or-corridor";
     var reserved=AttackReserved(teams);if(!ViableSource(c,teams,reserved)||FirstCorridorBlock(route.Points,w,f)!=null)continue;
     long home=0;foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null&&!reserved.Contains(a.Pointer))home+=Math.Max(0,a.CMHBAAEHCPF);
     if(home<40000)continue;
+    held="no-timely-need";
     var friends=new List<ReinforcementTimeline.Wave>();var enemies=new List<ReinforcementTimeline.Wave>();
     foreach(var u in teams){
      if(!u||u.m_warInfo!=null)continue;
@@ -112,6 +124,8 @@ public sealed partial class StrategicSupport {
     var loss=state.Loss[side];
     int Need(double at)=>!double.IsFinite(at)||at>maxTravelSeconds.Value?0:ReinforcementTimeline.Need(Soldiers(w,side,direct),Soldiers(w,1-side,direct),loss.FriendlyLoss,loss.EnemyLoss,at,Math.Max(at,Math.Min(at+30,enemies.Count==0?at:enemies.Max(x=>x.At))),friends,enemies,battleCoverage.Value,0,out _,out _);
     int need=Need(route.Length/Math.Max(.01,Wo_DeployTeamCtrl.GetMoveSpeed(id,false))+mobilizeSeconds.Value);if(need<=0)continue;
+    held="placement";if(!SupportPlacementReady(c,w))continue;
+    held="assembly-or-final-check";
     int old=supportDestinationSlots;Wo_DeployTeamCtrl t;
     try{supportDestinationSlots=Math.Max(1,c.AMPFPDCFKML.PBJLDMLAPFH.Count/3);t=GenerateSupport(c,Math.Max(1,(int)Math.Ceiling(Power(c)*Math.Min(.25,need/(double)home))),teams,reserved);}finally{supportDestinationSlots=old;}
     if(!t)continue;
@@ -132,6 +146,7 @@ public sealed partial class StrategicSupport {
      yield break;
     }catch{if(t&&t.m_id==tid&&t.m_warInfo==null){if(missions.Remove(t.Pointer,out var failed))EndAlly(failed);DismissSupport(t);}throw;}
    }
+   Hold(held);
   }
  }
  static IEnumerable<string> BattleSourceBatch(BKEDHFGELMK w,BattleState state,int side,bool direct,GCABJCKPBLL f,List<DPEPLODJFLG> sources){
@@ -187,9 +202,9 @@ public sealed partial class StrategicSupport {
    double now=state.LastClock;state.Next=Math.Min(state.Next,now+BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD()));
    state.SideNext[side]=Math.Min(state.SideNext[side],now+DecisionInterval(faction,BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD())));
    var sent=DispatchBattle(c,w,side,need,eta,direct,teams,reserved,actual=>ReinforcementTimeline.Need(own,enemyCount,loss.FriendlyLoss,loss.EnemyLoss,actual,Math.Max(actual,horizon),friends,enemies,battleCoverage.Value,0,out _,out _)>0);
-   if(!sent){Block("assembly-or-route-rejected");continue;}
+   if(!sent){Block("assembly-or-route-rejected");yield return "battle-assembly-rejected";continue;}
    Note($"battle-support team={sent.m_id} sourceGovernor={c.AMPFPDCFKML.LDLIJCDHLGO} targetGovernor={w.OMPCBHNDCGN?.AMPFPDCFKML?.LDLIJCDHLGO} war={w.DJCAONNAOAG} faction={faction} source={c.GNBJMIDPNMF} own={own} enemy={enemyCount} lossPerSec={loss.FriendlyLoss:F1} enemyLossPerSec={loss.EnemyLoss:F1} etaEstimate={eta:F1} needSoldiers={need} sentSoldiers={sent.GetSoldierNum(false)} roadRank={rank} departureRequiresLeaveCity=true nearerResults=[{string.Join(";",skipped)}]");
-   skipped.Add(c.GNBJMIDPNMF+":dispatched");
+   skipped.Add(c.GNBJMIDPNMF+":dispatched");yield return "battle-assembly";
   }
  }
 }

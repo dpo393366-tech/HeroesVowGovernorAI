@@ -254,6 +254,8 @@ public sealed partial class StrategicSupport
         Wo_DeployTeamCtrl team=null;
         string signature=BattleDispatchSignature(source,w,owner,teams);long sourceFood=source.AMPFPDCFKML.CJOMACINGIP;
         if(!BattleDispatchReady(source,w,side,direct,signature,arrivalUseful))return null;
+        if(!SupportPlacementReady(source,w)){InvalidateBattleRoad(source,w,owner);return null;}
+        long assembling=System.Diagnostics.Stopwatch.GetTimestamp();
         try {
             int requested=(int)Math.Clamp(Math.Ceiling((double)need*Math.Max(1,Power(source))/Math.Max(1,total)),1,int.MaxValue);
             var previousExclusions=battleOriginalReserveExclusions;
@@ -264,7 +266,11 @@ public sealed partial class StrategicSupport
                 battleOriginalReserveExclusions=battles.TryGetValue(w.Pointer,out var state)?state.OriginalTeams:null;
                 supportGenerationCreated=false;supportGenerationFailure=null;
                 team=GenerateEmergencyRelief(source,w,requested,estimate,teams,reserved);
-            }finally{battleOriginalReserveExclusions=previousExclusions;}
+             }finally{
+                battleOriginalReserveExclusions=previousExclusions;
+                double ms=(System.Diagnostics.Stopwatch.GetTimestamp()-assembling)*1000d/System.Diagnostics.Stopwatch.Frequency;
+                if(ms>=8)Note($"battle-assembly-slow source={source.GNBJMIDPNMF} war={w.DJCAONNAOAG} team={team?.m_id} elapsedMs={ms:F2}");
+            }
             if(!team){if(supportGenerationCreated)RejectBattleDispatch(source,w,side,direct,signature,"assembly:"+(supportGenerationFailure??"unknown"),estimate,-1,sourceFood);return null;}
             if(team.GetMoveSpeed()<=0||!ValidateBattleDeparture(source,w,owner,out corridorPoints,out corridorLength)){RejectBattleDispatch(source,w,side,direct,signature,"assembled-route-unavailable",double.PositiveInfinity,team.m_id,sourceFood);InvalidateBattleRoad(source,w,owner);DismissSupport(team);return null;}
             double actual=corridorLength/team.GetMoveSpeed()+Math.Max(mobilizeSeconds.Value,Math.Max(0,team.GetLeftAssembleDay())*JGPEBEJLCDM.LFNFDGLKAMD());

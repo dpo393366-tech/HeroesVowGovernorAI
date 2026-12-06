@@ -10,8 +10,8 @@ namespace UnityEngine.AI {
  public class NavMeshPath{public Vector3[] corners;public NavMeshPathStatus status;}
  public static class NavMesh{
   public static float AreaCost=1;public static float GetAreaCost(int a)=>AreaCost;public static void SetAreaCost(int a,float v){AreaCost=v;}
-  public const int AllAreas=-1;public static bool Blocked;public static float Detour;
-  public static bool SamplePosition(Vector3 p,out NavMeshHit hit,float distance,int area){hit=new(){position=p};return !Blocked;}
+  public const int AllAreas=-1;public static bool Blocked,LocalMissing;public static float Detour;
+  public static bool SamplePosition(Vector3 p,out NavMeshHit hit,float distance,int area){hit=new(){position=p};return !Blocked&&(!LocalMissing||distance>0.75f);}
   public static int Calls105;
   public static bool CalculatePath(Vector3 a,Vector3 b,int mask,NavMeshPath p){Calls105++;p.corners=Detour>0?new[]{a,new Vector3(a.x,0,Detour),new Vector3(b.x,0,Detour),b}:new[]{a,b};p.status=NavMeshPathStatus.PathComplete;return !Blocked;}
  }

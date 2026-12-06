@@ -62,7 +62,7 @@ public sealed partial class StrategicSupport
   if(investment.Value&&AIGate("invest:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,2)){
    OpenConstructionVisit(c,f,governor);
    work.Add("income:"+c.GNBJMIDPNMF,()=>SafePhases(AuditCityIncomeSteps(c,f)).GetEnumerator());
-   work.Add("economy:research:"+c.GNBJMIDPNMF,()=>CityResearchWork(c,f,governor));
+   work.Add("economy:research:"+f.GOFNAOOIJBI+":"+governor,()=>CityResearchWork(c,f,governor));
    work.Add("economy:maintenance:"+c.GNBJMIDPNMF,()=>CityMaintenanceWork(c,f,governor));
    ScheduleConstruction(c,f,governor);
    // Goal-driven demolition has its own slot; a long vacant-plot search or
@@ -89,8 +89,25 @@ public sealed partial class StrategicSupport
    for(int pass=0;pass<4;pass++){
     if(!CurrentCity(c,f,governor))yield break;
     if(pass>0)next.Remove("research-invest:"+f.GOFNAOOIJBI+":"+governor);
+    // Collect only ranking inputs across frames. Eligibility, funds, staff
+    // and all actual research orders stay inside the live native callback.
+    if(!Ready()||!investment.Value||!research.Value||!f.FCMJCOGCDFK.TryGetValue(governor,out var g)||g==null)yield break;
+    ResearchNeeds prepared=null;
+    if(CanGate("research-invest:"+f.GOFNAOOIJBI+":"+governor)&&!NativeResearchBanned(f)&&f.HEJGKKKAHMB>ResearchFundsReserve(f)){
+     var cities=g.LHGKFIOICMM()?.ToArray();
+     if(cities!=null&&cities.Length>1){
+      prepared=new();
+      foreach(var member in cities){
+       if(member?.AMPFPDCFKML?.LDLIJCDHLGO!=governor)yield break;
+       AccumulateResearchNeeds(prepared,member,f);
+       yield return "research-city";
+       if(!Ready()||!investment.Value||!CurrentCity(c,f,governor)||!f.FCMJCOGCDFK.TryGetValue(governor,out var live)||live?.Pointer!=g.Pointer)yield break;
+      }
+     }
+    }
     int beforeResearch=f.HEJGKKKAHMB;
-    try{TryResearch(c,f);}catch(Exception e){Error(e);}finally{researchOwner=null;researchGovernor=null;researchTeam=null;researchHomes=null;}
+    try{scheduledNeeds=prepared;scheduledGovernor=g.Pointer;TryResearch(c,f);}
+    catch(Exception e){Error(e);}finally{scheduledNeeds=null;scheduledGovernor=IntPtr.Zero;researchOwner=null;researchGovernor=null;researchTeam=null;researchHomes=null;}
     yield return "research";
     if(f.HEJGKKKAHMB>=beforeResearch)break;
    }

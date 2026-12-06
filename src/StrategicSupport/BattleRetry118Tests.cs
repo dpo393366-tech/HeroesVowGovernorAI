@@ -13,6 +13,10 @@ public static class BattleRetry118Tests {
  static void NativeCancel(Wo_DeployTeamCtrl t){Call("RecordDismissal",t);t.Dismiss(true,false);}
  static string Signature()=>(string)Call("BattleDispatchSignature",source,war,faction,JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList());
  public static void Run(){
+  Setup();NavMesh.LocalMissing=true;
+  try{Check(Send()==null&&source.Calls==0,"broad road sample cannot authorize missing local placement");}
+  finally{NavMesh.LocalMissing=false;}
+  Check(Send()!=null,"temporary obstacle cleared without blacklisting the city");
   Setup();Check(Send(_=>false)==null&&source.Calls==1&&source.Last.Dismissed,"first actual arrival rejection rolls back generated army");
   for(int i=0;i<143;i++){FDJBDOAONLG.PLOCBFJAEHB=100+i/143d;Check(Send(_=>false)==null,"repeated failed assessment produces no new army "+i);}
   Check(source.Calls==1,"143 unchanged assessments cause one assembly, not 143 notifications");
