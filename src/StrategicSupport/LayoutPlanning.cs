@@ -93,9 +93,24 @@ public sealed partial class StrategicSupport
     static int ExecuteSavedLayout(DPEPLODJFLG c,GCABJCKPBLL f,out bool refresh){
         refresh=true;
         if(!layoutIntents.TryGetValue(c.GNBJMIDPNMF,out var plan)||plan.Revision==null||plan.City!=c.Pointer||plan.Faction!=f.GOFNAOOIJBI||plan.Governor!=c.AMPFPDCFKML.LDLIJCDHLGO)return 0;
-        var revision=ReadLayoutRevision(c,f);string change=plan.Revision.StructureChange(revision);
+        var buffer=comparisonBuffer??new LayoutRevision{Scratch=new LayoutScratch()};
+        comparisonBuffer=null;
+        try{
+            FillLayoutRevision(c,f,buffer,plan.Keys.Count==0);
+            return ApplyCheckedLayout(c,f,plan,buffer,out refresh);
+        }finally{
+            foreach(var d in buffer.Districts.Values){
+                d.Cells.Clear();d.Buildings.Clear();buffer.Scratch.Free.Push(d);
+            }
+            buffer.Districts.Clear();buffer.Catalog.Clear();buffer.Goals=buffer.Progress=null;
+            comparisonBuffer=buffer;
+        }
+    }
+    static int ApplyCheckedLayout(DPEPLODJFLG c,GCABJCKPBLL f,LayoutIntent plan,LayoutRevision revision,out bool refresh){
+        refresh=true;
+        string change=plan.Revision.StructureChange(revision);
         if(change!=null&&change!="buildings-changed")return 0;
-        if(plan.Keys.Count==0){refresh=plan.Revision.Change(revision)!=null||plan.CivicMode!=LayoutCivicMode(c);return refresh?0:2;}
+        if(plan.Keys.Count==0){refresh=change!=null||plan.Revision.Progress!=revision.Progress||plan.CivicMode!=LayoutCivicMode(c);return refresh?0:2;}
         refresh=change!=null;
         var goals=ReadGoals(c);var barracks=BarracksMissing(c,f);var civic=ReadCivicFlow(c);
         // Completed/registered buildings already satisfy projected counts in
@@ -120,7 +135,8 @@ public sealed partial class StrategicSupport
             // Preserve unaffected districts while a background plan refreshes
             // changes elsewhere. Do not bless stale geometry after committing.
             var previous=plan.Revision;
-            bool bought=PurchaseLayout(c,f,choice,plan,revision,true);
+            // Only the immutable plan snapshot may escape into the next purchase.
+            bool bought=PurchaseLayout(c,f,choice,plan,previous,true);
             if(refresh&&bought)plan.Revision=previous;
             if(!bought)refresh=true;
             return bought?1:0;

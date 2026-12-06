@@ -77,24 +77,24 @@ public sealed partial class StrategicSupport {
   return result;
  }
  static List<TimedBorderDefense.Wave> ComputeCounterattackWaves(DPEPLODJFLG city,GCABJCKPBLL faction,List<Wo_DeployTeamCtrl> teams,out string detail){
-  var waves=new List<TimedBorderDefense.Wave>();var parts=new List<string>();var seen=new HashSet<string>();var reserved=AttackReserved(teams);var speeds=new Dictionary<string,float>();
+  var waves=new List<TimedBorderDefense.Wave>();var parts=EmergencyFor(city)&&coverOrders.Count==0?null:new List<string>();var seen=new HashSet<string>();var reserved=AttackReserved(teams);var speeds=new Dictionary<string,float>();
   float Speed(string owner){if(!speeds.TryGetValue(owner,out float speed)){speed=Wo_DeployTeamCtrl.GetMoveSpeed(owner,false);foreach(var t in teams)if(t&&t.m_belongPower==owner)speed=Math.Max(speed,t.GetMoveSpeed());speeds[owner]=speed;}return speed;}
   if(city.PPDFGFECLKN!=null)foreach(var neighbour in city.PPDFGFECLKN){
    string owner=neighbour?.AMPFPDCFKML?.FCCCAEMCIEL;if(string.IsNullOrEmpty(owner)||!seen.Add(neighbour.GNBJMIDPNMF)||!War(faction,owner))continue;
    long power=UncommittedCityPower(neighbour,reserved);if(power<=0)continue;
-   if(!ThreatRoadLength(neighbour,city,owner,neighbour.BKBGONADDJA,out double length,out string why)){parts.Add($"city:{neighbour.GNBJMIDPNMF}/{why}");continue;}
+   if(!ThreatRoadLength(neighbour,city,owner,neighbour.BKBGONADDJA,out double length,out string why)){parts?.Add($"city:{neighbour.GNBJMIDPNMF}/{why}");continue;}
    float speed=Speed(owner);if(speed<=0)continue;double at=length/speed;
-   waves.Add(new(at,power));parts.Add($"city:{neighbour.GNBJMIDPNMF}@{at:F1}/raw={power}");
+   waves.Add(new(at,power));parts?.Add($"city:{neighbour.GNBJMIDPNMF}@{at:F1}/raw={power}");
   }
   foreach(var t in teams){if(!t||!War(faction,t.m_belongPower)||t.m_warInfo!=null)continue;
-   if(!IsCounterattackCandidate(t,city)){parts.Add($"team:{t.m_id}/committed={t.m_targetWarInfo?.OMPCBHNDCGN?.GNBJMIDPNMF??t.m_targetCity}/not-local");continue;}
+   if(!IsCounterattackCandidate(t,city)){parts?.Add($"team:{t.m_id}/committed={t.m_targetWarInfo?.OMPCBHNDCGN?.GNBJMIDPNMF??t.m_targetCity}/not-local");continue;}
    long power=RawArmy(t);if(power<=0)continue;var origin=JGPEBEJLCDM.OMNPCANJLCK(t.GetPosition());
    if(origin==null&&!string.IsNullOrEmpty(t.m_assembleCity))AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity,out origin);
-   if(!ThreatRoadLength(origin,city,t.m_belongPower,t.GetPosition(),out double length,out string why)){parts.Add($"team:{t.m_id}/{why}");continue;}
+   if(!ThreatRoadLength(origin,city,t.m_belongPower,t.GetPosition(),out double length,out string why)){parts?.Add($"team:{t.m_id}/{why}");continue;}
    float speed=t.GetMoveSpeed();if(speed<=0)continue;double at=length/speed;
-   waves.Add(new(at,power));parts.Add($"team:{t.m_id}@{at:F1}/raw={power}");
+   waves.Add(new(at,power));parts?.Add($"team:{t.m_id}@{at:F1}/raw={power}");
   }
-  detail=string.Join(";",parts);return waves;
+  detail=parts==null?"":string.Join(";",parts);return waves;
  }
  static double CounterattackEarliest(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams){
   if(c.NPKOEOFGNCK()||IncomingHostile(c,f))return 0;
@@ -119,6 +119,7 @@ public sealed partial class StrategicSupport {
   return TeamArrival(t,c.BKBGONADDJA);
  }
  static void RegionalCoverCredit(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,out long power,out long soldiers,out long baseline,out long baselineSoldiers){
+  if(coverOrders.Count==0){power=soldiers=baseline=baselineSoldiers=0;return;}
   RegionalCoverCreditForHome(c,f,teams,ReserveCityPower(c,teams),out power,out soldiers,out baseline,out baselineSoldiers);
  }
  static void RegionalCoverCreditForHome(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,long remaining,out long power,out long soldiers,out long baseline,out long baselineSoldiers){

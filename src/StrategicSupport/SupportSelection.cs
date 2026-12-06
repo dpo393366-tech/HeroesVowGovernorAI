@@ -20,6 +20,7 @@ public sealed partial class StrategicSupport
     [ThreadStatic] static int generatingOfficerPoolLimit;
     [ThreadStatic] static int capacityTransferLimit;
     [ThreadStatic] static int supportDestinationSlots;
+    [ThreadStatic] static long alliedMarchLimit;
     [ThreadStatic] static int capacityTransferFoodDays;
     [ThreadStatic] static long backfillSoldierGoal,backfillPowerGoal;
     static bool CountsAsSupportCommitment(Wo_DeployTeamCtrl t)=>offenseGenerating||battleOriginalReserveExclusions==null||!battleOriginalReserveExclusions.Contains(t.m_id);
@@ -35,8 +36,13 @@ public sealed partial class StrategicSupport
     static Wo_DeployTeamCtrl AssembleMission(DPEPLODJFLG city,int requested,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,bool hunt){
         supportGenerationFailure=null;supportGenerationCreated=false;noExportableGroup=false;
         var previous=transactionWaves;transactionWaves=new();
+        long start=System.Diagnostics.Stopwatch.GetTimestamp(),alloc=GC.GetAllocatedBytesForCurrentThread();int collections=GC.CollectionCount(0);
         try{return GenerateSupportCore(city,requested,teams,reserved,hunt);}
-        finally{transactionWaves=previous;}
+        finally{
+            transactionWaves=previous;
+            double elapsed=(System.Diagnostics.Stopwatch.GetTimestamp()-start)*1000d/System.Diagnostics.Stopwatch.Frequency;
+            if(elapsed>=8)Note($"assembly-profile city={city?.GNBJMIDPNMF} attack={offenseGenerating} hunt={hunt} joint={capacityTransferFoodDays>0} created={supportGenerationCreated} ms={elapsed:F2} allocated={GC.GetAllocatedBytesForCurrentThread()-alloc} collections={GC.CollectionCount(0)-collections}");
+        }
     }
     static Wo_DeployTeamCtrl GenerateSupportCore(DPEPLODJFLG city,int requested,
         List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,bool hunt)
@@ -50,16 +56,24 @@ public sealed partial class StrategicSupport
         if(original==null)return Fail("no-roster");
         bool urgent=EmergencyFor(city)&&!offenseGenerating&&!rebalancing&&capacityTransferLimit==0;
         int minimumUnits=urgent?1:HomeUnitFloor(city,faction);
-        var officers=HomeOfficers(city,teams);int keepOfficers=urgent?Math.Max(1,(officers.Count+3)/4):Math.Max(2,(officers.Count+2)/3);
+        var officers=urgent?emergencyContext.Officers??HomeOfficers(city,teams):HomeOfficers(city,teams);
+        if(urgent)emergencyContext.Officers=null;int keepOfficers=urgent?Math.Max(1,(officers.Count+3)/4):Math.Max(2,(officers.Count+2)/3);
         if(officers.Count<=keepOfficers)return Fail($"home-command home={officers.Count} keep={keepOfficers}");
-        long border=hunt?HuntDefenseFloor(city,faction,teams):offenseGenerating?AttackBorderThreat(city,faction,teams):BorderThreat(city,faction,teams);if(border==long.MaxValue)return Fail("incoming-attack");
+        // EmergencyBaseline replaces the border estimate below. Keep the live
+        // invasion veto without calculating discarded neighbour routes.
+        long border=0;
+        if(urgent){
+            foreach(var t in teams)if(t&&(t.m_targetCity==city.GNBJMIDPNMF||t.m_warInfo?.OMPCBHNDCGN?.GNBJMIDPNMF==city.GNBJMIDPNMF)&&War(faction,t.m_belongPower))return Fail("incoming-attack");
+        }else border=hunt?HuntDefenseFloor(city,faction,teams):offenseGenerating?AttackBorderWithRoster(city,faction,teams,reserved):BorderThreat(city,faction,teams);
+        if(border==long.MaxValue)return Fail("incoming-attack");
         var combat=new Dictionary<IntPtr,int>();long homeCombat=0,awayCombat=0;
-        var candidates=new List<KABCPBBBEHB>();var home=new HashSet<IntPtr>();long total=0,away=0;
+        var candidates=new List<KABCPBBBEHB>();var home=new HashSet<IntPtr>();long total=0,away=0,rosterSoldiers=0;int homeUnits=0;
         foreach(var a in original){
             if(a==null)continue;if(!home.Add(a.Pointer))return Fail("duplicate-native-unit");
             // A troop already in a live team cannot also count as home protection.
+            int men=Math.Max(0,a.CMHBAAEHCPF);rosterSoldiers+=men;
             if(reserved.Contains(a.Pointer))continue;
-            total+=Math.Max(0,a.CMHBAAEHCPF);
+            total+=men;if(men>0)homeUnits++;
             int value=Math.Max(0,a.KCDPGJMNHBD());combat[a.Pointer]=value;homeCombat+=value;
             if(Available(a))candidates.Add(a);
         }
@@ -67,19 +81,18 @@ public sealed partial class StrategicSupport
         {   away+=Math.Max(0,t.GetSoldierNum(false));
             if(t.m_dicDeployArmy!=null)foreach(var group in t.m_dicDeployArmy)if(group.Value!=null)foreach(var a in group.Value)if(a!=null)awayCombat+=Math.Max(0,a.KCDPGJMNHBD());
         }
-        int homeUnits=0;foreach(var a in original)if(a!=null&&!reserved.Contains(a.Pointer)&&a.CMHBAAEHCPF>0)homeUnits++;
-        double retention=offenseGenerating?Retention(city,faction):SupportRetention(city,faction);
+        double retention=urgent?0:offenseGenerating?Retention(city,faction):SupportRetention(city,faction);
         long keep=capacityTransferLimit>0?0:(long)Math.Ceiling((total+away)*retention);
         long budget=Math.Max(0,total-keep);
         if(urgent){
             var baseline=EmergencyBaseline(city,emergencyContext.War,teams,total,homeCombat);emergencyContext.Budget=baseline;
             double fraction=EmergencyFraction(city,faction,teams,emergencyContext.Eta);
             keep=(long)Math.Ceiling(baseline.Soldiers*fraction);budget=Math.Max(0,total-keep);
-            long oldBorder=border;border=(long)Math.Ceiling(baseline.Power*fraction);
-            if(Gate("emergency-budget:"+city.GNBJMIDPNMF,5))Note($"emergency-support-budget city={city.GNBJMIDPNMF} battle={emergencyContext.War?.DJCAONNAOAG??"incoming-march"} homeSoldiers={total} baselineSoldiers={baseline.Soldiers} awaySoldiers={away} keepSoldiers={keep} fraction={fraction:F2} homeRaw={homeCombat} baselineRaw={baseline.Power} oldBorder={oldBorder} keepRaw={border} minimumUnits={minimumUnits} keepOfficers={keepOfficers} mode=support-priority");
+            border=(long)Math.Ceiling(baseline.Power*fraction);
+            if(Gate("emergency-budget:"+city.GNBJMIDPNMF,5))Note($"emergency-support-budget city={city.GNBJMIDPNMF} battle={emergencyContext.War?.DJCAONNAOAG??"incoming-march"} homeSoldiers={total} baselineSoldiers={baseline.Soldiers} awaySoldiers={away} keepSoldiers={keep} fraction={fraction:F2} homeRaw={homeCombat} baselineRaw={baseline.Power} keepRaw={border} minimumUnits={minimumUnits} keepOfficers={keepOfficers} mode=support-priority");
         }
         long originalBorder=border;long coverPower=0,coverSoldiers=0,coverBaseline=0,coverBaselineSoldiers=0;
-        if(!offenseGenerating&&!rebalancing&&capacityTransferLimit==0)RegionalCoverCredit(city,faction,teams,out coverPower,out coverSoldiers,out coverBaseline,out coverBaselineSoldiers);
+        if(coverOrders.Count>0&&!offenseGenerating&&!rebalancing&&capacityTransferLimit==0)RegionalCoverCredit(city,faction,teams,out coverPower,out coverSoldiers,out coverBaseline,out coverBaselineSoldiers);
         if(coverPower>0){
             border=Math.Max(0,Math.Min(border,coverBaseline)-coverPower);
             if(urgent){border=Math.Max(border,(long)Math.Ceiling(emergencyContext.Budget.Power*.2));keep=Math.Max((long)Math.Ceiling(emergencyContext.Budget.Soldiers*.2),Math.Max(0,keep-coverSoldiers));}
@@ -87,6 +100,7 @@ public sealed partial class StrategicSupport
         }
         long keepCombat=urgent||capacityTransferLimit>0?border:Math.Max(border,(long)Math.Ceiling((homeCombat+awayCombat)*retention));
         long combatBudget=Math.Max(0,homeCombat-keepCombat);
+        if(alliedMarchLimit>0)budget=Math.Min(budget,alliedMarchLimit);
         int slots=Math.Max(0,homeUnits-minimumUnits);
         if(rebalancing)slots=Math.Min(1,slots);
         if(capacityTransferLimit>0)slots=Math.Min(capacityTransferLimit,slots);
@@ -105,6 +119,16 @@ public sealed partial class StrategicSupport
             selected.Add(a);budget-=a.CMHBAAEHCPF;combatBudget-=combat[a.Pointer];pickedSoldiers+=a.CMHBAAEHCPF;pickedPower+=combat[a.Pointer];}
         if(selected.Count==0)noExportableGroup=true;
         if(selected.Count==0)return Fail($"no-selectable-unit ready={candidates.Count} selected={selected.Count} homePower={homeCombat} border={border} keptPower={keepCombat} freePower={combatBudget}");
+        // Native selection can only send a subset. Even a fully provisioned
+        // army cannot cover a shortfall in the remaining garrison reserve.
+        if(offenseGenerating&&!hunt){
+            long floor=Math.Max(10000L,(rosterSoldiers-pickedSoldiers)*(ActiveFront(city,faction)?60L:30L));
+            long available=(long)row.CJOMACINGIP-ReservedFood(city.GNBJMIDPNMF);
+            if(available<floor){
+                if(Gate("attack-food-preflight:"+city.GNBJMIDPNMF,10))Note($"attack-food-preflight city={city.GNBJMIDPNMF} available={available} minimumFloor={floor} selected={pickedSoldiers} joint={capacityTransferFoodDays>0}");
+                return Fail("garrison-food-preflight");
+            }
+        }
         Wo_DeployTeamCtrl team=null;
         var previousOfficers=generatingHomeOfficers;var previousCity=generatingHomeCity;int previousLimit=generatingOfficerPoolLimit;
         try {
@@ -114,7 +138,10 @@ public sealed partial class StrategicSupport
             // rejecting the whole assembled army for using too many officers.
             generatingOfficerPoolLimit=officers.Count-keepOfficers+1;
             row.PBJLDMLAPFH=selected;
+            long nativeStart=System.Diagnostics.Stopwatch.GetTimestamp();
             team=TimedAI(faction,"support-native-generator",()=>city.OAFNPOJFFJI(0,Math.Max(1,requested),capacityTransferFoodDays>0?capacityTransferFoodDays:foodDays.Value,false,false));
+            double nativeMs=(System.Diagnostics.Stopwatch.GetTimestamp()-nativeStart)*1000d/System.Diagnostics.Stopwatch.Frequency;
+            if(nativeMs>=8)Note($"assembly-native-slow city={city.GNBJMIDPNMF} team={team?.m_id} ms={nativeMs:F2}");
         }finally {row.PBJLDMLAPFH=original;generatingHomeOfficers=previousOfficers;generatingHomeCity=previousCity;generatingOfficerPoolLimit=previousLimit;transactionWaves?.Clear();}
         if(!team)return Fail($"native-generator-empty selected={selected.Count} requested={requested} homeOfficers={officers.Count}");
         supportGenerationCreated=true;

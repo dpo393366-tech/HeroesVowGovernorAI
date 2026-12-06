@@ -28,6 +28,10 @@ public static class OffensiveTests
  static bool Start()=> (bool)Call("GuardAttackStart",c.Last);
  static void Rejected(string why){RunPlan();Check(c.Last==null||c.Last.Dismissed,why);}
  public static void Run(){
+  Setup();c.AMPFPDCFKML.CJOMACINGIP=c.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF)*5;
+  RunPlan();Check(c.Calls==0,"impossible remaining garrison food blocks before native assembly");
+  c.AMPFPDCFKML.CJOMACINGIP=10000000;
+  Check((bool)Call("TryAttack",c,target,f,"gov")&&c.Calls==1,"restocking reopens without failed-power cooldown");
   Setup();int beforeFoodSoldiers=c.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF);c.Generated=()=>{var t=c.Last;t.Combat=t.m_dicDeployArmy.Values.SelectMany(x=>x).Sum(a=>a.KCDPGJMNHBD());t.Food=0;t.DailyFood=100;c.AMPFPDCFKML.CJOMACINGIP=(beforeFoodSoldiers-t.GetSoldierNum(false))*60+7500;};
   RunPlan();Check(c.Last!=null&&!c.Last.Dismissed&&Start(),"exact remaining-garrison plus expedition food is sufficient without charging departing soldiers twice");
   Check((long)Call("CityFoodFloor",c,"F")>c.AMPFPDCFKML.CJOMACINGIP,"ordinary city supply floor is unchanged outside offensive departure");

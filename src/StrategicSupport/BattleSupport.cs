@@ -252,7 +252,7 @@ public sealed partial class StrategicSupport
         RefreshBattleCorridors(teams);
         if(!PreparedBattlePath(source.BKBGONADDJA,w,owner,false,out var corridorPoints,out double corridorLength))return null;
         Wo_DeployTeamCtrl team=null;
-        string signature=BattleDispatchSignature(source,w,owner,teams);long sourceFood=source.AMPFPDCFKML.CJOMACINGIP;
+        var officers=HomeOfficers(source,teams);string signature=BattleRosterSignature(source,w,owner,reserved,officers);long sourceFood=source.AMPFPDCFKML.CJOMACINGIP;
         if(!BattleDispatchReady(source,w,side,direct,signature,arrivalUseful))return null;
         if(!SupportPlacementReady(source,w)){InvalidateBattleRoad(source,w,owner);return null;}
         long assembling=System.Diagnostics.Stopwatch.GetTimestamp();
@@ -265,7 +265,7 @@ public sealed partial class StrategicSupport
                 // Later support commitments and all other fronts still count.
                 battleOriginalReserveExclusions=battles.TryGetValue(w.Pointer,out var state)?state.OriginalTeams:null;
                 supportGenerationCreated=false;supportGenerationFailure=null;
-                team=GenerateEmergencyRelief(source,w,requested,estimate,teams,reserved);
+                team=GenerateBattleRoster(source,w,requested,estimate,teams,reserved,officers);
              }finally{
                 battleOriginalReserveExclusions=previousExclusions;
                 double ms=(System.Diagnostics.Stopwatch.GetTimestamp()-assembling)*1000d/System.Diagnostics.Stopwatch.Frequency;

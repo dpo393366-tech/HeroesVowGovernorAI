@@ -18,7 +18,7 @@ public sealed partial class StrategicSupport {
         }
     }
     sealed class LayoutRevision {
-        public string Goals,Progress;public int Scale;public bool Relax;
+        public LayoutScratch Scratch;public string Goals,Progress;public int Scale;public bool Relax;
         public Dictionary<string,CatalogState> Catalog=new();
         public Dictionary<string,DistrictState> Districts=new();
         public string Change(LayoutRevision next)=>StructureChange(next)??(Progress!=next.Progress?"construction-or-goal-progress":null);
@@ -41,8 +41,15 @@ public sealed partial class StrategicSupport {
             return result;
         }
     }
-    static DistrictState ReadDistrictState(FNAFEMNNBKP d,List<string> progress){
-        var state=new DistrictState{Pointer=d.Pointer,Kind=(int)d.DEDODPGACMI};
+    // Comparison storage belongs to one synchronous validation only.
+    // No game objects, plan references or cached decisions are retained.
+    [ThreadStatic] static LayoutRevision comparisonBuffer;
+    sealed class LayoutScratch {
+        public readonly Stack<DistrictState> Free=new();
+    }
+    static DistrictState ReadDistrictState(FNAFEMNNBKP d,List<string> progress,LayoutScratch scratch=null){
+        var state=scratch!=null&&scratch.Free.Count>0?scratch.Free.Pop():new DistrictState();
+        state.Pointer=d.Pointer;state.Kind=(int)d.DEDODPGACMI;
         void Add(GMLKPHPKKOK q){
             if(q==null||state.Cells.ContainsKey(q.Pointer))return;
             var v=q.EJFKFDKAGAI;
@@ -57,12 +64,13 @@ public sealed partial class StrategicSupport {
         state.Buildings.Sort((a,b)=>{int k=string.CompareOrdinal(a.Id,b.Id);return k!=0?k:string.CompareOrdinal(a.Def,b.Def);});
         return state;
     }
-    static LayoutRevision ReadLayoutRevision(DPEPLODJFLG c,GCABJCKPBLL f){
+    static LayoutRevision ReadLayoutRevision(DPEPLODJFLG c,GCABJCKPBLL f)=>FillLayoutRevision(c,f,new LayoutRevision(),true);
+    static LayoutRevision FillLayoutRevision(DPEPLODJFLG c,GCABJCKPBLL f,LayoutRevision result,bool includeProgress){
         int scale=(int)c.BBDGOHFAAJH(true);
-        var result=new LayoutRevision{Scale=scale,Relax=relaxBuildingAdjacency?.Value==true};
-        var goals=new List<string>();var progress=new List<string>();
+        result.Scale=scale;result.Relax=relaxBuildingAdjacency?.Value==true;
+        var goals=new List<string>();var progress=includeProgress?new List<string>():null;
         if(c.EDENKMNBOCG!=null)foreach(var d in c.EDENKMNBOCG)if(d!=null&&d.MNDPBCDFIEL==IPLHPBPEJGB.Public)
-            result.Districts[d.GNBJMIDPNMF]=ReadDistrictState(d,progress);
+            result.Districts[d.GNBJMIDPNMF]=ReadDistrictState(d,progress,result.Scratch);
         if(OOAOLFDEOIM.NFDNLJELMEC!=null)foreach(var kv in OOAOLFDEOIM.NFDNLJELMEC){
             var b=kv.Value;if(b==null||b.ABOLIJHDGIF||b.FNDHJLOHABN==GHDPIEAINGP.Private)continue;
             var limits=b.OMOFNKIGJHG;int limit=limits!=null&&scale>=0&&scale<limits.Length?limits[scale]:-1;
@@ -72,9 +80,9 @@ public sealed partial class StrategicSupport {
         if(c.PBEIPCKOKGL!=null)foreach(var g in c.PBEIPCKOKGL){if(g==null)continue;
             var conditions=new List<string>();if(g.EIMKHBHMAAJ!=null)foreach(var q in g.EIMKHBHMAAJ)if(q!=null)conditions.Add($"{q.DEDODPGACMI}/{q.KAHEPPKCPJB}/{q.IBGKPCKJFOG}");
             conditions.Sort(StringComparer.Ordinal);goals.Add($"{g.JEEIEPDMEEH}/{g.DKLNNBIEKJD}/"+string.Join(";",conditions));
-            progress.Add($"goal={g.JEEIEPDMEEH}/{g.AEALBPBCFNL(c)}");
+            progress?.Add($"goal={g.JEEIEPDMEEH}/{g.AEALBPBCFNL(c)}");
         }
-        goals.Sort(StringComparer.Ordinal);progress.Sort(StringComparer.Ordinal);
-        result.Goals=string.Join("|",goals);result.Progress=string.Join("|",progress);return result;
+        goals.Sort(StringComparer.Ordinal);progress?.Sort(StringComparer.Ordinal);
+        result.Goals=string.Join("|",goals);result.Progress=progress==null?null:string.Join("|",progress);return result;
     }
 }

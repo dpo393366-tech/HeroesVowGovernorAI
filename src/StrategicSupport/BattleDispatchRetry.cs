@@ -8,7 +8,9 @@ public sealed partial class StrategicSupport {
  [ThreadStatic] static bool supportGenerationCreated;
  static string BattleDispatchKey(DPEPLODJFLG c,BKEDHFGELMK w,int side,bool direct)=>w.Pointer+"|"+w.DJCAONNAOAG+"|"+side+"|"+direct+"|"+c.Pointer+"|"+c.AMPFPDCFKML.FCCCAEMCIEL;
  static string BattleDispatchSignature(DPEPLODJFLG c,BKEDHFGELMK w,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams)=>
-  AKPDLMELHJO.GLCKKGJNMFO?.Pointer+"|"+CombatProbeSignature(c,0,teams)+"|"+RoadPolicyStamp(f)+"|"+
+  BattleRosterSignature(c,w,f,AttackReserved(teams),HomeOfficers(c,teams));
+ static string BattleRosterSignature(DPEPLODJFLG c,BKEDHFGELMK w,GCABJCKPBLL f,HashSet<IntPtr> reserved,HashSet<string> officers)=>
+  AKPDLMELHJO.GLCKKGJNMFO?.Pointer+"|"+ProbeRosterSignature(c,0,reserved,officers)+"|"+RoadPolicyStamp(f)+"|"+
   c.BKBGONADDJA.x+","+c.BKBGONADDJA.y+","+c.BKBGONADDJA.z+"|"+w.HBDCHNBAMFL.x+","+w.HBDCHNBAMFL.y+","+w.HBDCHNBAMFL.z+
   "|"+Wo_DeployTeamCtrl.GetMoveSpeed(f.GOFNAOOIJBI,false)+"|"+maxTravelSeconds.Value+"|"+mobilizeSeconds.Value+"|"+foodDays.Value;
  static bool BattleDispatchReady(DPEPLODJFLG c,BKEDHFGELMK w,int side,bool direct,string signature,Func<double,bool> useful){

@@ -1,7 +1,7 @@
 using System;using System.Collections.Generic;using System.Linq;
 public sealed partial class StrategicSupport {
  sealed class EmergencyBudget {public IntPtr City;public string Faction;public long Soldiers,Power;public readonly Dictionary<IntPtr,string> Wars=new();public readonly HashSet<int> Sent=new();}
- sealed class EmergencyContext {public DPEPLODJFLG City;public BKEDHFGELMK War;public double Eta;public EmergencyBudget Budget;}
+ sealed class EmergencyContext {public DPEPLODJFLG City;public BKEDHFGELMK War;public double Eta;public EmergencyBudget Budget;public HashSet<string> Officers;}
  static readonly Dictionary<string,EmergencyBudget> emergencyBudgets=new();
  [ThreadStatic] static EmergencyContext emergencyContext;
  static bool EmergencyFor(DPEPLODJFLG c)=>emergencyContext!=null&&emergencyContext.City?.Pointer==c?.Pointer;
@@ -26,9 +26,12 @@ public sealed partial class StrategicSupport {
   try{emergencyContext=new(){City=source,Eta=eta};return GenerateRelief(source,requested,target,teams,reserved);}finally{emergencyContext=previous;}
  }
  static Wo_DeployTeamCtrl GenerateEmergencyRelief(DPEPLODJFLG c,BKEDHFGELMK w,int requested,double eta,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved){
+  return GenerateBattleRoster(c,w,requested,eta,teams,reserved,null);
+ }
+ static Wo_DeployTeamCtrl GenerateBattleRoster(DPEPLODJFLG c,BKEDHFGELMK w,int requested,double eta,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,HashSet<string> officers){
   if(w==null||SupportSourceRules(c,teams,reserved,true)!=null)return null;
   var previous=emergencyContext;
-  try {emergencyContext=new(){City=c,War=w,Eta=eta};return GenerateRelief(c,requested,w.OMPCBHNDCGN,teams,reserved);}
+  try {emergencyContext=new(){City=c,War=w,Eta=eta,Officers=officers};return GenerateRelief(c,requested,w.OMPCBHNDCGN,teams,reserved);}
   finally{emergencyContext=previous;}
  }
 }

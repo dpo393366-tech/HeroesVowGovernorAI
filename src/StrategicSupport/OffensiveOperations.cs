@@ -65,13 +65,14 @@ public sealed partial class StrategicSupport
    }
   }return result;
  }
- static string AttackReadiness(DPEPLODJFLG c,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams,out long budget){
+ static string AttackReadiness(DPEPLODJFLG c,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams,out long budget)=>AttackReadinessWithRoster(c,f,governor,teams,out budget,null);
+ static string AttackReadinessWithRoster(DPEPLODJFLG c,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams,out long budget,HashSet<IntPtr> reserved){
   budget=0;
   if(NativeOffenseDisabled())return "native-no-war-option";
   if(!AttackPermission(c,f,governor))return "governor-or-control";
   if(JointSourceHeld(c.GNBJMIDPNMF))return "joint-offense-committed";
   if(IncomingHostile(c,f))return "source-under-attack";
-  var stock=AttackStock(c,f,teams);budget=stock.Budget;
+  var stock=MissionStock(c,f,teams,false,reserved);budget=stock.Budget;
   string reason=OffensivePolicy.Readiness(stock.Home,stock.Ready,HomeUnitFloor(c,f),f.HEJGKKKAHMB,MobilizationCost(c),Math.Max(0,c.DPEMKCJJGIM(false)));
   if(reason!=null)return reason;
   if(!DayReady("attack-source:"+c.GNBJMIDPNMF,7))return "offensive-planning-interval";
@@ -92,11 +93,11 @@ public sealed partial class StrategicSupport
    home++;long p=Math.Max(0,a.KCDPGJMNHBD());power+=p;
    if(Available(a)){ready++;availablePower+=p;}
   }
-  return (home,ready,power,OffensivePolicy.PowerBudget(power,availablePower,hunt?HuntDefenseFloor(c,f,teams):AttackBorderThreat(c,f,teams),Retention(c,f)));
+  return (home,ready,power,OffensivePolicy.PowerBudget(power,availablePower,hunt?HuntDefenseFloor(c,f,teams):AttackBorderWithRoster(c,f,teams,reserved),Retention(c,f)));
  }
  static void AttackSkip(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,string reason,DPEPLODJFLG target=null){
-  var s=AttackStock(c,f,teams);
-  Note($"offense-skip city={c.GNBJMIDPNMF} faction={f.GOFNAOOIJBI} target={target?.GNBJMIDPNMF} reason={reason} homeUnits={s.Home} readyUnits={s.Ready} homePower={s.Power} surplusPower={s.Budget} required={(target==null?0:AttackDefense(target,teams))} treasury={f.HEJGKKKAHMB} mobilization={MobilizationCost(c)} upkeep={c.DPEMKCJJGIM(false)} cityCash={c.AMPFPDCFKML.HEJGKKKAHMB} food={c.AMPFPDCFKML.CJOMACINGIP}");
+  // Logging a rejection must not re-run border routes or target defense.
+  Note($"offense-skip city={c.GNBJMIDPNMF} faction={f.GOFNAOOIJBI} target={target?.GNBJMIDPNMF} reason={reason} roster={c.AMPFPDCFKML.PBJLDMLAPFH?.Count} treasury={f.HEJGKKKAHMB} cityCash={c.AMPFPDCFKML.HEJGKKKAHMB} food={c.AMPFPDCFKML.CJOMACINGIP}");
   if(reason=="no-ready-troops"&&c.AMPFPDCFKML.PBJLDMLAPFH!=null){var rows=new List<string>();foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH){if(a!=null&&rows.Count<16)rows.Add($"{a.GNBJMIDPNMF}:soldiers={a.CMHBAAEHCPF},flag={a.NDCPPOJGCEL},state={a.HBNILBFAPJA}");}Note($"offense-troops city={c.GNBJMIDPNMF} nativeSizeThreshold={LAOCCPECILG.ELJOEEEBFDI*.4} [{string.Join(";",rows)}]");}
  }
  static bool EnemyTarget(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor,List<Wo_DeployTeamCtrl> teams){
@@ -239,7 +240,7 @@ public sealed partial class StrategicSupport
   Wo_DeployTeamCtrl team=null;
   try{
    int required=strength.Required;
-   offenseGenerating=true;try{team=GenerateSupport(c,strength.Soldiers>0?int.MaxValue:required,teams,reserved);}finally{offenseGenerating=false;}if(!team){FailedProbe(c,"city:"+target.Pointer,required);AttackSkip(c,f,AttackTeams(),"native-assembly-or-garrison-reserve",target);return false;}
+   offenseGenerating=true;try{team=GenerateSupport(c,strength.Soldiers>0?int.MaxValue:required,teams,reserved);}finally{offenseGenerating=false;}if(!team){if(supportGenerationFailure!="garrison-food-preflight")FailedProbe(c,"city:"+target.Pointer,required);AttackSkip(c,f,teams,supportGenerationFailure??"native-assembly-or-garrison-reserve",target);return false;}
    // The same native generator and assembly/food lifecycle used by support.
    // Only the destination is hostile; no forced StartDeploy or teleport.
    team.m_targetCity=target.GNBJMIDPNMF;team.m_isEnterCity=false;

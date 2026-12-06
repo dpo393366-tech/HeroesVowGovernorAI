@@ -6,10 +6,13 @@ public sealed partial class StrategicSupport {
  // commander-adjusted enemy power. Admission needs some safe raw surplus;
  // the native assembled team's GetCombatVal is the authoritative fight test.
  static string CombatProbeSignature(DPEPLODJFLG c,int required,List<Wo_DeployTeamCtrl> teams){
-  var owner=c.AMPFPDCFKML.FCCCAEMCIEL;var reserved=AttackReserved(teams);
+  return ProbeRosterSignature(c,required,AttackReserved(teams),HomeOfficers(c,teams));
+ }
+ static string ProbeRosterSignature(DPEPLODJFLG c,int required,HashSet<IntPtr> reserved,HashSet<string> officers){
+  var owner=c.AMPFPDCFKML.FCCCAEMCIEL;
   var units=new List<string>();var seen=new HashSet<IntPtr>();foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null&&!reserved.Contains(a.Pointer)&&seen.Add(a.Pointer))units.Add(a.Pointer+":"+a.CMHBAAEHCPF+":"+a.KCDPGJMNHBD()+":"+(int)a.HBNILBFAPJA);
   units.Sort(StringComparer.Ordinal);
-  return c.Pointer+"|"+owner+"|"+c.AMPFPDCFKML.LDLIJCDHLGO+"|"+required+"|"+string.Join(",",units)+"|"+string.Join(",",HomeOfficers(c,teams).OrderBy(x=>x));
+  return c.Pointer+"|"+owner+"|"+c.AMPFPDCFKML.LDLIJCDHLGO+"|"+required+"|"+string.Join(",",units)+"|"+string.Join(",",officers.OrderBy(x=>x));
  }
  static bool CombatProbeReady(DPEPLODJFLG c,string target,int required,List<Wo_DeployTeamCtrl> teams){
   string key=c.GNBJMIDPNMF+"/"+target;if(!failedCombatProbes.TryGetValue(key,out var old))return true;

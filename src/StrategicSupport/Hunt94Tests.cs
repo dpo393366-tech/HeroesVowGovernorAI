@@ -41,7 +41,8 @@ public static class Hunt94Tests {
    var t=source.Last;
    if(mode>=2&&mode<=7){Check(t==null||t.Dismissed,"blocked "+mode);continue;}
    Check(t!=null&&!t.Dismissed&&t.m_targetWarInfo==w&&t.m_belongPower=="F"&&t.m_warInfo==null,"allied dispatch "+mode+" calls="+source.Calls);
-   Check((bool)Call("AlliedTransit",t,w,side)&&!(bool)Call("AlliedTransit",t,w,1-side)&&t.GetSoldierNum(false)<=33333,"right side and reserve");
+   Check((bool)Call("AlliedTransit",t,w,side)&&!(bool)Call("AlliedTransit",t,w,1-side)&&t.GetSoldierNum(false)<=50000,"right side and reserve");
+   if(mode==0)Check(t.GetSoldierNum(false)==40000,"expanded aid with existing reserve actual="+t.GetSoldierNum(false));
    Call("Assess",w,100d,direct);Check(source.Calls==1,"no duplicate");
    if(mode==0){a.LJLGEILIFKP.Clear();Call("OwnedMovement",t);Check(t.Dismissed,"treaty recall");}
    if(mode==1){Call("ForgetBattle",w);Check(t.Dismissed,"ended battle");}

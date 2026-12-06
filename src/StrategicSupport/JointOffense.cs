@@ -68,11 +68,11 @@ public sealed partial class StrategicSupport {
    power+=Math.Max(0,t.GetCombatVal());
   }return power;
  }
- static bool JointAttackSource(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,out long budget){
-  budget=0;
-  return c?.AMPFPDCFKML!=null&&AttackReadiness(c,f,c.AMPFPDCFKML.LDLIJCDHLGO,teams,out budget)==null&&budget>0
+ static bool JointAttackSource(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,out long budget,HashSet<IntPtr> reserved=null){
+  budget=0;reserved??=AttackReserved(teams);
+  return c?.AMPFPDCFKML!=null&&AttackReadinessWithRoster(c,f,c.AMPFPDCFKML.LDLIJCDHLGO,teams,out budget,reserved)==null&&budget>0
    &&AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO,target.AMPFPDCFKML.FCCCAEMCIEL)&&!HuntMusterCity(c)
-   &&ViableSource(c,teams,AttackReserved(teams));
+   &&ViableSource(c,teams,reserved);
  }
  static IEnumerable<string> JointAttackSteps(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f)=>PlanJointAttack(stage,target,f,new());
  static IEnumerable<string> PlanJointAttack(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f,HashSet<string> unavailable){
@@ -123,9 +123,10 @@ public sealed partial class StrategicSupport {
     if(g.Members.Count>=6||JointAttackPower(g)>=required)break;
     yield return "joint-offense-assemble";var c=choice.City;var teams=AttackTeams();
     if(g.Ending){preparationReason="planning-ended";yield break;}
-    if(!JointAttackSource(c,target,f,teams,out _)||!CurrentFaction(f))continue;
+    if(JointTargetBusy(target,g.Faction)){preparationReason="target-battle-started";yield break;}
+    var reserved=AttackReserved(teams);if(!JointAttackSource(c,target,f,teams,out _,reserved)||!CurrentFaction(f))continue;
     Wo_DeployTeamCtrl t;int previous=capacityTransferFoodDays;offenseGenerating=true;
-    try{capacityTransferFoodDays=attackMaxDays.Value+80;t=GenerateSupport(c,int.MaxValue,teams,AttackReserved(teams));}finally{offenseGenerating=false;capacityTransferFoodDays=previous;}
+    try{capacityTransferFoodDays=attackMaxDays.Value+80;t=GenerateSupport(c,int.MaxValue,teams,reserved);}finally{offenseGenerating=false;capacityTransferFoodDays=previous;}
     if(!t)continue;
     var o=new AttackOrder{Team=t,Id=t.m_id,City=c.GNBJMIDPNMF,Target=target.GNBJMIDPNMF,Faction=f.GOFNAOOIJBI,Enemy=g.Enemy,Governor=c.AMPFPDCFKML.LDLIJCDHLGO,Day=FDJBDOAONLG.PLOCBFJAEHB};
     g.Members.Add(o);jointAttackTeams[t.Pointer]=g;t.m_targetCity="";t.m_isEnterCity=false;t.m_attackTarget=null;t.m_tmpTargetPos=stage.BKBGONADDJA;t.m_targetFoodDay=attackMaxDays.Value+80;
@@ -188,10 +189,26 @@ public sealed partial class StrategicSupport {
   string block=JointAttackBlock(g);if(block==null)return true;
   EndJointAttack(g,"departure-"+block);return false;
  }
+ // A plan can outlive the initial target scan. A third party may begin
+ // a siege while donors are travelling. The city's flag and roster can
+ // update on different ticks, so check both at the actual commitment.
+ static bool JointTargetBusy(DPEPLODJFLG target,string owner){
+  bool blocked=target.NPKOEOFGNCK();
+  var live=JCCFMNEPIHL.NHMPIFHGAEK;
+  if(live!=null)foreach(var pair in live){
+   var t=pair.Value;if(!t)continue;
+   var w=t.m_warInfo;
+   if(w?.OMPCBHNDCGN?.Pointer!=target.Pointer||!CorridorWarAlive(w))continue;
+   if(WarSide(w,owner)>=0)return false;
+   blocked=true;
+  }
+  return blocked;
+ }
  static string JointAttackBlock(JointAttack g){
   if(g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)return "world-changed";
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Faction,out var f)||!CurrentFaction(f)||NativeOffenseDisabled()||offensive?.Value!=true)return "faction-or-policy";
   if(g.Target?.AMPFPDCFKML?.FCCCAEMCIEL!=g.Enemy||!AttackableOwner(f,g.Enemy))return "target-changed";
+  if(JointTargetBusy(g.Target,g.Faction))return "target-battle-started";
   if(JointAttackPower(g)<=0&&g.Members.Count>0)return "invalid-or-duplicate-roster";
   if(g.Stage?.AMPFPDCFKML?.FCCCAEMCIEL!=g.Faction||!AttackPermission(g.Stage,f,g.Stage.AMPFPDCFKML.LDLIJCDHLGO,g.Enemy)||IncomingHostile(g.Stage,f))return "staging-unsafe";
   foreach(var o in g.Members){var t=o.Team;
@@ -232,6 +249,7 @@ public sealed partial class StrategicSupport {
   if(t.GetSoldierNum(false)!=men||t.GetCombatVal()<parity*.5||!AttackRoute(g.Stage,g.Target,f,out double length)){EndJointAttack(g,"merged-power-or-route");return;}
   int days=CapacityJourneyDays(length,t.GetMoveSpeed(),JGPEBEJLCDM.LFNFDGLKAMD());
   if(days<=0||days>attackMaxDays.Value||t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days+TransitArrivalReserveDays)){EndJointAttack(g,"merged-food-or-distance");return;}
+  if(JointTargetBusy(g.Target,g.Faction)){EndJointAttack(g,"target-battle-started");return;}
   if(!MoveRelief(t,g.Target,null,false,f)){t.m_targetCity="";t.m_tmpTargetCity="";EndJointAttack(g,"attack-movement-failed");return;}
   ReleaseJointAttack(g);t.m_assembleCity=lead.City;RememberCampaign(t);
   Note($"offense-joint-departed faction={g.Faction} target={g.Target.GNBJMIDPNMF} team={t.m_id} power={t.GetCombatVal()} soldiers={men} physicalArrivalVerified=true");

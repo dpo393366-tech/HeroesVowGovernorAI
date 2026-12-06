@@ -20,7 +20,22 @@ public static class JointOffense162Tests {
   foreach(var x in new[]{home,b,c,d}){x.Generated=()=>{x.Last.Combat=power;x.Last.Food=10000000;x.Last.Position=x.BKBGONADDJA;};}
  }
  static void Arrive(){foreach(var t in Members()){t.m_deployState=BCLMBKEEEMG.Camp;t.Position=home.BKBGONADDJA;t.m_listMovePos.Clear();t.EFKKOGLBEDJ.Clear();}}
+ static void LateSiege(){
+  Setup();Drain();Arrive();var members=Members();Check(members.Count>0,"r186 group ready");
+  var war=new BKEDHFGELMK{OMPCBHNDCGN=target,MALCGFIEDGL=new[]{"third","enemy"}};
+  war.CMHBAAEHCPF[0]=50000;war.CMHBAAEHCPF[1]=40000;
+  JCCFMNEPIHL.NHMPIFHGAEK[9186]=new(){m_id=9186,m_belongPower="third",m_warInfo=war};
+  Check((bool)Call("JointTargetBusy",target,"F"),"live siege even before city flag");
+  target.Siege=true;war.MALCGFIEDGL[0]="F";
+  Check(!(bool)Call("JointTargetBusy",target,"F"),"own battle preserved");
+  war.MALCGFIEDGL[0]="third";Tick();
+  Check(Groups.Count==0&&members.All(t=>t.m_targetCity!=target.GNBJMIDPNMF),"third party siege after approval cancels hostile dispatch");
+  Setup();bool injected=false;
+  foreach(var phase in (IEnumerable<string>)Call("JointAttackSteps",home,target,faction))if(phase=="joint-offense-assemble"){target.Siege=true;injected=true;}
+  Check(injected&&Groups.Count==0&&home.Calls+b.Calls+c.Calls+d.Calls==0,"city battle starts before generation");
+ }
  public static void Run(){
+  LateSiege();
   DPEPLODJFLG Extra(string id,float distance,int strength){
    var x=City(id,-distance);home.PPDFGFECLKN.Add(x);x.PPDFGFECLKN.Add(home);
    x.Generated=()=>{x.Last.Combat=strength;x.Last.Food=10000000;x.Last.Position=x.BKBGONADDJA;};return x;
