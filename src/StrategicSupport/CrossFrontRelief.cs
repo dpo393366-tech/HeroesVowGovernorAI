@@ -40,7 +40,10 @@ public sealed partial class StrategicSupport {
    if(ManualProtected(parent)||side<0||Same(origin,target)||IsDirect(origin)||parent.m_belongPower!=faction||parent.m_isPrivate||parent.IncludePlayer()||parent.m_listHero?.Count<2||!CampSupportPermission(parent,f))continue;
    // Real-time battlefield objects cannot be removed through the world-map
    // roster transaction. Existing camp/arrival redirection still applies there.
-   var teams=AttackTeams();if(!CampBattleNeed(parent,target,f,teams,out double eta,out int need,out int targetSide))continue;
+   var teams=AttackTeams();RefreshBattleCorridors(teams);
+   if(parent.GetMorale()<40||parent.GetWoundNum()>parent.GetSoldierNum(false)/2||parent.GetMoveSpeed()<=0||!PreparedBattlePath(parent.GetPosition(),target,f,true,out _,out double distance))continue;
+   double eta=distance/parent.GetMoveSpeed();
+   if(!CampBattleNeedAt(parent,target,f,teams,eta,out int need,out int targetSide))continue;
    var allocation=FrontBudget(origin,side,eta+30,teams);double available=allocation.Men;if(available<1000)continue;
    double powerLimit=allocation.Power;
    int soldiers=parent.GetSoldierNum(false);if(soldiers<=0)continue;
@@ -49,17 +52,19 @@ public sealed partial class StrategicSupport {
    // battle accounting: no other AI can spend this surplus in between.
    if(!Valid()||!Same(parent.m_warInfo,origin)||IsDirect(origin))continue;
    Wo_DeployTeamCtrl child=null;
-   var tried=new HashSet<IntPtr>();
+   string decision=null;var tried=new HashSet<IntPtr>();
    for(int attempt=0;attempt<3&&budget>1;attempt++){
     var proposed=new List<KABCPBBBEHB>();
     if(SplitPrefix(parent,int.MaxValue,budget,proposed)<=0||proposed.Sum(a=>(long)a.CMHBAAEHCPF)>available||tried.SetEquals(proposed.Select(a=>a.Pointer))){budget/=2;continue;}
     tried.Clear();foreach(var unit in proposed)tried.Add(unit.Pointer);
+    decision=SplitDecision(parent,"battle/"+target.Pointer+"/"+name,proposed);
+    if(!SplitReady(parent,decision))break;
     child=SplitArmyCore(parent,budget,true);if(!child)break;
     if(child.GetSoldierNum(false)<=available&&child.GetCombatVal()<=powerLimit&&CampBattleNeed(child,target,f,AttackTeams(),out eta,out need,out targetSide)&&child.GetFood()>=Math.Max(1,child.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays))break;
-    child.MergeToTeam(parent);child=null;budget/=2;
+    UndoSplit(parent,child,decision,child.GetSoldierNum(false)>available||child.GetCombatVal()>powerLimit?"front-reserve":"arrival-demand-or-food");child=null;budget/=2;
    }
    if(!child)continue;
-   if(!MoveRelief(child,target.OMPCBHNDCGN,target,false,f,true)){child.MergeToTeam(parent);continue;}
+   if(!MoveRelief(child,target.OMPCBHNDCGN,target,false,f,true)){UndoSplit(parent,child,decision,"battle-route");continue;}
    int sent=child.GetSoldierNum(false);AccountFrontDetachment(origin,side,child);
    missions[child.Pointer]=new Mission{Team=child,Id=child.m_id,War=target,Name=name,Side=targetSide,Faction=faction,Source=parent.m_assembleCity,Direct=IsDirect(target),ReadyAt=battleClock};
    Note($"crossfront-relief sourceWar={origin.DJCAONNAOAG} targetWar={name} parent={parent.m_id} child={child.m_id} sent={sent} etaSeconds={eta:F1} retained={origin.CMHBAAEHCPF[side]} enemy={Soldiers(origin,1-side,false)} soldierConservation=true");

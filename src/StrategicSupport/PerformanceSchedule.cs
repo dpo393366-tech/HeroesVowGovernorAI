@@ -128,6 +128,10 @@ public sealed partial class StrategicSupport
   int built=0;
   for(int n=0;n<buildsPerCity.Value&&visit.Remaining>0;n++){
    if(!investment.Value||!construction.Value||!CurrentCity(c,f,governor))yield break;
+   if(layoutIntents.TryGetValue(c.GNBJMIDPNMF,out var empty)&&empty.Keys.Count==0&&empty.Revision!=null&&empty.City==c.Pointer&&empty.Governor==governor&&empty.Faction==f.GOFNAOOIJBI){
+    foreach(var phase in CheckEmptyLayout(c,f,governor,empty))yield return phase;
+    yield break;
+   }
    long alloc=GC.GetAllocatedBytesForCurrentThread(),at=Stopwatch.GetTimestamp();int gc=GC.CollectionCount(0);
    int result=ExecuteSavedLayout(c,f,out bool refresh);
    double ms=(Stopwatch.GetTimestamp()-at)*1000d/Stopwatch.Frequency;
@@ -151,7 +155,7 @@ public sealed partial class StrategicSupport
  }
  static IEnumerator<string> CityRenewalWork(DPEPLODJFLG c,GCABJCKPBLL f,string governor){
   if(!Ready()||!investment.Value||!CurrentCity(c,f,governor))yield break;
-  using(var scan=ConstructionSlices(RenewalSteps(c,f)).GetEnumerator())while(scan.MoveNext()){
+  using(var scan=ConstructionSlices(RenewalSteps(c,f),.35,64).GetEnumerator())while(scan.MoveNext()){
    yield return scan.Current?"renewal-commit":"renewal-scan";if(!investment.Value||!CurrentCity(c,f,governor))yield break;
   }
  }
@@ -224,6 +228,7 @@ public sealed partial class StrategicSupport
   try{
    pumping=true;
    SyncWorldVisuals();
+   try{SweepCargoHud();}catch(Exception e){Error(e);}
    bool campaignRunning=!OOAOLFDEOIM.BCGKLGIAKBM;
    bool directRunning=Wa_Controller.m_warInfo!=null&&!Wa_Controller.m_isBeforeWar&&!Wa_Controller.m_isQuiting&&!Wa_Controller.m_isByEvent&&Wa_Controller.m_mockInfo==null&&Wa_Controller.m_battleSpeed>0&&(Wa_Controller.m_isRoundMode||campaignRunning);
    if(Ready()&&Time.timeScale>0&&(campaignRunning||directRunning)){

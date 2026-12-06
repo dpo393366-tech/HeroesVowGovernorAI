@@ -1,5 +1,7 @@
 using System;using System.Collections.Generic;using System.Linq;using System.Reflection;using UnityEngine;
+public class HUD_TransportTeam:Native{public Wo_TransportTeamCtrl m_teamCtrl;public GameObject gameObject=new(){activeSelf=true};public static implicit operator bool(HUD_TransportTeam h)=>h!=null;}
 public partial class Wo_TransportTeamCtrl {
+ public HUD_TransportTeam m_hud;public static Il2CppSystem.Collections.Generic.List<Wo_TransportTeamCtrl> m_listTransportTeamPool=new();
  public static int Serial=50000;public static bool FailMove,FailDebit,FailRegister;
  public bool m_isPrivate;public string m_belongPower,m_fromCity,m_toCity,m_belongGroup;public float m_curSpeed;public int m_money,m_food,m_id;
  public Il2CppSystem.Collections.Generic.List<KABCPBBBEHB> m_listArmy=new();

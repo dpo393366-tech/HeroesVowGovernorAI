@@ -38,7 +38,7 @@ public sealed partial class StrategicSupport
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"LeaveCity"),postfix:H(nameof(RecordAttackDeparture)));
   h.Patch(AccessTools.Method(typeof(Wa_ArmyCtrl),"DrawNavigationPath"),prefix:H(nameof(BeforeArmyNavigationDrawing)));
  }
- static void ResetOffense(){shortPools.Clear();huntWaits.Clear();jointAttacks.Clear();jointAttackTeams.Clear();jointAttackRetries.Clear();jointRestoreWorld=IntPtr.Zero;jointHuntRestoreWorld=IntPtr.Zero;failedCombatProbes.Clear();attackOrders.Clear();attackPlanning.Clear();attackPlanningCosts.Clear();huntMusters.Clear();huntPowerSamples.Clear();jointHunts.Clear();}
+ static void ResetOffense(){huntFailures.Clear();splitFailures.Clear();shortPools.Clear();huntWaits.Clear();jointAttacks.Clear();jointAttackTeams.Clear();jointAttackRetries.Clear();jointRestoreWorld=IntPtr.Zero;jointHuntRestoreWorld=IntPtr.Zero;failedCombatProbes.Clear();attackOrders.Clear();attackPlanning.Clear();attackPlanningCosts.Clear();huntMusters.Clear();huntPowerSamples.Clear();jointHunts.Clear();}
  static bool SameAttack(AttackOrder o)=>o.Team&&o.Team.m_id==o.Id&&o.Team.m_belongPower==o.Faction&&o.Team.m_assembleCity==o.City&&o.Team.m_targetCity==o.Target&&!o.Team.m_isEnterCity;
  static int OffenseCashReserve(GCABJCKPBLL f){
   if(f==null||offensive?.Value!=true)return 0;
@@ -170,6 +170,7 @@ public sealed partial class StrategicSupport
    if(FDJBDOAONLG.PLOCBFJAEHB-o.Day>=60){attackOrders.Remove(pair.Key);o.Team.Dismiss(true,false);Note($"offense-cancel team={o.Id} reason=assembly-timeout");}
   }
   var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams,out long powerBudget);
+  if(reason==null&&HomeOfficers(c,teams).Count<=2)reason="home-command";
   if(reason==null&&HuntMusterCity(c))reason="raider-muster-incoming";
   if(reason!=null){AttackSkip(c,f,teams,reason);yield break;}
   attackPlanning.TryGetValue(f.GOFNAOOIJBI,out int holders);attackPlanning[f.GOFNAOOIJBI]=holders+1;
@@ -229,9 +230,10 @@ public sealed partial class StrategicSupport
  }
  static bool TryAttack(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor){
   var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams,out long powerBudget);
+  if(reason==null&&powerBudget<=0)reason="no-safe-raw-surplus";
+  if(reason==null&&HomeOfficers(c,teams).Count<=2)reason="home-command";
   if(reason==null)reason=AttackTargetBlock(c,target,f,governor,teams,false);
   if(reason==null&&!AttackRoute(c,target,f,out _))reason="route-blocked";
-  if(reason==null&&powerBudget<=0)reason="no-safe-raw-surplus";
   // This snapshot only spans synchronous preflight. ValidateAttack reads live forces again after assembly.
   var strength=reason==null?AttackStrength(target,teams):default;
   if(reason==null&&!CombatProbeReady(c,"city:"+target.Pointer,strength.Required,teams))reason="unchanged-failed-assembly";
@@ -320,7 +322,7 @@ public sealed partial class StrategicSupport
   if(!GuardHuntStart(__instance))return false;
   if(!GuardCapacityTransfer(__instance)||YieldForeignSiege(__instance))return false;
   if(missions.TryGetValue(__instance.Pointer,out var dispatch)&&ValidMission(dispatch)&&dispatch.PlannedRoad!=null)
-   dispatch.MarchAtDeploy=marchGeneration;
+   {dispatch.PendingRoutine=IntPtr.Zero;dispatch.QueuedAtDeploy=false;dispatch.MarchAtDeploy=marchGeneration;}
   if(Gate("deploy-observe:"+__instance.m_id,30))Note($"native-deploy-attempt faction={__instance.m_belongPower} source={__instance.m_assembleCity} target={__instance.m_targetCity} team={__instance.m_id} state={__instance.m_deployState} private={__instance.m_isPrivate} enterCity={__instance.m_isEnterCity} tracked={attackOrders.ContainsKey(__instance.Pointer)}");
   if(!attackOrders.TryGetValue(__instance.Pointer,out var o)){
    // Native plans (including assemblies restored from a save) were never

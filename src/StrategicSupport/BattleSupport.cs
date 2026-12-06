@@ -21,7 +21,7 @@ public sealed partial class StrategicSupport
         public Wo_DeployTeamCtrl Team;public BKEDHFGELMK War;public int Id,Side;
         public BKEDHFGELMK ResumeWar;public string ResumeWarName;
         public string Partner,Foe,Marker;public double HomeCheck=double.NegativeInfinity;public string Name,Faction,Source;public double ReadyAt;
-        public long? MarchAtDeploy;public bool Direct,Departed;public string ProbeSignature;public double ProbeEta;public long ProbeFood;
+        public long? MarchAtDeploy;public IntPtr PendingRoutine;public bool QueuedAtDeploy;public bool Direct,Departed;public string ProbeSignature;public double ProbeEta;public long ProbeFood;
         public RoutePlan FailedCorridor;public long FailedCorridorRevision;public string FailedCorridorPolicy;public Vector3 FailedCorridorStart;public List<Vector3> PlannedRoad;public long DepartureTick;public double DepartureDay;public Vector3 DeparturePosition;
     }
     static readonly Dictionary<IntPtr,BattleState> battles=new();
@@ -242,7 +242,9 @@ public sealed partial class StrategicSupport
         double wait=missions.TryGetValue(t.Pointer,out var m)&&m.Direct?Math.Max(0,m.ReadyAt-battleClock):0;
         return BattlePolicy.Arrival(length,t.GetMoveSpeed(),wait+Math.Max(0,t.GetLeftAssembleDay())*JGPEBEJLCDM.LFNFDGLKAMD());
     }
-    static Wo_DeployTeamCtrl DispatchBattle(DPEPLODJFLG source,BKEDHFGELMK w,int side,int need,double estimate,bool direct,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,Func<double,bool> arrivalUseful)
+    static Wo_DeployTeamCtrl DispatchBattle(DPEPLODJFLG source,BKEDHFGELMK w,int side,int need,double estimate,bool direct,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,Func<double,bool> arrivalUseful)=>
+        DispatchChecked(source,w,side,need,estimate,direct,teams,reserved,arrivalUseful,null);
+    static Wo_DeployTeamCtrl DispatchChecked(DPEPLODJFLG source,BKEDHFGELMK w,int side,int need,double estimate,bool direct,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,Func<double,bool> arrivalUseful,string verifiedRoads)
     {
         if(!DistributionCity(source,out var owner)||w.MALCGFIEDGL==null||side<0||side>=w.MALCGFIEDGL.Length||w.MALCGFIEDGL[side]!=owner.GOFNAOOIJBI)return null;
         foreach(var t in teams){if(t.m_targetCity==source.GNBJMIDPNMF&&War(owner,t.m_belongPower))return null;
@@ -250,9 +252,10 @@ public sealed partial class StrategicSupport
         var troops=source.AMPFPDCFKML.PBJLDMLAPFH;if(troops==null)return null;
         long total=0;foreach(var a in troops)if(a!=null)total+=Math.Max(0,a.CMHBAAEHCPF);
         RefreshBattleCorridors(teams);
-        if(!PreparedBattlePath(source.BKBGONADDJA,w,owner,false,out var corridorPoints,out double corridorLength))return null;
+        verifiedRoads??=RoadPolicyStamp(owner);
+        if(!PreparedBattlePathChecked(source.BKBGONADDJA,w,owner,false,out var corridorPoints,out double corridorLength,verifiedRoads))return null;
         Wo_DeployTeamCtrl team=null;
-        var officers=HomeOfficers(source,teams);string signature=BattleRosterSignature(source,w,owner,reserved,officers);long sourceFood=source.AMPFPDCFKML.CJOMACINGIP;
+        var officers=HomeOfficers(source,teams);string signature=BattleRosterSignature(source,w,owner,reserved,officers,verifiedRoads);long sourceFood=source.AMPFPDCFKML.CJOMACINGIP;
         if(!BattleDispatchReady(source,w,side,direct,signature,arrivalUseful))return null;
         if(!SupportPlacementReady(source,w)){InvalidateBattleRoad(source,w,owner);return null;}
         long assembling=System.Diagnostics.Stopwatch.GetTimestamp();

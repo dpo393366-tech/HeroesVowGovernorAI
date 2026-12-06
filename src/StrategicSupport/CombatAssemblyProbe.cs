@@ -46,5 +46,38 @@ public sealed partial class StrategicSupport {
   if(reason=="insufficient-attack-power")failed.Capacity=ReadAttackProbeCapacity(c,AttackTeams());
   Note($"attack-dispatch-rejected source={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} reason={reason} actualAdjusted={actual} requiredAdjusted={required} retry={(failed.Capacity!=null?"capability-change":(failed.Day+3*DecisionDays(c.AMPFPDCFKML.FCCCAEMCIEL)).ToString())} scope=this-city-this-target");
  }
+ // Track changes to the force that can actually contribute. Routine recruitment
+ // changes every unit's headcount and must not invalidate a large shortfall.
+ sealed class HuntFailure {
+  public double Day;public long Actual;public string Policy;
+  public readonly Dictionary<IntPtr,(string Shape,long Raw)> Sources=new();
+ }
+ static readonly Dictionary<string,HuntFailure> huntFailures=new();
+ static (string Shape,long Raw) HuntReadiness(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved){
+  var row=c.AMPFPDCFKML;long raw=0;var ids=new HashSet<IntPtr>();
+  foreach(var a in row.PBJLDMLAPFH)if(a!=null&&!reserved.Contains(a.Pointer)&&Available(a)&&ids.Add(a.Pointer))raw+=Math.Max(0,a.KCDPGJMNHBD());
+  var officers=HomeOfficers(c,teams);var shape=row.FCCCAEMCIEL+"/"+row.LDLIJCDHLGO+"/"+string.Join(",",ids.OrderBy(p=>p.ToInt64()))+"/"+string.Join(",",officers.OrderBy(x=>x,StringComparer.Ordinal));
+  return (shape,raw);
+ }
+ static bool HuntRetryNeeded(string key,int required,HuntFailure now){
+  if(!huntFailures.TryGetValue(key,out var old))return true;
+  double age=FDJBDOAONLG.PLOCBFJAEHB-old.Day;
+  if(old.Policy!=now.Policy||age<0||age>=30||old.Actual==0&&age>=3||old.Actual>=required||old.Sources.Count!=now.Sources.Count)return true;
+  double factor=1;
+  foreach(var pair in now.Sources){
+   if(!old.Sources.TryGetValue(pair.Key,out var before)||before.Shape!=pair.Value.Shape)return true;
+   if(before.Raw<=0&&pair.Value.Raw>0)return true;
+   if(before.Raw>0)factor=Math.Max(factor,(double)pair.Value.Raw/before.Raw);
+  }
+  // Near misses retain the original short retry. Far below the margin, a
+  // different command group, a weaker target or sufficient growth reopens it.
+  if(old.Actual*factor>=required||old.Actual*factor>=.8*required&&age>=3)return true;
+  if(Gate("hunt-capacity:"+key,15))Note($"hunt-capacity-wait key={key} lastActual={old.Actual} required={required} growth={factor:F3} donors={now.Sources.Count} noArmyCreated=true");
+  return false;
+ }
+ static void RememberHuntFailure(string key,HuntFailure now,long actual){
+  if(huntFailures.Count>=1024)huntFailures.Clear();
+  now.Day=FDJBDOAONLG.PLOCBFJAEHB;now.Actual=actual;huntFailures[key]=now;
+ }
  static string HuntProbeKey(Wo_DeployTeamCtrl t)=>"raider:"+t.Pointer+":"+t.m_id;
 }

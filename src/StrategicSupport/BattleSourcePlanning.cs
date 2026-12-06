@@ -215,7 +215,7 @@ public sealed partial class StrategicSupport {
    string sourceBlock=SupportSourceRules(c,teams,reserved,true);if(sourceBlock!=null){Block(sourceBlock);continue;}
    double now=state.LastClock;state.Next=Math.Min(state.Next,now+BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD()));
    state.SideNext[side]=Math.Min(state.SideNext[side],now+DecisionInterval(faction,BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD())));
-   var sent=DispatchBattle(c,w,side,need,eta,direct,teams,reserved,actual=>ReinforcementTimeline.Need(own,enemyCount,loss.FriendlyLoss,loss.EnemyLoss,actual,Math.Max(actual,horizon),friends,enemies,battleCoverage.Value,0,out _,out _)>0);
+   var sent=DispatchChecked(c,w,side,need,eta,direct,teams,reserved,actual=>ReinforcementTimeline.Need(own,enemyCount,loss.FriendlyLoss,loss.EnemyLoss,actual,Math.Max(actual,horizon),friends,enemies,battleCoverage.Value,0,out _,out _)>0,roadStamp);
    if(!sent){Block("assembly-or-route-rejected");yield return "battle-assembly-rejected";continue;}
    Note($"battle-support team={sent.m_id} sourceGovernor={c.AMPFPDCFKML.LDLIJCDHLGO} targetGovernor={w.OMPCBHNDCGN?.AMPFPDCFKML?.LDLIJCDHLGO} war={w.DJCAONNAOAG} faction={faction} source={c.GNBJMIDPNMF} own={own} enemy={enemyCount} lossPerSec={loss.FriendlyLoss:F1} enemyLossPerSec={loss.EnemyLoss:F1} etaEstimate={eta:F1} needSoldiers={need} sentSoldiers={sent.GetSoldierNum(false)} roadRank={rank} departureRequiresLeaveCity=true nearerResults=[{string.Join(";",skipped)}]");
    skipped.Add(c.GNBJMIDPNMF+":dispatched");yield return "battle-assembly";

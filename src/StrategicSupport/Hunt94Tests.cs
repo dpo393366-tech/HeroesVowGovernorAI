@@ -98,7 +98,9 @@ public static class Hunt94Tests {
   Check(!(bool)Call("GuardHuntStart",source.Last)&&Orders.Count==0,"new invasion prevents departure");
   Setup();var other181=(DPEPLODJFLG)Fixture(typeof(Relief86Tests),"City","other181",-20f);
   JCCFMNEPIHL.NHMPIFHGAEK[181]=new(){m_id=181,m_belongPower="enemy",m_targetCity=other181.GNBJMIDPNMF};
-  RunHunt();Check(source.Calls==0&&Orders.Count==0,"threat to a different home city takes priority");
+  source.PPDFGFECLKN.Add(other181);
+  RunHunt();Check(source.Calls==0&&Orders.Count==0,"adjacent invasion takes priority");
+  source.PPDFGFECLKN.Clear();RunHunt();Check(Orders.Count==1,"distant invasion does not veto safe local hunt");
   JCCFMNEPIHL.NHMPIFHGAEK.Remove(181);RunHunt();Check(Orders.Count==1,"resumes after invasion clears");
   Console.WriteLine("PASS r181 passive border, active invasion, other home city and defense release");
 
@@ -141,7 +143,8 @@ public static class Hunt94Tests {
   enemy.Combat=1000000;Check(!(bool)Call("GuardHuntStart",source.Last)&&source.Last.Dismissed&&Orders.Count==0,"enemy growth before departure cancels now-underpowered force");
   Setup(1);RunHunt();Check(source.Calls==1&&source.Last.Dismissed&&Orders.Count==0,"truly weak assembled force is dismissed before departure");RunHunt();Check(source.Calls==1,"unchanged failed roster does not create repeated armies");
   source.Roster[0].GNBJMIDPNMF="new-commander";RunHunt();Check(source.Calls==2,"new available commander immediately reopens comparison");
-  FDJBDOAONLG.PLOCBFJAEHB+=3;RunHunt();Check(source.Calls==3,"unchanged failure has a bounded game-day retry");
+  FDJBDOAONLG.PLOCBFJAEHB+=3;source.AMPFPDCFKML.PBJLDMLAPFH[0].CMHBAAEHCPF++;RunHunt();Check(source.Calls==2,"minor replenishment cannot trigger another hopeless army");
+  FDJBDOAONLG.PLOCBFJAEHB+=27;RunHunt();Check(source.Calls==3,"deep shortage has bounded live recheck");
   Setup();source.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(1,9);RunHunt();Check(source.Calls==0,"last garrison unit cannot be exported even with giant commander bonus");
   Setup();faction.FCMJCOGCDFK["gov"].HJDLBLHKFGL=ALLNEMONIFJ.StopWar;RunHunt();Check(source.Calls==0,"StopWar remains authoritative");
   Setup();NavMesh.Blocked=true;RunHunt();Check(source.Calls==0,"blocked actual map path never assembles a hunter");NavMesh.Blocked=false;

@@ -12,7 +12,7 @@ public sealed partial class StrategicSupport {
   if(Vector3.Distance(g.Staging.BKBGONADDJA,g.Target.GetPosition())<8)return "raider-entered-rendezvous";
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Faction,out var f)||!CurrentFaction(f)||g.Staging?.AMPFPDCFKML?.FCCCAEMCIEL!=g.Faction||!SafeLogisticsEndpoint(g.Staging,f)||IncomingHostile(g.Staging,f))return "staging-no-longer-safe";
   if(FDJBDOAONLG.PLOCBFJAEHB>g.Until)return "rendezvous-deadline";
-  if((!g.Approved||g.Members.Any(o=>JointMemberLive(o)&&o.Team.m_deployState==BCLMBKEEEMG.Assemble))&&HomeDefensePending(f,AttackTeams()))return "active-home-defense";
+  if((!g.Approved||g.Members.Any(o=>JointMemberLive(o)&&o.Team.m_deployState==BCLMBKEEEMG.Assemble))&&HuntDefensePending(g.Staging,f,AttackTeams()))return "active-home-defense";
   foreach(var o in g.Members){
    if(!JointMemberLive(o))return "member-lost";var t=o.Team;
    if(ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_responseToPlayer)return "member-player-order";
@@ -45,7 +45,7 @@ public sealed partial class StrategicSupport {
   // of the rendezvous. Never carry this shortlist into the next assessment.
   var cities=f.LHGKFIOICMM()?.ToArray();if(cities==null||cities.Length<2)yield break;
   var donors=new List<DPEPLODJFLG>();var seen=new HashSet<IntPtr>();
-  string probe="joint:"+key;bool retry=false;int reviewed=0;
+  string probe="joint:"+key;int reviewed=0;var capacity=new HuntFailure();
   foreach(var c in cities){
    yield return "joint-hunt-review";
    if(!CurrentFaction(f)||!Raider(enemy)||enemy.m_warInfo!=null)yield break;
@@ -53,10 +53,14 @@ public sealed partial class StrategicSupport {
    var teams=AttackTeams();var reserved=AttackReserved(teams);reviewed++;
    if(!ViableSource(c,teams,reserved)||MissionStock(c,f,teams,true,reserved).Budget<=0||
       teams.Any(t=>t.m_belongPower==f.GOFNAOOIJBI&&t.m_assembleCity==c.GNBJMIDPNMF&&t.m_deployState==BCLMBKEEEMG.Assemble))continue;
-   donors.Add(c);if(!retry&&CombatProbeReady(c,probe,HuntPower(enemy),teams))retry=true;
+   donors.Add(c);capacity.Sources[c.Pointer]=HuntReadiness(c,teams,reserved);
   }
-  if(Gate("joint-hunt-review:"+key,15))Note($"hunt-joint-review faction={f.GOFNAOOIJBI} target={enemy.m_id} reviewed={reviewed} donors={donors.Count} anchors={anchors.Count} retry={retry}");
-  if(!retry||donors.Count==0)yield break;
+
+  if(Gate("joint-hunt-review:"+key,15))Note($"hunt-joint-review faction={f.GOFNAOOIJBI} target={enemy.m_id} reviewed={reviewed} donors={donors.Count} anchors={anchors.Count}");
+  if(donors.Count==0)yield break;
+  var location=enemy.GetPosition();capacity.Policy=RoadPolicyStamp(f);
+  var reviewKey=probe+"/review/"+string.Join(",",anchors.Select(x=>x.City.Pointer+"@"+x.Days))+"/"+Math.Floor(location.x)+"/"+Math.Floor(location.z)+"/"+HuntPower(enemy);
+  if(!HuntRetryNeeded(reviewKey,HuntPower(enemy),capacity))yield break;
   // A friendly field rendezvous uses no city garrison slot. It must be outside
   // the raider's contact zone, with complete physical roads for each donor.
   foreach(var anchor in anchors){
@@ -79,15 +83,20 @@ public sealed partial class StrategicSupport {
     if(days<0||days>20)continue;selected.Add((choice.City,days));longest=Math.Max(longest,days);
    }
    if(selected.Count==0||selected.Count==1&&selected[0].City.Pointer==staging.Pointer)continue; // local solo attempt already evaluated
+   var reachable=new HuntFailure();
+   foreach(var item in selected)reachable.Sources[item.City.Pointer]=capacity.Sources[item.City.Pointer];
+   var routeKey=probe+"/"+string.Join(",",reachable.Sources.Keys.Select(p=>p.ToInt64()).OrderBy(p=>p))+"/"+longest+"/"+anchor.Days;
+   if(selected.Count==1&&!HuntRetryNeeded(HuntWaitKey(selected[0].City,enemy),HuntPower(enemy),reachable))continue;
+   if(!HuntRetryNeeded(routeKey,HuntPower(enemy),reachable))continue;
    var g=new JointHunt{Key=key,World=AKPDLMELHJO.GLCKKGJNMFO.Pointer,Faction=f.GOFNAOOIJBI,Target=enemy,TargetId=enemy.m_id,Staging=staging,Started=FDJBDOAONLG.PLOCBFJAEHB,Until=FDJBDOAONLG.PLOCBFJAEHB+longest+35};jointHunts[key]=g;
    bool committed=false;string failure="preparation-interrupted";
    try {
     foreach(var choice in selected.OrderBy(x=>x.Days)){
      if(g.Members.Count>=1&&JointHuntPower(g)>=HuntPower(enemy))break;
      yield return "joint-hunt-assemble";
-     var c=choice.City;if(JointHuntBlock(g)!=null||!AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO)||IncomingHostile(c,f))yield break;
+     var c=choice.City;var stop=JointHuntBlock(g);if(stop!=null){failure=stop;yield break;}if(!AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO)||IncomingHostile(c,f))continue;
      var teams=AttackTeams();var reserved=AttackReserved(teams);
-     if(HomeDefensePending(f,teams))yield break;
+     if(HuntDefensePending(c,f,teams))continue;
      if(!ViableSource(c,teams,reserved)||f.HEJGKKKAHMB<MobilizationCost(c)||teams.Any(t=>t.m_belongPower==f.GOFNAOOIJBI&&t.m_assembleCity==c.GNBJMIDPNMF&&t.m_deployState==BCLMBKEEEMG.Assemble))continue;
      Wo_DeployTeamCtrl team;offenseGenerating=true;int previous=capacityTransferFoodDays;
      try{capacityTransferFoodDays=longest+35+anchor.Days*2+TransitArrivalReserveDays;team=AssembleMission(c,int.MaxValue,teams,reserved,true);}finally{capacityTransferFoodDays=previous;offenseGenerating=false;}
@@ -103,19 +112,23 @@ public sealed partial class StrategicSupport {
     }
     var blocked=JointHuntBlock(g);long power=JointHuntPower(g);
     if(blocked!=null||power<HuntPower(enemy)){
-     failure=blocked??(g.Members.Count==0?"no-eligible-donor":"insufficient-combined-power");yield break;
+     failure=blocked??(g.Members.Count==0?"no-eligible-donor":"insufficient-combined-power");
+     if(blocked!=null)yield break;
+     RememberHuntFailure(routeKey,reachable,power);
+     continue;
     }
     if(g.Members.Any(o=>!CanNativeMuster(o.Team))){Note("hunt-native-muster-rejected "+string.Join(";",g.Members.Select(o=>MusterState(o.Team))));yield break;}
-    g.NativeMuster=true;foreach(var o in g.Members){o.NativeMuster=true;PrepareNativeMuster(o.Team,staging);}
+    huntFailures.Remove(routeKey);g.NativeMuster=true;foreach(var o in g.Members){o.NativeMuster=true;PrepareNativeMuster(o.Team,staging);}
     g.Started=FDJBDOAONLG.PLOCBFJAEHB;g.Until=g.Started+longest+35;g.Approved=true;SaveJointHunt(g);committed=true;
     foreach(var o in g.Members){o.Team.m_tmpTargetPos=staging.BKBGONADDJA;if(!o.Team.gameObject.activeSelf)o.Team.gameObject.SetActive(true);RouteJointHunt(o);}
     Note($"hunt-joint-approved target={g.TargetId} staging={staging.GNBJMIDPNMF} sources=[{string.Join(",",g.Members.Select(o=>o.Source))}] teams=[{string.Join(",",g.Members.Select(o=>o.Id))}] combinedAdjusted={JointHuntPower(g)} requiredAdjusted={HuntPower(enemy)} rendezvousDays={longest} nativeAssembly=true actualChildArrivalRequired=true citySlotsRequired=0");
     yield break;
    } finally {if(!committed){
     AbortJointHunt(g,failure);
-    if(CurrentFaction(f)&&Raider(enemy))foreach(var donor in donors)FailedProbe(donor,probe,HuntPower(enemy));
    }}
   }
+  // Only after exhausting all rendezvous, and only until the next material change.
+  RememberHuntFailure(reviewKey,capacity,0);
  }
  static bool RouteJointHunt(HuntOrder o){
   var g=o.Joint;var t=o.Team;if(g==null||g.Ending||!JointMemberLive(o)||ManualProtected(t)||t.m_isStarting||t.m_deployState==BCLMBKEEEMG.Assemble||t.m_warInfo!=null)return false;

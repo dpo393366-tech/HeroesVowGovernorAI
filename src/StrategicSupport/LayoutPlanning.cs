@@ -99,13 +99,33 @@ public sealed partial class StrategicSupport
             FillLayoutRevision(c,f,buffer,plan.Keys.Count==0);
             return ApplyCheckedLayout(c,f,plan,buffer,out refresh);
         }finally{
+            RecycleLayoutComparison(buffer);
+        }
+    }
+    static void RecycleLayoutComparison(LayoutRevision buffer){
             foreach(var d in buffer.Districts.Values){
                 d.Cells.Clear();d.Buildings.Clear();buffer.Scratch.Free.Push(d);
             }
             buffer.Scratch.Ranked.Clear();buffer.Scratch.Barracks.Clear();
             buffer.Districts.Clear();buffer.Catalog.Clear();buffer.Goals=buffer.Progress=null;
             comparisonBuffer=buffer;
-        }
+    }
+    // Empty plans cannot spend money. Slice their read-only change detection,
+    // keeping purchase validation atomic for every non-empty plan.
+    static IEnumerable<string> CheckEmptyLayout(DPEPLODJFLG c,GCABJCKPBLL f,string governor,LayoutIntent plan){
+        var buffer=comparisonBuffer??new LayoutRevision{Scratch=new LayoutScratch()};comparisonBuffer=null;
+        bool Current()=>Ready()&&investment.Value&&construction.Value&&CurrentCity(c,f,governor)&&layoutIntents.TryGetValue(c.GNBJMIDPNMF,out var active)&&ReferenceEquals(active,plan)&&plan.Keys.Count==0;
+        try{
+            var progress=new List<string>();buffer.Scale=(int)c.BBDGOHFAAJH(true);buffer.Relax=relaxBuildingAdjacency?.Value==true;
+            var districts=c.EDENKMNBOCG?.ToArray();
+            if(districts!=null)foreach(var d in districts){
+                if(d==null||d.MNDPBCDFIEL!=IPLHPBPEJGB.Public)continue;
+                buffer.Districts[d.GNBJMIDPNMF]=ReadDistrictState(d,progress,buffer.Scratch);
+                yield return "construction-district";if(!Current())yield break;
+            }
+            FinishLayoutRevision(c,f,buffer,progress,new List<string>());
+            if(Current()&&(plan.Revision.StructureChange(buffer)!=null||plan.Revision.Progress!=buffer.Progress||plan.CivicMode!=LayoutCivicMode(c)))ScheduleLayout(c,f,governor);
+        }finally{RecycleLayoutComparison(buffer);}
     }
     static int ApplyCheckedLayout(DPEPLODJFLG c,GCABJCKPBLL f,LayoutIntent plan,LayoutRevision revision,out bool refresh){
         refresh=true;

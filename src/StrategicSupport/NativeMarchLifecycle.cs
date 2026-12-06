@@ -29,6 +29,7 @@ public sealed partial class StrategicSupport {
   try{
    var r=__instance;var t=r.__4__this;
    if(nativeRouteLease!=null&&nativeRouteLease.Routine==r.Pointer){__state=nativeRouteLease;return;}
+   if(r.__1__state==0&&Wo_DeployTeamCtrl.NDFIABLMDEC&&t&&missions.TryGetValue(t.Pointer,out var pending)&&pending.Id==t.m_id&&pending.MarchAtDeploy.HasValue&&Same(t.m_targetWarInfo,pending.War))pending.PendingRoutine=r.Pointer;
    if((r.__1__state!=0&&r.__1__state!=1)||Wo_DeployTeamCtrl.NDFIABLMDEC||!t||!t.CanControl())return;
    var s=new NativeRouteLease{Routine=r.Pointer,Team=t,Id=t.m_id,AreaCost=NavMesh.GetAreaCost(5)};
    if(JCCFMNEPIHL.CCAGIJJGGCE!=null)foreach(var c in JCCFMNEPIHL.CCAGIJJGGCE.Values){var obstacle=c?c.m_navObstacle:null;if(obstacle)s.Obstacles.Add((obstacle,obstacle.enabled));}
@@ -38,6 +39,10 @@ public sealed partial class StrategicSupport {
  }
  static Exception AfterNativeMarchStep(MarchRoutine __instance,bool __result,Exception __exception,NativeRouteLease __state){
   try{
+   if(__state==null&&__result&&__exception==null&&__instance.__1__state==1&&Wo_DeployTeamCtrl.NDFIABLMDEC){
+    var unit=__instance.__4__this;
+    if(unit&&missions.TryGetValue(unit.Pointer,out var pending)&&pending.Id==unit.m_id&&pending.MarchAtDeploy.HasValue&&pending.PendingRoutine!=IntPtr.Zero&&pending.PendingRoutine==__instance.Pointer&&Same(unit.m_targetWarInfo,pending.War))pending.QueuedAtDeploy=true;
+   }
    if(__state==null||!ReferenceEquals(nativeRouteLease,__state))return __exception;
    if(!Wo_DeployTeamCtrl.NDFIABLMDEC){nativeRouteLease=null;return __exception;}
    if(!__state.Started&&__result&&__exception==null&&__instance.__1__state==2){

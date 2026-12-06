@@ -7,6 +7,8 @@ using System.Diagnostics;
 public sealed class WorkQueue
 {
  [ThreadStatic] public static bool InStep;
+ [ThreadStatic] public static bool FrameBusy;
+ [ThreadStatic] public static bool NativeMoveIssued;
  [ThreadStatic] public static long StepToken;
  [ThreadStatic] public static int LastSlowCollections;
  sealed class Job { public string Key;public IEnumerator<string> Steps;public int Generation;public bool Urgent,Service,Critical,BattlePlan,Recovery,Economy,Planning,Construction; }
@@ -58,7 +60,7 @@ public sealed class WorkQueue
    long allocated=measured!=null?GC.GetAllocatedBytesForCurrentThread():0;
    int gcBefore=slow!=null?GC.CollectionCount(0):0;
    bool more=false;long at=measured!=null||slow!=null?Stopwatch.GetTimestamp():0;string stage="end";
-   bool previousStep=InStep;StepToken++;InStep=true;
+   bool previousStep=InStep;StepToken++;InStep=true;FrameBusy=steps>0&&(Stopwatch.GetTimestamp()-start)*1000d/Stopwatch.Frequency>=.5;NativeMoveIssued=false;
    try{
     // Several hundred unrelated jobs used to separate tiny roster slices.
     // Coalesce only cheap planning reads. Keep hard boundaries before native
@@ -83,7 +85,7 @@ public sealed class WorkQueue
    steps++;
    if(more&&j.Generation==generation)Enqueue(j);
    else {if(j.Generation==generation)keys.Remove(j.Key);try{j.Steps.Dispose();}catch(Exception e){error(e);}}
-   if((Stopwatch.GetTimestamp()-start)*1000d/Stopwatch.Frequency>=budgetMs)break;
+   if(NativeMoveIssued||(Stopwatch.GetTimestamp()-start)*1000d/Stopwatch.Frequency>=budgetMs)break;
   }
   return steps;
  }

@@ -57,7 +57,7 @@ public sealed partial class StrategicSupport
         bool urgent=EmergencyFor(city)&&!offenseGenerating&&!rebalancing&&capacityTransferLimit==0;
         int minimumUnits=urgent?1:HomeUnitFloor(city,faction);
         var officers=urgent?emergencyContext.Officers??HomeOfficers(city,teams):HomeOfficers(city,teams);
-        if(urgent)emergencyContext.Officers=null;int keepOfficers=urgent?Math.Max(1,(officers.Count+3)/4):Math.Max(2,(officers.Count+2)/3);
+        if(urgent)emergencyContext.Officers=null;int keepOfficers=hunt?Math.Max(1,(officers.Count+2)/3):urgent?Math.Max(1,(officers.Count+3)/4):Math.Max(2,(officers.Count+2)/3);
         if(officers.Count<=keepOfficers)return Fail($"home-command home={officers.Count} keep={keepOfficers}");
         // EmergencyBaseline replaces the border estimate below. Keep the live
         // invasion veto without calculating discarded neighbour routes.

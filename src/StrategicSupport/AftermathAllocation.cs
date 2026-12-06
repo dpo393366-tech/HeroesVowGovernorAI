@@ -3,6 +3,22 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 public sealed partial class StrategicSupport {
+ static readonly Dictionary<string,(double Day,long Food,Vector3 Position)> splitFailures=new();
+ static string SplitDecision(Wo_DeployTeamCtrl t,string destination,List<KABCPBBBEHB> proposed)=>
+  $"{t.Pointer}/{t.m_id}/{t.m_warInfo?.Pointer}/{t.m_warInfo?.DJCAONNAOAG}/{destination}/"+string.Join(",",proposed.Select(x=>x.Pointer.ToInt64()).OrderBy(x=>x));
+ static bool SplitReady(Wo_DeployTeamCtrl t,string key){
+  if(!splitFailures.TryGetValue(key,out var last))return true;
+  double age=FDJBDOAONLG.PLOCBFJAEHB-last.Day;
+  return age<0||age>=3||t.GetFood()>last.Food||Vector3.Distance(t.GetPosition(),last.Position)>1;
+ }
+ static void UndoSplit(Wo_DeployTeamCtrl parent,Wo_DeployTeamCtrl child,string key,string reason){
+  int id=child.m_id;child.MergeToTeam(parent);
+  if(key!=null){
+   if(splitFailures.Count>=512)splitFailures.Clear();
+   splitFailures[key]=(FDJBDOAONLG.PLOCBFJAEHB,parent.GetFood(),parent.GetPosition());
+  }
+  Note($"split-rollback parent={parent.m_id} child={id} reason={reason}");
+ }
  // Native GenDivideTeam's argument is combat power, NOT soldier count. Its
  // internal 1.1 multiplier is bounded here; whole officer/troop groups move.
  static Wo_DeployTeamCtrl SplitFieldArmy(Wo_DeployTeamCtrl source,long maximumPower)=>SplitArmyCore(source,maximumPower,false);

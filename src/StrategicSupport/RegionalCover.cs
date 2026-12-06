@@ -145,8 +145,8 @@ public sealed partial class StrategicSupport {
  }
  static void BackfillAfterCommit(DPEPLODJFLG c,DPEPLODJFLG front,GCABJCKPBLL f){
   if(front==null)return;
-  var teams=AttackTeams();long required=BorderThreat(c,f,teams),remaining=ReserveCityPower(c,teams);
-  if(required!=long.MaxValue&&remaining<required){QueueRegionalCover(c,front,teams,AttackReserved(teams));Note($"regional-cover-after-relief city={c.GNBJMIDPNMF} front={front.GNBJMIDPNMF} remainingRaw={remaining} potentialThreatRaw={required} planningActive={CoverPlanning(f.GOFNAOOIJBI)}");}
+  var teams=AttackTeams();var used=AttackReserved(teams);long required=BorderThreatWithRoster(c,f,teams,used),remaining=ReservePowerWithRoster(c,used);
+  if(required!=long.MaxValue&&remaining<required){QueueRegionalCover(c,front,teams,used);Note($"regional-cover-after-relief city={c.GNBJMIDPNMF} front={front.GNBJMIDPNMF} remainingRaw={remaining} potentialThreatRaw={required} planningActive={CoverPlanning(f.GOFNAOOIJBI)}");}
  }
  static bool CoverCycle(string from,string to){
   var pending=new Queue<string>();var seen=new HashSet<string>();pending.Enqueue(to);

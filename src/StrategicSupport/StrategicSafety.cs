@@ -16,8 +16,9 @@ public sealed partial class StrategicSupport
         return power;
     }
     static long BorderThreat(DPEPLODJFLG city,GCABJCKPBLL faction,List<Wo_DeployTeamCtrl> teams)
-    {
-        long danger=0;var seen=new HashSet<string>();HashSet<IntPtr> used=null;
+        =>BorderThreatWithRoster(city,faction,teams,null);
+    static long BorderThreatWithRoster(DPEPLODJFLG city,GCABJCKPBLL faction,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> used){
+        long danger=0;var seen=new HashSet<string>();
         if(city.PPDFGFECLKN!=null)foreach(var neighbour in city.PPDFGFECLKN){
             if(neighbour?.AMPFPDCFKML==null||!seen.Add(neighbour.GNBJMIDPNMF)||!War(faction,neighbour.AMPFPDCFKML.FCCCAEMCIEL))continue;
             if(!ThreatRoadLength(neighbour,city,neighbour.AMPFPDCFKML.FCCCAEMCIEL,neighbour.BKBGONADDJA,out _,out string why)){if(Gate("border-screen:"+city.GNBJMIDPNMF+":"+neighbour.GNBJMIDPNMF,30))Note($"border-threat-screened city={city.GNBJMIDPNMF} enemyCity={neighbour.GNBJMIDPNMF} reason={why}");continue;}

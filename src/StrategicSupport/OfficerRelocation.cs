@@ -165,6 +165,7 @@ public sealed partial class StrategicSupport {
     }
     homes[source.GNBJMIDPNMF]=freshSource;homes[target.GNBJMIDPNMF]=freshTarget;arrivals[target.GNBJMIDPNMF]=freshArrivals;
     yield return "relocation-validation";if(!Valid())yield break;
+    if(WorkQueue.InStep&&WorkQueue.FrameBusy){yield return "relocation-admission";if(!Valid())yield break;}
     var validationAt=System.Diagnostics.Stopwatch.GetTimestamp();
     if(!StaffingDestination(source,f)||!StaffingDestination(target,f)||IncomingHostile(source,f)||target.NPKOEOFGNCK())continue;
     // A unit can leave or arrive while the sliced census is suspended. Check
@@ -182,6 +183,7 @@ public sealed partial class StrategicSupport {
     // Native independent CityMove, one command per hero, many commands per
     // assessment; no teleport, and no army or troop capacity prerequisite.
     var commandAt=System.Diagnostics.Stopwatch.GetTimestamp();
+    if(WorkQueue.InStep)WorkQueue.NativeMoveIssued=true;
     chosen.HBEFCIIHEGK(target.GNBJMIDPNMF,0,false);
     double commandMs=(System.Diagnostics.Stopwatch.GetTimestamp()-commandAt)*1000d/System.Diagnostics.Stopwatch.Frequency;
     bool started=chosen.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.CityMove&&chosen.IPKIALENLGH.ECGCOGKJHGL==target.GNBJMIDPNMF;

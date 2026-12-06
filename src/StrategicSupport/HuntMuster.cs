@@ -37,7 +37,7 @@ public sealed partial class StrategicSupport {
   }
   string key=MusterKey(f.GOFNAOOIJBI,enemy);double day=FDJBDOAONLG.PLOCBFJAEHB;
   if(enemy.m_warInfo!=null||huntOrders.Values.Any(o=>o.Faction==f.GOFNAOOIJBI&&o.TargetId==enemy.m_id&&LiveTeam(o.Team))){huntMusters.Remove(key);yield break;}
-  if(HomeDefensePending(f,AttackTeams()))yield break;
+
   var cities=f.LHGKFIOICMM()?.ToArray();if(cities==null||cities.Length<2)yield break;
   // Expired or no-longer-authorized staging does not strand native shipments:
   // their cargo still reaches its friendly city; only the extra attack claim ends.
@@ -66,7 +66,7 @@ public sealed partial class StrategicSupport {
   foreach(var phase in RankCityRoutes(cities.ToList(),destination,f,true,ranked)){yield return "hunt-muster-"+phase;if(!CurrentFaction(f)||!Raider(enemy)||enemy.m_warInfo!=null)yield break;}
   foreach(var donor in ranked){
    yield return "hunt-muster-source";if(!CurrentFaction(f)||!Raider(enemy)||enemy.m_warInfo!=null)yield break;
-   if(HomeDefensePending(f,AttackTeams())||!RaiderNear(destination,f,enemy)||
+   if(HuntDefensePending(destination,f,AttackTeams())||!RaiderNear(destination,f,enemy)||
       huntMusters.TryGetValue(key,out var current)&&current.City!=destination.GNBJMIDPNMF)yield break;
    long need=HuntMusterMissing(destination,f,enemy);int room=CapacityRoom(destination,AttackTeams());if(need<=0||room<=0)break;
    var source=donor.City;if(source.Pointer==destination.Pointer||HuntMusterCity(source)||!SafeLogisticsEndpoint(source,f)||!AttackPermission(source,f,source.AMPFPDCFKML.LDLIJCDHLGO)||!AttackPermission(destination,f,destination.AMPFPDCFKML.LDLIJCDHLGO))continue;

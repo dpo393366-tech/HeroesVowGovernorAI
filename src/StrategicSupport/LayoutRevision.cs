@@ -79,6 +79,10 @@ public sealed partial class StrategicSupport {
         var goals=new List<string>();var progress=includeProgress?new List<string>():null;
         if(c.EDENKMNBOCG!=null)foreach(var d in c.EDENKMNBOCG)if(d!=null&&d.MNDPBCDFIEL==IPLHPBPEJGB.Public)
             result.Districts[d.GNBJMIDPNMF]=ReadDistrictState(d,progress,result.Scratch);
+        return FinishLayoutRevision(c,f,result,progress,goals);
+    }
+    static LayoutRevision FinishLayoutRevision(DPEPLODJFLG c,GCABJCKPBLL f,LayoutRevision result,List<string> progress,List<string> goals){
+        bool includeProgress=progress!=null;int scale=result.Scale;
         var technology=f.BJAIOOIOMDF;
         if(OOAOLFDEOIM.NFDNLJELMEC!=null)foreach(var kv in OOAOLFDEOIM.NFDNLJELMEC){
             var b=kv.Value;if(b==null||b.ABOLIJHDGIF||b.FNDHJLOHABN==GHDPIEAINGP.Private)continue;

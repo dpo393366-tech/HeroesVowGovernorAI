@@ -87,9 +87,10 @@ public sealed partial class StrategicSupport {
   }
   return ReliefPath(source.BKBGONADDJA,war.HBDCHNBAMFL,f,BattleTransitRegion(war,f),false,out points,out length)&&FirstCorridorBlock(points,war,f)==null;
  }
- static bool PreparedBattlePath(Vector3 from,BKEDHFGELMK war,GCABJCKPBLL f,bool escape,out List<Vector3> points,out double length){
+ static bool PreparedBattlePath(Vector3 from,BKEDHFGELMK war,GCABJCKPBLL f,bool escape,out List<Vector3> points,out double length)=>PreparedBattlePathChecked(from,war,f,escape,out points,out length,null);
+ static bool PreparedBattlePathChecked(Vector3 from,BKEDHFGELMK war,GCABJCKPBLL f,bool escape,out List<Vector3> points,out double length,string stamp){
   points=null;length=0;string key=RoadCacheKey(from,war.HBDCHNBAMFL,f,BattleTransitRegion(war,f),false);
-  if(savedBattleRoads.TryGetValue(key,out var cached)&&cached.Success&&cached.Points?.Count>0&&cached.World==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&cached.Stamp==RoadPolicyStamp(f)&&FirstCorridorBlock(cached.Points,war,f)==null){points=cached.Points;length=cached.Length;return true;}
+  if(savedBattleRoads.TryGetValue(key,out var cached)&&cached.Success&&cached.Points?.Count>0&&cached.World==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&cached.Stamp==(stamp??RoadPolicyStamp(f))&&FirstCorridorBlock(cached.Points,war,f)==null){points=cached.Points;length=cached.Length;return true;}
   if(!ReliefPath(from,war.HBDCHNBAMFL,f,BattleTransitRegion(war,f),escape,out points,out length))return false;
   var blocked=FirstCorridorBlock(points,war,f);if(blocked==null)return true;
   reliefRouteFailure="battle-corridor-blocked:"+blocked.DJCAONNAOAG;return false;

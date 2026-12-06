@@ -42,7 +42,29 @@ public sealed partial class StrategicSupport {
   h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"RemoveFromCity"),prefix:H(nameof(BeginCargoDeparture)),finalizer:H(nameof(EndCargoDeparture)));
   h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"FinishMove"),prefix:H(nameof(BeginCargoArrival)),finalizer:H(nameof(EndCargoArrival)));
   h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"Dismiss"),prefix:H(nameof(BeginCargoDismissal)),finalizer:H(nameof(EndCargoDismissal)));
-  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"Recycle"),prefix:H(nameof(RecycleCargoAudit)));
+  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"Recycle"),prefix:H(nameof(RecycleCargoAudit)),postfix:H(nameof(AfterCargoRecycle)));
+ }
+ // The HUD lives under a separate canvas. A pooled controller can be
+ // inactive even when the canvas becomes visible again after a map switch.
+ static int cargoSweepIndex;static long nextCargoSweep;
+ static bool HideRetiredCargoHud(Wo_TransportTeamCtrl t){
+  if(!t||t.m_isPrivate||t.gameObject.activeSelf)return false;
+  var hud=t.m_hud;
+  if(!hud||!hud.gameObject.activeSelf||hud.m_teamCtrl?.Pointer!=t.Pointer)return false;
+  var registry=JCCFMNEPIHL.MAFOJGCMMMI;
+  if(registry==null||registry.TryGetValue(t.m_id,out var live)&&live?.Pointer==t.Pointer)return false;
+  hud.gameObject.SetActive(false);
+  Note($"convoy-hud-retired convoy={t.m_id} registryLive=false cargoUntouched=true");return true;
+ }
+ static void AfterCargoRecycle(Wo_TransportTeamCtrl __instance){
+  try{if(enabled?.Value==true)HideRetiredCargoHud(__instance);}catch(Exception e){Error(e);}
+ }
+ static void SweepCargoHud(){
+  if(Environment.TickCount64<nextCargoSweep||enabled?.Value!=true)return;
+  nextCargoSweep=Environment.TickCount64+250;
+  var pool=Wo_TransportTeamCtrl.m_listTransportTeamPool;if(pool==null)return;
+  int count=pool.Count;
+  for(int i=0;i<Math.Min(12,count);i++){if(cargoSweepIndex>=count)cargoSweepIndex=0;HideRetiredCargoHud(pool[cargoSweepIndex++]);}
  }
  static void RecycleCargoAudit(Wo_TransportTeamCtrl __instance){try{
   var t=__instance;if(t==null)return;

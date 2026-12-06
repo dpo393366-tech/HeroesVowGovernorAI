@@ -60,6 +60,14 @@ public static class Allocation95Tests {
   var won=new BKEDHFGELMK{DJCAONNAOAG="safe-surplus95",MALCGFIEDGL=new[]{f.GOFNAOOIJBI,"enemy"},CMHBAAEHCPF=new[]{100000,10000},NNHNNPFJPMO=new[]{100000,10000}};
   var big=Army(9510,f.GOFNAOOIJBI,100000,100000,0);big.m_dicDeployArmy.Clear();for(int i=0;i<10;i++){var h=new COAEICEFHJA{GNBJMIDPNMF="big95-"+i};big.m_listHero.Add(h);var a=new KABCPBBBEHB{CMHBAAEHCPF=10000,CombatValue=10000};big.m_dicDeployArmy[h.GNBJMIDPNMF]=new(){a};won.PBJLDMLAPFH[0].Add(a);}big.m_warInfo=won;
   Army(9511,"enemy",10000,10000,0).m_warInfo=won;city.Capacity=30;city.AMPFPDCFKML.CJOMACINGIP=10000000;city.AMPFPDCFKML.PBJLDMLAPFH.Clear();JCCFMNEPIHL.CCAGIJJGGCE[city.GNBJMIDPNMF]=new(){City=city};
+  var sample188=big.m_dicDeployArmy.Values.SelectMany(x=>x).Take(2).ToList();
+  string key188=(string)Call("SplitDecision",big,"field/A",sample188);
+  var failures188=(System.Collections.IDictionary)typeof(StrategicSupport).GetField("splitFailures",F).GetValue(null);
+  failures188[key188]=((double)FDJBDOAONLG.PLOCBFJAEHB,(long)big.GetFood(),big.GetPosition());
+  sample188.Reverse();
+  Check(!(bool)Call("SplitReady",big,Call("SplitDecision",big,"field/A",sample188)),"same failed split even if roster order changes");
+  Check((bool)Call("SplitReady",big,Call("SplitDecision",big,"field/B",sample188)),"another mission is eligible immediately");
+  failures188.Clear();
   Wo_DeployTeamCtrl.SplitCalls137=0;city.AMPFPDCFKML.CJOMACINGIP=1;
   foreach(var phase in (IEnumerable<string>)Call("WorldSurplusReturnSteps",f)){}
   Check(Wo_DeployTeamCtrl.SplitCalls137==0&&big.GetSoldierNum(false)==100000,"no native split or rollback when receiving food is insufficient");

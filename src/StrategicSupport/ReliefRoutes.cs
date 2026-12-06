@@ -150,8 +150,8 @@ public sealed partial class StrategicSupport {
   // Reuse only a new lock acquired by this exact deployment, never a busy
   // global flag alone. Repairs and fresh destinations still issue an order.
   var lease=nativeRouteLease;
-  bool reuse=war!=null&&departure?.MarchAtDeploy is long before&&marchGeneration==before+1
-    &&lease!=null&&lease.Started&&lease.Team?.Pointer==t.Pointer&&lease.Id==t.m_id&&Wo_DeployTeamCtrl.NDFIABLMDEC
+  bool reuse=war!=null&&departure?.MarchAtDeploy is long before&&(departure.QueuedAtDeploy||marchGeneration==before+1
+    &&lease!=null&&lease.Started&&lease.Team?.Pointer==t.Pointer&&lease.Id==t.m_id)&&Wo_DeployTeamCtrl.NDFIABLMDEC
     &&t.m_deployState==BCLMBKEEEMG.Expedition&&Same(t.m_targetWarInfo,war)&&ValidMission(departure)
     &&!t.m_isEnterCity&&string.IsNullOrEmpty(t.m_targetCity)&&!t.m_attackTarget&&!t.m_mergeTarget;
   if(war!=null){if(!reuse)t.MoveToWarInfo(war,false);}
