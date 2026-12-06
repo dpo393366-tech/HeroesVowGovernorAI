@@ -111,18 +111,90 @@ public sealed partial class StrategicSupport {
   Assess(blocker,IsDirect(blocker)?battleClock:FDJBDOAONLG.PLOCBFJAEHB*(double)JGPEBEJLCDM.LFNFDGLKAMD(),IsDirect(blocker));
  }
  static bool CorridorArrivalClear(Wo_DeployTeamCtrl t,BKEDHFGELMK target,GCABJCKPBLL f){
-  if(corridorWars.Count==0)return true;
+  bool stranded=PathlessRelief(t);
+  if(!stranded&&corridorWars.Count==0)return true;
   var points=new List<Vector3>{t.GetPosition()};if(t.m_listMovePos!=null)foreach(var p in t.m_listMovePos)points.Add(p);
   if(points.Count==1&&t.m_deployState==BCLMBKEEEMG.Assemble)return true; // source plan checks departure
   var blocked=FirstCorridorBlock(points,target,f);if(blocked==null&&points.Count>1)return true;
   if(ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_responseToPlayer||!CampSupportPermission(t,f))return false;
+  if(stranded&&missions.TryGetValue(t.Pointer,out var obsolete)&&!ValidMission(obsolete)){EndAlly(obsolete);missions.Remove(t.Pointer);}
   if(!missions.TryGetValue(t.Pointer,out var mission)){
    int side=WarSide(target,f.GOFNAOOIJBI);if(side<0)return false;
    missions[t.Pointer]=mission=new Mission{Team=t,Id=t.m_id,War=target,Name=target.DJCAONNAOAG,Side=side,Faction=f.GOFNAOOIJBI,Source=t.m_assembleCity,Direct=IsDirect(target),ReadyAt=battleClock};
    Note($"battle-corridor-adopt team={t.m_id} source={t.m_assembleCity} original={target.DJCAONNAOAG} manualProtected=false");
   }
-  if(ValidMission(mission))work.Add("battle-route:reroute:"+t.m_id,()=>RepairCorridorSteps(t,mission,f).GetEnumerator());
+  if(ValidMission(mission)){
+   if(stranded){
+    double day=FDJBDOAONLG.PLOCBFJAEHB;
+    if(day>=mission.CampRetryDay||day<mission.CampRetryDay-1)
+     work.Add("campaign-rest:relief:"+t.m_id,()=>ResumeCampRelief(t,mission,f).GetEnumerator());
+   }else work.Add("battle-route:reroute:"+t.m_id,()=>RepairCorridorSteps(t,mission,f).GetEnumerator());
+  }
   return false;
+ }
+ static bool PathlessRelief(Wo_DeployTeamCtrl t)=>t&&t.m_deployState==BCLMBKEEEMG.Camp&&!t.m_isStarting&&t.m_warInfo==null&&t.m_targetWarInfo!=null&&
+  (t.m_listMovePos?.Count??0)==0&&(t.EFKKOGLBEDJ?.Count??0)==0&&!t.m_isEnterCity&&!OtherCampaignOrder(t)&&string.IsNullOrEmpty(t.m_targetCity);
+ static void CheckCampRelief(Wo_DeployTeamCtrl t){
+  if(!enabled.Value||!battleSupport.Value||!PathlessRelief(t)||!CampaignControlled(t,out var f))return;
+  RestoreAlliedMarch(t,t.m_targetWarInfo);
+  CorridorArrivalClear(t,t.m_targetWarInfo,f);
+ }
+ // Use a separate recovery lane for a stationary column. A change at an
+ // unrelated front must not cancel this search on every yielded graph leg.
+ static IEnumerable<string> ResumeCampRelief(Wo_DeployTeamCtrl t,Mission m,GCABJCKPBLL f){
+  var w=m.War;var worldId=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
+  bool Owned()=>enabled.Value&&battleSupport.Value&&worldId==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&PathlessRelief(t)&&
+   ValidMission(m)&&Same(w,m.War)&&missions.TryGetValue(t.Pointer,out var owner)&&ReferenceEquals(owner,m)&&
+   CurrentFaction(f)&&CampaignControlled(t,out var cf)&&cf.Pointer==f.Pointer&&CampSupportPermission(t,f)&&
+   !huntOrders.ContainsKey(t.Pointer)&&!fieldReliefOrders.ContainsKey(t.Pointer)&&!capacityOrders.ContainsKey(t.Pointer)&&
+   JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(t.m_id,out var registered)&&registered&&registered.Pointer==t.Pointer;
+  if(!Owned())yield break;
+  var start=t.GetPosition();if(Vector3.Distance(start,m.CampPoint)>1)m.CampAttempts=0;
+  m.CampPoint=start;m.CampRetryDay=FDJBDOAONLG.PLOCBFJAEHB+1;
+  bool Live()=>w.MALCGFIEDGL?.Length==2&&Soldiers(w,0,IsDirect(w))>0&&Soldiers(w,1,IsDirect(w))>0&&
+   (m.Partner!=null?AlliedTransit(t,w):BattleOpponent(f,w,WarSide(w,f.GOFNAOOIJBI)));
+  bool alive=Live();string reason=alive?"no-road":"front-ended-or-diplomacy";
+  if(alive&&m.CampAttempts<2){
+   var end=w.HBDCHNBAMFL;var policy=RoadPolicyStamp(f);var road=new RoutePlan();
+   foreach(var phase in ReliefPathSteps(start,end,f,ArmyBattleRegion(w,f),true,road)){
+    yield return phase;if(!Owned())yield break;
+   }
+   if(!Owned()||!end.Equals(w.HBDCHNBAMFL)||policy!=RoadPolicyStamp(f)||Vector3.Distance(start,t.GetPosition())>=.1f)yield break;
+   if(road.Success&&road.Points?.Count>0&&Live()){
+    RefreshBattleCorridors(AttackTeams());
+    var path=new List<Vector3>{start};foreach(var p in road.Points)if(Vector3.Distance(path[path.Count-1],p)>.01f)path.Add(p);
+    var block=FirstCorridorBlock(path,w,f);
+    if(block!=null){
+     if(JoinBlockingFront(t,m,f,block))yield break;
+     reason="blocked";
+     var alternative=new RoutePlan();
+     foreach(var phase in ReliefPathAvoidSteps(start,end,f,ArmyBattleRegion(w,f),true,alternative,p=>FirstCorridorBlock(p,w,f)==null)){
+      yield return phase;if(!Owned())yield break;
+     }
+     if(!Owned()||!end.Equals(w.HBDCHNBAMFL)||policy!=RoadPolicyStamp(f)||Vector3.Distance(start,t.GetPosition())>=.1f)yield break;
+     RefreshBattleCorridors(AttackTeams());
+     path=alternative.Success?alternative.Points:null;
+    }
+    if(path?.Count>0&&Live()&&end.Equals(w.HBDCHNBAMFL)&&policy==RoadPolicyStamp(f)&&Vector3.Distance(start,t.GetPosition())<.1f&&FirstCorridorBlock(path,w,f)==null){
+     if(m.Partner!=null&&!WatchAlliedMarch(m))yield break;
+     if(!Owned())yield break;
+     reason="movement-rejected";
+     if(InstallCorridorRoad(t,w,path)){
+      m.PlannedRoad=path;m.FailedCorridor=null;m.CampAttempts++;
+      Note($"battle-camp-resumed team={t.m_id} war={m.Name} corners={path.Count} nativeCommit=true attempts={m.CampAttempts}");yield break;
+     }
+    }
+   }else reason=road.Failure??"road-or-front-changed";
+  }
+  if(!Owned())yield break;
+  if(alive&&++m.CampAttempts<2){Note($"battle-camp-retry team={m.Id} war={m.Name} reason={reason}");yield break;}
+  // Reuse the existing campaign handoff, without dismissing, teleporting,
+  // or fabricating an arrival. Keep the original authority until commit.
+  EndAlly(m);missions.Remove(t.Pointer);
+  var goal=new CampaignGoal{Id=m.Id,Faction=m.Faction,Goal=m.Source,Returning=true,CompletedOrder=true,ReliefHandoff=true};
+  campaignGoals[t.Pointer]=goal;t.ClearTarget(false);t.m_targetWarInfo=null;t.m_tmpTargetCity="";
+  Note($"battle-camp-release team={m.Id} war={m.Name} reason={reason} action=physical-return");
+  if(SameCamp(t,goal))foreach(var p in RecoverCampaign(t,goal))yield return p;
  }
  // A relief column already on the road is not a request to mobilize
  // another donor. Clear its actual obstruction even if that side is winning.
@@ -146,7 +218,7 @@ public sealed partial class StrategicSupport {
   double eta=length/t.GetMoveSpeed();
   if(!double.IsFinite(eta)||eta>maxTravelSeconds.Value||t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays))return false;
   var original=m.War;string name=m.Name;
-  InstallCorridorRoad(t,b,road);
+  if(!InstallCorridorRoad(t,b,road))return false;
   if(!t||t.m_id!=m.Id||!Same(t.m_targetWarInfo,b))return false;
   if(m.Partner!=null)EndAlly(m);
   if(m.ResumeWar==null){m.ResumeWar=original;m.ResumeWarName=name;}
@@ -182,7 +254,7 @@ public sealed partial class StrategicSupport {
    // connecting segment in the final combat check before installing it.
    if(!TrimCorridorRoad(t.GetPosition(),route.Points,out var install))yield break;
    if(FirstCorridorBlock(install,target,f)!=null)yield break;
-   InstallCorridorRoad(t,target,install);mission.PlannedRoad=install;Note($"battle-corridor-reroute team={t.m_id} original={mission.Name} action=detour corners={install.Count}");yield break;
+   if(!InstallCorridorRoad(t,target,install))yield break;mission.PlannedRoad=install;Note($"battle-corridor-reroute team={t.m_id} original={mission.Name} action=detour corners={install.Count}");yield break;
   }
   var blocker=route.CorridorBlocker;
   if(blocker!=null&&ReferenceEquals(route,mission.FailedCorridor)&&JoinBlockingFront(t,mission,f,blocker))yield break;
@@ -206,8 +278,17 @@ public sealed partial class StrategicSupport {
   if(best<0||distance>1)return false;
   remaining=new(){current};for(int i=best;i<original.Count;i++)remaining.Add(original[i]);return true;
  }
- static void InstallCorridorRoad(Wo_DeployTeamCtrl t,BKEDHFGELMK war,List<Vector3> points){
-  t.MoveToWarInfo(war,false);t.EFKKOGLBEDJ?.Clear();t.m_listMovePos.Clear();foreach(var p in points)t.m_listMovePos.Add(p);t.m_tmpTargetPos=war.HBDCHNBAMFL;t.NBJKIDFNAGC=war.HBDCHNBAMFL;t.m_tmpTargetCity="";
+ static bool InstallCorridorRoad(Wo_DeployTeamCtrl t,BKEDHFGELMK war,List<Vector3> points){
+  if(!t||points==null||points.Count==0||!t.COMPGLNOKBL||t.m_listMovePos==null)return false;
+  int id=t.m_id;var previous=t.m_targetWarInfo;
+  t.MoveToWarInfo(war,false);
+  if(!t||t.m_id!=id||t.m_warInfo!=null||!Same(t.m_targetWarInfo,war)||ManualProtected(t)||OtherCampaignOrder(t))return false;
+  t.EFKKOGLBEDJ?.Clear();t.m_listMovePos.Clear();foreach(var p in points)t.m_listMovePos.Add(p);t.m_tmpTargetPos=war.HBDCHNBAMFL;t.NBJKIDFNAGC=war.HBDCHNBAMFL;t.m_tmpTargetCity="";
+  if(t.m_deployState==BCLMBKEEEMG.Expedition&&t.SetDestination(points[points.Count-1],new Vector3(0,0,0))&&t.COMPGLNOKBL.enabled)return true;
+  if(t&&t.m_id==id&&t.m_warInfo==null&&Same(t.m_targetWarInfo,war)&&!ManualProtected(t)&&!OtherCampaignOrder(t)){
+   t.m_listMovePos.Clear();t.EFKKOGLBEDJ?.Clear();t.m_targetWarInfo=previous;t.StartCamp();
+  }
+  return false;
  }
  static void ObserveCorridorOutcome(Mission m){
   if(!m.Team||m.Team.m_id!=m.Id||m.Team.m_belongPower!=m.Faction)return;

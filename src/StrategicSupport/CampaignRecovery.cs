@@ -55,10 +55,9 @@ public sealed partial class StrategicSupport {
  static void BeforeCampaignDay(Wo_DeployTeamCtrl __instance){try{if(Ready())RememberCampaign(__instance);}catch(Exception e){Error(e);}}
  static void AfterCampaignCamp(Wo_DeployTeamCtrl __instance){
   try{
-   var t=__instance;if(!Ready())return;NotifyDefenseCamp(t);RepairCampMotion(t);if(!CampaignControlled(t,out var campOwner)||OtherCampaignOrder(t))return;
+   var t=__instance;if(!Ready())return;NotifyDefenseCamp(t);RepairCampMotion(t);if(!CampaignControlled(t,out _)||OtherCampaignOrder(t))return;
    // Native StartCamp can erase the waypoints before the next battle forecast.
-   if(t.m_targetWarInfo!=null&&t.m_warInfo==null&&t.m_deployState==BCLMBKEEEMG.Camp&&battleSupport.Value)
-    CorridorArrivalClear(t,t.m_targetWarInfo,campOwner);
+   CheckCampRelief(t);
    if(Gate("campaign-camp:"+t.m_id,5)){
     var pos=t.GetPosition();double gap=-1;
     if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_targetCity??"",out var city))gap=Vector3.Distance(pos,city.BKBGONADDJA);
@@ -103,7 +102,7 @@ public sealed partial class StrategicSupport {
  static void AfterCampaignDay(Wo_DeployTeamCtrl __instance){
   try{
    if(!Ready())return;ObserveManualTeam(__instance);if(ManualProtected(__instance))return;AdoptCompletedCityOrder(__instance);if(!CampaignControlled(__instance,out _))return;
-   var t=__instance;if(YieldForeignSiege(t)||RepairAbandonedAssembly(t)||DismissUnprovisioned(t))return;RememberCampaign(t);ScheduleAttackMarch(t);WatchCampaignMarch(t);ScheduleReturnWatch(t);
+   var t=__instance;if(YieldForeignSiege(t)||RepairAbandonedAssembly(t)||DismissUnprovisioned(t))return;CheckCampRelief(t);RememberCampaign(t);ScheduleAttackMarch(t);WatchCampaignMarch(t);ScheduleReturnWatch(t);
    if(!campaignGoals.TryGetValue(t.Pointer,out var s))return;
    if(s.Ordered&&(s.OrderTarget==t.m_targetCity||(s.Staging&&string.IsNullOrEmpty(t.m_targetCity)))){
     float moved=Vector3.Distance(s.Position,t.GetPosition());

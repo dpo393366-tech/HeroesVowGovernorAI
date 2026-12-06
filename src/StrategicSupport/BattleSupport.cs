@@ -22,6 +22,7 @@ public sealed partial class StrategicSupport
         public BKEDHFGELMK ResumeWar;public string ResumeWarName;
         public string Partner,Foe,Marker;public double HomeCheck=double.NegativeInfinity;public string Name,Faction,Source;public double ReadyAt;
         public long? MarchAtDeploy;public IntPtr PendingRoutine;public bool QueuedAtDeploy;public bool Direct,Departed;public string ProbeSignature;public double ProbeEta;public long ProbeFood;
+        public int CampAttempts;public double CampRetryDay=-1;public Vector3 CampPoint;
         public RoutePlan FailedCorridor;public long FailedCorridorRevision;public string FailedCorridorPolicy;public Vector3 FailedCorridorStart;public List<Vector3> PlannedRoad;public long DepartureTick;public double DepartureDay;public Vector3 DeparturePosition;
     }
     static readonly Dictionary<IntPtr,BattleState> battles=new();

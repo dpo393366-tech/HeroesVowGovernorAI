@@ -93,8 +93,32 @@ public static class Corridor132Tests {
   Setup();waiting=new(){m_id=99003,m_belongPower="F",m_assembleCity=source.GNBJMIDPNMF,m_targetWarInfo=target,Position=new(0),m_deployState=BCLMBKEEEMG.Expedition,Food=100000};waiting.m_listMovePos.Add(new(100));waiting.m_dicDeployArmy["u"]=new(){new KABCPBBBEHB()};JCCFMNEPIHL.NHMPIFHGAEK[waiting.m_id]=waiting;
   blocker.CMHBAAEHCPF=new[]{50000,1000};Call("CorridorArrivalClear",waiting,target,faction);mission=Field<IDictionary>("missions")[waiting.Pointer];
   waiting.m_listMovePos.Clear();waiting.m_deployState=BCLMBKEEEMG.Camp;
-  RunSteps("RepairCorridorSteps",waiting,mission,faction);
-  Check(waiting.m_targetWarInfo==blocker&&waiting.m_deployState==BCLMBKEEEMG.Expedition,"empty path after native camp resumes against the actual obstruction");
+  RunSteps("ResumeCampRelief",waiting,mission,faction);
+  Check(waiting.m_targetWarInfo==blocker&&waiting.m_deployState==BCLMBKEEEMG.Expedition&&waiting.NativeRouteCommits==1&&waiting.COMPGLNOKBL.enabled,"empty path after native camp resumes against the actual obstruction");
+  void Park(){
+   Setup();Call("ResetWork");JCCFMNEPIHL.NHMPIFHGAEK.Remove(99001);Call("RefreshBattleCorridors",Teams());
+   waiting=new(){m_id=99003,m_belongPower="F",m_assembleCity=source.GNBJMIDPNMF,m_targetWarInfo=target,Position=new(0),m_deployState=BCLMBKEEEMG.Camp,Food=100000};
+   waiting.m_dicDeployArmy["u"]=new(){new KABCPBBBEHB()};JCCFMNEPIHL.NHMPIFHGAEK[waiting.m_id]=waiting;
+   Call("CheckCampRelief",waiting);mission=Field<IDictionary>("missions")[waiting.Pointer];
+   Check(mission!=null&&Field<WorkQueue>("work").Count==1,"loaded camp gets one dedicated recovery job");
+   Call("CheckCampRelief",waiting);Check(Field<WorkQueue>("work").Count==1,"repeated audit deduplicated");
+  }
+  Park();RunSteps("ResumeCampRelief",waiting,mission,faction);
+  Check(waiting.NativeRouteCommits==1&&waiting.m_deployState==BCLMBKEEEMG.Expedition&&waiting.m_targetWarInfo==target,"clear route resumes original war");
+  RunSteps("ResumeCampRelief",waiting,mission,faction);Check(waiting.NativeRouteCommits==1,"moving army never restarted");
+  Park();using(var attempt=((IEnumerable<string>)Call("ResumeCampRelief",waiting,mission,faction)).GetEnumerator()){
+   Check(attempt.MoveNext(),"yield before navigation");blocker.HBDCHNBAMFL=new(500,0,200);
+   JCCFMNEPIHL.NHMPIFHGAEK[99001]=new(){m_id=99001,m_belongPower="F",m_warInfo=blocker};Call("RefreshBattleCorridors",Teams());
+   while(attempt.MoveNext()){}
+  }
+  Check(waiting.NativeRouteCommits==1&&waiting.m_targetWarInfo==target,"unrelated battle revision does not cancel camp restart");
+  Park();waiting.m_responseToPlayer=true;RunSteps("ResumeCampRelief",waiting,mission,faction);Check(waiting.NativeRouteCommits==0&&waiting.m_targetWarInfo==target,"manual replacement wins");
+  Park();waiting.RejectNativeRouteCommit=true;RunSteps("ResumeCampRelief",waiting,mission,faction);
+  Check(waiting.m_deployState==BCLMBKEEEMG.Camp&&waiting.m_targetWarInfo==target&&waiting.m_listMovePos.Count==0,"rejected movement stays recoverable");
+  waiting.RejectNativeRouteCommit=false;RunSteps("ResumeCampRelief",waiting,mission,faction);Check(waiting.m_deployState==BCLMBKEEEMG.Expedition,"retry actually reactivates movement");
+  Park();NavMesh.Blocked=true;try{RunSteps("ResumeCampRelief",waiting,mission,faction);RunSteps("ResumeCampRelief",waiting,mission,faction);}finally{NavMesh.Blocked=false;}
+  Check(waiting.m_targetWarInfo==null&&!Field<IDictionary>("missions").Contains(waiting.Pointer),"unreachable front cannot pin pathless army");
+  Call("ResetWork");
   Setup();waiting=new(){m_id=99003,m_belongPower="F",m_assembleCity=source.GNBJMIDPNMF,m_targetWarInfo=target,Position=new(0),m_deployState=BCLMBKEEEMG.Expedition,Food=100000};waiting.m_listMovePos.Add(new(100));waiting.m_dicDeployArmy["u"]=new(){new KABCPBBBEHB()};JCCFMNEPIHL.NHMPIFHGAEK[waiting.m_id]=waiting;
   waiting.Morale=20;blocker.CMHBAAEHCPF=new[]{50000,1000};Call("CorridorArrivalClear",waiting,target,faction);mission=Field<IDictionary>("missions")[waiting.Pointer];RunSteps("RepairCorridorSteps",waiting,mission,faction);
   JCCFMNEPIHL.NHMPIFHGAEK.Remove(99001);Call("RefreshBattleCorridors",Teams());RunSteps("RepairCorridorSteps",waiting,mission,faction);

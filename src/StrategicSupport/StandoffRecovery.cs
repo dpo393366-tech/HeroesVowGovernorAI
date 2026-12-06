@@ -50,7 +50,7 @@ public sealed partial class StrategicSupport {
   int id=t.m_id;DismissSupport(t);Note($"standoff-repeat-suppressed team={id} source={key} opponent={old.Enemy} reason=unchanged-failed-interception retryAfterDays={7-(day-old.Day):F1}");return false;
  }
  static void AuditCampState(Wo_DeployTeamCtrl t){
-  if(Ready())RepairCampMotion(t);
+  if(Ready()){RepairCampMotion(t);CheckCampRelief(t);}
   if(!t||t.m_deployState!=BCLMBKEEEMG.Camp||!Gate("camp-audit:"+t.m_id,30))return;
   bool controlled=CampaignControlled(t,out _);
   Note($"camp-audit team={t.m_id} faction={t.m_belongPower} heroes={string.Join(",",t.m_listHero==null?Array.Empty<string>():t.m_listHero.ToArray().Select(h=>h?.GNBJMIDPNMF))} day={FDJBDOAONLG.PLOCBFJAEHB:F3} controlled={controlled} idle={CampIdle(t)} private={t.m_isPrivate} player={t.IncludePlayer()} follow={t.m_responseToPlayer} response={t.m_responseTeam?.m_id} responseAI={t.m_responseTeamAI?.m_id} attack={t.m_attackTarget?.m_id} merge={t.m_mergeTarget?.m_id} village={t.m_targetVillage!=null} pass={t.m_targetPass!=null} target={t.m_targetCity} camp={t.m_targetCamp} war={t.m_warInfo!=null} targetWar={t.m_targetWarInfo!=null} path={t.m_listMovePos?.Count} cover={coverOrders.ContainsKey(t.Pointer)} defense={defenseOrders.ContainsKey(t.Pointer)} hunt={huntOrders.ContainsKey(t.Pointer)} position={t.GetPosition()}");
