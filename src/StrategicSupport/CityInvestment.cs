@@ -143,6 +143,18 @@ public sealed partial class StrategicSupport
         =>BuildBlock(c,f,b,localReserve)==null;
     static bool CurrentPlot(DPEPLODJFLG c,FNAFEMNNBKP d,KCAOHCMKIMB p,long[] expected){
         if(d?.JAPMDGNEFOE?.Pointer!=c.Pointer||p?.CKACGEEMJAH?.Pointer!=d.Pointer||p.EDGHNCJEOKF==null||expected==null||expected.Length==0||expected.Length!=(long)p.INDGOCKMIOA*p.IELKFKHMMAH||p.EDGHNCJEOKF.Length<expected.Length)return false;
+        var cells=p.EDGHNCJEOKF;
+        // Footprint stores sorted pointers. Avoid a hash table and an iterator
+        // for each parcel while retaining exact order-independent membership.
+        if(expected.Length<=64){
+            ulong mask=0;
+            for(int i=0;i<expected.Length;i++){
+                var q=cells[i];if(q==null||q.OMILGEBJBJK!=-9999)return false;
+                int k=Array.BinarySearch(expected,q.Pointer.ToInt64());
+                if(k<0||(mask&(1UL<<k))!=0)return false;mask|=1UL<<k;
+            }
+            return true;
+        }
         var remaining=new HashSet<long>(expected);foreach(var q in PlotCells(p))if(q==null||q.OMILGEBJBJK!=-9999||!remaining.Remove(q.Pointer.ToInt64()))return false;
         return remaining.Count==0;
     }
@@ -221,6 +233,7 @@ public sealed partial class StrategicSupport
                         if(vacant!=null)geometry.Add(vacant.Place);
                     }
                 }
+                ParcelTerms terms=null;
                 for(int i=0;i<d.Places.Count+geometry.Count;i++){
                     var p=i<d.Places.Count?d.Places[i]:geometry[i-d.Places.Count];
                     if(++probes>=12||slice.Elapsed.TotalMilliseconds>=.4){yield return false;probes=0;slice.Restart();}
@@ -232,7 +245,7 @@ public sealed partial class StrategicSupport
                     var effect=BuildingProfile(b,d.District.GNBJMIDPNMF,PlotCells(p));
                     double structural=d.Projection.With(effect).Value-d.Projection.Baseline.Value;
                     double score=InvestmentPolicy.Score(priority,benefit+structural,b.EILLIPCJFLD,b.NPELFPKLIKE*b.GPLBPOGEPLO);
-                    if(double.IsFinite(score)&&double.IsFinite(structural))choices.Add(MakeLayoutChoice(c,d,b,p,priority,benefit-goal*20,score,tiles,effect));
+                    if(double.IsFinite(score)&&double.IsFinite(structural))choices.Add(MakeLayoutChoice(c,d,b,p,priority,benefit-goal*20,score,tiles,effect,terms??=ReadParcelTerms(c,d,b)));
                 }
             }
         }
@@ -270,6 +283,7 @@ public sealed partial class StrategicSupport
         var goals=ReadGoals(c);var actual=new HashSet<string>(goals.Buildings.Keys);AddBarracksGoals(c,f,goals);
         var missing=BarracksMissing(c,f);var civic=ReadCivicFlow(c);bool hungry=FoodEmergency(c);
         var districts=new Dictionary<IntPtr,DistrictPlan>();
+        var byDistrict=new Dictionary<(IntPtr,IntPtr),ParcelTerms>();
         foreach(var x in previous){
             yield return false;var d=x.District;var b=x.Building;var p=x.Place;
             if(!CurrentPlot(c,d,p,x.Action.Tiles)||BuildBlock(c,f,b,LocalReserve(c),true)!=null||!p.CDCOIGLLMGL(b))continue;
@@ -287,7 +301,10 @@ public sealed partial class StrategicSupport
             var effect=BuildingProfile(b,d.GNBJMIDPNMF,PlotCells(p));var tiles=x.Action.Tiles;
             double structural=plan.Projection.With(effect).Value-plan.Projection.Baseline.Value;
             double score=InvestmentPolicy.Score(priority,benefit+structural,b.EILLIPCJFLD,b.NPELFPKLIKE*b.GPLBPOGEPLO);
-            if(double.IsFinite(score)&&double.IsFinite(structural))output.Add(MakeLayoutChoice(c,plan,b,p,priority,benefit-goal*20,score,tiles,effect));
+            if(double.IsFinite(score)&&double.IsFinite(structural)){
+                if(!byDistrict.TryGetValue((d.Pointer,b.Pointer),out var terms))byDistrict[(d.Pointer,b.Pointer)]=terms=ReadParcelTerms(c,plan,b);
+                output.Add(MakeLayoutChoice(c,plan,b,p,priority,benefit-goal*20,score,tiles,effect,terms));
+            }
         }
     }
     static bool PurchaseLayout(DPEPLODJFLG c,GCABJCKPBLL f,LayoutChoice choice,LayoutIntent intent,LayoutRevision initialRevision,bool checkedInSameCall=false){

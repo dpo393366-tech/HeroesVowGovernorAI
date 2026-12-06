@@ -38,7 +38,7 @@ public sealed partial class StrategicSupport
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"LeaveCity"),postfix:H(nameof(RecordAttackDeparture)));
   h.Patch(AccessTools.Method(typeof(Wa_ArmyCtrl),"DrawNavigationPath"),prefix:H(nameof(BeforeArmyNavigationDrawing)));
  }
- static void ResetOffense(){huntFailures.Clear();splitFailures.Clear();shortPools.Clear();huntWaits.Clear();jointAttacks.Clear();jointAttackTeams.Clear();jointAttackRetries.Clear();jointRestoreWorld=IntPtr.Zero;jointHuntRestoreWorld=IntPtr.Zero;failedCombatProbes.Clear();attackOrders.Clear();attackPlanning.Clear();attackPlanningCosts.Clear();huntMusters.Clear();huntPowerSamples.Clear();jointHunts.Clear();}
+ static void ResetOffense(){huntFailures.Clear();formationSamples.Clear();splitFailures.Clear();shortPools.Clear();huntWaits.Clear();jointAttacks.Clear();jointAttackTeams.Clear();jointAttackRetries.Clear();jointRestoreWorld=IntPtr.Zero;jointHuntRestoreWorld=IntPtr.Zero;failedCombatProbes.Clear();attackOrders.Clear();attackPlanning.Clear();attackPlanningCosts.Clear();huntMusters.Clear();huntPowerSamples.Clear();jointHunts.Clear();}
  static bool SameAttack(AttackOrder o)=>o.Team&&o.Team.m_id==o.Id&&o.Team.m_belongPower==o.Faction&&o.Team.m_assembleCity==o.City&&o.Team.m_targetCity==o.Target&&!o.Team.m_isEnterCity;
  static int OffenseCashReserve(GCABJCKPBLL f){
   if(f==null||offensive?.Value!=true)return 0;
@@ -229,16 +229,17 @@ public sealed partial class StrategicSupport
   }finally{attackPlanningCosts.Remove(c.GNBJMIDPNMF);if(attackPlanning.TryGetValue(f.GOFNAOOIJBI,out int n)){if(n<=1)attackPlanning.Remove(f.GOFNAOOIJBI);else attackPlanning[f.GOFNAOOIJBI]=n-1;}}
  }
  static bool TryAttack(DPEPLODJFLG c,DPEPLODJFLG target,GCABJCKPBLL f,string governor){
-  var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams,out long powerBudget);
+  var teams=AttackTeams();var reserved=AttackReserved(teams);string reason=AttackReadinessWithRoster(c,f,governor,teams,out long powerBudget,reserved);
   if(reason==null&&powerBudget<=0)reason="no-safe-raw-surplus";
   if(reason==null&&HomeOfficers(c,teams).Count<=2)reason="home-command";
   if(reason==null)reason=AttackTargetBlock(c,target,f,governor,teams,false);
   if(reason==null&&!AttackRoute(c,target,f,out _))reason="route-blocked";
   // This snapshot only spans synchronous preflight. ValidateAttack reads live forces again after assembly.
   var strength=reason==null?AttackStrength(target,teams):default;
+  if(reason==null&&strength.Soldiers>0&&formationSamples.ContainsKey((c.Pointer,false))&&RecentFormation(c.Pointer,false,HuntReadiness(c,teams,reserved))*1.25<strength.Required)reason="measured-shortfall";
   if(reason==null&&!CombatProbeReady(c,"city:"+target.Pointer,strength.Required,teams))reason="unchanged-failed-assembly";
   if(reason!=null){AttackSkip(c,f,teams,reason,target);return false;}
-  var reserved=AttackReserved(teams);if(!ViableSource(c,teams,reserved)){AttackSkip(c,f,teams,"source-food-officer-or-troop-readiness",target);return false;}
+  if(!ViableSource(c,teams,reserved)){AttackSkip(c,f,teams,"source-food-officer-or-troop-readiness",target);return false;}
   Wo_DeployTeamCtrl team=null;
   try{
    int required=strength.Required;
@@ -248,7 +249,10 @@ public sealed partial class StrategicSupport
    team.m_targetCity=target.GNBJMIDPNMF;team.m_isEnterCity=false;
    team.m_targetFoodDay=Math.Max(foodDays.Value,attackMaxDays.Value+30);
    var order=new AttackOrder{Team=team,Id=team.m_id,City=c.GNBJMIDPNMF,Target=target.GNBJMIDPNMF,Faction=f.GOFNAOOIJBI,Enemy=target.AMPFPDCFKML.FCCCAEMCIEL,Governor=governor,Day=FDJBDOAONLG.PLOCBFJAEHB};
-   reason=ValidateAttack(order,c,target,f);
+   // A below-threshold result cannot launch. Recheck live resistance before
+   // rejecting it, without repeating the frontier walk and route for a miss.
+   reason=team.GetCombatVal()<required&&team.GetCombatVal()<AttackStrength(target,AttackTeams().Where(x=>x.Pointer!=team.Pointer).ToList()).Required
+    ?"insufficient-attack-power":ValidateAttack(order,c,target,f);
    if(reason!=null){int actual=team.GetCombatVal();Note($"offense-power-probe city={c.GNBJMIDPNMF} target={target.GNBJMIDPNMF} team={team.m_id} actualAdjusted={actual} requiredAdjusted={required} soldiers={team.GetSoldierNum(false)} rejected={reason} phase=before-dismiss");DismissSupport(team);FailedAttackProbe(c,target,required,actual,reason);return false;}
    if(jointAttacks.TryGetValue(JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF),out var pending)){
     if(pending.Approved||pending.Members.Count>0){DismissSupport(team);return false;}

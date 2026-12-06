@@ -132,6 +132,10 @@ public sealed partial class StrategicSupport
     foreach(var phase in CheckEmptyLayout(c,f,governor,empty))yield return phase;
     yield break;
    }
+   if(WorkQueue.InStep&&WorkQueue.FrameBusy){
+    yield return "construction-admission";
+    if(!Ready()||!investment.Value||!construction.Value||!CurrentCity(c,f,governor)||!constructionVisits.TryGetValue(c.GNBJMIDPNMF,out var liveVisit)||!ReferenceEquals(liveVisit,visit)||visit.Remaining<=0)yield break;
+   }
    long alloc=GC.GetAllocatedBytesForCurrentThread(),at=Stopwatch.GetTimestamp();int gc=GC.CollectionCount(0);
    int result=ExecuteSavedLayout(c,f,out bool refresh);
    double ms=(Stopwatch.GetTimestamp()-at)*1000d/Stopwatch.Frequency;

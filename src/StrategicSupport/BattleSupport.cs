@@ -244,7 +244,7 @@ public sealed partial class StrategicSupport
     }
     static Wo_DeployTeamCtrl DispatchBattle(DPEPLODJFLG source,BKEDHFGELMK w,int side,int need,double estimate,bool direct,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,Func<double,bool> arrivalUseful)=>
         DispatchChecked(source,w,side,need,estimate,direct,teams,reserved,arrivalUseful,null);
-    static Wo_DeployTeamCtrl DispatchChecked(DPEPLODJFLG source,BKEDHFGELMK w,int side,int need,double estimate,bool direct,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,Func<double,bool> arrivalUseful,string verifiedRoads)
+    static Wo_DeployTeamCtrl DispatchChecked(DPEPLODJFLG source,BKEDHFGELMK w,int side,int need,double estimate,bool direct,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,Func<double,bool> arrivalUseful,string verifiedRoads,HashSet<string> availableCommand=null)
     {
         if(!DistributionCity(source,out var owner)||w.MALCGFIEDGL==null||side<0||side>=w.MALCGFIEDGL.Length||w.MALCGFIEDGL[side]!=owner.GOFNAOOIJBI)return null;
         foreach(var t in teams){if(t.m_targetCity==source.GNBJMIDPNMF&&War(owner,t.m_belongPower))return null;
@@ -255,7 +255,9 @@ public sealed partial class StrategicSupport
         verifiedRoads??=RoadPolicyStamp(owner);
         if(!PreparedBattlePathChecked(source.BKBGONADDJA,w,owner,false,out var corridorPoints,out double corridorLength,verifiedRoads))return null;
         Wo_DeployTeamCtrl team=null;
-        var officers=HomeOfficers(source,teams);string signature=BattleRosterSignature(source,w,owner,reserved,officers,verifiedRoads);long sourceFood=source.AMPFPDCFKML.CJOMACINGIP;
+        var officers=availableCommand??HomeOfficers(source,teams);long sourceFood=source.AMPFPDCFKML.CJOMACINGIP;
+        if(JourneyStillShort(source,w,side,direct,estimate,need,total,sourceFood,reserved,officers))return null;
+        string signature=BattleRosterSignature(source,w,owner,reserved,officers,verifiedRoads);
         if(!BattleDispatchReady(source,w,side,direct,signature,arrivalUseful))return null;
         if(!SupportPlacementReady(source,w)){InvalidateBattleRoad(source,w,owner);return null;}
         long assembling=System.Diagnostics.Stopwatch.GetTimestamp();
@@ -278,7 +280,16 @@ public sealed partial class StrategicSupport
             if(team.GetMoveSpeed()<=0||!ValidateBattleDeparture(source,w,owner,out corridorPoints,out corridorLength)){RejectBattleDispatch(source,w,side,direct,signature,"assembled-route-unavailable",double.PositiveInfinity,team.m_id,sourceFood);InvalidateBattleRoad(source,w,owner);DismissSupport(team);return null;}
             double actual=corridorLength/team.GetMoveSpeed()+Math.Max(mobilizeSeconds.Value,Math.Max(0,team.GetLeftAssembleDay())*JGPEBEJLCDM.LFNFDGLKAMD());
             string rejected=actual>maxTravelSeconds.Value?"arrival-too-late":!arrivalUseful(actual)?"arrival-not-useful":!RelayFoodSafe(team,source,actual)?"journey-food":null;
-            if(rejected!=null){RejectBattleDispatch(source,w,side,direct,signature,rejected,actual,team.m_id,sourceFood);if(rejected=="arrival-too-late")InvalidateBattleRoad(source,w,owner);DismissSupport(team);return null;}
+            if(rejected!=null){RejectBattleDispatch(source,w,side,direct,signature,rejected,actual,team.m_id,sourceFood);if(rejected=="arrival-too-late")InvalidateBattleRoad(source,w,owner);
+                if(rejected=="journey-food"&&rejectedBattleDispatches.TryGetValue(BattleDispatchKey(source,w,side,direct),out var denied)){
+                    double days=Math.Ceiling(actual/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays;
+                    if(days>0&&days<=180){
+                        var observed=FormationRoster(source,reserved,officers);
+                        denied.JourneyRoster=observed.Shape;denied.JourneyRaw=observed.Raw;denied.Requested=need;denied.Forecast=estimate;
+                        denied.TripFood=Math.Max(0,(long)days*Math.Max(1,team.GetOneDayFood())-team.GetFood());
+                    }
+                }
+                DismissSupport(team);return null;}
             team.m_targetCity="";team.m_targetWarInfo=w;team.m_isEnterCity=false;
             int dispatchedId=team.m_id;
             missions[team.Pointer]=new Mission{Team=team,Id=team.m_id,War=w,Name=w.DJCAONNAOAG,Side=side,Faction=owner.GOFNAOOIJBI,Source=source.GNBJMIDPNMF,Direct=direct,ReadyAt=battleClock+mobilizeSeconds.Value,ProbeSignature=signature,ProbeEta=actual,ProbeFood=sourceFood,PlannedRoad=new(corridorPoints)};

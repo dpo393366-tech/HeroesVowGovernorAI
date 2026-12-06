@@ -1,6 +1,11 @@
 using System;using System.Collections;using System.Collections.Generic;using System.Reflection;using UnityEngine;using UnityEngine.AI;
 namespace UnityEngine {public class Transform {public Vector3 position;public static implicit operator bool(Transform t)=>t!=null;}}
 namespace UnityEngine.AI {public class NavMeshAgent {public bool enabled,isOnNavMesh;public int areaMask=-1;public Transform transform=new();public static implicit operator bool(NavMeshAgent a)=>a!=null;}}
+public class Wo_DeployFollowCtrl:Native{
+ public static List<Wo_DeployFollowCtrl>[] m_listFollowTeamPool;
+ public NavMeshAgent COMPGLNOKBL=new();public GameObject gameObject=new();
+ public static implicit operator bool(Wo_DeployFollowCtrl x)=>x!=null;
+}
 public static class Recovery168Tests {
  const BindingFlags F=BindingFlags.NonPublic|BindingFlags.Static;static int checks;static Wo_DeployTeamCtrl army,enemy;
  static object Call(string n,params object[] a)=>typeof(StrategicSupport).GetMethod(n,F).Invoke(null,a);

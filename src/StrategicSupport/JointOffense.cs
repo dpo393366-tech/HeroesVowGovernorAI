@@ -72,7 +72,7 @@ public sealed partial class StrategicSupport {
   budget=0;reserved??=AttackReserved(teams);
   return c?.AMPFPDCFKML!=null&&AttackReadinessWithRoster(c,f,c.AMPFPDCFKML.LDLIJCDHLGO,teams,out budget,reserved)==null&&budget>0
    &&AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO,target.AMPFPDCFKML.FCCCAEMCIEL)&&!HuntMusterCity(c)
-   &&ViableSource(c,teams,reserved);
+   &&ViableSource(c,teams,reserved)&&HomeOfficers(c,teams).Count>2;
  }
  static IEnumerable<string> JointAttackSteps(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f)=>PlanJointAttack(stage,target,f,new());
  static IEnumerable<string> PlanJointAttack(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f,HashSet<string> unavailable){
@@ -93,10 +93,15 @@ public sealed partial class StrategicSupport {
    // Reserve the target while yielding so solo dispatch can still preempt.
    // Do not ask the pathfinder for any road until two donors are plausible.
    var eligible=new List<DPEPLODJFLG>();
+   var measured=new Dictionary<IntPtr,double>();
    foreach(var c in donors){
     yield return "joint-offense-source";
     if(g.Ending||g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer||!CurrentFaction(f)||target.AMPFPDCFKML?.FCCCAEMCIEL!=g.Enemy)yield break;
-    if(JointAttackSource(c,target,f,AttackTeams(),out long budget)){capacity+=budget;eligible.Add(c);}
+    var current=AttackTeams();var used=AttackReserved(current);
+    if(JointAttackSource(c,target,f,current,out long budget,used)){
+     capacity+=budget;eligible.Add(c);
+     measured[c.Pointer]=formationSamples.ContainsKey((c.Pointer,false))?RecentFormation(c.Pointer,false,HuntReadiness(c,current,used)):double.PositiveInfinity;
+    }
    }
    g.Capacity=capacity;
    if(eligible.Count<2){
@@ -119,6 +124,9 @@ public sealed partial class StrategicSupport {
     if(days<0||days>Math.Min(40,attackMaxDays.Value))continue;choices.Add((c,days));
    }
    if(choices.Count<2){preparationReason="fewer-than-two-reachable-sources";yield break;}
+   if(KnownShortfall(choices.Select(x=>measured[x.City.Pointer]),required)){
+    Note($"joint-preflight target={target.GNBJMIDPNMF} reason=measured-shortfall noArmyCreated=true");ReleaseJointAttack(g);yield break;
+   }
    foreach(var choice in choices.OrderBy(x=>x.Days)){
     if(g.Members.Count>=6||JointAttackPower(g)>=required)break;
     yield return "joint-offense-assemble";var c=choice.City;var teams=AttackTeams();

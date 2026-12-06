@@ -149,6 +149,14 @@ public sealed partial class StrategicSupport {
   // its iterator again can queue a second city obstacle pass behind the first.
   // Reuse only a new lock acquired by this exact deployment, never a busy
   // global flag alone. Repairs and fresh destinations still issue an order.
+  // A valid road can start several units from an off-mesh pooled agent.
+  // Let the existing support repair path retry rather than enabling it there.
+  if(departure!=null&&ValidMission(departure)&&t.COMPGLNOKBL&&!t.COMPGLNOKBL.isOnNavMesh){
+   var origin=t.GetPosition();
+   if(!UnityEngine.AI.NavMesh.SamplePosition(origin,out var local,.75f,t.COMPGLNOKBL.areaMask)||Vector3.Distance(origin,local.position)>.75f){
+    Note($"support-placement-deferred team={t.m_id} reason=no-local-agent-surface");return false;
+   }
+  }
   var lease=nativeRouteLease;
   bool reuse=war!=null&&departure?.MarchAtDeploy is long before&&(departure.QueuedAtDeploy||marchGeneration==before+1
     &&lease!=null&&lease.Started&&lease.Team?.Pointer==t.Pointer&&lease.Id==t.m_id)&&Wo_DeployTeamCtrl.NDFIABLMDEC

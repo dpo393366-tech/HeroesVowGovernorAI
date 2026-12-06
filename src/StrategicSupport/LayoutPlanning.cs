@@ -20,17 +20,25 @@ public sealed partial class StrategicSupport
         for(int i=0;i<area;i++)yield return p.EDGHNCJEOKF[i];
     }
     static long[] Footprint(KCAOHCMKIMB p){var tiles=new List<long>();foreach(var q in PlotCells(p))if(q!=null)tiles.Add(q.Pointer.ToInt64());tiles.Sort();return tiles.ToArray();}
-    static LayoutChoice MakeLayoutChoice(DPEPLODJFLG city,DistrictPlan d,HLPPHMOHLGP b,KCAOHCMKIMB p,int priority,double value,double score,long[] tiles,BuildingEffectsPolicy.Building effect)
-    {
+    // All parcels of one building in one district share these immutable
+    // planning inputs. A fresh scan/refresh gets a fresh table.
+    sealed class ParcelTerms {
+        public int Limit;public Dictionary<string,double> Gains;
+    }
+    static ParcelTerms ReadParcelTerms(DPEPLODJFLG city,DistrictPlan d,HLPPHMOHLGP b){
         int limit=int.MaxValue;int scale=(int)city.BBDGOHFAAJH(true);
         if(b.OMOFNKIGJHG!=null&&scale>=0&&scale<b.OMOFNKIGJHG.Length&&b.OMOFNKIGJHG[scale]>=0)
             limit=Math.Max(0,b.OMOFNKIGJHG[scale]-(city.NNJENCFINMD(b.GNBJMIDPNMF,true,true)?.Count??0));
+        return new(){Limit=limit,Gains=GoalContributions(d,b)};
+    }
+    static LayoutChoice MakeLayoutChoice(DPEPLODJFLG city,DistrictPlan d,HLPPHMOHLGP b,KCAOHCMKIMB p,int priority,double value,double score,long[] tiles,BuildingEffectsPolicy.Building effect,ParcelTerms terms)
+    {
         string key=d.District.GNBJMIDPNMF+":"+b.GNBJMIDPNMF+":"+(tiles.Length>0?string.Join(",",tiles):p.Pointer.ToString());
         return new(){Building=b,Place=p,District=d.District,ImmediateScore=score,Action=new(){
             Id=b.GNBJMIDPNMF,District=d.District.GNBJMIDPNMF,Key=key,Tiles=tiles,Priority=priority,Cost=b.EILLIPCJFLD,
-            Tech=Math.Max(0,b.DMOLOMJCFJH),Strategy=Math.Max(0,b.GJHNPFMIBAC),Zone=0,Limit=limit,
+            Tech=Math.Max(0,b.DMOLOMJCFJH),Strategy=Math.Max(0,b.GJHNPFMIBAC),Zone=0,Limit=terms.Limit,
             PopularFlow=b.CPPMGBHOPKJ*30,SecurityFlow=b.AFNPFKDFJGN*30,Commerce=b.NEIBKFDGBHP,Agriculture=b.LKAFCIJDKIM,BaseValue=value,Money=b.GIIPKLLADOL,Food=b.HEMDOBOJALD,
-            Effects=effect,PopulationAdd=b.LLCGDDNJKBC,MoneyBonus=b.MOLPEOHMOOH,FoodBonus=b.MIDGFAILFON,Gains=GoalContributions(d,b)}};
+            Effects=effect,PopulationAdd=b.LLCGDDNJKBC,MoneyBonus=b.MOLPEOHMOOH,FoodBonus=b.MIDGFAILFON,Gains=terms.Gains}};
     }
     static LayoutChoice ChooseLayout(DPEPLODJFLG city,GCABJCKPBLL faction,GoalPlan goals,List<LayoutChoice> all,out LayoutIntent intent){LayoutChoice result=null;LayoutIntent plan=null;foreach(var step in ChooseLayoutSteps(city,faction,goals,all,(x,y)=>{result=x;plan=y;})){}intent=plan;return result;}
     static IEnumerable<bool> ChooseLayoutSteps(DPEPLODJFLG city,GCABJCKPBLL faction,GoalPlan goals,List<LayoutChoice> all,Action<LayoutChoice,LayoutIntent> complete,bool background=false,Action<string> interrupted=null,LayoutRevision scanned=null)
@@ -143,16 +151,17 @@ public sealed partial class StrategicSupport
         foreach(var key in plan.Keys)if(plan.Choices.TryGetValue(key,out var item))choices.Add((Priority(item),choices.Count,item));
         choices.Sort(static (a,b)=>a.Priority==b.Priority?a.Order.CompareTo(b.Order):b.Priority.CompareTo(a.Priority));
         if(choices.Count==0){refresh=true;return 0;}
+        int localReserve=LocalReserve(c);
         foreach(var (priority,_,choice) in choices){
             string district=choice.District.GNBJMIDPNMF;
             if(change!=null&&(!plan.Revision.Districts.TryGetValue(district,out var old)||!revision.Districts.TryGetValue(district,out var now)||!old.Buildings.SequenceEqual(now.Buildings)))continue;
             if(!CurrentPlot(c,choice.District,choice.Place,choice.Action.Tiles)||!choice.Place.CDCOIGLLMGL(choice.Building)){refresh=true;continue;}
-            string blocked=BuildBlock(c,f,choice.Building,LocalReserve(c));
+            string blocked=BuildBlock(c,f,choice.Building,localReserve);
             if(blocked=="cash"||blocked=="research-or-strategy-points"||blocked=="upgrade-or-item-cost")return 2;
             if(blocked!=null||CivicBuildBlockFromFlow(c,choice.Building,civic)!=null){refresh=true;continue;}
             // A newly missing mandatory building needs a new plan before any
             // optional square is spent. Redevelopment continues independently.
-            bool buildableGoal=priority<8&&barracks.Count==0&&goals.Buildings.Keys.Any(id=>OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(id,out var b)&&BuildBlock(c,f,b,LocalReserve(c),true)==null);
+            bool buildableGoal=priority<8&&barracks.Count==0&&goals.Buildings.Keys.Any(id=>OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(id,out var b)&&BuildBlock(c,f,b,localReserve,true)==null);
             if(priority<8&&(buildableGoal||barracks.Count>0)){refresh=true;return 0;}
             plan.Keys.Remove(choice.Action.Key);plan.Keys.Insert(0,choice.Action.Key);
             // Preserve unaffected districts while a background plan refreshes

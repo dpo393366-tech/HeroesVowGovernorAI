@@ -49,7 +49,7 @@ public sealed partial class StrategicSupport
     {
         Wo_DeployTeamCtrl Fail(string reason){supportGenerationFailure=reason;if(Gate("assembly-block:"+city.GNBJMIDPNMF+":"+reason.Split(' ')[0],30))Note($"assembly-block city={city.GNBJMIDPNMF} faction={city.AMPFPDCFKML?.FCCCAEMCIEL} purpose={(capacityTransferLimit>0?"capacity-transfer":offenseGenerating?"attack":rebalancing?"officer-transfer":"support")} reason={reason}");return null;}
         GCABJCKPBLL faction;if(!(offenseGenerating?Eligible(city,out faction):DistributionCity(city,out faction)))return Fail("source-not-authorized");
-        if((offenseGenerating||rebalancing||capacityTransferLimit>0)&&CoverPlanning(faction.GOFNAOOIJBI))return Fail("regional-cover-planning");
+        if(!hunt&&(offenseGenerating||rebalancing||capacityTransferLimit>0)&&CoverPlanning(faction.GOFNAOOIJBI))return Fail("regional-cover-planning");
         NormalizeTroopReferences(city);
         var row=city.AMPFPDCFKML;var original=row.PBJLDMLAPFH;
         string sourceFaction=row.FCCCAEMCIEL,sourceGovernor=row.LDLIJCDHLGO;
@@ -130,6 +130,7 @@ public sealed partial class StrategicSupport
             }
         }
         Wo_DeployTeamCtrl team=null;
+        var observed=offenseGenerating&&requested==int.MaxValue?FormationRoster(city,reserved,officers):default;
         var previousOfficers=generatingHomeOfficers;var previousCity=generatingHomeCity;int previousLimit=generatingOfficerPoolLimit;
         try {
             generatingHomeOfficers=officers;generatingHomeCity=city.Pointer;
@@ -162,6 +163,7 @@ public sealed partial class StrategicSupport
             if(timely<=0||homeCombat-sentCombat+timely<baselineRaw||total-sent+timelyMen<baselineMen)valid=false;
         }
         if(!valid){DismissSupport(team);return Fail($"native-result-invalid sentUnits={ids.Count} sentOfficers={sentOfficers.Count} keptOfficers={officers.Count-sentOfficers.Count} sentPower={sentCombat} keptPower={homeCombat-sentCombat} requiredKeep={keepCombat}");}
+        if(observed.Shape!=null)RecordFormation(city,hunt,observed,team.GetCombatVal());
         // GetOne reuses a recycled host without clearing m_startAssembleDay.
         // Only this freshly generated, validated nomination is safe to reset:
         // every selected unit is still available in its authoritative home roster.

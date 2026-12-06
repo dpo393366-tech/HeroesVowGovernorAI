@@ -12,7 +12,7 @@ public sealed partial class StrategicSupport {
   if(Vector3.Distance(g.Staging.BKBGONADDJA,g.Target.GetPosition())<8)return "raider-entered-rendezvous";
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Faction,out var f)||!CurrentFaction(f)||g.Staging?.AMPFPDCFKML?.FCCCAEMCIEL!=g.Faction||!SafeLogisticsEndpoint(g.Staging,f)||IncomingHostile(g.Staging,f))return "staging-no-longer-safe";
   if(FDJBDOAONLG.PLOCBFJAEHB>g.Until)return "rendezvous-deadline";
-  if((!g.Approved||g.Members.Any(o=>JointMemberLive(o)&&o.Team.m_deployState==BCLMBKEEEMG.Assemble))&&HuntDefensePending(g.Staging,f,AttackTeams()))return "active-home-defense";
+  if((!g.Approved||g.Members.Any(o=>JointMemberLive(o)&&o.Team.m_deployState==BCLMBKEEEMG.Assemble))&&HuntDefensePending(g.Staging,f,AttackTeams(),!g.Approved))return "active-home-defense";
   foreach(var o in g.Members){
    if(!JointMemberLive(o))return "member-lost";var t=o.Team;
    if(ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_responseToPlayer)return "member-player-order";
@@ -53,7 +53,8 @@ public sealed partial class StrategicSupport {
    var teams=AttackTeams();var reserved=AttackReserved(teams);reviewed++;
    if(!ViableSource(c,teams,reserved)||MissionStock(c,f,teams,true,reserved).Budget<=0||
       teams.Any(t=>t.m_belongPower==f.GOFNAOOIJBI&&t.m_assembleCity==c.GNBJMIDPNMF&&t.m_deployState==BCLMBKEEEMG.Assemble))continue;
-   donors.Add(c);capacity.Sources[c.Pointer]=HuntReadiness(c,teams,reserved);
+   var officers=HomeOfficers(c,teams);if(officers.Count<2)continue;
+   donors.Add(c);capacity.Sources[c.Pointer]=FormationRoster(c,reserved,officers);
   }
 
   if(Gate("joint-hunt-review:"+key,15))Note($"hunt-joint-review faction={f.GOFNAOOIJBI} target={enemy.m_id} reviewed={reviewed} donors={donors.Count} anchors={anchors.Count}");
@@ -88,6 +89,10 @@ public sealed partial class StrategicSupport {
    var routeKey=probe+"/"+string.Join(",",reachable.Sources.Keys.Select(p=>p.ToInt64()).OrderBy(p=>p))+"/"+longest+"/"+anchor.Days;
    if(selected.Count==1&&!HuntRetryNeeded(HuntWaitKey(selected[0].City,enemy),HuntPower(enemy),reachable))continue;
    if(!HuntRetryNeeded(routeKey,HuntPower(enemy),reachable))continue;
+   if(KnownShortfall(reachable.Sources.Select(x=>RecentFormation(x.Key,true,x.Value)),HuntPower(enemy))){
+    if(Gate("hunt-measured:"+key,10))Note($"hunt-preflight target={enemy.m_id} donors={selected.Count} reason=measured-shortfall noArmyCreated=true");
+    continue;
+   }
    var g=new JointHunt{Key=key,World=AKPDLMELHJO.GLCKKGJNMFO.Pointer,Faction=f.GOFNAOOIJBI,Target=enemy,TargetId=enemy.m_id,Staging=staging,Started=FDJBDOAONLG.PLOCBFJAEHB,Until=FDJBDOAONLG.PLOCBFJAEHB+longest+35};jointHunts[key]=g;
    bool committed=false;string failure="preparation-interrupted";
    try {

@@ -194,7 +194,8 @@ public sealed partial class StrategicSupport {
    if(eta>maxTravelSeconds.Value){Block("arrival-too-late");continue;}
    if(c.AMPFPDCFKML?.FCCCAEMCIEL!=faction){state.Next=state.SideNext[side]=double.NegativeInfinity;Block("ownership-changed");yield break;}
    if(c.NPKOEOFGNCK()){Block("source-under-attack");continue;}
-   CleanMissions();var teams=AttackTeams();RefreshBattleCorridors(teams);var loss=state.Loss[side];
+   CleanMissions();var teams=AttackTeams();
+   RefreshBattleCorridors(teams);var loss=state.Loss[side];
    int own=Soldiers(w,side,direct),enemyCount=Soldiers(w,1-side,direct);
    var friends=new List<ReinforcementTimeline.Wave>();var enemies=new List<ReinforcementTimeline.Wave>();
    foreach(var t in teams){
@@ -215,7 +216,13 @@ public sealed partial class StrategicSupport {
    string sourceBlock=SupportSourceRules(c,teams,reserved,true);if(sourceBlock!=null){Block(sourceBlock);continue;}
    double now=state.LastClock;state.Next=Math.Min(state.Next,now+BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD()));
    state.SideNext[side]=Math.Min(state.SideNext[side],now+DecisionInterval(faction,BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD())));
-   var sent=DispatchChecked(c,w,side,need,eta,direct,teams,reserved,actual=>ReinforcementTimeline.Need(own,enemyCount,loss.FriendlyLoss,loss.EnemyLoss,actual,Math.Max(actual,horizon),friends,enemies,battleCoverage.Value,0,out _,out _)>0,roadStamp);
+   var availableCommand=HomeOfficers(c,teams);
+   if(availableCommand.Count<2){
+    // Preserve cover requests even when no commander can leave this source.
+    if(w.OMPCBHNDCGN!=null)QueueRegionalCover(c,w.OMPCBHNDCGN,teams,reserved);
+    Block("home-command");continue;
+   }
+   var sent=DispatchChecked(c,w,side,need,eta,direct,teams,reserved,actual=>ReinforcementTimeline.Need(own,enemyCount,loss.FriendlyLoss,loss.EnemyLoss,actual,Math.Max(actual,horizon),friends,enemies,battleCoverage.Value,0,out _,out _)>0,roadStamp,availableCommand);
    if(!sent){Block("assembly-or-route-rejected");yield return "battle-assembly-rejected";continue;}
    Note($"battle-support team={sent.m_id} sourceGovernor={c.AMPFPDCFKML.LDLIJCDHLGO} targetGovernor={w.OMPCBHNDCGN?.AMPFPDCFKML?.LDLIJCDHLGO} war={w.DJCAONNAOAG} faction={faction} source={c.GNBJMIDPNMF} own={own} enemy={enemyCount} lossPerSec={loss.FriendlyLoss:F1} enemyLossPerSec={loss.EnemyLoss:F1} etaEstimate={eta:F1} needSoldiers={need} sentSoldiers={sent.GetSoldierNum(false)} roadRank={rank} departureRequiresLeaveCity=true nearerResults=[{string.Join(";",skipped)}]");
    skipped.Add(c.GNBJMIDPNMF+":dispatched");yield return "battle-assembly";

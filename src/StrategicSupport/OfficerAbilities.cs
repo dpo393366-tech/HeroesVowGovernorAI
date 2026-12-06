@@ -21,9 +21,11 @@ public sealed partial class StrategicSupport
             foreach(var h in __result)if(h!=null&&generatingHomeOfficers.Contains(h.GNBJMIDPNMF)&&(!rebalancing||!FamilyRelocationProtected(h)))allowed.Add(h);
             if(generatingOfficerPoolLimit>0&&allowed.Count>generatingOfficerPoolLimit){
                 // Prefer native command capacity; never raise it or alter rank.
-                var ranked=new System.Collections.Generic.List<COAEICEFHJA>();foreach(var h in allowed)ranked.Add(h);
-                ranked.Sort((a,b)=>{int n=b.IMIEPOFHOMI(true).CompareTo(a.IMIEPOFHOMI(true));return n!=0?n:string.CompareOrdinal(a.GNBJMIDPNMF,b.GNBJMIDPNMF);});
-                allowed.Clear();for(int i=0;i<generatingOfficerPoolLimit;i++)allowed.Add(ranked[i]);
+                // These are native stat queries. Evaluate once per officer, never in the comparison loop.
+                var ranked=new List<(COAEICEFHJA Hero,int Slots,string Id)>(allowed.Count);
+                foreach(var h in allowed)ranked.Add((h,h.IMIEPOFHOMI(true),h.GNBJMIDPNMF));
+                ranked.Sort(static (a,b)=>{int n=b.Slots.CompareTo(a.Slots);return n!=0?n:string.CompareOrdinal(a.Id,b.Id);});
+                allowed.Clear();for(int i=0;i<generatingOfficerPoolLimit;i++)allowed.Add(ranked[i].Hero);
             }
             __result=allowed;
         }

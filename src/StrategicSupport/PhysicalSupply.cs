@@ -135,7 +135,7 @@ public sealed partial class StrategicSupport {
    if(Time.timeScale<=0||OOAOLFDEOIM.BCGKLGIAKBM&&!direct)return false;
    if(Time.unscaledTime>=m.CheckAt){m.CheckAt=Time.unscaledTime+2;
     if(__instance.m_belongGroup!=m.Tag){supplyConvoys.Remove(__instance.Pointer);return true;}
-    var t=SupplyRecipient(m);if(!t||!enabled.Value||!autoSupply.Value){ReturnSupplyConvoy(m);return true;}
+    var t=SupplyRecipient(m);if(!t||!enabled.Value||!autoSupply.Value){return ReturnSupplyConvoy(m);}
     if((__instance.m_listMovePos?.Count??0)==0||Vector3.Distance(__instance.NBJKIDFNAGC,t.m_warInfo.HBDCHNBAMFL)>2){
      if(Vector3.Distance(__instance.GetPosition(),t.m_warInfo.HBDCHNBAMFL)<=2){FinishSupplyConvoy(__instance);return false;}
      if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(__instance.m_belongPower,out var f)&&ReliefPath(__instance.GetPosition(),t.m_warInfo.HBDCHNBAMFL,f,BattleTransitRegion(t.m_warInfo,f),false,out var points,out _)){
@@ -143,7 +143,9 @@ public sealed partial class StrategicSupport {
      }
     }
    }
-   if(direct)return false;
+   // An empty stranded route must never fall through to native Update:
+   // it recycles after FinishMove even if the delivery prefix vetoes it.
+   if(direct||!recipient&&(__instance.m_listMovePos?.Count??0)==0)return false;
    if(InstantSupply(m))return false;
    if((__instance.m_listMovePos?.Count??0)==0&&recipient&&Vector3.Distance(__instance.GetPosition(),recipient.m_warInfo.HBDCHNBAMFL)<=2){FinishSupplyConvoy(__instance);return false;}
    // Native Update recycles AFTER FinishMove even when a prefix rejects its

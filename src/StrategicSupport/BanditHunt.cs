@@ -15,10 +15,10 @@ public sealed partial class StrategicSupport {
  // Stationary neighbouring garrisons already affect Retention. A short local
  // hunt must not also reserve their entire combined strength like a siege.
  // Real hostile orders and defensive battles still take precedence.
- static bool HuntDefensePending(DPEPLODJFLG city,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams){
+ static bool HuntDefensePending(DPEPLODJFLG city,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,bool includePlanning=true){
   bool Local(DPEPLODJFLG x)=>x!=null&&NearHuntRegion(city,f,x);
   if(city.NPKOEOFGNCK())return true;
-  foreach(var plan in coverPlanning)if(plan.Value==f.GOFNAOOIJBI){
+  if(includePlanning)foreach(var plan in coverPlanning)if(plan.Value==f.GOFNAOOIJBI){
    foreach(var id in plan.Key.Split(':').Skip(1))if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(id,out var c)&&Local(c))return true;
   }
   foreach(var t in teams){

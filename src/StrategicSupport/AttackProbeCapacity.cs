@@ -14,7 +14,7 @@ public sealed partial class StrategicSupport {
   // upper bound instead of assuming every home officer can lead an army.
   allowed=Math.Min(allowed,Math.Max(0,commanders.Count-1));
   foreach(var h in commanders.OrderByDescending(h=>h.Slots).ThenByDescending(h=>h.Quality).Take(allowed)){result.Slots+=h.Slots;result.Quality=Math.Max(result.Quality,h.Quality);}
-  var stock=AttackStock(c,f,teams);var reserved=AttackReserved(teams);var seen=new HashSet<IntPtr>();var raw=new List<int>();
+  var reserved=AttackReserved(teams);var stock=MissionStock(c,f,teams,false,reserved);var seen=new HashSet<IntPtr>();var raw=new List<int>();
   foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null&&seen.Add(a.Pointer)&&!reserved.Contains(a.Pointer)&&Available(a))raw.Add(Math.Max(0,a.KCDPGJMNHBD()));
   int slots=(int)Math.Min(int.MaxValue,Math.Min(result.Slots,Math.Max(0,stock.Home-HomeUnitFloor(c,f))));
   result.Raw=Math.Min(stock.Budget,raw.OrderByDescending(x=>x).Take(slots).Sum(x=>(long)x));return result;

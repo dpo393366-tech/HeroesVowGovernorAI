@@ -75,16 +75,21 @@ public sealed partial class StrategicSupport {
    // Reserving home defense takes precedence over optional new conquest. If
    // a single commander cannot be divided, send that army home as a whole.
    int totalPower=t.GetCombatVal();long raw=Math.Max(1,RawArmy(t));long desired=Math.Min(totalPower,Math.Max(1,(long)Math.Ceiling(totalPower*Math.Min(1d,need/(double)raw))));
-   Wo_DeployTeamCtrl child=null;
-   for(int attempt=0;attempt<3&&desired>1;attempt++){
-    child=SplitFieldArmy(t,desired);if(!child)break;
-    if(TeamTroops(child).Count<=room&&DestinationFoodSafe(c,teams,child)&&CampaignRoute(child,c,f,out days)&&child.GetFood()>=child.GetOneDayFood()*(long)(days+5))break;
-    child.MergeToTeam(t);child=null;desired/=2;
+   if(!ReturnEndpointSafe(t,c,f,teams,false))continue;
+   var prefix=new List<KABCPBBBEHB>();
+   long planned=HomeSplitPlan(t,c,teams,room,desired,prefix);
+   string key=planned>1?SplitDecision(t,"garrison/"+c.Pointer,prefix):null;
+   var child=key!=null&&SplitReady(t,key)?SplitFieldArmy(t,planned):null;
+   if(child){
+    var fresh=AttackTeams();
+    if(!ReturnEndpointSafe(child,c,f,fresh,true)||!DestinationFoodSafe(c,fresh,child)||!CampaignRoute(child,c,f,out days)||child.GetFood()<child.GetOneDayFood()*(long)(days+5)){
+     UndoSplit(t,child,key,"garrison-postcheck");child=null;
+    }
    }
    if(child){
     var order=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=c.GNBJMIDPNMF,Returning=true,CompletedOrder=goal.CompletedOrder};campaignGoals[child.Pointer]=order;
     if(CampaignMove(child,order,c,true,"restore-contributing-city-defense",days)){dispatched++;Note($"aftermath-allocation original={t.m_id} detachment={child.m_id} city={c.GNBJMIDPNMF} role={(local?.Pointer==c.Pointer?"occupation-garrison":"home-return")} soldiers={child.GetSoldierNum(false)}");}
-    else {campaignGoals.Remove(child.Pointer);child.MergeToTeam(t);goal.Returning=true;}
+    else {campaignGoals.Remove(child.Pointer);UndoSplit(t,child,key,"garrison-order");goal.Returning=true;}
    }else if(TeamTroops(t).Count<=room&&DestinationFoodSafe(c,teams,t)){
     goal.Returning=true;CampaignMove(t,goal,c,true,"home-defense-requires-undivided-army",days);yield break;
    }else goal.Returning=true;
@@ -101,7 +106,15 @@ public sealed partial class StrategicSupport {
  // KCDPGJMNHBD(hero, firstUnit). Total combat-power / total-slot averages are
  // not a capacity bound; halving that average can jump over every valid split.
  static long ReturnSplitPower(Wo_DeployTeamCtrl t,int room)=>SplitPrefix(t,room,long.MaxValue,null);
- static long SplitPrefix(Wo_DeployTeamCtrl t,int room,long cap,List<KABCPBBBEHB> selected){
+ static long SplitPrefix(Wo_DeployTeamCtrl t,int room,long cap,List<KABCPBBBEHB> selected)=>PlanPrefix(t,room,cap,selected,null,long.MaxValue);
+ // For post-battle moves, constrain the native command prefix by exact
+ // five-day destination stock and available slots BEFORE GenDivideTeam.
+ static long HomeSplitPlan(Wo_DeployTeamCtrl t,DPEPLODJFLG city,List<Wo_DeployTeamCtrl> teams,int room,long cap,List<KABCPBBBEHB> selected){
+  long food=FoodHeadroom(city,teams,null,null,out var existing);
+  if(food<0||room<=0||cap<2)return 0;
+  return PlanPrefix(t,room,cap,selected,existing,food);
+ }
+ static long PlanPrefix(Wo_DeployTeamCtrl t,int room,long cap,List<KABCPBBBEHB> selected,Dictionary<IntPtr,int> existing,long food){
   int limit=(int)Math.Min(int.MaxValue,Math.Floor(cap/1.100001));
   if(!t||room<=0||t.m_listHero==null||t.m_listHero.Count<2||t.m_dicDeployArmy==null)return 0;
   var sorted=new Il2CppSystem.Collections.Generic.List<COAEICEFHJA>();
@@ -112,7 +125,12 @@ public sealed partial class StrategicSupport {
    var h=sorted[i];var list=t.m_dicDeployArmy[h.GNBJMIDPNMF];if(list==null)return 0;
    var group=new HashSet<IntPtr>();long groupPower=0;
    for(int j=0;j<list.Count;j++){var unit=list[j];if(unit==null||!group.Add(unit.Pointer)||seen.Contains(unit.Pointer))return 0;groupPower+=Math.Max(0,unit.KCDPGJMNHBD(h,j==0));}
-   if(selected!=null){
+   if(existing!=null){
+    if(power+groupPower>=limit*1.1f||picked+1==sorted.Count||seen.Count+group.Count>room)break;
+    long cost=0;foreach(var unit in list)if(!existing.ContainsKey(unit.Pointer))cost+=5L*Math.Max(0,unit.CMHBAAEHCPF);
+    if(cost>food)break;
+    food-=cost;foreach(var unit in list)selected.Add(unit);
+   }else if(selected!=null){
     if(power+groupPower>=limit*1.1f)break;
     if(picked+1==sorted.Count||seen.Count+group.Count>room)return 0;
     foreach(var unit in list)selected.Add(unit);
@@ -124,7 +142,8 @@ public sealed partial class StrategicSupport {
   // prefix even near float rounding boundaries; post-split guards remain.
   int nativeBudget=(int)Math.Floor(power/1.1)+1;
   while((float)nativeBudget*1.1f<=(float)power)nativeBudget++;
-  return (long)Math.Ceiling(nativeBudget*1.100001);
+  long result=(long)Math.Ceiling(nativeBudget*1.100001);
+  return existing!=null&&result>cap?0:result;
  }
  static IEnumerable<string> ReturnPartitionSteps(Wo_DeployTeamCtrl t,CampaignGoal goal,GCABJCKPBLL f){
   foreach(var phase in ReturnProvisionSteps(t,goal,f))yield return phase;
@@ -140,22 +159,16 @@ public sealed partial class StrategicSupport {
    var city=roads.City;var teams=AttackTeams();int room=CapacityRoom(city,teams,t),count=TeamTroops(t).Count;
    if(room<=0||!CampaignRoute(t,city,f,out int days)||!ReturnEndpointSafe(t,city,f,teams,false))continue;
    if(count<=room){if(DestinationFoodSafe(city,teams,t)&&CampaignMove(t,goal,city,true,"distributed-return-remainder",days)){Note($"return-search team={t.m_id} routesChecked={roads.RoutesChecked} deferredFarCities={roads.Pruned} basis=validated-native-road");yield break;}continue;}
-   int unitLimit=room;
-   Wo_DeployTeamCtrl child=null;
-   for(int attempt=0;attempt<8&&unitLimit>0;attempt++){
-    long limit=ReturnSplitPower(t,unitLimit);if(limit<2)break;
-    child=SplitFieldArmy(t,limit);if(!child)break;
-    var fresh=AttackTeams();int free=CapacityRoom(city,fresh,child),selected=TeamTroops(child).Count;
-    string failure=selected>free?"unit-capacity":!DestinationFoodSafe(city,fresh,child)?"destination-food":!CampaignRoute(child,city,f,out days)?"child-route:"+reliefRouteFailure:!ReturnEndpointSafe(child,city,f,fresh,true)?"destination-changed":null;
-    if(failure==null)break;
-    Note($"return-split-rejected original={t.m_id} child={child.m_id} city={city.GNBJMIDPNMF} reason={failure} units={selected} room={free} position={child.GetPosition()} state={child.m_deployState} food={child.GetFood()} days={days}");
-    child.MergeToTeam(t);child=null;unitLimit=Math.Min(free,selected-1);
-    yield return "return-partition-retry";if(!SameCamp(t,goal))yield break;
-   }
-   if(!child)continue;
+   var prefix=new List<KABCPBBBEHB>();
+   long limit=HomeSplitPlan(t,city,teams,room,long.MaxValue,prefix);if(limit<2)continue;
+   var key=SplitDecision(t,"partition/"+city.Pointer,prefix);if(!SplitReady(t,key))continue;
+   var child=SplitFieldArmy(t,limit);if(!child)continue;
+   var fresh=AttackTeams();
+   string failure=!ReturnEndpointSafe(child,city,f,fresh,true)?"destination-changed":!DestinationFoodSafe(city,fresh,child)?"destination-food":!CampaignRoute(child,city,f,out days)?"child-route:"+reliefRouteFailure:null;
+   if(failure!=null){UndoSplit(t,child,key,failure);continue;}
    var order=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=city.GNBJMIDPNMF,Returning=true,CompletedOrder=goal.CompletedOrder};campaignGoals[child.Pointer]=order;
    if(CampaignMove(child,order,city,true,"distributed-return-capacity-and-officers",days))Note($"return-partition original={t.m_id} child={child.m_id} city={city.GNBJMIDPNMF} units={TeamTroops(child).Count} officers={child.m_listHero?.Count} soldiers={child.GetSoldierNum(false)} tier={BorderTier(city,f)} reservedRoom={room}");
-   else {Note($"return-split-rejected original={t.m_id} child={child.m_id} city={city.GNBJMIDPNMF} reason=commit-state-or-native-order state={child.m_deployState} camp={CampIdle(child)} controlled={CampaignControlled(child,out _)}");campaignGoals.Remove(child.Pointer);child.MergeToTeam(t);}
+   else {Note($"return-split-rejected original={t.m_id} child={child.m_id} city={city.GNBJMIDPNMF} reason=commit-state-or-native-order state={child.m_deployState} camp={CampIdle(child)} controlled={CampaignControlled(child,out _)}");campaignGoals.Remove(child.Pointer);UndoSplit(t,child,key,"partition-order");}
   }
  }
 

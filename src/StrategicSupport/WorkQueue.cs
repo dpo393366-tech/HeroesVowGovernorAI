@@ -85,7 +85,7 @@ public sealed class WorkQueue
    steps++;
    if(more&&j.Generation==generation)Enqueue(j);
    else {if(j.Generation==generation)keys.Remove(j.Key);try{j.Steps.Dispose();}catch(Exception e){error(e);}}
-   if(NativeMoveIssued||(Stopwatch.GetTimestamp()-start)*1000d/Stopwatch.Frequency>=budgetMs)break;
+   if(NativeMoveIssued||stage=="build-commit"||(Stopwatch.GetTimestamp()-start)*1000d/Stopwatch.Frequency>=budgetMs)break;
   }
   return steps;
  }

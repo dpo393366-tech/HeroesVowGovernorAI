@@ -19,6 +19,7 @@ public sealed partial class StrategicSupport {
  void HookNativeMarchLifecycle(Harmony h){
   HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"FinishMove"),prefix:H(nameof(BeforeChangedCityArrival)));
+  h.Patch(AccessTools.Method(typeof(Wo_DeployFollowCtrl),"GetOne"),prefix:H(nameof(BeforeSupportFollower)),finalizer:H(nameof(AfterSupportFollower)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"SetPosition"),prefix:H(nameof(BeforeWorldTeamPosition)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"SetDestination"),prefix:H(nameof(BeforeWorldTeamDestination)));
   h.Patch(AccessTools.Method(typeof(MarchRoutine),"MoveNext"),prefix:H(nameof(BeforeNativeMarchStep)),finalizer:H(nameof(AfterNativeMarchStep)));

@@ -40,14 +40,16 @@ public sealed partial class StrategicSupport {
  }
  static bool DestinationFoodSafe(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,Wo_DeployTeamCtrl incoming)
   =>ProjectedFoodSafe(c,teams,incoming,null);
- static bool ProjectedFoodSafe(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,Wo_DeployTeamCtrl incoming,List<KABCPBBBEHB> proposed){
-  var units=new Dictionary<IntPtr,int>();
+ static bool ProjectedFoodSafe(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,Wo_DeployTeamCtrl incoming,List<KABCPBBBEHB> proposed)=>
+  FoodHeadroom(c,teams,incoming,proposed,out _)>=0;
+ static long FoodHeadroom(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,Wo_DeployTeamCtrl incoming,List<KABCPBBBEHB> proposed,out Dictionary<IntPtr,int> occupants){
+  var units=new Dictionary<IntPtr,int>();occupants=units;
   void Add(KABCPBBBEHB a){if(a!=null)units[a.Pointer]=Math.Max(0,a.CMHBAAEHCPF);}
   if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)Add(a);
   if(proposed!=null)foreach(var a in proposed)Add(a);
   foreach(var t in teams.Concat(new[]{incoming}))if(t&&(t.Pointer==incoming?.Pointer||t.m_targetCity==c.GNBJMIDPNMF)&&!t.m_isPrivate&&t.m_belongPower==c.AMPFPDCFKML.FCCCAEMCIEL&&t.m_dicDeployArmy!=null)foreach(var group in t.m_dicDeployArmy)if(group.Value!=null)foreach(var a in group.Value)Add(a);
   foreach(var convoy in CityConvoys())if(convoy.m_toCity==c.GNBJMIDPNMF&&convoy.m_belongPower==c.AMPFPDCFKML.FCCCAEMCIEL)foreach(var a in convoy.m_listArmy)Add(a);
-  return c.AMPFPDCFKML.CJOMACINGIP+ConvoyFood(c)>=units.Values.Sum(n=>(long)n)*5;
+  return (long)c.AMPFPDCFKML.CJOMACINGIP+ConvoyFood(c)-units.Values.Sum(n=>(long)n)*5;
  }
  static string TransferTargetBlock(DPEPLODJFLG source,DPEPLODJFLG target,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,Wo_DeployTeamCtrl except=null){
   if(!DistributionCity(target,out var owner)||owner.GOFNAOOIJBI!=f.GOFNAOOIJBI)return "destination-not-managed-friendly";

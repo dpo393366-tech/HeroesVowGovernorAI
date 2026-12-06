@@ -21,6 +21,17 @@ public static class Dispatch119Tests {
    var routine=new Wo_DeployTeamCtrl.BFINAJBEEJE{__4__this=mode==1?new Wo_DeployTeamCtrl{m_id=94001,NativeControl=true}:unit};
    object[] args={routine,null};Wo_DeployTeamCtrl.NDFIABLMDEC=false;
    if(mode!=2)Check((bool)Call("GuardAttackStart",unit),"support start allowed");
+   if(mode==0){
+    var used=new Wo_DeployFollowCtrl();var spare=new Wo_DeployFollowCtrl();
+    used.COMPGLNOKBL.enabled=spare.COMPGLNOKBL.enabled=true;
+    used.COMPGLNOKBL.transform.position=spare.COMPGLNOKBL.transform.position=new Vector3(999);
+    Wo_DeployFollowCtrl.m_listFollowTeamPool=new System.Collections.Generic.List<Wo_DeployFollowCtrl>[]{new(){used},new(){spare}};
+    object[] saved={unit,null};Call("BeforeSupportFollower",saved);
+    Check(saved[1]!=null&&used.COMPGLNOKBL.transform.position.x==unit.GetPosition().x,"inactive support follower placed before native enable");
+    used.gameObject.activeSelf=true;Call("AfterSupportFollower",saved[1],null);
+    Check(spare.COMPGLNOKBL.transform.position.x==999&&used.COMPGLNOKBL.transform.position.x!=999,"unused pool head restored");
+    Wo_DeployFollowCtrl.m_listFollowTeamPool=null;
+   }
    unit.MoveToWarInfo(war,false);if(mode==4)Wo_DeployTeamCtrl.NDFIABLMDEC=true;Call("BeforeNativeMarchStep",args);Wo_DeployTeamCtrl.NDFIABLMDEC=true;
    routine.__1__state=mode>=3?1:2;Call("AfterNativeMarchStep",routine,true,null,args[1]);
    if(mode==2)Check((bool)Call("GuardAttackStart",unit),"existing march before guard");

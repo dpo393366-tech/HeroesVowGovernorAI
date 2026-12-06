@@ -20,6 +20,14 @@ public static class Return137Tests {
   child.MergeToTeam(army);Check(army.m_listHero.Count==3&&Units(army)==15,"rollback preserves all officers and unit references");
   Setup(new[]{11,2,2},new[]{10,10000,10000});Check((long)Call("ReturnSplitPower",army,10)==0&&Wo_DeployTeamCtrl.SplitCalls137==0,"native indivisible first group is rejected without repeated split/merge");
   Setup(new[]{2,3,4},new[]{100,10000,1000});Check((long)Call("ReturnSplitPower",army,0)==0,"zero destination capacity cannot create child");
+  var dest=new DPEPLODJFLG{GNBJMIDPNMF="r189-home",AMPFPDCFKML=new(){FCCCAEMCIEL="F",CJOMACINGIP=9999}};
+  var forecast=new List<KABCPBBBEHB>();var emptyTeams=new List<Wo_DeployTeamCtrl>();
+  for(int i=0;i<40;i++)Check((long)Call("HomeSplitPlan",army,dest,emptyTeams,8,long.MaxValue,forecast)==0&&Wo_DeployTeamCtrl.SplitCalls137==0,"no divide/merge loop when destination food cannot feed first group");
+  dest.AMPFPDCFKML.CJOMACINGIP=10000;
+  long safe=(long)Call("HomeSplitPlan",army,dest,emptyTeams,8,long.MaxValue,forecast);
+  Check(safe>0&&forecast.Count==2&&Wo_DeployTeamCtrl.SplitCalls137==0,"largest whole food-safe commander prefix is planned without mutation");
+  var homeChild=(Wo_DeployTeamCtrl)Call("SplitFieldArmy",army,safe);
+  Check(homeChild!=null&&Units(homeChild)==2&&Wo_DeployTeamCtrl.SplitCalls137==1,"one native division after stock recovers");
   var random=new Random(137);
   for(int k=0;k<160;k++){
    var counts=Enumerable.Range(0,random.Next(2,12)).Select(_=>random.Next(1,9)).ToArray();var powers=counts.Select(_=>random.Next(1,100000)).ToArray();Setup(counts,powers);int room=random.Next(1,counts.Sum());

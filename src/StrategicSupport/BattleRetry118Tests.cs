@@ -36,6 +36,17 @@ public static class BattleRetry118Tests {
   Setup();Send(_=>false);Call("ResetBattleState");Check(Field<IDictionary>("rejectedBattleDispatches").Count==0,"save switch clears rejected attempts");
   Setup();string signature=Signature();Call("RejectBattleDispatch",source,war,0,false,signature,"journey-food",30d,1,(long)source.AMPFPDCFKML.CJOMACINGIP);source.AMPFPDCFKML.CJOMACINGIP*=2;
   Check((bool)Call("BattleDispatchReady",source,war,0,false,signature,new Func<double,bool>(_=>true)),"food replenishment reopens failed journey without waiting");
+  Setup();
+  var roster189=JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList();
+  var used189=Call("AttackReserved",roster189);var officers189=Call("HomeOfficers",source,roster189);
+  var stamp189=((string Shape,long Raw))Call("FormationRoster",source,used189,officers189);
+  Call("RejectBattleDispatch",source,war,0,false,Signature(),"journey-food",30d,1,10000L);
+  var denied189=Field<IDictionary>("rejectedBattleDispatches")[Call("BattleDispatchKey",source,war,0,false)];
+  void Put189(string key,object value)=>denied189.GetType().GetField(key).SetValue(denied189,value);
+  Put189("JourneyRoster",stamp189.Shape);Put189("JourneyRaw",stamp189.Raw);Put189("Requested",10000);Put189("Forecast",30d);Put189("TripFood",7000L);
+  bool Short189(long stock,double eta,int request)=>(bool)Call("JourneyStillShort",source,war,0,false,eta,request,1000L,stock,used189,officers189);
+  Check(Short189(11999,30,10000)&&!Short189(12000,30,10000),"measured journey reserve blocks repeat generation and reopens on exact stock");
+  Check(!Short189(10000,20,10000)&&!Short189(10000,30,5000),"shorter journey or reduced support demand reopens");
   Setup();long originalFood=source.AMPFPDCFKML.CJOMACINGIP;source.Generated=()=>source.AMPFPDCFKML.CJOMACINGIP=0;
   Send();source.AMPFPDCFKML.CJOMACINGIP=(int)originalFood;Send();Check(source.Calls==1,"assembly rollback food refund is not mistaken for new supply");
   Setup();source.Generated=()=>source.Last.m_listHero.Clear();Send();Check(source.Last.Dismissed&&Field<IDictionary>("rejectedBattleDispatches").Count==1,"generator result rejected internally also records cancelled assembly");

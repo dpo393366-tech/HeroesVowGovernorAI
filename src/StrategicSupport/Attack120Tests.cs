@@ -7,6 +7,13 @@ public static class Attack120Tests {
  static bool Ready(int required)=>(bool)Call("CombatProbeReady",c,"city:"+target.Pointer,required,JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList());
  static void Fail()=>Call("FailedAttackProbe",c,target,122999,52080,"insufficient-attack-power");
  public static void Run(){
+  Setup();var shape=("source",1000L);Call("RecordFormation",c,true,shape,10000L);
+  double Sample((string,long) value)=>(double)Call("RecentFormation",c.Pointer,true,value);
+  Check((bool)Call("KnownShortfall",new double[]{Sample(shape),Sample(("source",1001L))},100000L),"minor recovery cannot force a second hopeless joint muster");
+  Check(!(bool)Call("KnownShortfall",new double[]{Sample(shape),Sample(("new officer",1000L))},100000L),"new donor reopens assembly");
+  Check(!(bool)Call("KnownShortfall",new double[]{Sample(shape),Sample(shape)},20000L),"adequate combined power must get native validation");
+  Check(double.IsInfinity((double)Call("RecentFormation",c.Pointer,false,shape)),"hunt and siege cannot share a power sample");
+  FDJBDOAONLG.PLOCBFJAEHB+=10;Check(double.IsInfinity(Sample(shape)),"unobserved changes receive bounded recheck");
   Setup();Fail();for(int day=1;day<=73;day++){FDJBDOAONLG.PLOCBFJAEHB=100+day;foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH){a.CMHBAAEHCPF++;a.HBNILBFAPJA=day%2==0?LGEJGPLIEHN.Train:LGEJGPLIEHN.None;}Check(!Ready(122999+day%7),"73-day power failure cannot reopen by time, tiny headcount gain, training state, or enemy estimate noise day="+day);}
   Check(c.Calls==0,"read-only 73-day assessments never create/dismiss troops");
   Setup();Fail();Check(Ready(52080),"defender weakens to actual measured assembly power: reopen immediately");

@@ -1,6 +1,38 @@
 using UnityEngine;
 using UnityEngine.AI;
 public sealed partial class StrategicSupport {
+ // Native GetOne activates index zero before assigning the new position.
+ // Its two model pools are selected inside the native call. Prime only the
+ // inactive heads during an identified support deployment. Restore unused heads.
+ sealed class FollowerPlacement {
+  public Wo_DeployFollowCtrl Follower;public Vector3 Previous;public FollowerPlacement Next;
+ }
+ static void BeforeSupportFollower(Wo_DeployTeamCtrl __0,out FollowerPlacement __state){
+  __state=null;
+  try{
+   var t=__0;
+   if(!t||enabled?.Value!=true||!missions.TryGetValue(t.Pointer,out var m)||!m.MarchAtDeploy.HasValue||!ValidMission(m)||ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_responseToPlayer)return;
+   var pools=Wo_DeployFollowCtrl.m_listFollowTeamPool;if(pools==null)return;
+   var at=t.GetPosition();
+   for(int i=0;i<System.Math.Min(2,pools.Length);i++){
+    var pool=pools[i];if(pool==null||pool.Count==0)continue;
+    var follower=pool[0];if(!follower||follower.gameObject.activeSelf)continue;
+    var agent=follower.COMPGLNOKBL;
+    if(!agent||!agent.enabled||!agent.transform||!NavMesh.SamplePosition(at,out var hit,.75f,agent.areaMask)||Vector3.Distance(hit.position,at)>.75f)continue;
+    __state=new(){Follower=follower,Previous=agent.transform.position,Next=__state};
+    agent.transform.position=hit.position;
+   }
+  }catch(System.Exception e){Error(e);}
+ }
+ static System.Exception AfterSupportFollower(FollowerPlacement __state,System.Exception __exception){
+  try{
+   for(var p=__state;p!=null;p=p.Next){
+    var model=p.Follower;if(!model||model.gameObject.activeSelf)continue;
+    var agent=model.COMPGLNOKBL;if(agent&&agent.transform)agent.transform.position=p.Previous;
+   }
+  }catch(System.Exception e){Error(e);}
+  return __exception;
+ }
  // Native SetPosition enables the pooled agent BEFORE Warp. Enabling at its
  // old pooled position can fail even when the requested placement is valid.
  // Prepare only this explicit placement, never repath or move armies per frame.
