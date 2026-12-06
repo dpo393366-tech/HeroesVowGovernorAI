@@ -21,8 +21,8 @@ public sealed partial class StrategicSupport {
   Note($"officer-work-end faction={f.GOFNAOOIJBI} gameDay={FDJBDOAONLG.PLOCBFJAEHB:F4} totalMs={Environment.TickCount64-at}");
  }
 
- static bool RelocationHome(COAEICEFHJA h,DPEPLODJFLG c)=>h?.AMPFPDCFKML!=null&&!ManualProtected(h)&&!h.NJGELJHBCOF&&(int)h.DEDODPGACMI<=1
-  &&h.AMPFPDCFKML.FCCCAEMCIEL==c.AMPFPDCFKML.FCCCAEMCIEL&&h.AMPFPDCFKML.GDOGLAMADHM==c.GNBJMIDPNMF
+ static bool RelocationHome(COAEICEFHJA h,DPEPLODJFLG c)=>h?.AMPFPDCFKML!=null&&!h.NJGELJHBCOF&&(int)h.DEDODPGACMI<=1
+  &&h.AMPFPDCFKML.FCCCAEMCIEL==c.AMPFPDCFKML.FCCCAEMCIEL&&h.AMPFPDCFKML.GDOGLAMADHM==c.GNBJMIDPNMF&&!ManualProtected(h)
   &&h.IPKIALENLGH!=null&&(h.IPKIALENLGH.DEDODPGACMI==CGDBHKICJEJ.None||h.IPKIALENLGH.DEDODPGACMI==CGDBHKICJEJ.Technology||h.IPKIALENLGH.DEDODPGACMI==CGDBHKICJEJ.PrivateMilitary)
   &&h.GNBJMIDPNMF!=FDJBDOAONLG.NAOOFCELAOB&&FDJBDOAONLG.MFIFIONMACH?.Contains(h.GNBJMIDPNMF)!=true;
  static string AssignedOfficerCity(COAEICEFHJA h,GCABJCKPBLL f){
@@ -75,7 +75,9 @@ public sealed partial class StrategicSupport {
   }
   List<COAEICEFHJA> Home(DPEPLODJFLG city)=>homes.TryGetValue(city.GNBJMIDPNMF,out var list)?list:new();
   List<COAEICEFHJA> Arriving(DPEPLODJFLG city)=>arrivals.TryGetValue(city.GNBJMIDPNMF,out var list)?list:new();
-  List<OfficerBalancePolicy.Officer> Ratings(IEnumerable<COAEICEFHJA> list)=>list.Where(h=>cache.ContainsKey(h.GNBJMIDPNMF)).Select(h=>cache[h.GNBJMIDPNMF]).ToList();
+  List<OfficerBalancePolicy.Officer> Ratings(IEnumerable<COAEICEFHJA> list){
+   var result=new List<OfficerBalancePolicy.Officer>();foreach(var h in list)if(cache.TryGetValue(h.GNBJMIDPNMF,out var rating))result.Add(rating);return result;
+  }
   // Preserve every existing appointment. The vanilla Mayor UI assigns this
   // saved field directly (RowPress); only a present idle officer is appointed.
   if(domestic.Value)foreach(var c in cities){
@@ -111,6 +113,7 @@ public sealed partial class StrategicSupport {
     if(!OfficerDeploymentPolicy.NeedsRelocation(at.Count+incoming.Count,Assigned(target),wanted,urgent))continue;
     DPEPLODJFLG source=null;COAEICEFHJA chosen=null;double bestGain=double.NegativeInfinity;int keep=0,days=0;var rejected=new Dictionary<string,int>();
     void Reject(string why){rejected.TryGetValue(why,out int n);rejected[why]=n+1;}
+    var b=new OfficerBalancePolicy.Profile(Ratings(at.Concat(incoming)),OfficerAbilityDimensions);
     foreach(var candidateCity in cities){
      yield return "relocation-source";if(!Valid())yield break;
      if(candidateCity.Pointer==target.Pointer||!StaffingDestination(candidateCity,f)||IncomingHostile(candidateCity,f))continue;
@@ -121,7 +124,7 @@ public sealed partial class StrategicSupport {
       corridorPlans[candidateCity.Pointer]=corridor=new HashSet<IntPtr>(reachable.Select(n=>n.Pointer));
      }
      if(!corridor.Contains(target.Pointer)){Reject("no-friendly-corridor");continue;}
-     var a=new OfficerBalancePolicy.Profile(Ratings(home),OfficerAbilityDimensions);var b=new OfficerBalancePolicy.Profile(Ratings(at.Concat(incoming)),OfficerAbilityDimensions);
+     var a=new OfficerBalancePolicy.Profile(Ratings(home),OfficerAbilityDimensions);
      yield return "relocation-native-pool";if(!Valid())yield break;
      var pool=candidateCity.OHMPACBIHCJ(1,false,true,false,false,false,false);
      var movePool=(pool?.ToArray()??Array.Empty<COAEICEFHJA>()).Concat(home.Where(h=>h.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.PrivateMilitary)).GroupBy(h=>h.GNBJMIDPNMF).Select(g=>g.First()).ToArray();
@@ -144,30 +147,36 @@ public sealed partial class StrategicSupport {
     var freshSource=new List<COAEICEFHJA>();var freshTarget=new List<COAEICEFHJA>();var freshArrivals=new List<COAEICEFHJA>();int freshAssigned=0;
     foreach(var h in heroes){
      if(probes++%8==0){yield return "relocation-revalidate";if(!Valid())yield break;}
-     if(RelocationHome(h,source))freshSource.Add(h);
-     if(RelocationHome(h,target))freshTarget.Add(h);
+     var location=h.AMPFPDCFKML?.GDOGLAMADHM;
+     if(location==source.GNBJMIDPNMF&&RelocationHome(h,source))freshSource.Add(h);
+     else if(location==target.GNBJMIDPNMF&&RelocationHome(h,target))freshTarget.Add(h);
      if(AssignedOfficerCity(h,f)==target.GNBJMIDPNMF)freshAssigned++;
      if(h.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!h.NJGELJHBCOF&&h.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.CityMove&&h.IPKIALENLGH.ECGCOGKJHGL==target.GNBJMIDPNMF)freshArrivals.Add(h);
     }
     homes[source.GNBJMIDPNMF]=freshSource;homes[target.GNBJMIDPNMF]=freshTarget;arrivals[target.GNBJMIDPNMF]=freshArrivals;
     yield return "relocation-validation";if(!Valid())yield break;
-    if(!StaffingDestination(source,f)||!StaffingDestination(target,f)||IncomingHostile(source,f)||target.NPKOEOFGNCK()||!AdministrativeCandidateIndexed(chosen,source,owned,freshSource))continue;
+    var validationAt=System.Diagnostics.Stopwatch.GetTimestamp();
+    if(!StaffingDestination(source,f)||!StaffingDestination(target,f)||IncomingHostile(source,f)||target.NPKOEOFGNCK())continue;
     // A unit can leave or arrive while the sliced census is suspended. Check
     // local records again at commit without another whole-faction traversal.
-    var sourceNow=freshSource.Where(h=>RelocationHome(h,source)).ToList();
-    var localTarget=target.KMPECJMDLEB?.ToArray()??Array.Empty<COAEICEFHJA>();
-    var targetNow=freshTarget.Concat(localTarget).Where(h=>RelocationHome(h,target))
-     .Concat(freshArrivals.Where(h=>h.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!h.NJGELJHBCOF&&h.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.CityMove&&h.IPKIALENLGH.ECGCOGKJHGL==target.GNBJMIDPNMF))
-     .GroupBy(h=>h.GNBJMIDPNMF).Select(g=>g.First()).ToList();
+    var sourceNow=new List<COAEICEFHJA>();var targetNow=new List<COAEICEFHJA>();var seen=new HashSet<string>();
+    foreach(var h in freshSource)if(RelocationHome(h,source))sourceNow.Add(h);
+    if(sourceNow.Count<=keep||!AdministrativeCandidateIndexed(chosen,source,owned,sourceNow))continue;
+    void Include(COAEICEFHJA h){if(h!=null&&!seen.Contains(h.GNBJMIDPNMF)&&RelocationHome(h,target)){seen.Add(h.GNBJMIDPNMF);targetNow.Add(h);}}
+    foreach(var h in freshTarget)Include(h);
+    var local=target.KMPECJMDLEB;if(local!=null)foreach(var h in local)Include(h);
+    foreach(var h in freshArrivals)if(h.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!h.NJGELJHBCOF&&h.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.CityMove&&h.IPKIALENLGH.ECGCOGKJHGL==target.GNBJMIDPNMF&&seen.Add(h.GNBJMIDPNMF))targetNow.Add(h);
     keep=Math.Max(keep,OfficerDemand(source,f,source.AMPFPDCFKML.PBJLDMLAPFH?.Count??0));
     if(sourceNow.Count<=keep||!OfficerDeploymentPolicy.NeedsRelocation(targetNow.Count,freshAssigned,wanted,OccupationVulnerable(target)||IncomingHostile(target,f)))continue;
     double checkedGain=OfficerBalancePolicy.Gain(Ratings(sourceNow),Ratings(targetNow),cache[chosen.GNBJMIDPNMF]);if(!double.IsFinite(checkedGain))continue;
     // Native independent CityMove, one command per hero, many commands per
     // assessment; no teleport, and no army or troop capacity prerequisite.
-    TimedAI(f,"relocation-native-command",()=>{chosen.HBEFCIIHEGK(target.GNBJMIDPNMF,0,false);return true;});
+    var commandAt=System.Diagnostics.Stopwatch.GetTimestamp();
+    chosen.HBEFCIIHEGK(target.GNBJMIDPNMF,0,false);
+    double commandMs=(System.Diagnostics.Stopwatch.GetTimestamp()-commandAt)*1000d/System.Diagnostics.Stopwatch.Frequency;
     bool started=chosen.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.CityMove&&chosen.IPKIALENLGH.ECGCOGKJHGL==target.GNBJMIDPNMF;
     if(started)next["officer-balance:"+chosen.GNBJMIDPNMF]=Environment.TickCount64+300000;
-    Note($"officer-relocation source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} sourceGovernor={source.AMPFPDCFKML.LDLIJCDHLGO} targetGovernor={target.AMPFPDCFKML.LDLIJCDHLGO} crossDistrict={source.AMPFPDCFKML.LDLIJCDHLGO!=target.AMPFPDCFKML.LDLIJCDHLGO} officer={chosen.GNBJMIDPNMF} travelDays={days} abilityGain={checkedGain:F4} started={started} gameDay={FDJBDOAONLG.PLOCBFJAEHB:F4} paused={OOAOLFDEOIM.BCGKLGIAKBM} independentOfTroops=true sourceBefore={sourceNow.Count} targetProjectedBefore={targetNow.Count} wanted={wanted} targetTier={tiers[target.GNBJMIDPNMF]} occupationPriority={vulnerable[target.GNBJMIDPNMF]}");
+    Note($"officer-relocation source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} sourceGovernor={source.AMPFPDCFKML.LDLIJCDHLGO} targetGovernor={target.AMPFPDCFKML.LDLIJCDHLGO} crossDistrict={source.AMPFPDCFKML.LDLIJCDHLGO!=target.AMPFPDCFKML.LDLIJCDHLGO} officer={chosen.GNBJMIDPNMF} travelDays={days} abilityGain={checkedGain:F4} started={started} gameDay={FDJBDOAONLG.PLOCBFJAEHB:F4} paused={OOAOLFDEOIM.BCGKLGIAKBM} independentOfTroops=true validationMs={(commandAt-validationAt)*1000d/System.Diagnostics.Stopwatch.Frequency:F2} nativeMs={commandMs:F2} sourceBefore={sourceNow.Count} targetProjectedBefore={targetNow.Count} wanted={wanted} targetTier={tiers[target.GNBJMIDPNMF]} occupationPriority={vulnerable[target.GNBJMIDPNMF]}");
     if(started){Home(source).Remove(chosen);Add(arrivals,target.GNBJMIDPNMF,chosen);assigned[source.GNBJMIDPNMF]=Math.Max(0,Assigned(source)-1);assigned[target.GNBJMIDPNMF]=freshAssigned+1;sent++;progress=true;}yield return "relocation-commit";if(!Valid())yield break;
    }
   }

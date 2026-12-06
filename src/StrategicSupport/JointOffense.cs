@@ -12,14 +12,15 @@ public sealed partial class StrategicSupport {
  static bool JointAttackOwned(Wo_DeployTeamCtrl t)=>t&&jointAttackTeams.TryGetValue(t.Pointer,out var g)&&!g.Ending&&g.World==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&g.Members.Any(o=>o.Id==t.m_id&&o.Team.Pointer==t.Pointer&&o.Faction==t.m_belongPower);
  static bool JointOperationOwned(Wo_DeployTeamCtrl t)=>JointHuntOwned(t)||JointAttackOwned(t);
  static bool JointSourceHeld(string city)=>jointAttacks.Values.Any(g=>!g.Ending&&g.Members.Any(o=>o.City==city));
- static List<DPEPLODJFLG> JointDonors(DPEPLODJFLG stage,GCABJCKPBLL f){var pool=new List<DPEPLODJFLG>();foreach(var entry in AKPDLMELHJO.GLCKKGJNMFO)if(entry.Value?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI)pool.Add(entry.Value);return pool.OrderBy(c=>Vector3.Distance(c.BKBGONADDJA,stage.BKBGONADDJA)).Take(12).ToList();}
+ static List<DPEPLODJFLG> JointDonors(DPEPLODJFLG stage,GCABJCKPBLL f){var pool=new List<DPEPLODJFLG>();foreach(var entry in AKPDLMELHJO.GLCKKGJNMFO)if(entry.Value?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI)pool.Add(entry.Value);if(pool.Count<2)return pool;var position=stage.BKBGONADDJA;return pool.OrderBy(c=>Vector3.Distance(c.BKBGONADDJA,position)).Take(12).ToList();}
  sealed class JointCapacity {public bool Ready;}
  static IEnumerable<string> JointCapacitySteps(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f,int required,JointCapacity review){
   string key=JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF);
   bool retrying=jointAttackRetries.TryGetValue(key+"/"+stage.GNBJMIDPNMF,out var retry);
   if(jointAttacks.ContainsKey(key)||retrying&&FDJBDOAONLG.PLOCBFJAEHB<retry.Until)yield break;
   long capacity=0;int donors=0;
-  foreach(var c in JointDonors(stage,f)){
+  var pool=JointDonors(stage,f);if(pool.Count<2)yield break;
+  foreach(var c in pool){
    yield return "joint-candidate-capacity";
    if(jointAttacks.ContainsKey(key)||!CurrentFaction(f)||target?.AMPFPDCFKML==null)yield break;
    if(!JointAttackSource(c,target,f,AttackTeams(),out long budget))continue;
@@ -46,34 +47,40 @@ public sealed partial class StrategicSupport {
  }
  static IEnumerable<string> JointAttackSteps(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f){
   RestoreJointAttacks();string key=JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF);
-  if(jointAttacks.ContainsKey(key)||!CurrentFaction(f)||!EnemyTarget(stage,target,f,stage.AMPFPDCFKML.LDLIJCDHLGO,AttackTeams()))yield break;
-  int required=AttackDefense(target,AttackTeams());
-  var choices=new List<(DPEPLODJFLG City,int Days)>();long capacity=0;
-  // 집결지별로 실패를 기억한다. 다른 집결지의 경로와 병력은 독립적으로 판단한다.
-  var donors=JointDonors(stage,f);
   bool retrying=jointAttackRetries.TryGetValue(key+"/"+stage.GNBJMIDPNMF,out var retry);
-  if(retrying&&FDJBDOAONLG.PLOCBFJAEHB<retry.Until)yield break;
+  if(jointAttacks.ContainsKey(key)||!CurrentFaction(f)||retrying&&FDJBDOAONLG.PLOCBFJAEHB<retry.Until)yield break;
+  var donors=JointDonors(stage,f);if(donors.Count<2)yield break;
+  var snapshot=AttackTeams();
+  if(!EnemyTarget(stage,target,f,stage.AMPFPDCFKML.LDLIJCDHLGO,snapshot))yield break;
+  int required=AttackDefense(target,snapshot);
+  var choices=new List<(DPEPLODJFLG City,int Days)>();long capacity=0;
   var g=new JointAttack{Key=key,Faction=f.GOFNAOOIJBI,Enemy=target.AMPFPDCFKML.FCCCAEMCIEL,Target=target,Stage=stage,World=AKPDLMELHJO.GLCKKGJNMFO.Pointer,Required=required,Capacity=capacity};jointAttacks[key]=g;
   Note($"offense-joint-preparing faction={g.Faction} target={target.GNBJMIDPNMF} stage={stage.GNBJMIDPNMF} requiredAdjusted={required} donorCandidates={donors.Count}");
   bool committed=false;string preparationReason="preparation-incomplete";
   try{
+   // Reserve the target while yielding so solo dispatch can still preempt.
+   // Do not ask the pathfinder for any road until two donors are plausible.
+   var eligible=new List<DPEPLODJFLG>();
+   foreach(var c in donors){
+    yield return "joint-offense-source";
+    if(g.Ending||g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer||!CurrentFaction(f)||target.AMPFPDCFKML?.FCCCAEMCIEL!=g.Enemy)yield break;
+    if(JointAttackSource(c,target,f,AttackTeams(),out long budget)){capacity+=budget;eligible.Add(c);}
+   }
+   g.Capacity=capacity;
+   if(eligible.Count<2){preparationReason="fewer-than-two-eligible-sources";yield break;}
+   if(retrying&&capacity<=retry.Capacity*1.1&&required>=retry.Required*.9){ReleaseJointAttack(g);yield break;}
    var attackPath=new RoutePlan();foreach(var phase in AttackRouteSteps(stage,target,f,attackPath)){yield return "joint-offense-"+phase;if(g.Ending)yield break;}
    if(!attackPath.Success){preparationReason="attack-route-blocked";yield break;}
    int march=CapacityJourneyDays(attackPath.Length,Wo_DeployTeamCtrl.GetMoveSpeed(f.GOFNAOOIJBI,false),JGPEBEJLCDM.LFNFDGLKAMD());
    if(march>attackMaxDays.Value){preparationReason="stage-too-distant days="+march;yield break;}
-   foreach(var c in donors){
-    yield return "joint-offense-source";
+   foreach(var c in eligible){
+    yield return "joint-offense-road";
     if(g.Ending||g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer||!CurrentCity(stage,f,stage.AMPFPDCFKML.LDLIJCDHLGO)||!AttackableOwner(f,g.Enemy)||target.AMPFPDCFKML.FCCCAEMCIEL!=g.Enemy){preparationReason="planning-context-changed";yield break;}
-    if(!JointAttackSource(c,target,f,AttackTeams(),out long budget))continue;
-    capacity+=budget;
+
     var road=new RoutePlan();foreach(var phase in ReliefPathSteps(c.BKBGONADDJA,stage.BKBGONADDJA,f,null,false,road)){yield return "joint-offense-"+phase;if(g.Ending)yield break;}
     if(!road.Success||FirstCorridorBlock(road.Points,null,f)!=null)continue;
     int days=c.Pointer==stage.Pointer?0:CapacityJourneyDays(road.Length,Wo_DeployTeamCtrl.GetMoveSpeed(f.GOFNAOOIJBI,false),JGPEBEJLCDM.LFNFDGLKAMD());
     if(days<0||days>Math.Min(40,attackMaxDays.Value))continue;choices.Add((c,days));
-   }
-   g.Capacity=capacity;
-   if(retrying&&capacity<=retry.Capacity*1.1&&required>=retry.Required*.9){
-    ReleaseJointAttack(g);yield break;
    }
    if(choices.Count<2){preparationReason="fewer-than-two-reachable-sources";yield break;}
    foreach(var choice in choices.OrderBy(x=>x.Days)){

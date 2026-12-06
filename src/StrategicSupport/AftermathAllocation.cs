@@ -84,7 +84,9 @@ public sealed partial class StrategicSupport {
  // GenDivideTeam sorts a copy with FNBBFKOOCLE, walks it backwards and sums
  // KCDPGJMNHBD(hero, firstUnit). Total combat-power / total-slot averages are
  // not a capacity bound; halving that average can jump over every valid split.
- static long ReturnSplitPower(Wo_DeployTeamCtrl t,int room){
+ static long ReturnSplitPower(Wo_DeployTeamCtrl t,int room)=>SplitPrefix(t,room,long.MaxValue,null);
+ static long SplitPrefix(Wo_DeployTeamCtrl t,int room,long cap,List<KABCPBBBEHB> selected){
+  int limit=(int)Math.Min(int.MaxValue,Math.Floor(cap/1.100001));
   if(!t||room<=0||t.m_listHero==null||t.m_listHero.Count<2||t.m_dicDeployArmy==null)return 0;
   var sorted=new Il2CppSystem.Collections.Generic.List<COAEICEFHJA>();
   foreach(var h in t.m_listHero){if(h==null||!t.m_dicDeployArmy.ContainsKey(h.GNBJMIDPNMF))return 0;sorted.Add(h);}
@@ -94,7 +96,11 @@ public sealed partial class StrategicSupport {
    var h=sorted[i];var list=t.m_dicDeployArmy[h.GNBJMIDPNMF];if(list==null)return 0;
    var group=new HashSet<IntPtr>();long groupPower=0;
    for(int j=0;j<list.Count;j++){var unit=list[j];if(unit==null||!group.Add(unit.Pointer)||seen.Contains(unit.Pointer))return 0;groupPower+=Math.Max(0,unit.KCDPGJMNHBD(h,j==0));}
-   if(seen.Count+group.Count>room||picked+1==sorted.Count)break;
+   if(selected!=null){
+    if(power+groupPower>=limit*1.1f)break;
+    if(picked+1==sorted.Count||seen.Count+group.Count>room)return 0;
+    foreach(var unit in list)selected.Add(unit);
+   }else if(seen.Count+group.Count>room||picked+1==sorted.Count)break;
    seen.UnionWith(group);power+=groupPower;picked++;
   }
   if(picked==0||seen.Count==0||power<=0||power>int.MaxValue-4096L)return 0;

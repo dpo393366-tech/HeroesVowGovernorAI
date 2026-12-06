@@ -5,6 +5,26 @@ public static class Layout95Tests {
  static void Check(bool ok,string reason){checks++;if(!ok)throw new Exception("Layout95: "+reason);}
  static BuildingEffectsPolicy.Building B(string id,int x,int y=0)=>new(){Id=id,District="D",Geometry=true,X0=x,X1=x,Y0=y,Y1=y};
  public static void Run(){
+  var random180=new Random(180);
+  BuildingEffectsPolicy.Building Sample(int i){
+   var x=B("id"+random180.Next(4),i%6,i/6);x.Kind=random180.Next(2)==0?6:99;
+   x.Money=random180.Next(200);x.Food=random180.Next(200);x.AdjMoney=random180.Next(3)*.15;x.AdjFood=random180.Next(3)*.25;
+   x.BlockMoney=random180.Next(5)==0?.15:0;x.BlockFood=random180.Next(4)==0?.1:0;
+   x.StackMoney=random180.Next(2)==0;x.StackFood=random180.Next(2)==0;x.Special=random180.Next(4);x.Tech=random180.Next(3);return x;
+  }
+  var existing180=Enumerable.Range(0,30).Select(Sample).ToList();var projection=new BuildingEffectsPolicy.DistrictProjection(existing180);
+  var probes180=Enumerable.Range(0,2000).Select(i=>Sample(i%36)).ToList();
+  foreach(var x in probes180){
+   var actual=projection.With(x);var expected=BuildingEffectsPolicy.Evaluate(existing180.Append(x).ToList());
+   Check(actual.Money==expected.Money&&actual.Food==expected.Food&&actual.Utility==expected.Utility,"incremental district equals full evaluation");
+  }
+  long before180=GC.GetAllocatedBytesForCurrentThread();double score180=0;
+  foreach(var x in probes180)score180+=projection.With(x).Value;
+  long bytes180=GC.GetAllocatedBytesForCurrentThread()-before180;before180=GC.GetAllocatedBytesForCurrentThread();
+  foreach(var x in probes180)score180-=BuildingEffectsPolicy.Evaluate(existing180.Append(x).ToList()).Value;
+  long original180=GC.GetAllocatedBytesForCurrentThread()-before180;
+  Check(score180==0&&bytes180<original180,"reused projection reduces temporary allocation");
+  Console.WriteLine($"PASS r180 layout 2000 matched: fullBytes={original180} projectedBytes={bytes180}");
   var market=B("market",0);market.Money=100;market.Kind=6;var a=B("pub",1);a.AdjMoney=.25;var b=B("pub",-1);b.AdjMoney=.25;
   Check(BuildingEffectsPolicy.Evaluate(new[]{market,a,b}).Money==125,"same noncumulative definition applies once per recipient");b.Id="other-pub";Check(BuildingEffectsPolicy.Evaluate(new[]{market,a,b}).Money==150,"distinct IDs stack under actual native dedup rule");b.Id="pub";a.StackMoney=b.StackMoney=true;Check(BuildingEffectsPolicy.Evaluate(new[]{market,a,b}).Money==150,"cumulative copies all apply");
   market.Kind=7;Check(BuildingEffectsPolicy.Evaluate(new[]{market,a,b}).Money==100,"money adjacency does not boost an ineligible recipient type");market.Kind=61;Check(BuildingEffectsPolicy.Evaluate(new[]{market,a,b}).Money==150,"BigMarket is eligible");

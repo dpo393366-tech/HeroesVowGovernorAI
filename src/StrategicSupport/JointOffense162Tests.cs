@@ -26,6 +26,13 @@ public static class JointOffense162Tests {
    x.Generated=()=>{x.Last.Combat=strength;x.Last.Food=10000000;x.Last.Position=x.BKBGONADDJA;};return x;
   }
   Setup();
+  foreach(var x in new[]{b,c,d})AKPDLMELHJO.GLCKKGJNMFO.Remove(x.GNBJMIDPNMF);
+  Check(!((IEnumerable<string>)Call("JointAttackSteps",home,target,faction)).Any()&&Groups.Count==0,"one city never enters joint routing");
+  Setup();foreach(var x in new[]{b,c,d})x.AMPFPDCFKML.PBJLDMLAPFH.Clear();
+  var screened=((IEnumerable<string>)Call("JointAttackSteps",home,target,faction)).ToList();
+  Check(screened.Count>0&&screened.All(p=>p=="joint-offense-source")&&Groups.Count==0,"one viable city uses no pathfinding");
+  Console.WriteLine("PASS r180 joint operation: zero route phases for one city or one eligible source");
+  Setup();
   var review=Activator.CreateInstance(typeof(StrategicSupport).GetNestedType("JointCapacity",BindingFlags.NonPublic),true);
   var stages=(IEnumerable<string>)Call("JointCapacitySteps",home,target,faction,550000,review);
   Check(stages.Count()==2&&(bool)review.GetType().GetField("Ready").GetValue(review),"candidate review yields per donor and stops when two qualify");

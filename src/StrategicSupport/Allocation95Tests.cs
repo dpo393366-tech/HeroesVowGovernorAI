@@ -60,7 +60,12 @@ public static class Allocation95Tests {
   var won=new BKEDHFGELMK{DJCAONNAOAG="safe-surplus95",MALCGFIEDGL=new[]{f.GOFNAOOIJBI,"enemy"},CMHBAAEHCPF=new[]{100000,10000},NNHNNPFJPMO=new[]{100000,10000}};
   var big=Army(9510,f.GOFNAOOIJBI,100000,100000,0);big.m_dicDeployArmy.Clear();for(int i=0;i<10;i++){var h=new COAEICEFHJA{GNBJMIDPNMF="big95-"+i};big.m_listHero.Add(h);var a=new KABCPBBBEHB{CMHBAAEHCPF=10000,CombatValue=10000};big.m_dicDeployArmy[h.GNBJMIDPNMF]=new(){a};won.PBJLDMLAPFH[0].Add(a);}big.m_warInfo=won;
   Army(9511,"enemy",10000,10000,0).m_warInfo=won;city.Capacity=30;city.AMPFPDCFKML.CJOMACINGIP=10000000;city.AMPFPDCFKML.PBJLDMLAPFH.Clear();JCCFMNEPIHL.CCAGIJJGGCE[city.GNBJMIDPNMF]=new(){City=city};
+  Wo_DeployTeamCtrl.SplitCalls137=0;city.AMPFPDCFKML.CJOMACINGIP=1;
   foreach(var phase in (IEnumerable<string>)Call("WorldSurplusReturnSteps",f)){}
+  Check(Wo_DeployTeamCtrl.SplitCalls137==0&&big.GetSoldierNum(false)==100000,"no native split or rollback when receiving food is insufficient");
+  city.AMPFPDCFKML.CJOMACINGIP=10000000;
+  foreach(var phase in (IEnumerable<string>)Call("WorldSurplusReturnSteps",f)){}
+  Check(Wo_DeployTeamCtrl.SplitCalls137==1,"restocked destination immediately eligible with one split");
   var returning=JCCFMNEPIHL.NHMPIFHGAEK.Values.Where(t=>t.m_isEnterCity).ToList();
   Check(returning.Count==1&&big.GetSoldierNum(false)>=13000,"winning world battle releases only surplus to a real return destination");
   Check(returning[0].GetSoldierNum(false)+big.GetSoldierNum(false)==100000&&won.CMHBAAEHCPF[0]==big.GetSoldierNum(false),"released troops removed from battle accounting without casualty or duplication");

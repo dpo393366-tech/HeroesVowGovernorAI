@@ -30,14 +30,13 @@ public sealed partial class StrategicSupport {
   var save=EONGLFEHIGF.EANNGHPLPOJ;bool Valid()=>CurrentFaction(f)&&f.GOFNAOOIJBI==FDJBDOAONLG.MLPIBOOODNN?.AMPFPDCFKML?.FCCCAEMCIEL&&save.Pointer==EONGLFEHIGF.EANNGHPLPOJ?.Pointer&&QueueRead(k+"generation")==gen;
   long startedAt=Environment.TickCount64;
   Note($"recruit-queue-start faction={f.GOFNAOOIJBI} generation={gen} goal={goal} gender={QueueRead(k+"gender")} day={FDJBDOAONLG.PLOCBFJAEHB}");
-  var roster=new Dictionary<string,COAEICEFHJA>();int probes=0;
-  foreach(var h in OfficerRegistrySnapshot()){if(++probes%8==0){yield return "recruit-roster";if(!Valid())yield break;}if(h!=null&&!string.IsNullOrEmpty(h.GNBJMIDPNMF))roster[h.GNBJMIDPNMF]=h;}
+  var registry=OOAOLFDEOIM.DBFAOPOHEEP;if(registry==null)yield break;
   string prefix=k+"mission/";var records=new List<string>();foreach(var item in save)if(item.Key.StartsWith(prefix,StringComparison.Ordinal)&&Math.Abs((long)item.Value)==gen)records.Add(item.Key);
   int done=0,pending=0;var claimed=new HashSet<string>();
   foreach(string record in records){
    yield return "recruit-result";if(!Valid())yield break;var parts=record.Substring(prefix.Length).Split('/');if(parts.Length!=2)continue;
    string target=Uri.UnescapeDataString(parts[0]),actor=Uri.UnescapeDataString(parts[1]);int state=QueueRead(record);if(state== -gen){done++;claimed.Add(target);continue;}
-   roster.TryGetValue(target,out var h);roster.TryGetValue(actor,out var envoy);
+   registry.TryGetValue(target,out var h);registry.TryGetValue(actor,out var envoy);
    if(h?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!h.NJGELJHBCOF){QueueWrite(record,-gen);done++;claimed.Add(target);Note($"recruit-queue-joined faction={f.GOFNAOOIJBI} officer={target} completed={done} goal={goal}");}
    else if(envoy?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&envoy.IPKIALENLGH!=null&&RecruitJob(envoy.IPKIALENLGH.DEDODPGACMI)&&envoy.IPKIALENLGH.CCGJKEPPCCN==target){pending++;claimed.Add(target);}
    else {QueueWrite(record,0);QueueWrite(k+"retry/"+target,(int)FDJBDOAONLG.PLOCBFJAEHB+7);Note($"recruit-queue-failed faction={f.GOFNAOOIJBI} officer={target} retryDays=7");}
@@ -50,21 +49,35 @@ public sealed partial class StrategicSupport {
   }
   if(QueueRead(k+"enabled")!=1||done+pending>=goal)yield break;
   var cities=StateCities(f);var prisoners=new HashSet<string>();foreach(var c in cities)if(c.MGPAICLDMPP!=null)foreach(var h in c.MGPAICLDMPP)if(h!=null)prisoners.Add(h.GNBJMIDPNMF);
-  var targeted=new HashSet<string>();foreach(var h in roster.Values)if(h.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&h.IPKIALENLGH!=null&&RecruitJob(h.IPKIALENLGH.DEDODPGACMI))targeted.Add(h.IPKIALENLGH.CCGJKEPPCCN??"");
-  int gender=QueueRead(k+"gender");var choices=new List<(COAEICEFHJA Hero,double Score)>();
-  foreach(var h in roster.Values){
+  // One bounded census per assessment. Never persist eligibility across days or saves.
+  int probes=0;
+  var owned=new List<COAEICEFHJA>();var potential=new List<COAEICEFHJA>();var targeted=new HashSet<string>();
+  int gender=QueueRead(k+"gender");
+  foreach(var h in OfficerRegistrySnapshot()){
+   if(++probes%8==0){yield return "recruit-roster";if(!Valid())yield break;}
+   if(h==null||string.IsNullOrEmpty(h.GNBJMIDPNMF))continue;
+   var data=h.AMPFPDCFKML;if(data==null)continue;string owner=data.FCCCAEMCIEL;
+   if(owner==f.GOFNAOOIJBI){
+    owned.Add(h);var job=h.IPKIALENLGH;if(job!=null&&RecruitJob(job.DEDODPGACMI))targeted.Add(job.CCGJKEPPCCN??"");
+   }else if((string.IsNullOrEmpty(owner)||prisoners.Contains(h.GNBJMIDPNMF))&&(int)h.DEDODPGACMI<=1&&RecruitGender(h,gender))potential.Add(h);
+  }
+  int probesAtCensus=probes;var choices=new List<(COAEICEFHJA Hero,double Score)>();
+  foreach(var h in potential){
    if(++probes%8==0){yield return "recruit-candidate";if(!Valid())yield break;}
    if(h.AMPFPDCFKML==null||(int)h.DEDODPGACMI>1||h.GNBJMIDPNMF==FDJBDOAONLG.NAOOFCELAOB||claimed.Contains(h.GNBJMIDPNMF)||targeted.Contains(h.GNBJMIDPNMF)||!RecruitGender(h,gender))continue;
    if(h.AMPFPDCFKML.FCCCAEMCIEL==f.GOFNAOOIJBI||!string.IsNullOrEmpty(h.AMPFPDCFKML.FCCCAEMCIEL)&&!prisoners.Contains(h.GNBJMIDPNMF))continue;
    if(QueueRead(k+"retry/"+h.GNBJMIDPNMF)>FDJBDOAONLG.PLOCBFJAEHB||!RecruitEligible(f,h))continue;
    choices.Add((h,OfficerDeploymentPolicy.Talent(ReadOfficer(h),3)));
   }
-  Note($"recruit-queue-candidates faction={f.GOFNAOOIJBI} roster={roster.Count} candidates={choices.Count} captives={choices.Count(x=>x.Hero.NJGELJHBCOF)} elapsedMs={Environment.TickCount64-startedAt}");
+  Note($"recruit-queue-candidates faction={f.GOFNAOOIJBI} roster={probesAtCensus} candidates={choices.Count} captives={choices.Count(x=>x.Hero.NJGELJHBCOF)} elapsedMs={Environment.TickCount64-startedAt}");
+  if(choices.Count==0){
+   Note($"recruit-queue-assess faction={f.GOFNAOOIJBI} candidates=0 noEnvoyOrRoute=0 completed={done} pending={pending} goal={goal} screened={potential.Count} elapsedMs={Environment.TickCount64-startedAt}");yield break;
+  }
   var used=new HashSet<string>();var homes=new Dictionary<string,List<COAEICEFHJA>>();var byCity=new Dictionary<string,DPEPLODJFLG>();int blocked=0;
   foreach(var c in cities){homes[c.GNBJMIDPNMF]=new();byCity[c.GNBJMIDPNMF]=c;}
   // Previously cities * entire officer registry ran in one MoveNext (217ms
   // observed). Index once, with bounded slices and one eligibility read.
-  foreach(var h in roster.Values){
+  foreach(var h in owned){
    if(++probes%8==0){yield return "recruit-home-index";if(!Valid())yield break;}
    string city=h.AMPFPDCFKML?.GDOGLAMADHM;if(city!=null&&byCity.TryGetValue(city,out var c)&&RelocationHome(h,c))homes[city].Add(h);
   }
@@ -96,7 +109,7 @@ public sealed partial class StrategicSupport {
     double value=h.DPBOMEKBFCD()/(1+days/30d);if(value>score){score=value;best=(c,h);}
    }
    if(best.Hero==null){blocked++;if(blocked<=3)Note($"recruit-queue-block target={choice.Hero.GNBJMIDPNMF} reason=no-idle-eligible-envoy-or-road cities={cities.Count}");continue;}
-   if(!Valid()||QueueRead(k+"enabled")!=1||RecruitTargetBusy(f,choice.Hero.GNBJMIDPNMF)||!RecruitEligible(f,choice.Hero)||!RecruitGender(choice.Hero,gender)||best.Hero.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None||!AdministrativeCandidateIndexed(best.Hero,best.City,cities,homes[best.City.GNBJMIDPNMF].Where(h=>RelocationHome(h,best.City)).ToList()))continue;
+   if(!Valid()||QueueRead(k+"enabled")!=1||RecruitTargetBusy(f,choice.Hero.GNBJMIDPNMF,owned)||!RecruitEligible(f,choice.Hero)||!RecruitGender(choice.Hero,gender)||best.Hero.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None||!AdministrativeCandidateIndexed(best.Hero,best.City,cities,homes[best.City.GNBJMIDPNMF].Where(h=>RelocationHome(h,best.City)).ToList()))continue;
    string record=prefix+Uri.EscapeDataString(choice.Hero.GNBJMIDPNMF)+"/"+Uri.EscapeDataString(best.Hero.GNBJMIDPNMF);QueueWrite(record,gen);QueueWrite(k+"pending",pending+1); // reserve before native callbacks
    best.Hero.OBCHIOKMFME(choice.Hero.GNBJMIDPNMF,false,false,false);
    bool started=RecruitJob(best.Hero.IPKIALENLGH.DEDODPGACMI)&&best.Hero.IPKIALENLGH.CCGJKEPPCCN==choice.Hero.GNBJMIDPNMF;

@@ -12,6 +12,13 @@ public static class Queue104Tests {
  static void Drain(){int bound=0;foreach(var phase in (IEnumerable<string>)Call("RecruitmentQueueSteps",f))if(++bound>100000)throw new Exception("queue failed to terminate");}
  static bool Targeted(COAEICEFHJA h)=>OOAOLFDEOIM.DBFAOPOHEEP.Values.Any(a=>a.IPKIALENLGH.CCGJKEPPCCN==h.GNBJMIDPNMF&&a.IPKIALENLGH.DEDODPGACMI!=CGDBHKICJEJ.None);
  public static void Run(){
+  Setup();for(int i=0;i<5634;i++)Add("excluded"+i,false,10);
+  StrategicSupport.StartRecruitmentQueue(1,2);
+  var phases=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).ToList();
+  Check(phases.Contains("recruit-roster")&&!phases.Any(x=>x=="recruit-candidate"||x.StartsWith("recruit-envoy")||x=="recruit-home-index"),"empty eligible pool skips every follow-up scan");
+  var newlyAvailable=Add("available",true,90);Drain();Check(Targeted(newlyAvailable),"immediately discovers new eligible officer");
+  Check(!((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).Contains("recruit-roster"),"fully reserved queue needs only mission IDs");
+  Console.WriteLine("PASS r180 recruitment: 5634 excluded, no candidate/home/envoy traversal, new arrival and pending-only lookup");
   Setup();var female=Add("woman",true,99);var male=Add("man",false,90);var third=Add("third",true,70);
   StrategicSupport.StartRecruitmentQueue(1,2);StrategicSupport.StartRecruitmentQueue(1,1);StrategicSupport.StartRecruitmentQueue(1,0);
   Check(StrategicSupport.RecruitmentQueueRows().Length==3&&Head==1,"three independent items append in registration order");

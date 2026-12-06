@@ -49,7 +49,11 @@ public sealed partial class StrategicSupport {
    // battle accounting: no other AI can spend this surplus in between.
    if(!Valid()||!Same(parent.m_warInfo,origin)||IsDirect(origin))continue;
    Wo_DeployTeamCtrl child=null;
+   var tried=new HashSet<IntPtr>();
    for(int attempt=0;attempt<3&&budget>1;attempt++){
+    var proposed=new List<KABCPBBBEHB>();
+    if(SplitPrefix(parent,int.MaxValue,budget,proposed)<=0||proposed.Sum(a=>(long)a.CMHBAAEHCPF)>available||tried.SetEquals(proposed.Select(a=>a.Pointer))){budget/=2;continue;}
+    tried.Clear();foreach(var unit in proposed)tried.Add(unit.Pointer);
     child=SplitArmyCore(parent,budget,true);if(!child)break;
     if(child.GetSoldierNum(false)<=available&&child.GetCombatVal()<=powerLimit&&CampBattleNeed(child,target,f,AttackTeams(),out eta,out need,out targetSide)&&child.GetFood()>=Math.Max(1,child.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays))break;
     child.MergeToTeam(parent);child=null;budget/=2;

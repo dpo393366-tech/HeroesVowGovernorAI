@@ -20,9 +20,9 @@ public sealed partial class StrategicSupport
         for(int i=0;i<area;i++)yield return p.EDGHNCJEOKF[i];
     }
     static long[] Footprint(KCAOHCMKIMB p){var tiles=new List<long>();foreach(var q in PlotCells(p))if(q!=null)tiles.Add(q.Pointer.ToInt64());tiles.Sort();return tiles.ToArray();}
-    static LayoutChoice MakeLayoutChoice(DPEPLODJFLG city,DistrictPlan d,HLPPHMOHLGP b,KCAOHCMKIMB p,int priority,double value,double score)
+    static LayoutChoice MakeLayoutChoice(DPEPLODJFLG city,DistrictPlan d,HLPPHMOHLGP b,KCAOHCMKIMB p,int priority,double value,double score,long[] tiles,BuildingEffectsPolicy.Building effect)
     {
-        var tiles=Footprint(p);int limit=int.MaxValue;int scale=(int)city.BBDGOHFAAJH(true);
+        int limit=int.MaxValue;int scale=(int)city.BBDGOHFAAJH(true);
         if(b.OMOFNKIGJHG!=null&&scale>=0&&scale<b.OMOFNKIGJHG.Length&&b.OMOFNKIGJHG[scale]>=0)
             limit=Math.Max(0,b.OMOFNKIGJHG[scale]-(city.NNJENCFINMD(b.GNBJMIDPNMF,true,true)?.Count??0));
         string key=d.District.GNBJMIDPNMF+":"+b.GNBJMIDPNMF+":"+(tiles.Length>0?string.Join(",",tiles):p.Pointer.ToString());
@@ -30,7 +30,7 @@ public sealed partial class StrategicSupport
             Id=b.GNBJMIDPNMF,District=d.District.GNBJMIDPNMF,Key=key,Tiles=tiles,Priority=priority,Cost=b.EILLIPCJFLD,
             Tech=Math.Max(0,b.DMOLOMJCFJH),Strategy=Math.Max(0,b.GJHNPFMIBAC),Zone=0,Limit=limit,
             PopularFlow=b.CPPMGBHOPKJ*30,SecurityFlow=b.AFNPFKDFJGN*30,Commerce=b.NEIBKFDGBHP,Agriculture=b.LKAFCIJDKIM,BaseValue=value,Money=b.GIIPKLLADOL,Food=b.HEMDOBOJALD,
-            Effects=BuildingProfile(b,d.District.GNBJMIDPNMF,PlotCells(p)),PopulationAdd=b.LLCGDDNJKBC,MoneyBonus=b.MOLPEOHMOOH,FoodBonus=b.MIDGFAILFON,Gains=GoalContributions(d,b)}};
+            Effects=effect,PopulationAdd=b.LLCGDDNJKBC,MoneyBonus=b.MOLPEOHMOOH,FoodBonus=b.MIDGFAILFON,Gains=GoalContributions(d,b)}};
     }
     static LayoutChoice ChooseLayout(DPEPLODJFLG city,GCABJCKPBLL faction,GoalPlan goals,List<LayoutChoice> all,out LayoutIntent intent){LayoutChoice result=null;LayoutIntent plan=null;foreach(var step in ChooseLayoutSteps(city,faction,goals,all,(x,y)=>{result=x;plan=y;})){}intent=plan;return result;}
     static IEnumerable<bool> ChooseLayoutSteps(DPEPLODJFLG city,GCABJCKPBLL faction,GoalPlan goals,List<LayoutChoice> all,Action<LayoutChoice,LayoutIntent> complete,bool background=false,Action<string> interrupted=null)
@@ -107,13 +107,13 @@ public sealed partial class StrategicSupport
             if(blocked!=null||CivicBuildBlock(c,choice.Building)!=null){refresh=true;continue;}
             // A newly missing mandatory building needs a new plan before any
             // optional square is spent. Redevelopment continues independently.
-            bool buildableGoal=goals.Buildings.Keys.Any(id=>OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(id,out var b)&&BuildBlock(c,f,b,LocalReserve(c),true)==null);
+            bool buildableGoal=Priority(choice)<8&&barracks.Count==0&&goals.Buildings.Keys.Any(id=>OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(id,out var b)&&BuildBlock(c,f,b,LocalReserve(c),true)==null);
             if(Priority(choice)<8&&(buildableGoal||barracks.Count>0)){refresh=true;return 0;}
             plan.Keys.Remove(choice.Action.Key);plan.Keys.Insert(0,choice.Action.Key);
             // Preserve unaffected districts while a background plan refreshes
             // changes elsewhere. Do not bless stale geometry after committing.
             var previous=plan.Revision;
-            bool bought=PurchaseLayout(c,f,choice,plan,revision);
+            bool bought=PurchaseLayout(c,f,choice,plan,revision,true);
             if(refresh&&bought)plan.Revision=previous;
             if(!bought)refresh=true;
             return bought?1:0;

@@ -69,7 +69,8 @@ public sealed partial class StrategicSupport {
      if(!MobileCandidate(t,f)||t.m_targetWarInfo!=null&&!SpareMarch(t,f))continue;
      if(origin!=null){int side=WarSide(origin,f.GOFNAOOIJBI);if(side<0||IsDirect(origin))continue;
       var budget=FrontBudget(origin,side,candidate.Eta+30,AttackTeams());long power=(long)Math.Min(budget.Power,t.GetCombatVal()*Math.Min(budget.Men,Math.Max(1,t.GetSoldierNum(false)))/Math.Max(1,t.GetSoldierNum(false)));
-      child=SplitArmyCore(t,Math.Min(power,(long)Math.Ceiling(need*1.2)),true);
+      long cap=Math.Min(power,(long)Math.Ceiling(need*1.2));var selected=new List<KABCPBBBEHB>();
+      if(SplitPrefix(t,int.MaxValue,cap,selected)>0&&selected.Sum(a=>(long)a.CMHBAAEHCPF)<=budget.Men)child=SplitArmyCore(t,cap,true);
       if(!child){if(Gate("field-split-block:"+t.m_id,10))Note($"field-relief-block team={t.m_id} enemy={enemy.m_id} reason=insufficient-splittable-surplus availableMen={budget.Men:F0} enemyIncludingArrivals={budget.EnemyMen:F0}");continue;}
       if(child.GetSoldierNum(false)>budget.Men||child.GetCombatVal()>budget.Power){child.MergeToTeam(t);continue;}
      }else if(t.GetCombatVal()>need*1.5&&t.m_listHero?.Count>1)child=SplitFieldArmy(t,(long)Math.Ceiling(need*1.2));
@@ -129,9 +130,13 @@ public sealed partial class StrategicSupport {
    if(emergency||AttackTeams().Any(e=>FieldThreat(e,f,out var v)&&FieldNeed(e,v,f,0)>0))continue;
    var destinations=new List<(DPEPLODJFLG City,double Length)>();
    foreach(var city in ReturnCities(f)){yield return "surplus-withdraw-city";if(!CurrentFaction(f))yield break;if(!SafeLogisticsEndpoint(city,f)||CapacityRoom(city,AttackTeams())<=0)continue;
-    var route=new RoutePlan();foreach(var p in ReliefPathSteps(parent.GetPosition(),city.BKBGONADDJA,f,null,true,route))yield return p;
+    var route=new RoutePlan();foreach(var p in ReliefPathSteps(parent.GetPosition(),city.BKBGONADDJA,f,city.GNBJMIDPNMF,true,route))yield return p;
     if(route.Success)destinations.Add((city,route.Length));
    }
+   // A rejected child tells us its actual travel allowance. Only reuse that
+   // observation in this pass for an unchanged group, origin and supply.
+   var rejected=new HashSet<IntPtr>();long previousFood=-1;int previousMen=0;double maxLength=-1;
+   var start=parent.GetPosition();
    foreach(var item in destinations.OrderBy(x=>x.Length)){
     yield return "surplus-withdraw-commit";if(!CurrentFaction(f)||!MobileCandidate(parent,f)||parent.m_id!=parentId||origin.DJCAONNAOAG!=originName||!Same(parent.m_warInfo,origin)||IsDirect(origin))break;
     var city=item.City;var fresh=AttackTeams();int room=CapacityRoom(city,fresh);if(room<=0||!SafeLogisticsEndpoint(city,f))continue;
@@ -140,8 +145,27 @@ public sealed partial class StrategicSupport {
     budget=FrontBudget(origin,side,60,fresh,1.3);int total=parent.GetSoldierNum(false),units=TeamTroops(parent).Count;if(total<=0||units<=0||budget.Men<10000)break;
     long cap=(long)Math.Min(budget.Power,parent.GetCombatVal()*Math.Min(.9,Math.Min(budget.Men/total,room/(double)units)));
     if(AlreadyReleased(parent,origin))break;
+    var selected=new List<KABCPBBBEHB>();
+    if(!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(city.GNBJMIDPNMF,out var ctrl)||!ctrl||
+       SplitPrefix(parent,room,cap,selected)<=0||selected.Sum(a=>(long)a.CMHBAAEHCPF)>budget.Men||
+       !ProjectedFoodSafe(city,fresh,null,selected))continue;
+    if(maxLength>=0&&item.Length>maxLength&&parent.GetFood()==previousFood&&total==previousMen&&
+       Vector3.Distance(start,parent.GetPosition())<.01f&&rejected.SetEquals(selected.Select(a=>a.Pointer)))continue;
     var child=SplitArmyCore(parent,cap,true);if(!child)continue;
-    if(child.GetSoldierNum(false)>budget.Men||TeamTroops(child).Count>CapacityRoom(city,AttackTeams(),child)||!DestinationFoodSafe(city,AttackTeams(),child)||!CampaignRoute(child,city,f,out int days)||!ReturnSafe(child,city,f,AttackTeams(),days,true)){child.MergeToTeam(parent);continue;}
+    var after=AttackTeams();int days=0;double distance=0;
+    string reason=child.GetSoldierNum(false)>budget.Men?"reserve":TeamTroops(child).Count>CapacityRoom(city,after,child)?"slots":
+     !DestinationFoodSafe(city,after,child)?"destination-food":!CampaignRouteDistance(child,city,f,out days,out distance)?"route":
+     !ReturnSafe(child,city,f,after,days,true)?"endpoint-or-provisions":null;
+    if(reason!=null){
+     int ration=Math.Max(1,child.GetOneDayFood());
+     bool tooFar=reason=="route"&&double.IsFinite(distance)&&distance>90d*child.GetMoveSpeed()*JGPEBEJLCDM.LFNFDGLKAMD();
+     if(tooFar||reason=="endpoint-or-provisions"&&child.GetFood()<(long)ration*(days+2)){
+      rejected=TeamTroops(child);previousFood=(long)parent.GetFood()+child.GetFood();previousMen=total;
+      maxLength=Math.Clamp(child.GetFood()/ration-2,0,90)*(double)child.GetMoveSpeed()*JGPEBEJLCDM.LFNFDGLKAMD();
+     }
+     Note($"front-split-rejected parent={parent.m_id} child={child.m_id} city={city.GNBJMIDPNMF} reason={reason} food={child.GetFood()} daily={ration} days={days}");
+     child.MergeToTeam(parent);continue;
+    }
     var goal=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=city.GNBJMIDPNMF,Returning=true};campaignGoals[child.Pointer]=goal;
     if(!CampaignMove(child,goal,city,true,"winning-front-surplus-release",days)){campaignGoals.Remove(child.Pointer);child.MergeToTeam(parent);continue;}
     if(!releasedFrontUnits.TryGetValue(origin.Pointer,out var state)||state.Name!=originName)

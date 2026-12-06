@@ -130,7 +130,7 @@ public sealed partial class StrategicSupport
     {
         public FNAFEMNNBKP District;public int Zone;public double Money,Food,MoneyBonus,FoodBonus;
         public int Commerce,Agriculture;
-        public List<KCAOHCMKIMB> Places=new();public List<BuildingEffectsPolicy.Building> Effects;public BuildingEffectsPolicy.Output Output;
+        public List<KCAOHCMKIMB> Places=new();public List<BuildingEffectsPolicy.Building> Effects;public BuildingEffectsPolicy.DistrictProjection Projection;
     }
     static int LocalReserve(DPEPLODJFLG c)
     {
@@ -170,6 +170,7 @@ public sealed partial class StrategicSupport
         var worldAtStart=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
         if(c.EDENKMNBOCG==null||OOAOLFDEOIM.NFDNLJELMEC==null)yield break;
         var initialRevision=ReadLayoutRevision(c,f);
+        yield return false;if(!CurrentCity(c,f,governor)||AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart)yield break;
         int reserve=LocalReserve(c);bool hungry=FoodEmergency(c);var goals=ReadGoals(c);var actualGoalBuildings=new HashSet<string>(goals.Buildings.Keys);var civic=ReadCivicFlow(c);AddBarracksGoals(c,f,goals);var barracksMissing=BarracksMissing(c,f);var needs=goals.Buildings;var districts=new List<DistrictPlan>();
         foreach(var d in c.EDENKMNBOCG){
             if(d==null||d.MNDPBCDFIEL!=IPLHPBPEJGB.Public||d.JAPMDGNEFOE?.Pointer!=c.Pointer||d.APOMOHHDBMM==null)continue;
@@ -177,7 +178,8 @@ public sealed partial class StrategicSupport
                 int free=0,unknown=0;if(d.EDGHNCJEOKF!=null)foreach(var wallRow in d.EDGHNCJEOKF)if(wallRow!=null)foreach(var q in wallRow)if(q!=null&&(int)q.DEDODPGACMI==1&&q.OMILGEBJBJK==-9999){free++;if(WallSocketDirection(q.PIKAHOMBDJG)<0)unknown++;}
                 Note($"wall-site-audit city={c.GNBJMIDPNMF} district={d.GNBJMIDPNMF} emptyWallSockets={free} unknownDirections={unknown} nativeParcels={d.APOMOHHDBMM.Count} existingBuildings={d.FHEGCDAKJMK?.Count??0} artificialQuota=false");
             }
-            var effects=DistrictEffects(d);var plan=new DistrictPlan{Effects=effects,Output=BuildingEffectsPolicy.Evaluate(effects),District=d,Zone=zoning.Value?DistrictZone(d):0,Commerce=d.FIOEKALDGAE(),Agriculture=d.ONOELHPCIHK()};
+            yield return false;if(!CurrentCity(c,f,governor)||AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart)yield break;
+            var effects=DistrictEffects(d);var plan=new DistrictPlan{Effects=effects,Projection=new(effects),District=d,Zone=zoning.Value?DistrictZone(d):0,Commerce=d.FIOEKALDGAE(),Agriculture=d.ONOELHPCIHK()};
             foreach(var p in d.APOMOHHDBMM)if(p!=null&&p.CKACGEEMJAH?.Pointer==d.Pointer)plan.Places.Add(p);
             if(d.FHEGCDAKJMK!=null)foreach(var instance in d.FHEGCDAKJMK){var b=instance?.POOICJGIGFM;if(b==null)continue;
                 plan.Money+=Math.Max(0,b.GIIPKLLADOL);plan.Food+=Math.Max(0,b.HEMDOBOJALD);plan.MoneyBonus+=b.MOLPEOHMOOH;plan.FoodBonus+=b.MIDGFAILFON;
@@ -191,7 +193,7 @@ public sealed partial class StrategicSupport
         var definitions=new List<HLPPHMOHLGP>();foreach(var kv in OOAOLFDEOIM.NFDNLJELMEC)definitions.Add(kv.Value);
         var slice=Stopwatch.StartNew();int probes=0;
         foreach(var b in definitions){
-            if(++probes>=32||slice.Elapsed.TotalMilliseconds>=1){yield return false;probes=0;slice.Restart();}
+            if(++probes>=12||slice.Elapsed.TotalMilliseconds>=.4){yield return false;probes=0;slice.Restart();}
             if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart||c.AMPFPDCFKML.FCCCAEMCIEL!=owner||c.AMPFPDCFKML.LDLIJCDHLGO!=governor)yield break;
             var reason=BuildBlock(c,f,b,reserve,true);if(reason!=null){blocked.TryGetValue(reason,out int n);blocked[reason]=n+1;continue;}candidates++;
             int defense=DefenseShortfall(c,f,b);
@@ -208,7 +210,7 @@ public sealed partial class StrategicSupport
                 // Do not drop technology, strategy, recruiting, special or road
                 // facilities merely because they have no direct cash income.
                 double benefit=defense*500+goal*20+Math.Max(0,b.OKEJELMFEKC)*10;
-                var places=new List<KCAOHCMKIMB>(d.Places);
+
                 // Native greedy parcels can hide legal 1x1/1x2 holes. Generate
                 // every rectangle on a detached grid; live tiles stay intact.
                 string geometryKey=d.District.Pointer+":"+Math.Min(b.NPELFPKLIKE,b.GPLBPOGEPLO)+"x"+Math.Max(b.NPELFPKLIKE,b.GPLBPOGEPLO)+":"+RequiresStreet(b)+":"+(b.DEDODPGACMI==BCOOOJIGDJK.Wall);
@@ -219,17 +221,18 @@ public sealed partial class StrategicSupport
                         if(vacant!=null)geometry.Add(vacant.Place);
                     }
                 }
-                places.AddRange(geometry);
-                foreach(var p in places){
-                    if(++probes>=32||slice.Elapsed.TotalMilliseconds>=1){yield return false;probes=0;slice.Restart();}
+                for(int i=0;i<d.Places.Count+geometry.Count;i++){
+                    var p=i<d.Places.Count?d.Places[i]:geometry[i-d.Places.Count];
+                    if(++probes>=12||slice.Elapsed.TotalMilliseconds>=.4){yield return false;probes=0;slice.Restart();}
                     if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart||c.AMPFPDCFKML.FCCCAEMCIEL!=owner||c.AMPFPDCFKML.LDLIJCDHLGO!=governor)yield break;
                     parcelProbes++;
                     if((long)p.INDGOCKMIOA*p.IELKFKHMMAH!=(long)b.NPELFPKLIKE*b.GPLBPOGEPLO){sizeRejected++;continue;}
                     if(!p.CDCOIGLLMGL(b)){nativeRejected++;continue;}
-                    if(!CurrentPlot(c,d.District,p,Footprint(p))){blocked.TryGetValue("occupied-or-stale-parcel",out int staleCount);blocked["occupied-or-stale-parcel"]=staleCount+1;continue;}
-                    var projected=new List<BuildingEffectsPolicy.Building>(d.Effects){BuildingProfile(b,d.District.GNBJMIDPNMF,PlotCells(p))};double structural=BuildingEffectsPolicy.Evaluate(projected).Value-d.Output.Value;
+                    var tiles=Footprint(p);if(!CurrentPlot(c,d.District,p,tiles)){blocked.TryGetValue("occupied-or-stale-parcel",out int staleCount);blocked["occupied-or-stale-parcel"]=staleCount+1;continue;}
+                    var effect=BuildingProfile(b,d.District.GNBJMIDPNMF,PlotCells(p));
+                    double structural=d.Projection.With(effect).Value-d.Projection.Baseline.Value;
                     double score=InvestmentPolicy.Score(priority,benefit+structural,b.EILLIPCJFLD,b.NPELFPKLIKE*b.GPLBPOGEPLO);
-                    if(double.IsFinite(score)&&double.IsFinite(structural))choices.Add(MakeLayoutChoice(c,d,b,p,priority,benefit-goal*20,score));
+                    if(double.IsFinite(score)&&double.IsFinite(structural))choices.Add(MakeLayoutChoice(c,d,b,p,priority,benefit-goal*20,score,tiles,effect));
                 }
             }
         }
@@ -265,7 +268,7 @@ public sealed partial class StrategicSupport
             if(!CurrentPlot(c,d,p,x.Action.Tiles)||BuildBlock(c,f,b,LocalReserve(c),true)!=null||!p.CDCOIGLLMGL(b))continue;
             if(!districts.TryGetValue(d.Pointer,out var plan)){
                 var effects=DistrictEffects(d);
-                plan=new(){District=d,Zone=zoning.Value?DistrictZone(d):0,Commerce=d.FIOEKALDGAE(),Agriculture=d.ONOELHPCIHK(),Effects=effects,Output=BuildingEffectsPolicy.Evaluate(effects)};
+                plan=new(){District=d,Zone=zoning.Value?DistrictZone(d):0,Commerce=d.FIOEKALDGAE(),Agriculture=d.ONOELHPCIHK(),Effects=effects,Projection=new(effects)};
                 if(d.FHEGCDAKJMK!=null)foreach(var instance in d.FHEGCDAKJMK){var def=instance?.POOICJGIGFM;if(def==null)continue;
                     plan.Money+=Math.Max(0,def.GIIPKLLADOL);plan.Food+=Math.Max(0,def.HEMDOBOJALD);plan.MoneyBonus+=def.MOLPEOHMOOH;plan.FoodBonus+=def.MIDGFAILFON;
                 }districts[d.Pointer]=plan;
@@ -274,21 +277,23 @@ public sealed partial class StrategicSupport
             bool feeds=b.HEMDOBOJALD>0||b.MIDGFAILFON>0,required=goals.Buildings.ContainsKey(b.GNBJMIDPNMF);
             int priority=actual.Contains(b.GNBJMIDPNMF)?10:((civic.Security<=0&&b.AFNPFKDFJGN>0)||(civic.Popular<=0&&b.CPPMGBHOPKJ>0))?9:missing.ContainsKey(b.GNBJMIDPNMF)?8:hungry&&feeds?7:required?3:defense>0?3:goal>0?2:1;
             double benefit=defense*500+goal*20+Math.Max(0,b.OKEJELMFEKC)*10;
-            var projected=new List<BuildingEffectsPolicy.Building>(plan.Effects){BuildingProfile(b,d.GNBJMIDPNMF,PlotCells(p))};
-            double structural=BuildingEffectsPolicy.Evaluate(projected).Value-plan.Output.Value;
+            var effect=BuildingProfile(b,d.GNBJMIDPNMF,PlotCells(p));var tiles=x.Action.Tiles;
+            double structural=plan.Projection.With(effect).Value-plan.Projection.Baseline.Value;
             double score=InvestmentPolicy.Score(priority,benefit+structural,b.EILLIPCJFLD,b.NPELFPKLIKE*b.GPLBPOGEPLO);
-            if(double.IsFinite(score)&&double.IsFinite(structural))output.Add(MakeLayoutChoice(c,plan,b,p,priority,benefit-goal*20,score));
+            if(double.IsFinite(score)&&double.IsFinite(structural))output.Add(MakeLayoutChoice(c,plan,b,p,priority,benefit-goal*20,score,tiles,effect));
         }
     }
-    static bool PurchaseLayout(DPEPLODJFLG c,GCABJCKPBLL f,LayoutChoice choice,LayoutIntent intent,LayoutRevision initialRevision){
+    static bool PurchaseLayout(DPEPLODJFLG c,GCABJCKPBLL f,LayoutChoice choice,LayoutIntent intent,LayoutRevision initialRevision,bool checkedInSameCall=false){
         if(choice==null||!CurrentCity(c,f,c.AMPFPDCFKML.LDLIJCDHLGO))return false;
         string owner=f.GOFNAOOIJBI,governor=c.AMPFPDCFKML.LDLIJCDHLGO;var worldAtStart=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
         var best=choice.Building;var spot=choice.Place;var block=choice.District;int priorityBest=choice.Action.Priority,reserve;
         if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart||c.AMPFPDCFKML.FCCCAEMCIEL!=owner||c.AMPFPDCFKML.LDLIJCDHLGO!=governor)return false;
         reserve=LocalReserve(c);
-        string commitBlock=BuildBlock(c,f,best,reserve);
-        if(commitBlock==null&&initialRevision.StructureChange(ReadLayoutRevision(c,f)) is string revisionChange)commitBlock="plan-inputs-changed:"+revisionChange;
-        if(commitBlock==null)commitBlock=CivicBuildBlock(c,best);
+        // ExecuteSavedLayout already checked these synchronously. Keep the final
+        // live tile and native acceptance checks directly before payment.
+        string commitBlock=checkedInSameCall?null:BuildBlock(c,f,best,reserve);
+        if(!checkedInSameCall&&commitBlock==null&&initialRevision.StructureChange(ReadLayoutRevision(c,f)) is string revisionChange)commitBlock="plan-inputs-changed:"+revisionChange;
+        if(!checkedInSameCall&&commitBlock==null)commitBlock=CivicBuildBlock(c,best);
         if(commitBlock==null&&!CurrentPlot(c,block,spot,choice.Action.Tiles))commitBlock="parcel-changed-or-occupied";
         if(commitBlock==null&&!spot.CDCOIGLLMGL(best))commitBlock="native-parcel-rejected";
         if(commitBlock!=null){layoutIntents.Remove(c.GNBJMIDPNMF);InvestmentAudit(c,$"build-commit-blocked building={best.GNBJMIDPNMF} district={block.GNBJMIDPNMF} reason={commitBlock} cost={best.EILLIPCJFLD} treasury={f.HEJGKKKAHMB} cityCash={c.AMPFPDCFKML.HEJGKKKAHMB} reserve={reserve}");return false;}
@@ -300,7 +305,10 @@ public sealed partial class StrategicSupport
         try{
             f.HEJGKKKAHMB=treasury-transfer;row.HEJGKKKAHMB=cash+transfer-best.EILLIPCJFLD;
             f.MILFBNOMBDM=tech-Math.Max(0,best.DMOLOMJCFJH);f.LOJDPCMEOKM=strategy-Math.Max(0,best.GJHNPFMIBAC);
+            var commandAt=Stopwatch.GetTimestamp();
             RegisterConstruction(c,block,best,spot);
+            double nativeMs=(Stopwatch.GetTimestamp()-commandAt)*1000d/Stopwatch.Frequency;
+            if(nativeMs>=5)Note($"construction-native city={c.GNBJMIDPNMF} building={id} nativeMs={nativeMs:F2}");
             committed=(block.FHEGCDAKJMK?.Count??0)>count;
             if(!committed)throw new InvalidOperationException("Native construction did not register a building: "+id);
         }finally{
