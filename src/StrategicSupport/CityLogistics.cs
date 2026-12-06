@@ -71,7 +71,7 @@ public sealed partial class StrategicSupport {
   var home=row.PBJLDMLAPFH.ToArray().AsEnumerable().Where(a=>a!=null&&!reserved.Contains(a.Pointer)).GroupBy(a=>a.Pointer).Select(g=>g.First()).ToList();
   long homePower=home.Sum(a=>(long)Math.Max(0,a.KCDPGJMNHBD()));
   bool overflow=reason=="capacity-overflow";
-  long keepPower=overflow?0:BorderThreat(source,f,teams);
+  long keepPower=overflow?0:reason=="hunt-muster"?HuntDefenseFloor(source,f,teams):BorderThreat(source,f,teams);
   int keepUnits=overflow?Math.Max(0,source.PADAAGAGELK()):(OccupationVulnerable(source)?Math.Max(2,minUnits.Value):minUnits.Value);
   if(reason=="hunt-muster"){double retention=Retention(source,f);keepPower=Math.Max(keepPower,(long)Math.Ceiling(homePower*retention));keepUnits=Math.Max(keepUnits,(int)Math.Ceiling(home.Count*retention));}
   int limit=Math.Min(maximumUnits,CapacityRoom(target,teams));

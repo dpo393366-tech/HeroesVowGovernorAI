@@ -29,13 +29,16 @@ public sealed partial class StrategicSupport
     static Wo_DeployTeamCtrl GenerateSupport(DPEPLODJFLG city,int requested,
         List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved)
     {
+        return AssembleMission(city,requested,teams,reserved,false);
+    }
+    static Wo_DeployTeamCtrl AssembleMission(DPEPLODJFLG city,int requested,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,bool hunt){
         supportGenerationFailure=null;supportGenerationCreated=false;
         var previous=transactionWaves;transactionWaves=new();
-        try{return GenerateSupportCore(city,requested,teams,reserved);}
+        try{return GenerateSupportCore(city,requested,teams,reserved,hunt);}
         finally{transactionWaves=previous;}
     }
     static Wo_DeployTeamCtrl GenerateSupportCore(DPEPLODJFLG city,int requested,
-        List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved)
+        List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,bool hunt)
     {
         Wo_DeployTeamCtrl Fail(string reason){supportGenerationFailure=reason;if(Gate("assembly-block:"+city.GNBJMIDPNMF+":"+reason.Split(' ')[0],30))Note($"assembly-block city={city.GNBJMIDPNMF} faction={city.AMPFPDCFKML?.FCCCAEMCIEL} purpose={(capacityTransferLimit>0?"capacity-transfer":offenseGenerating?"attack":rebalancing?"officer-transfer":"support")} reason={reason}");return null;}
         GCABJCKPBLL faction;if(!(offenseGenerating?Eligible(city,out faction):DistributionCity(city,out faction)))return Fail("source-not-authorized");
@@ -48,7 +51,7 @@ public sealed partial class StrategicSupport
         int minimumUnits=urgent?1:HomeUnitFloor(city,faction);
         var officers=HomeOfficers(city,teams);int keepOfficers=urgent?Math.Max(1,(officers.Count+3)/4):Math.Max(2,(officers.Count+2)/3);
         if(officers.Count<=keepOfficers)return Fail($"home-command home={officers.Count} keep={keepOfficers}");
-        long border=offenseGenerating?AttackBorderThreat(city,faction,teams):BorderThreat(city,faction,teams);if(border==long.MaxValue)return Fail("incoming-attack");
+        long border=hunt?HuntDefenseFloor(city,faction,teams):offenseGenerating?AttackBorderThreat(city,faction,teams):BorderThreat(city,faction,teams);if(border==long.MaxValue)return Fail("incoming-attack");
         var combat=new Dictionary<IntPtr,int>();long homeCombat=0,awayCombat=0;
         var candidates=new List<KABCPBBBEHB>();var home=new HashSet<IntPtr>();long total=0,away=0;
         foreach(var a in original){
@@ -64,7 +67,8 @@ public sealed partial class StrategicSupport
             if(t.m_dicDeployArmy!=null)foreach(var group in t.m_dicDeployArmy)if(group.Value!=null)foreach(var a in group.Value)if(a!=null)awayCombat+=Math.Max(0,a.KCDPGJMNHBD());
         }
         int homeUnits=0;foreach(var a in original)if(a!=null&&!reserved.Contains(a.Pointer)&&a.CMHBAAEHCPF>0)homeUnits++;
-        long keep=capacityTransferLimit>0?0:(long)Math.Ceiling((total+away)*(offenseGenerating?Retention(city,faction):SupportRetention(city,faction)));
+        double retention=offenseGenerating?Retention(city,faction):SupportRetention(city,faction);
+        long keep=capacityTransferLimit>0?0:(long)Math.Ceiling((total+away)*retention);
         long budget=Math.Max(0,total-keep);
         if(urgent){
             var baseline=EmergencyBaseline(city,emergencyContext.War,teams,total,homeCombat);emergencyContext.Budget=baseline;
@@ -80,7 +84,7 @@ public sealed partial class StrategicSupport
             if(urgent){border=Math.Max(border,(long)Math.Ceiling(emergencyContext.Budget.Power*.2));keep=Math.Max((long)Math.Ceiling(emergencyContext.Budget.Soldiers*.2),Math.Max(0,keep-coverSoldiers));}
             else keep=Math.Max(keep,Math.Max(0,coverBaselineSoldiers-coverSoldiers));budget=Math.Max(0,total-keep);
         }
-        long keepCombat=urgent||capacityTransferLimit>0?border:Math.Max(border,(long)Math.Ceiling((homeCombat+awayCombat)*(offenseGenerating?Retention(city,faction):SupportRetention(city,faction))));
+        long keepCombat=urgent||capacityTransferLimit>0?border:Math.Max(border,(long)Math.Ceiling((homeCombat+awayCombat)*retention));
         long combatBudget=Math.Max(0,homeCombat-keepCombat);
         int slots=Math.Max(0,homeUnits-minimumUnits);
         if(rebalancing)slots=Math.Min(1,slots);

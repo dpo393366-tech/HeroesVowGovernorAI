@@ -16,7 +16,8 @@ public sealed partial class StrategicSupport
     {
         // Compare the inputs, not wall time. A regenerated parcel object alone
         // is not a map expansion; use the underlying cells and their geometry.
-        var geometry=new List<string>{"scale="+(int)c.BBDGOHFAAJH(true),"relax-adjacency="+(relaxBuildingAdjacency?.Value==true)};
+        int scale=(int)c.BBDGOHFAAJH(true);
+        var geometry=new List<string>{"scale="+scale,"relax-adjacency="+(relaxBuildingAdjacency?.Value==true)};
         var buildings=new List<string>();var catalog=new List<string>();var goals=new List<string>();var progress=new List<string>();var districtStates=new Dictionary<string,string>();
         if(c.EDENKMNBOCG!=null)foreach(var d in c.EDENKMNBOCG){
             if(d==null||d.MNDPBCDFIEL!=IPLHPBPEJGB.Public)continue;
@@ -31,9 +32,11 @@ public sealed partial class StrategicSupport
                 buildings.Add($"{d.GNBJMIDPNMF}/{x.GNBJMIDPNMF}/{x.POOICJGIGFM.GNBJMIDPNMF}");
                 progress.Add($"building={x.GNBJMIDPNMF}/{Completed(x)}");
             }
-            districtStates[d.GNBJMIDPNMF]=string.Join("|",geometry.Skip(geometryStart).Concat(buildings.Skip(buildingStart)).OrderBy(x=>x,StringComparer.Ordinal));
+            var local=new List<string>(geometry.Count-geometryStart+buildings.Count-buildingStart);
+            for(int i=geometryStart;i<geometry.Count;i++)local.Add(geometry[i]);
+            for(int i=buildingStart;i<buildings.Count;i++)local.Add(buildings[i]);
+            districtStates[d.GNBJMIDPNMF]=Join(local);
         }
-        int scale=(int)c.BBDGOHFAAJH(true);
         if(OOAOLFDEOIM.NFDNLJELMEC!=null)foreach(var kv in OOAOLFDEOIM.NFDNLJELMEC){var b=kv.Value;
             if(b==null||b.ABOLIJHDGIF||b.FNDHJLOHABN==GHDPIEAINGP.Private)continue;
             int limit=b.OMOFNKIGJHG!=null&&scale>=0&&scale<b.OMOFNKIGJHG.Length?b.OMOFNKIGJHG[scale]:-1;

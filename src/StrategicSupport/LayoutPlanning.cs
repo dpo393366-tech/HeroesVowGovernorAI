@@ -11,7 +11,7 @@ public sealed partial class StrategicSupport
     }
     sealed class LayoutIntent {public string Faction,Governor,CivicMode;public IntPtr City;public long Until;public List<string> Keys=new();public Dictionary<string,LayoutChoice> Choices=new();public LayoutRevision Revision;}
     static string LayoutCivicMode(DPEPLODJFLG c){var flow=ReadCivicFlow(c);return $"{flow.Popular<=0}/{flow.Security<=0}/{flow.Population<0}/{FoodEmergency(c)}";}
-    static LayoutIntent EmptyLayout(DPEPLODJFLG c,GCABJCKPBLL f)=>new(){Faction=f.GOFNAOOIJBI,Governor=c.AMPFPDCFKML.LDLIJCDHLGO,City=c.Pointer,Revision=ReadLayoutRevision(c,f),CivicMode=LayoutCivicMode(c)};
+    static LayoutIntent EmptyLayout(DPEPLODJFLG c,GCABJCKPBLL f,LayoutRevision revision)=>new(){Faction=f.GOFNAOOIJBI,Governor=c.AMPFPDCFKML.LDLIJCDHLGO,City=c.Pointer,Revision=revision,CivicMode=LayoutCivicMode(c)};
     static readonly Dictionary<string,LayoutIntent> layoutIntents=new();
     static IEnumerable<GMLKPHPKKOK> PlotCells(KCAOHCMKIMB p){
         if(p?.EDGHNCJEOKF==null)yield break;long area=(long)p.INDGOCKMIOA*p.IELKFKHMMAH;
@@ -33,12 +33,12 @@ public sealed partial class StrategicSupport
             Effects=effect,PopulationAdd=b.LLCGDDNJKBC,MoneyBonus=b.MOLPEOHMOOH,FoodBonus=b.MIDGFAILFON,Gains=GoalContributions(d,b)}};
     }
     static LayoutChoice ChooseLayout(DPEPLODJFLG city,GCABJCKPBLL faction,GoalPlan goals,List<LayoutChoice> all,out LayoutIntent intent){LayoutChoice result=null;LayoutIntent plan=null;foreach(var step in ChooseLayoutSteps(city,faction,goals,all,(x,y)=>{result=x;plan=y;})){}intent=plan;return result;}
-    static IEnumerable<bool> ChooseLayoutSteps(DPEPLODJFLG city,GCABJCKPBLL faction,GoalPlan goals,List<LayoutChoice> all,Action<LayoutChoice,LayoutIntent> complete,bool background=false,Action<string> interrupted=null)
+    static IEnumerable<bool> ChooseLayoutSteps(DPEPLODJFLG city,GCABJCKPBLL faction,GoalPlan goals,List<LayoutChoice> all,Action<LayoutChoice,LayoutIntent> complete,bool background=false,Action<string> interrupted=null,LayoutRevision scanned=null)
     {
-        LayoutIntent intent;var revision=ReadLayoutRevision(city,faction);
+        LayoutIntent intent;var revision=scanned??ReadLayoutRevision(city,faction);
         // Unlocked catalogue owns the current plan; newly unlocked goals trigger replanning and replacement.
         intent=null;if(all.Count==0){layoutIntents.Remove(city.GNBJMIDPNMF);complete(null,null);yield break;}
-        int priority=all.Max(x=>x.Action.Priority);
+
         if(layoutIntents.TryGetValue(city.GNBJMIDPNMF,out var pending)){
             string changed=pending.Revision?.Change(revision)??(pending.Revision==null?"missing-state":null);
             if(changed==null&&pending.Faction==faction.GOFNAOOIJBI&&pending.Governor==city.AMPFPDCFKML.LDLIJCDHLGO&&pending.Keys.Count>0){
@@ -49,11 +49,16 @@ public sealed partial class StrategicSupport
             nativeGoalSites.Remove(city.Pointer);
             if(!background)layoutIntents.Remove(city.GNBJMIDPNMF);
         }
-        var shortlist=all.GroupBy(x=>x.Action.Key).Select(g=>g.First()).ToList();
+        var shortlist=new List<LayoutChoice>();var actions=new List<DevelopmentPolicy.Action>();var unique=new HashSet<string>();
+        int examined=0;
+        foreach(var x in all){
+            if(unique.Add(x.Action.Key)){shortlist.Add(x);actions.Add(x.Action);}
+            if(++examined%128==0)yield return false;
+        }
         long cash=Math.Max(0L,(long)city.AMPFPDCFKML.HEJGKKKAHMB-LocalReserve(city))+Math.Max(0L,(long)faction.HEJGKKKAHMB-InvestmentReserve(faction));
         var normal=ReadCivicFlow(city);var actualGoals=ReadGoals(city);
         long planStarted=Environment.TickCount64;int scanSteps=0;
-        var populationModel=PopulationSnapshot(city);List<int> steps=new();foreach(bool step in CityLayoutOptimizer.Solve(shortlist.Select(x=>x.Action).ToList(),actualGoals.Needs,result=>steps=result,normal.Popular,normal.Security,city.IDELHPCACNK(),city.AGEOGJAODDA(),normal.Population,CityEffects(city),populationModel.Gain)){
+        var populationModel=PopulationSnapshot(city);List<int> steps=new();foreach(bool step in CityLayoutOptimizer.Solve(actions,actualGoals.Needs,result=>steps=result,normal.Popular,normal.Security,city.IDELHPCACNK(),city.AGEOGJAODDA(),normal.Population,CityEffects(city),populationModel.Gain)){
             if(++scanSteps%2048==0&&Gate("layout-working:"+city.GNBJMIDPNMF,30))Note($"layout-working city={city.GNBJMIDPNMF} legalChoices={shortlist.Count} scanSteps={scanSteps} elapsedIncludingQueueMs={Environment.TickCount64-planStarted}");
             yield return false;
         }

@@ -70,6 +70,25 @@ public static class Hunt94Tests {
  }
  public static void Run(){
   PatrolTest();Allied178();
+  Setup(100);
+  var border181=new DPEPLODJFLG{GNBJMIDPNMF="fort181",BKBGONADDJA=new(-10)};
+  border181.AMPFPDCFKML.FCCCAEMCIEL="enemy";border181.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){CombatValue=90000,CMHBAAEHCPF=90000});
+  source.PPDFGFECLKN.Add(border181);
+  var teams181=JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList();
+  var siege181=((int Home,int Ready,long Power,long Budget))Call("AttackStock",source,faction,teams181);
+  var local181=((int Home,int Ready,long Power,long Budget))Call("HuntStock",source,faction,teams181);
+  Check(siege181.Budget==0&&local181.Budget>0,"passive strong border keeps ordinary siege blocked but permits local patrol");
+  RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy,"live hunt generation uses the same risk budget");
+  long required181=(long)Math.Ceiling(local181.Power*(double)Call("Retention",source,faction));
+  Check((long)Call("ReserveCityPower",source,JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList())>=required181,"actual native team retains risk-based combat floor");
+  JCCFMNEPIHL.NHMPIFHGAEK[181]=new(){m_id=181,m_belongPower="enemy",m_targetCity=source.GNBJMIDPNMF};
+  Check(!(bool)Call("GuardHuntStart",source.Last)&&Orders.Count==0,"new invasion prevents departure");
+  Setup();var other181=(DPEPLODJFLG)Fixture(typeof(Relief86Tests),"City","other181",-20f);
+  JCCFMNEPIHL.NHMPIFHGAEK[181]=new(){m_id=181,m_belongPower="enemy",m_targetCity=other181.GNBJMIDPNMF};
+  RunHunt();Check(source.Calls==0&&Orders.Count==0,"threat to a different home city takes priority");
+  JCCFMNEPIHL.NHMPIFHGAEK.Remove(181);RunHunt();Check(Orders.Count==1,"resumes after invasion clears");
+  Console.WriteLine("PASS r181 passive border, active invasion, other home city and defense release");
+
   Setup();enemy.m_bma.GNBJMIDPNMF="BMA100108";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100108");
   Setup();enemy.m_bma.GNBJMIDPNMF="BMA100208";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==0&&source.Calls==0, "BMA100208");
   Setup();enemy.m_bma.GNBJMIDPNMF="BMA100209";enemy.m_dicDeployArmy["raiders"][0].CMHBAAEHCPF=37000;RunHunt();Check(Orders.Count==1&&source.Last.m_attackTarget==enemy, "BMA100209");

@@ -33,7 +33,13 @@ public static class CityPlanning128Tests {
   Check(Execute(c,f,out refresh)==0&&refresh,"governor handover never consumes previous command");
   (c,f,d)=Setup();Plan(c,f);foreach(var plot in d.APOMOHHDBMM)foreach(var tile in plot.EDGHNCJEOKF)tile.OMILGEBJBJK=9999;
   Check(Execute(c,f,out refresh)==0&&refresh&&d.FHEGCDAKJMK.Count==0,"occupied parcels rejected even if no registered building was added");
-  (c,f,d)=Setup();d.APOMOHHDBMM.Clear();Plan(c,f);
+  (c,f,d)=Setup();d.APOMOHHDBMM.Clear();
+  var definition=OOAOLFDEOIM.NFDNLJELMEC["market"];
+  var emptyScan=((IEnumerable<bool>)Call("BuildScanSteps",c,f,true)).GetEnumerator();
+  while(true){definition.CatalogueReads181=0;if(!emptyScan.MoveNext())break;}
+  emptyScan.Dispose();
+  Check(definition.CatalogueReads181<=2,"empty completion needs at most one catalogue revision plus the definition check");
+  Console.WriteLine($"PASS r181 empty layout completion catalogue reads={definition.CatalogueReads181}");
   Check(Execute(c,f,out refresh)==2&&!refresh,"no-vacancy result retained instead of scanning every day");
   d.APOMOHHDBMM.Add(new(){CKACGEEMJAH=d});Check(Execute(c,f,out refresh)==0&&refresh,"new vacant plot wakes cached empty plan");
   (c,f,d)=Setup();for(int i=0;i<6;i++)d.APOMOHHDBMM.Add(new(){CKACGEEMJAH=d});Plan(c,f);

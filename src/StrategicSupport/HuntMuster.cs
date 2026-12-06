@@ -8,14 +8,14 @@ public sealed partial class StrategicSupport {
  static void RememberHuntPower(DPEPLODJFLG c,Wo_DeployTeamCtrl enemy,Wo_DeployTeamCtrl team){
   long raw=RawArmy(team);int adjusted=team.GetCombatVal();if(raw<=0||adjusted<=0)return;
   if(huntPowerSamples.Count>2048)huntPowerSamples.Clear();
-  long budget=raw;if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(c.AMPFPDCFKML.FCCCAEMCIEL,out var f))budget=AttackStock(c,f,AttackTeams().Where(t=>t.Pointer!=team.Pointer).ToList()).Budget;
+  long budget=raw;if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(c.AMPFPDCFKML.FCCCAEMCIEL,out var f))budget=HuntStock(c,f,AttackTeams().Where(t=>t.Pointer!=team.Pointer).ToList()).Budget;
   huntPowerSamples[c.GNBJMIDPNMF+"/"+HuntProbeKey(enemy)]=new(){Faction=c.AMPFPDCFKML.FCCCAEMCIEL,Raw=raw,Budget=budget,Adjusted=adjusted};
  }
  // Estimates only size a native shipment. Actual commander-adjusted strength
  // is checked again by HuntSteps after the cargo physically arrives.
  static long HuntMusterMissing(DPEPLODJFLG c,GCABJCKPBLL f,Wo_DeployTeamCtrl enemy){
   if(!huntPowerSamples.TryGetValue(c.GNBJMIDPNMF+"/"+HuntProbeKey(enemy),out var sample)||sample.Faction!=f.GOFNAOOIJBI)return 0;
-  var teams=AttackTeams();var stock=AttackStock(c,f,teams);
+  var teams=AttackTeams();var stock=HuntStock(c,f,teams);
   double needed=Math.Ceiling((double)HuntPower(enemy)*sample.Raw/sample.Adjusted);
   // An actual failed full-pool assembly is authoritative. Do not pretend
   // unused roster power was commanded; credit only subsequent budget growth.
@@ -37,12 +37,14 @@ public sealed partial class StrategicSupport {
   }
   string key=MusterKey(f.GOFNAOOIJBI,enemy);double day=FDJBDOAONLG.PLOCBFJAEHB;
   if(enemy.m_warInfo!=null||huntOrders.Values.Any(o=>o.Faction==f.GOFNAOOIJBI&&o.TargetId==enemy.m_id&&LiveTeam(o.Team))){huntMusters.Remove(key);yield break;}
+  if(HomeDefensePending(f,AttackTeams()))yield break;
   var cities=f.LHGKFIOICMM()?.ToArray();if(cities==null||cities.Length<2)yield break;
   // Expired or no-longer-authorized staging does not strand native shipments:
   // their cargo still reaches its friendly city; only the extra attack claim ends.
   if(huntMusters.TryGetValue(key,out var old)&&old.Until<day){huntMusters.Remove(key);Note($"hunt-muster-ended target={enemy.m_id} city={old.City} reason=deadline nativeShipmentsRetained=true");yield break;}
   var destinations=new List<(DPEPLODJFLG City,int Days)>();
-  foreach(var c in cities.Where(c=>c?.AMPFPDCFKML!=null&&RaiderNear(c,f,enemy)).ToArray()){
+  var region=JGPEBEJLCDM.OMNPCANJLCK(enemy.GetPosition());
+  foreach(var c in cities.Where(c=>c?.AMPFPDCFKML!=null&&NearHuntRegion(c,f,region)).ToArray()){
    yield return "hunt-muster-destination";if(!CurrentFaction(f)||!Raider(enemy)||enemy.m_warInfo!=null)yield break;
    if(!RaiderNear(c,f,enemy))continue;
    string blocked=!SafeLogisticsEndpoint(c,f)?"unsafe-logistics-endpoint":!AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO)?"governor-policy":CapacityRoom(c,AttackTeams())<=0?"staging-full":HuntMusterMissing(c,f,enemy)<=0?"no-measured-deficit-or-inbound-covered":null;

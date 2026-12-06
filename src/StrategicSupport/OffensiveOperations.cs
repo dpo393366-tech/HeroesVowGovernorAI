@@ -83,14 +83,16 @@ public sealed partial class StrategicSupport
   }
   return active>=ExpeditionLimit(f)?"faction-expedition-limit":null;
  }
- static (int Home,int Ready,long Power,long Budget) AttackStock(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams){
-  var reserved=AttackReserved(teams);var seen=new HashSet<IntPtr>();int home=0,ready=0;long power=0,availablePower=0;
+ static (int Home,int Ready,long Power,long Budget) AttackStock(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams)=>MissionStock(c,f,teams,false);
+ static (int Home,int Ready,long Power,long Budget) HuntStock(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams)=>MissionStock(c,f,teams,true);
+ static (int Home,int Ready,long Power,long Budget) MissionStock(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,bool hunt,HashSet<IntPtr> reserved=null){
+  reserved??=AttackReserved(teams);var seen=new HashSet<IntPtr>();int home=0,ready=0;long power=0,availablePower=0;
   if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH){
    if(a==null||reserved.Contains(a.Pointer)||!seen.Add(a.Pointer)||a.CMHBAAEHCPF<=0)continue;
    home++;long p=Math.Max(0,a.KCDPGJMNHBD());power+=p;
    if(Available(a)){ready++;availablePower+=p;}
   }
-  return (home,ready,power,OffensivePolicy.PowerBudget(power,availablePower,AttackBorderThreat(c,f,teams),Retention(c,f)));
+  return (home,ready,power,OffensivePolicy.PowerBudget(power,availablePower,hunt?HuntDefenseFloor(c,f,teams):AttackBorderThreat(c,f,teams),Retention(c,f)));
  }
  static void AttackSkip(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,string reason,DPEPLODJFLG target=null){
   var s=AttackStock(c,f,teams);

@@ -5,7 +5,7 @@
   "files": [
     {
       "path": "BepInEx/plugins/StrategicSupport/StrategicSupport.dll",
-      "sha256": "DB3DE52D1E96709BEE03D15300994EFC19306BEFF243367E1309ECB3CB21FA17"
+      "sha256": "C16E6456ED58B96FF0AAE000277018FC09CF2F90B9BAF4FF01AB6FC3D30CB67B"
     },
     {
       "path": "BepInEx/plugins/TreasuryAwards/TreasuryAwards.dll",

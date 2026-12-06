@@ -22,7 +22,7 @@ public class HLPPHMOHLGP:Native{
  public float MOLPEOHMOOH,MIDGFAILFON,LPMNEFJMLDE,PMMKDHBCOPO;
  public int CCOHAIABLLP;public bool NNHLKBAIGIC,FDFMIJBBFHL;
  public bool TechAllowed=true,Prerequisite=true;
- public bool LGLHAIIKHEA(PMDMCHGICCH f)=>TechAllowed;
+ public int CatalogueReads181;public bool LGLHAIIKHEA(PMDMCHGICCH f){CatalogueReads181++;return TechAllowed;}
  public bool OFNLBNBKCGD(DPEPLODJFLG c,bool p)=>Prerequisite;
  public bool GMELNFHINBM(DPEPLODJFLG c,bool p)=>OMOFNKIGJHG[c.BBDGOHFAAJH(true)]>=0&&c.NNJENCFINMD(GNBJMIDPNMF,true,true).Count>=OMOFNKIGJHG[c.BBDGOHFAAJH(true)];
 }

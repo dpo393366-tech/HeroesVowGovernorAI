@@ -20,6 +20,21 @@ public static class Joint145Tests {
  static void Tick(){FDJBDOAONLG.PLOCBFJAEHB+=1;foreach(var g in Groups.Values.Cast<object>().ToArray())Call("CheckJointHunt",g);}
  static void Arrive(){foreach(var t in Hunters()){t.m_deployState=BCLMBKEEEMG.Camp;t.Position=a.BKBGONADDJA;t.m_listMovePos.Clear();t.EFKKOGLBEDJ.Clear();}}
  public static void Run(){
+  Setup();foreach(var city in new[]{a,b,c})city.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(1,9);
+  var phases181=((IEnumerable<string>)Call("HuntSteps",faction)).ToList();
+  Check(phases181.Count(p=>p=="joint-hunt-review")==3&&!phases181.Any(p=>p=="joint-hunt-donor"||p=="joint-hunt-anchor"),"three unavailable donors screened once each before any joint paths");
+  Setup();var fort181=new DPEPLODJFLG{GNBJMIDPNMF="border181",BKBGONADDJA=new(-50)};
+  fort181.AMPFPDCFKML.FCCCAEMCIEL="enemy";fort181.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){CombatValue=90000,CMHBAAEHCPF=90000});
+  foreach(var city in new[]{a,b,c})city.PPDFGFECLKN.Add(fort181);
+  Drain("HuntSteps",faction);
+  Check(Groups.Count==1&&Hunters().Count==2,"joint hunt uses actual assembled power despite strong static border");
+  foreach(var city in new[]{a,b,c})Check((long)Call("ReserveCityPower",city,JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList())>=6000,"each donor retains configured frontier reserve");
+  Setup();bool invasion181=false;
+  foreach(var step in (IEnumerable<string>)Call("HuntSteps",faction))if(step=="joint-hunt-assemble"&&!invasion181){
+   invasion181=true;JCCFMNEPIHL.NHMPIFHGAEK[181]=new(){m_id=181,m_belongPower="enemy",m_targetCity=c.GNBJMIDPNMF};
+  }
+  Check(invasion181&&Groups.Count==0&&Hunters().Count==0,"fresh invasion after screening cancels joint generation");
+  Console.WriteLine("PASS r181 one donor review per city and fresh joint-defense guard");
   Setup();Drain("HuntSteps",faction);Check(Groups.Count==1,"full cities can form a joint field expedition");var hunters=Hunters();Check(hunters.Count==2,"nearest sufficient two-city force instead of draining all three");Check(hunters.All(t=>t.m_attackTarget==null),"no weak contingent attacks before rendezvous");
   Check((long)Call("JointHuntPower",Group())>=485344,"actual safe commander-adjusted power pooled");Check(hunters.All(t=>t.GetCombatVal()<485344),"neither individual army could previously pass");Check(hunters.All(t=>(bool)Call("GuardHuntStart",t)),"departure guard accepts jointly sufficient staged contingents");
   int calls=a.Calls+b.Calls+c.Calls;Drain("HuntSteps",faction);Check(calls==a.Calls+b.Calls+c.Calls,"active joint target prevents duplicate recruitment");

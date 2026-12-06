@@ -245,15 +245,22 @@ public sealed partial class StrategicSupport
             // limits and goal priorities, and reject parcels occupied meanwhile.
             var refreshed=new List<LayoutChoice>();
             foreach(var step in RefreshScannedChoices(c,f,choices,refreshed)){yield return false;if(!CurrentCity(c,f,governor))yield break;}
-            if(scannedRevision.StructureChange(ReadLayoutRevision(c,f)) is string again){Note($"layout-scan-discard city={c.GNBJMIDPNMF} reason=refresh-"+again);yield break;}
+            var refreshedRevision=ReadLayoutRevision(c,f);
+            if(scannedRevision.StructureChange(refreshedRevision) is string again){Note($"layout-scan-discard city={c.GNBJMIDPNMF} reason=refresh-"+again);yield break;}
             Note($"layout-scan-refreshed city={c.GNBJMIDPNMF} reason=buildings-changed before={choices.Count} after={refreshed.Count} geometryReused=true");
-            choices=refreshed;initialRevision=scannedRevision;goals=ReadGoals(c);AddBarracksGoals(c,f,goals);
+            choices=refreshed;initialRevision=scannedRevision=refreshedRevision;goals=ReadGoals(c);AddBarracksGoals(c,f,goals);
         }
-        foreach(bool step in ChooseLayoutSteps(c,f,goals,choices,(x,y)=>{choice=x;intent=y;},planningOnly,reason=>interrupted=reason)){yield return false;if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart||!CurrentCity(c,f,governor))yield break;}
+        // The scan and optimizer share a snapshot only until the next yield.
+        // Empty plots used to trigger four full revision reads in one MoveNext.
+        bool suspended=false;
+        foreach(bool step in ChooseLayoutSteps(c,f,goals,choices,(x,y)=>{choice=x;intent=y;},planningOnly,reason=>interrupted=reason,scannedRevision)){suspended=true;yield return false;if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart||!CurrentCity(c,f,governor))yield break;}
         if(interrupted!=null){InvestmentAudit(c,$"layout-wait reason={interrupted} candidates={choices.Count} retryRequired=true");yield break;}
         if(choice!=null){best=choice.Building;spot=choice.Place;block=choice.District;priorityBest=choice.Action.Priority;}
         if(best==null||spot==null){
-            if(planningOnly&&initialRevision.StructureChange(ReadLayoutRevision(c,f))==null)layoutIntents[c.GNBJMIDPNMF]=EmptyLayout(c,f);
+            if(planningOnly){
+                var latest=suspended?ReadLayoutRevision(c,f):scannedRevision;
+                if(initialRevision.StructureChange(latest)==null)layoutIntents[c.GNBJMIDPNMF]=EmptyLayout(c,f,latest);
+            }
             var reasons=new List<string>();foreach(var pair in blocked)reasons.Add(pair.Key+"="+pair.Value);InvestmentAudit(c,$"no-build-candidate allowed={candidates} publicDistricts={districts.Count} legalChoices={choices.Count} parcelProbes={parcelProbes} sizeRejected={sizeRejected} nativeRejected={nativeRejected} nativeBuildScope={nativeBuildScope} blocked=[{string.Join(",",reasons)}]");yield break;
         }
         if(planningOnly){layoutIntents[c.GNBJMIDPNMF]=intent;yield break;}
