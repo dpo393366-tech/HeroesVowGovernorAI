@@ -19,7 +19,8 @@ public sealed partial class StrategicSupport {
     if(i>=state.Cities.Count){same=false;break;}var before=state.Cities[i++];
     string owner=c.AMPFPDCFKML?.FCCCAEMCIEL??"";int relation=f.LJLGEILIFKP.TryGetValue(owner,out var rel)&&rel!=null?(int)rel.PAEABACMIMN:-1;
     if(before.City!=c.Pointer||before.Owner!=owner||before.Relation!=relation){same=false;break;}
-    int e=0;if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n!=null){if(e>=before.Edges.Count||before.Edges[e++]!=n.Pointer){same=false;break;}}
+    int e=0;var links=c.PPDFGFECLKN;
+    if(links!=null)for(int j=0,count=links.Count;j<count;j++){var n=links[j];if(n!=null&&(e>=before.Edges.Count||before.Edges[e++]!=n.Pointer)){same=false;break;}}
     if(!same||e!=before.Edges.Count){same=false;break;}
    }
    if(same&&i==state.Cities.Count)return state.Stamp;

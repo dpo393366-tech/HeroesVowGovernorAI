@@ -37,7 +37,7 @@ public sealed partial class StrategicSupport
   }
   constructionVisits[c.GNBJMIDPNMF]=new(){City=c.Pointer,Owner=f.GOFNAOOIJBI,Governor=governor,Day=day,Remaining=buildsPerCity.Value};
  }
- static void ResetWork(){emptySearch=null;officerIndex=null;work.Clear();ResetFixedRoads();constructionVisits.Clear();coverPlanning.Clear();decisionStamps.Clear();foreach(var key in aiGatePeriods.Keys)next.Remove(key);aiGatePeriods.Clear();cityAdmissions.Clear();}
+ static void ResetWork(){recruitMissions=null;emptySearch=null;officerIndex=null;work.Clear();ResetFixedRoads();constructionVisits.Clear();coverPlanning.Clear();decisionStamps.Clear();foreach(var key in aiGatePeriods.Keys)next.Remove(key);aiGatePeriods.Clear();cityAdmissions.Clear();}
  static bool CurrentCity(DPEPLODJFLG c,GCABJCKPBLL f,string governor)=>c!=null&&f!=null&&c.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI
   &&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(c.GNBJMIDPNMF,out var registered)&&registered?.Pointer==c.Pointer
   &&c.AMPFPDCFKML.LDLIJCDHLGO==governor&&Eligible(c,out var current)&&current.Pointer==f.Pointer&&!c.NPKOEOFGNCK();
@@ -209,7 +209,7 @@ public sealed partial class StrategicSupport
  static double longestMs;
  static void SlowWorkSlice(string phase,double elapsed){
   if(elapsed>longestMs){longestMs=elapsed;longestStage=phase;}
-  if(Gate("work-slice-overrun",5))Note($"work-slice-overrun stage={phase} cpuMs={elapsed:F2} queued={work.Count} frameBudgetMs={workBudget.Value:F2} nativeCallMayBeIndivisible=true");
+  if(Gate("work-slice-overrun",5))Note($"work-slice-overrun stage={phase} cpuMs={elapsed:F2} collections={WorkQueue.LastSlowCollections} queued={work.Count} frameBudgetMs={workBudget.Value:F2} nativeCallMayBeIndivisible=true");
  }
  internal static void PumpEconomy(){
   if(!schedulerOnline||pumping)return;

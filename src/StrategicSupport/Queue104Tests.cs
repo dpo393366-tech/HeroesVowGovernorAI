@@ -12,10 +12,21 @@ public static class Queue104Tests {
  static void Drain(){int bound=0;foreach(var phase in (IEnumerable<string>)Call("RecruitmentQueueSteps",f))if(++bound>100000)throw new Exception("queue failed to terminate");}
  static bool Targeted(COAEICEFHJA h)=>OOAOLFDEOIM.DBFAOPOHEEP.Values.Any(a=>a.IPKIALENLGH.CCGJKEPPCCN==h.GNBJMIDPNMF&&a.IPKIALENLGH.DEDODPGACMI!=CGDBHKICJEJ.None);
  public static void Run(){
+  Setup();StrategicSupport.StartRecruitmentQueue(40,0);
+  string prefix=Root+"mission/";
+  for(int i=0;i<32;i++)EONGLFEHIGF.EANNGHPLPOJ[prefix+"done"+i+"/actor"]=-Head;
+  var results=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).ToList();
+  Check(Q(Root+"done")==32&&results.Count(x=>x=="recruit-result")==2,"batch completed missions without losing credit");
+  var cached=Call("ReadMissionIndex",prefix,Head);
+  Check(ReferenceEquals(cached,Call("ReadMissionIndex",prefix,Head)),"same queue reuses parsed mission keys");
+  EONGLFEHIGF.EANNGHPLPOJ[prefix+"done0/actor"]=0;Drain();
+  Check(Q(Root+"done")==31,"cached keys never cache outcome");
+  Call("ResetWork");Check(!ReferenceEquals(cached,Call("ReadMissionIndex",prefix,Head)),"reset invalidates mission keys");
+  Console.WriteLine("PASS r187 mission index, outcome, reset and bounded result slices");
   Setup();for(int i=0;i<5634;i++)Add("excluded"+i,false,10);
   StrategicSupport.StartRecruitmentQueue(1,2);
   var phases=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).ToList();
-  Check(phases.Contains("recruit-roster")&&!phases.Any(x=>x=="recruit-candidate"||x.StartsWith("recruit-envoy")||x=="recruit-home-index"),"empty eligible pool skips every follow-up scan");
+  Check(phases.Contains("recruit-roster")&&!phases.Any(x=>x=="recruit-candidate"||x=="recruit-orders"||x.StartsWith("recruit-envoy")||x=="recruit-home-index"),"empty eligible pool skips every follow-up scan");
   var firstIndex=Call("CurrentOfficerIndex");
   var repeat=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).ToList();
   Check(!repeat.Contains("recruit-roster"),"5634 excluded officers require zero repeat census slices");

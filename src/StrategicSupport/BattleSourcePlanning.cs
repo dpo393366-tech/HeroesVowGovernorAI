@@ -159,15 +159,24 @@ public sealed partial class StrategicSupport {
   string roadStamp=RoadPolicyStamp(f);var routes=new Dictionary<string,double>();var skipped=new List<string>();
   // Finish the candidate batch before ranking. Pending is not unreachable.
   // Each native path/graph operation yields under the existing frame budget.
+  int warmBatch=0;long batchStart=0;
   foreach(var city in sources){
-   yield return "source-route";if(!Valid())yield break;
+   // Up to four cache hits in a single read-only slice. No policy snapshot
+   // crosses a yield without another live comparison before use.
+   if(warmBatch==0||warmBatch>=4||System.Diagnostics.Stopwatch.GetTimestamp()-batchStart>=System.Diagnostics.Stopwatch.Frequency/2000){
+    yield return "source-route";if(!Valid())yield break;
+    if(RoadPolicyStamp(f)!=roadStamp){state.Next=state.SideNext[side]=double.NegativeInfinity;Note($"battle-road-replan war={w.DJCAONNAOAG} faction={faction} reason=policy-changed-during-quotes");yield break;}
+    warmBatch=0;batchStart=System.Diagnostics.Stopwatch.GetTimestamp();
+   }
+   warmBatch++;
    if(!DistributionCity(city,out var owner)||owner.Pointer!=f.Pointer)continue;
    string key=w.Pointer+":"+w.DJCAONNAOAG+":"+faction+":"+city.GNBJMIDPNMF;
    if(!SavedBattleQuote(city,w,f,key,roadStamp,out _)){computed++;
     foreach(var phase in BattleRouteQuote(city,w,f,key)){yield return phase;if(!Valid())yield break;}
+    warmBatch=0;
+    if(RoadPolicyStamp(f)!=roadStamp){state.Next=state.SideNext[side]=double.NegativeInfinity;Note($"battle-road-replan war={w.DJCAONNAOAG} faction={faction} reason=policy-changed-during-quotes");yield break;}
    }
    else reused++;
-   if(RoadPolicyStamp(f)!=roadStamp){state.Next=state.SideNext[side]=double.NegativeInfinity;Note($"battle-road-replan war={w.DJCAONNAOAG} faction={faction} reason=policy-changed-during-quotes");yield break;}
    if(battleRoutes.TryGetValue(key,out var quote)&&quote.Stamp==roadStamp&&double.IsFinite(quote.Eta))routes[city.GNBJMIDPNMF]=quote.Eta;
    else {skipped.Add(city.GNBJMIDPNMF+":unreachable-or-changed");RequestCorridorBreakthrough(city,w,f);}
   }
@@ -178,14 +187,15 @@ public sealed partial class StrategicSupport {
   skipped.Clear();int rank=0;
   foreach(var c in sources){
    yield return "source-decision";if(!Valid())yield break;
-   if(RoadPolicyStamp(f)!=roadStamp){state.Next=state.SideNext[side]=double.NegativeInfinity;Note($"battle-road-replan war={w.DJCAONNAOAG} faction={faction} reason=ownership-or-passage-changed");yield break;}rank++;
+   rank++;
    // No combat, troop, reservation or food snapshot is retained across yields.
-   CleanMissions();var teams=AttackTeams();RefreshBattleCorridors(teams);var reserved=AttackReserved(teams);var loss=state.Loss[side];
-   int own=Soldiers(w,side,direct),enemyCount=Soldiers(w,1-side,direct);double eta=routes[c.GNBJMIDPNMF];
+   double eta=routes[c.GNBJMIDPNMF];
    void Block(string why){skipped.Add(c.GNBJMIDPNMF+":"+why);if(Gate("battle-block:"+w.DJCAONNAOAG+":"+c.GNBJMIDPNMF+":"+why,30))Note($"battle-support-blocked war={w.DJCAONNAOAG} faction={faction} source={c.GNBJMIDPNMF} rank={rank} eta={eta:F1} reason={why}");}
-   string sourceBlock=SupportSourceRules(c,teams,reserved,true);if(sourceBlock!=null){Block(sourceBlock);continue;}
-   if(c.AMPFPDCFKML.FCCCAEMCIEL!=faction){Block("ownership-changed");continue;}
    if(eta>maxTravelSeconds.Value){Block("arrival-too-late");continue;}
+   if(c.AMPFPDCFKML?.FCCCAEMCIEL!=faction){state.Next=state.SideNext[side]=double.NegativeInfinity;Block("ownership-changed");yield break;}
+   if(c.NPKOEOFGNCK()){Block("source-under-attack");continue;}
+   CleanMissions();var teams=AttackTeams();RefreshBattleCorridors(teams);var loss=state.Loss[side];
+   int own=Soldiers(w,side,direct),enemyCount=Soldiers(w,1-side,direct);
    var friends=new List<ReinforcementTimeline.Wave>();var enemies=new List<ReinforcementTimeline.Wave>();
    foreach(var t in teams){
     if(t.m_warInfo!=null)continue;
@@ -200,6 +210,9 @@ public sealed partial class StrategicSupport {
    int need=ReinforcementTimeline.Need(own,enemyCount,loss.FriendlyLoss,loss.EnemyLoss,eta,horizon,friends,enemies,battleCoverage.Value,0,out string reason,out double hold);
    if(Gate("battle-relay:"+w.DJCAONNAOAG+":"+side+":"+c.GNBJMIDPNMF,15))Note($"battle-relay-forecast war={w.DJCAONNAOAG} faction={faction} source={c.GNBJMIDPNMF} eta={eta:F1} holdSeconds={hold:F1} need={need} friendlyWaves={friends.Count} enemyWaves={enemies.Count} reason={reason}");
    if(need<=0){Block(reason);continue;}
+   if(RoadPolicyStamp(f)!=roadStamp){state.Next=state.SideNext[side]=double.NegativeInfinity;Note($"battle-road-replan war={w.DJCAONNAOAG} faction={faction} reason=ownership-or-passage-changed");yield break;}
+   var reserved=AttackReserved(teams);
+   string sourceBlock=SupportSourceRules(c,teams,reserved,true);if(sourceBlock!=null){Block(sourceBlock);continue;}
    double now=state.LastClock;state.Next=Math.Min(state.Next,now+BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD()));
    state.SideNext[side]=Math.Min(state.SideNext[side],now+DecisionInterval(faction,BattleRetryDelay(assessSeconds.Value,JGPEBEJLCDM.LFNFDGLKAMD())));
    var sent=DispatchBattle(c,w,side,need,eta,direct,teams,reserved,actual=>ReinforcementTimeline.Need(own,enemyCount,loss.FriendlyLoss,loss.EnemyLoss,actual,Math.Max(actual,horizon),friends,enemies,battleCoverage.Value,0,out _,out _)>0);

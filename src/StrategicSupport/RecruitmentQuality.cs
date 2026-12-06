@@ -70,7 +70,7 @@ public sealed partial class StrategicSupport
         __result=list;recruitRosterReuse++;return false;
     }
     static void RememberRecruitOfficers(DPEPLODJFLG __instance,int __0,bool __1,bool __2,bool __3,bool __4,bool __5,bool __6,Il2CppSystem.Collections.Generic.List<COAEICEFHJA> __result){
-        if(recruitLimitDepth>0&&recruitRead!=null&&__instance!=null&&__result!=null)recruitRead.Officers[(__instance.Pointer,__0,__1,__2,__3,__4,__5,__6)]=__result;
+        if(recruitLimitDepth>0&&recruitRead!=null&&__instance!=null&&__result!=null)recruitRead.Officers.TryAdd((__instance.Pointer,__0,__1,__2,__3,__4,__5,__6),__result);
     }
     static void ChooseRecruitQuality(DPEPLODJFLG __instance,ref PKFFMIMDFAH __result)
     {

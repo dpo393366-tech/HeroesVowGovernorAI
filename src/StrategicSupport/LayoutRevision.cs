@@ -46,6 +46,8 @@ public sealed partial class StrategicSupport {
     [ThreadStatic] static LayoutRevision comparisonBuffer;
     sealed class LayoutScratch {
         public readonly Stack<DistrictState> Free=new();
+        public readonly List<(int Priority,int Order,LayoutChoice Choice)> Ranked=new();
+        public readonly Dictionary<string,int> Barracks=new();
     }
     static DistrictState ReadDistrictState(FNAFEMNNBKP d,List<string> progress,LayoutScratch scratch=null){
         var state=scratch!=null&&scratch.Free.Count>0?scratch.Free.Pop():new DistrictState();
@@ -56,7 +58,13 @@ public sealed partial class StrategicSupport {
             state.Cells.Add(q.Pointer,new(v.x,v.y,v.z,q.PLFPDKHCMPL,q.AEEKFKFIIMF,(int)q.DEDODPGACMI,q.LJHBEIMGELF));
         }
         if(d.EDGHNCJEOKF!=null)foreach(var row in d.EDGHNCJEOKF)if(row!=null)foreach(var q in row)Add(q);
-        if(d.APOMOHHDBMM!=null)foreach(var p in d.APOMOHHDBMM)foreach(var q in PlotCells(p))Add(q);
+        var plots=d.APOMOHHDBMM;
+        if(plots!=null)foreach(var p in plots){
+            var cells=p?.EDGHNCJEOKF;if(cells==null)continue;
+            int width=p.INDGOCKMIOA,height=p.IELKFKHMMAH;long area=(long)width*height;
+            if(width<=0||height<=0||area>cells.Length)continue;
+            for(int i=0;i<area;i++)Add(cells[i]);
+        }
         if(d.FHEGCDAKJMK!=null)foreach(var x in d.FHEGCDAKJMK)if(x?.POOICJGIGFM!=null){
             state.Buildings.Add((x.GNBJMIDPNMF.ToString(),x.POOICJGIGFM.GNBJMIDPNMF));
             progress?.Add($"building={x.GNBJMIDPNMF}/{Completed(x)}");
@@ -71,10 +79,16 @@ public sealed partial class StrategicSupport {
         var goals=new List<string>();var progress=includeProgress?new List<string>():null;
         if(c.EDENKMNBOCG!=null)foreach(var d in c.EDENKMNBOCG)if(d!=null&&d.MNDPBCDFIEL==IPLHPBPEJGB.Public)
             result.Districts[d.GNBJMIDPNMF]=ReadDistrictState(d,progress,result.Scratch);
+        var technology=f.BJAIOOIOMDF;
         if(OOAOLFDEOIM.NFDNLJELMEC!=null)foreach(var kv in OOAOLFDEOIM.NFDNLJELMEC){
             var b=kv.Value;if(b==null||b.ABOLIJHDGIF||b.FNDHJLOHABN==GHDPIEAINGP.Private)continue;
             var limits=b.OMOFNKIGJHG;int limit=limits!=null&&scale>=0&&scale<limits.Length?limits[scale]:-1;
-            result.Catalog[b.GNBJMIDPNMF??kv.Key]=new(b.LGLHAIIKHEA(f.BJAIOOIOMDF),limit,b.MLPFGCCJPMJ,(int)b.CCOHAIABLLP,b.GIIPKLLADOL,b.HEMDOBOJALD,b.NEIBKFDGBHP,b.LKAFCIJDKIM,b.AFNPFKDFJGN,b.CPPMGBHOPKJ,
+            bool allowed=b.LGLHAIIKHEA(technology);
+            if(!includeProgress&&result.Scratch!=null&&allowed&&limit>0&&b.OKEJELMFEKC>0&&string.IsNullOrEmpty(b.MLPFGCCJPMJ)&&b.OFNLBNBKCGD(c,false)){
+                int missing=limit-(c.NNJENCFINMD(b.GNBJMIDPNMF,true,true)?.Count??0);
+                if(missing>0)result.Scratch.Barracks[b.GNBJMIDPNMF]=missing;
+            }
+            result.Catalog[b.GNBJMIDPNMF??kv.Key]=new(allowed,limit,b.MLPFGCCJPMJ,(int)b.CCOHAIABLLP,b.GIIPKLLADOL,b.HEMDOBOJALD,b.NEIBKFDGBHP,b.LKAFCIJDKIM,b.AFNPFKDFJGN,b.CPPMGBHOPKJ,
              b.MOLPEOHMOOH,b.MIDGFAILFON,b.LPMNEFJMLDE,b.PMMKDHBCOPO,b.NNHLKBAIGIC,b.FDFMIJBBFHL,b.MILFBNOMBDM,b.LOJDPCMEOKM,b.EMPHMALIFNJ,b.EKGPDGMCDPP,b.FNILJPJCDFK,b.LGOPGCEHEMA,b.LLCGDDNJKBC,(int)b.IODOLFOFCNO);
         }
         if(c.PBEIPCKOKGL!=null)foreach(var g in c.PBEIPCKOKGL){if(g==null)continue;

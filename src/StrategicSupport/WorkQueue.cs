@@ -8,6 +8,7 @@ public sealed class WorkQueue
 {
  [ThreadStatic] public static bool InStep;
  [ThreadStatic] public static long StepToken;
+ [ThreadStatic] public static int LastSlowCollections;
  sealed class Job { public string Key;public IEnumerator<string> Steps;public int Generation;public bool Urgent,Service,Critical,BattlePlan,Recovery,Economy,Planning,Construction; }
  readonly Queue<Job> jobs=new(),urgent=new(),service=new(),critical=new(),battlePlans=new(),recovery=new(),economy=new(),planning=new(),construction=new();readonly HashSet<string> keys=new();int generation,urgentStreak,serviceGap,criticalGap=3,recoveryGap=3,economyGap=7;bool planningTurn=true,constructionTurn=true,battleTurn=true;
  void Enqueue(Job job){(job.BattlePlan?battlePlans:job.Critical?critical:job.Planning?planning:job.Construction?construction:job.Economy?economy:job.Service?service:job.Recovery?recovery:job.Urgent?urgent:jobs).Enqueue(job);}
@@ -55,17 +56,18 @@ public sealed class WorkQueue
    if(j.Recovery)recoveryGap=0;else recoveryGap=Math.Min(3,recoveryGap+1);
    if(j.Critical){}else if(useService)serviceGap=0;else {serviceGap=Math.Min(3,serviceGap+1);if(!j.Recovery)urgentStreak=useUrgent?urgentStreak+1:0;}
    long allocated=measured!=null?GC.GetAllocatedBytesForCurrentThread():0;
+   int gcBefore=slow!=null?GC.CollectionCount(0):0;
    bool more=false;long at=measured!=null||slow!=null?Stopwatch.GetTimestamp():0;string stage="end";
    bool previousStep=InStep;StepToken++;InStep=true;
    try{
     // Several hundred unrelated jobs used to separate tiny roster slices.
     // Coalesce only cheap planning reads. Keep hard boundaries before native
     // commands and between commits, with the emergency lane still first.
-    bool staff=j.Key.StartsWith("staffing:")||j.Key.StartsWith("staffing-urgent:");
+    bool staff=j.Key.StartsWith("staffing:")||j.Key.StartsWith("staffing-urgent:")||j.Key.StartsWith("recruit-queue:");
     long begin=staff?Stopwatch.GetTimestamp():0;
     for(int batch=0;;batch++){
      more=j.Steps.MoveNext();if(!more){stage="end";break;}stage=j.Steps.Current;
-     if(!staff||batch>=5||j.Generation!=generation||stage is not ("staffing-roster" or "relocation-index" or "relocation-revalidate" or "relocation-source" or "relocation-target" or "staffing-ability" or "relocation-candidate"))break;
+     if(!staff||batch>=5||j.Generation!=generation||stage is not ("staffing-roster" or "relocation-index" or "relocation-revalidate" or "relocation-source" or "relocation-target" or "staffing-ability" or "relocation-candidate" or "recruit-roster" or "recruit-orders" or "recruit-home-index" or "recruit-candidate"))break;
      long now=Stopwatch.GetTimestamp();
      if((now-begin)*1000d/Stopwatch.Frequency>=.25||(now-start)*1000d/Stopwatch.Frequency>=budgetMs)break;
      StepToken++;
@@ -77,7 +79,7 @@ public sealed class WorkQueue
     LastStepAllocatedBytes=Math.Max(0,GC.GetAllocatedBytesForCurrentThread()-allocated);
     measured(j.Key+"/"+stage,elapsed);
    }
-   if(slow!=null){double elapsed=(Stopwatch.GetTimestamp()-at)*1000d/Stopwatch.Frequency;if(elapsed>=8)slow(j.Key+"/"+stage,elapsed);}
+   if(slow!=null){double elapsed=(Stopwatch.GetTimestamp()-at)*1000d/Stopwatch.Frequency;if(elapsed>=8){LastSlowCollections=GC.CollectionCount(0)-gcBefore;slow(j.Key+"/"+stage,elapsed);}}
    steps++;
    if(more&&j.Generation==generation)Enqueue(j);
    else {if(j.Generation==generation)keys.Remove(j.Key);try{j.Steps.Dispose();}catch(Exception e){error(e);}}

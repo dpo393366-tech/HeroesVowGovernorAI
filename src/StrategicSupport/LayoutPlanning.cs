@@ -102,6 +102,7 @@ public sealed partial class StrategicSupport
             foreach(var d in buffer.Districts.Values){
                 d.Cells.Clear();d.Buildings.Clear();buffer.Scratch.Free.Push(d);
             }
+            buffer.Scratch.Ranked.Clear();buffer.Scratch.Barracks.Clear();
             buffer.Districts.Clear();buffer.Catalog.Clear();buffer.Goals=buffer.Progress=null;
             comparisonBuffer=buffer;
         }
@@ -112,24 +113,26 @@ public sealed partial class StrategicSupport
         if(change!=null&&change!="buildings-changed")return 0;
         if(plan.Keys.Count==0){refresh=change!=null||plan.Revision.Progress!=revision.Progress||plan.CivicMode!=LayoutCivicMode(c);return refresh?0:2;}
         refresh=change!=null;
-        var goals=ReadGoals(c);var barracks=BarracksMissing(c,f);var civic=ReadCivicFlow(c);
+        var goals=ReadGoals(c);var barracks=revision.Scratch.Barracks;var civic=ReadCivicFlow(c);
         // Completed/registered buildings already satisfy projected counts in
         // ReadGoals. Reorder the retained geometry, not the entire city search.
         int Priority(LayoutChoice x)=>goals.Buildings.ContainsKey(x.Building.GNBJMIDPNMF)?10:
             (civic.Popular<=0&&x.Building.CPPMGBHOPKJ>0||civic.Security<=0&&x.Building.AFNPFKDFJGN>0)?9:
             barracks.ContainsKey(x.Building.GNBJMIDPNMF)?8:1;
-        var choices=plan.Keys.Where(plan.Choices.ContainsKey).Select(k=>plan.Choices[k]).OrderByDescending(Priority).ToList();
+        var choices=revision.Scratch.Ranked;
+        foreach(var key in plan.Keys)if(plan.Choices.TryGetValue(key,out var item))choices.Add((Priority(item),choices.Count,item));
+        choices.Sort(static (a,b)=>a.Priority==b.Priority?a.Order.CompareTo(b.Order):b.Priority.CompareTo(a.Priority));
         if(choices.Count==0){refresh=true;return 0;}
-        foreach(var choice in choices){
+        foreach(var (priority,_,choice) in choices){
             string district=choice.District.GNBJMIDPNMF;
             if(change!=null&&(!plan.Revision.Districts.TryGetValue(district,out var old)||!revision.Districts.TryGetValue(district,out var now)||!old.Buildings.SequenceEqual(now.Buildings)))continue;
             if(!CurrentPlot(c,choice.District,choice.Place,choice.Action.Tiles)||!choice.Place.CDCOIGLLMGL(choice.Building)){refresh=true;continue;}
             string blocked=BuildBlock(c,f,choice.Building,LocalReserve(c));
             if(blocked=="cash"||blocked=="research-or-strategy-points"||blocked=="upgrade-or-item-cost")return 2;
-            if(blocked!=null||CivicBuildBlock(c,choice.Building)!=null){refresh=true;continue;}
+            if(blocked!=null||CivicBuildBlockFromFlow(c,choice.Building,civic)!=null){refresh=true;continue;}
             // A newly missing mandatory building needs a new plan before any
             // optional square is spent. Redevelopment continues independently.
-            int priority=Priority(choice);bool buildableGoal=priority<8&&barracks.Count==0&&goals.Buildings.Keys.Any(id=>OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(id,out var b)&&BuildBlock(c,f,b,LocalReserve(c),true)==null);
+            bool buildableGoal=priority<8&&barracks.Count==0&&goals.Buildings.Keys.Any(id=>OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(id,out var b)&&BuildBlock(c,f,b,LocalReserve(c),true)==null);
             if(priority<8&&(buildableGoal||barracks.Count>0)){refresh=true;return 0;}
             plan.Keys.Remove(choice.Action.Key);plan.Keys.Insert(0,choice.Action.Key);
             // Preserve unaffected districts while a background plan refreshes

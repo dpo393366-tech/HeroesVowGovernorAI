@@ -30,7 +30,8 @@ public sealed partial class StrategicSupport {
    &&flow.Security-security+b.AFNPFKDFJGN*30>=Math.Min(1,flow.Security)
    &&(flow.Population+PopulationGain(c,b.NEIBKFDGBHP+b.LKAFCIJDKIM-economy,b.LLCGDDNJKBC-population)>=Math.Min(0,flow.Population));
  }
- static string CivicBuildBlock(DPEPLODJFLG c,HLPPHMOHLGP b){InvalidatePlanningReads();var flow=ReadCivicFlow(c);string reason=CivicBlock(flow,b);if(reason!=null)return reason;
+ static string CivicBuildBlock(DPEPLODJFLG c,HLPPHMOHLGP b){InvalidatePlanningReads();return CivicBuildBlockFromFlow(c,b,ReadCivicFlow(c));}
+ static string CivicBuildBlockFromFlow(DPEPLODJFLG c,HLPPHMOHLGP b,CivicFlow flow){string reason=CivicBlock(flow,b);if(reason!=null)return reason;
   return flow.Population+PopulationGain(c,b.NEIBKFDGBHP+b.LKAFCIJDKIM,b.LLCGDDNJKBC)<Math.Min(0,flow.Population)?"population-net-decrease":null;
  }
  static string CivicBlock(CivicFlow flow,HLPPHMOHLGP b){
