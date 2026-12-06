@@ -133,7 +133,9 @@ public sealed partial class StrategicSupport {
   }
   result.Points=points;result.Length=length;result.Success=points.Count>0&&double.IsFinite(length);
  }
- static bool MoveRelief(Wo_DeployTeamCtrl t,DPEPLODJFLG target,BKEDHFGELMK war,bool enter,GCABJCKPBLL f,bool escape=false){
+ static bool MoveRelief(Wo_DeployTeamCtrl t,DPEPLODJFLG target,BKEDHFGELMK war,bool enter,GCABJCKPBLL f,bool escape=false)
+  =>InstallRelief(t,target,war,enter,f,escape,null);
+ static bool InstallRelief(Wo_DeployTeamCtrl t,DPEPLODJFLG target,BKEDHFGELMK war,bool enter,GCABJCKPBLL f,bool escape,Mission departure){
   if(!t||t.m_warInfo!=null||t.m_isPrivate||t.m_responseToPlayer||t.IncludePlayer())return false;
   Vector3 end=war!=null?war.HBDCHNBAMFL:target.BKBGONADDJA;
   string allowed=war!=null?BattleTransitRegion(war,f):!enter&&target?.AMPFPDCFKML!=null&&AttackableOwner(f,target.AMPFPDCFKML.FCCCAEMCIEL)?target.GNBJMIDPNMF:null;
@@ -143,7 +145,16 @@ public sealed partial class StrategicSupport {
    else if(!PreparedBattlePath(t.GetPosition(),war,f,escape,out points,out length))return false;
   }
   else if(!ReliefPath(t.GetPosition(),end,f,allowed,escape,out points,out length))return false;
-  if(war!=null)t.MoveToWarInfo(war,false);
+  // StartDeploy already calls MoveToWarInfo for a battle target. Starting
+  // its iterator again can queue a second city obstacle pass behind the first.
+  // Reuse only a new lock acquired by this exact deployment, never a busy
+  // global flag alone. Repairs and fresh destinations still issue an order.
+  var lease=nativeRouteLease;
+  bool reuse=war!=null&&departure?.MarchAtDeploy is long before&&marchGeneration==before+1
+    &&lease!=null&&lease.Started&&lease.Team?.Pointer==t.Pointer&&lease.Id==t.m_id&&Wo_DeployTeamCtrl.NDFIABLMDEC
+    &&t.m_deployState==BCLMBKEEEMG.Expedition&&Same(t.m_targetWarInfo,war)&&ValidMission(departure)
+    &&!t.m_isEnterCity&&string.IsNullOrEmpty(t.m_targetCity)&&!t.m_attackTarget&&!t.m_mergeTarget;
+  if(war!=null){if(!reuse)t.MoveToWarInfo(war,false);}
   else {if(!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(target.GNBJMIDPNMF,out var ctrl)||!ctrl)return false;t.MoveToCity(ctrl,enter,false);}
   if(t.m_deployState!=BCLMBKEEEMG.Expedition||t.m_listMovePos==null)return false;
   t.EFKKOGLBEDJ?.Clear();t.m_listMovePos.Clear();foreach(var p in points)t.m_listMovePos.Add(p);
@@ -155,7 +166,7 @@ public sealed partial class StrategicSupport {
   if(!t.COMPGLNOKBL||!t.SetDestination(points[points.Count-1],new Vector3(0,0,0))||!t.COMPGLNOKBL.enabled){
    Note($"relief-route-not-started team={t.m_id} destination={target?.GNBJMIDPNMF} reason=native-movement-commit-unavailable");return false;
   }
-  Note($"relief-route-installed team={t.m_id} destination={target?.GNBJMIDPNMF} war={war?.DJCAONNAOAG} length={length:F1} corners={points.Count} nativeWaypoints={t.EFKKOGLBEDJ?.Count} start={t.GetPosition()} end={end} entry={enter} exactValidatedPath=true nativeMovementCommitted=true");return true;
+  Note($"relief-route-installed team={t.m_id} destination={target?.GNBJMIDPNMF} war={war?.DJCAONNAOAG} length={length:F1} corners={points.Count} nativeWaypoints={t.EFKKOGLBEDJ?.Count} start={t.GetPosition()} end={end} entry={enter} exactValidatedPath=true nativeMovementCommitted=true reusedNativeMarch={reuse}");return true;
  }
  static void RouteNewRelief(Wo_DeployTeamCtrl t){
   if(!t||ManualProtected(t)||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower,out var f))return;
@@ -171,7 +182,7 @@ public sealed partial class StrategicSupport {
    cover.Routed=MoveRelief(t,target,null,false,f);if(!cover.Routed)t.StartCamp();
   }else if(missions.TryGetValue(t.Pointer,out var m)&&ValidMission(m)){
    if(!WatchAlliedMarch(m))return;
-   if(!MoveRelief(t,m.War.OMPCBHNDCGN,m.War,false,f)){t.StartCamp();work.Add("battle-route:reroute:"+t.m_id,()=>RepairCorridorSteps(t,m,f).GetEnumerator());Note($"battle-route-install-failed team={t.m_id} war={m.Name} repairQueued=true");}
+   if(!InstallRelief(t,m.War.OMPCBHNDCGN,m.War,false,f,false,m)){t.StartCamp();work.Add("battle-route:reroute:"+t.m_id,()=>RepairCorridorSteps(t,m,f).GetEnumerator());Note($"battle-route-install-failed team={t.m_id} war={m.Name} repairQueued=true");}
   }
  }
  static void RestoreCampaignDeparture(Wo_DeployTeamCtrl t,GCABJCKPBLL f){

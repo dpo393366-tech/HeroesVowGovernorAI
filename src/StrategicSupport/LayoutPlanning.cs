@@ -45,7 +45,7 @@ public sealed partial class StrategicSupport
                 var follow=all.FirstOrDefault(x=>x.Action.Key==pending.Keys[0]);
                 if(follow!=null&&CivicBuildBlock(city,follow.Building)==null){intent=pending;complete(follow,intent);yield break;}
             }
-            Note($"layout-replan city={city.GNBJMIDPNMF} reason={changed??"owner-budget-priority-or-expired"} remaining={pending.Keys.Count}");
+            Note($"layout-replan city={city.GNBJMIDPNMF} reason={changed??"owner-budget-priority-or-expired"} remaining={pending.Keys.Count} scale={pending.Revision?.Scale}->{revision.Scale} publicDistricts={pending.Revision?.Districts.Count}->{revision.Districts.Count}");
             nativeGoalSites.Remove(city.Pointer);
             if(!background)layoutIntents.Remove(city.GNBJMIDPNMF);
         }

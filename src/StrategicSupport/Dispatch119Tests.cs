@@ -16,6 +16,18 @@ public static class Dispatch119Tests {
  static bool Attack()=>(bool)Call("TryAttack",source,target,faction,"gov");
  static bool Probe(int required)=>(bool)Call("CombatProbeReady",source,"city:"+target.Pointer,required,JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList());
  public static void Run(){
+  for(int mode=0;mode<4;mode++){
+   Setup();var unit=Send();unit.NativeControl=true;
+   var routine=new Wo_DeployTeamCtrl.BFINAJBEEJE{__4__this=mode==1?new Wo_DeployTeamCtrl{m_id=94001,NativeControl=true}:unit};
+   object[] args={routine,null};Wo_DeployTeamCtrl.NDFIABLMDEC=false;
+   if(mode!=2)Check((bool)Call("GuardAttackStart",unit),"support start allowed");
+   unit.MoveToWarInfo(war,false);Call("BeforeNativeMarchStep",args);Wo_DeployTeamCtrl.NDFIABLMDEC=true;
+   routine.__1__state=mode==3?1:2;Call("AfterNativeMarchStep",routine,true,null,args[1]);
+   if(mode==2)Check((bool)Call("GuardAttackStart",unit),"existing march before guard");
+   Call("RecordDeployResult",unit);
+   Check(unit.WarMoveCalls==(mode==0?1:2)&&unit.m_listMovePos.Count>0&&unit.m_targetWarInfo==war,"only same newly started march reused "+mode);
+   Wo_DeployTeamCtrl.NDFIABLMDEC=false;Call("AfterNativeMarchStep",routine,false,null,args[1]);
+  }
   Setup();var t=Depart();Check(t.m_targetWarInfo==war&&t.m_listMovePos.Count>0,"reported LeaveCity + route install + expedition sequence uses real production callbacks");Cancel(t);
   for(int day=100;day<=102;day++){FDJBDOAONLG.PLOCBFJAEHB=day;Check(Send()==null,"early postdeparture rollback is remembered on day "+day);}Check(source.Calls==1,"same support does not regenerate daily after actual LeaveCity");
   FDJBDOAONLG.PLOCBFJAEHB=103;Check(Send()!=null,"bounded retry still permits support rather than permanently disabling it");

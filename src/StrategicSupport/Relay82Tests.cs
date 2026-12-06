@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Linq;
 using UnityEngine;
 public partial class Wo_DeployTeamCtrl {
- public void MoveToWarInfo(BKEDHFGELMK w,bool option){m_targetWarInfo=w;m_targetCity="";m_deployState=BCLMBKEEEMG.Expedition;m_listMovePos.Clear();m_listMovePos.Add(w.HBDCHNBAMFL);}
+ public int WarMoveCalls;public void MoveToWarInfo(BKEDHFGELMK w,bool option){WarMoveCalls++;m_targetWarInfo=w;m_targetCity="";m_deployState=BCLMBKEEEMG.Expedition;m_listMovePos.Clear();m_listMovePos.Add(w.HBDCHNBAMFL);}
 }
 public static class Relay82Tests {
  static int checks;

@@ -12,9 +12,10 @@ public sealed partial class StrategicSupport {
  // else's lock based merely on elapsed wall-clock time or a stationary army.
  sealed class NativeRouteLease {
   public IntPtr Routine;public Wo_DeployTeamCtrl Team;public int Id;
-  public float AreaCost;public List<(NavMeshObstacle Obstacle,bool Enabled)> Obstacles=new();
+  public bool Started;public float AreaCost;public List<(NavMeshObstacle Obstacle,bool Enabled)> Obstacles=new();
  }
  static NativeRouteLease nativeRouteLease;
+ static long marchGeneration;
  void HookNativeMarchLifecycle(Harmony h){
   HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"FinishMove"),prefix:H(nameof(BeforeChangedCityArrival)));
@@ -32,13 +33,20 @@ public sealed partial class StrategicSupport {
    var s=new NativeRouteLease{Routine=r.Pointer,Team=t,Id=t.m_id,AreaCost=NavMesh.GetAreaCost(5)};
    if(JCCFMNEPIHL.CCAGIJJGGCE!=null)foreach(var c in JCCFMNEPIHL.CCAGIJJGGCE.Values){var obstacle=c?c.m_navObstacle:null;if(obstacle)s.Obstacles.Add((obstacle,obstacle.enabled));}
    // Set before native code: Recycle can be called synchronously by a hook.
-   nativeRouteLease=__state=s;
+   nativeRouteLease=__state=s;marchGeneration++;
   }catch(Exception e){Error(e);}
  }
  static Exception AfterNativeMarchStep(MarchRoutine __instance,bool __result,Exception __exception,NativeRouteLease __state){
   try{
    if(__state==null||!ReferenceEquals(nativeRouteLease,__state))return __exception;
    if(!Wo_DeployTeamCtrl.NDFIABLMDEC){nativeRouteLease=null;return __exception;}
+   if(!__state.Started&&__result&&__exception==null&&__instance.__1__state==2){
+    __state.Started=true;
+    if(missions.TryGetValue(__state.Team.Pointer,out var m)&&m.Id==__state.Id&&m.MarchAtDeploy.HasValue){
+     int changed=0;foreach(var entry in __state.Obstacles)if(entry.Obstacle&&entry.Obstacle.enabled!=entry.Enabled)changed++;
+     Note($"support-native-march team={m.Id} war={m.Name} changedCityObstacles={changed} observed={__state.Obstacles.Count}");
+    }
+   }
    if(__exception!=null||!__result)ReleaseNativeRouteLease(__state,__exception!=null?"iterator-exception":"iterator-ended-with-lock");
   }catch(Exception e){Error(e);}
   return __exception;

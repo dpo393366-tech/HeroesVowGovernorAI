@@ -318,6 +318,8 @@ public sealed partial class StrategicSupport
   if(!GuardFailedIntercept(__instance))return false;
   if(!GuardHuntStart(__instance))return false;
   if(!GuardCapacityTransfer(__instance)||YieldForeignSiege(__instance))return false;
+  if(missions.TryGetValue(__instance.Pointer,out var dispatch)&&ValidMission(dispatch)&&dispatch.PlannedRoad!=null)
+   dispatch.MarchAtDeploy=marchGeneration;
   if(Gate("deploy-observe:"+__instance.m_id,30))Note($"native-deploy-attempt faction={__instance.m_belongPower} source={__instance.m_assembleCity} target={__instance.m_targetCity} team={__instance.m_id} state={__instance.m_deployState} private={__instance.m_isPrivate} enterCity={__instance.m_isEnterCity} tracked={attackOrders.ContainsKey(__instance.Pointer)}");
   if(!attackOrders.TryGetValue(__instance.Pointer,out var o)){
    // Native plans (including assemblies restored from a save) were never
@@ -353,7 +355,11 @@ public sealed partial class StrategicSupport
   return false;
  }
  static void RecordDeployResult(Wo_DeployTeamCtrl __instance){
-  try {RouteNewRelief(__instance);AfterInterceptDeploy(__instance);NotifyDefense(__instance);if(__instance!=null&&Gate("deploy-result:"+__instance.m_id,30))Note($"native-deploy-result team={__instance.m_id} faction={__instance.m_belongPower} source={__instance.m_assembleCity} target={__instance.m_targetCity} state={__instance.m_deployState} active={__instance.gameObject.activeSelf} tracked={attackOrders.ContainsKey(__instance.Pointer)} departureRequiresLeaveCity=true");}catch(Exception e){Error(e);}
+  try {
+   try{RouteNewRelief(__instance);}finally{
+    if(__instance&&missions.TryGetValue(__instance.Pointer,out var dispatch))dispatch.MarchAtDeploy=null;
+   }
+   AfterInterceptDeploy(__instance);NotifyDefense(__instance);if(__instance!=null&&Gate("deploy-result:"+__instance.m_id,30))Note($"native-deploy-result team={__instance.m_id} faction={__instance.m_belongPower} source={__instance.m_assembleCity} target={__instance.m_targetCity} state={__instance.m_deployState} active={__instance.gameObject.activeSelf} tracked={attackOrders.ContainsKey(__instance.Pointer)} departureRequiresLeaveCity=true");}catch(Exception e){Error(e);}
  }
  static bool RecordDismissalNative(Wo_DeployTeamCtrl __instance,bool __0,bool __1){
   if(KeepProvisionedSupport(__instance,__0,__1)||KeepCityBattleReinforcement(__instance,__0,__1))return false;
