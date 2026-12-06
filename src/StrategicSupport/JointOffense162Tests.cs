@@ -44,7 +44,8 @@ public static class JointOffense162Tests {
   Setup();Drain();Check(Groups.Count==1&&Members().Count==2,"two individually weak cities pool sufficient real power");var members=Members();Check(members.All(t=>t.GetCombatVal()<550000),"each contingent is individually insufficient");
   Check(members.All(t=>(bool)Call("GuardAttackStart",t)),"departure guard uses approved joint intent, not each city's solo power");
   int calls=home.Calls+b.Calls+c.Calls+d.Calls,paths=NavMesh.Calls105;for(int i=0;i<1000;i++)Drain();Check(calls==home.Calls+b.Calls+c.Calls+d.Calls&&paths==NavMesh.Calls105,"1000 duplicate decisions create no army or path search");
-  foreach(var t in members){t.m_deployState=BCLMBKEEEMG.Expedition;Call("RouteNewRelief",t);}
+  Check(members.All(t=>t.m_deployState==BCLMBKEEEMG.Assemble&&t.m_assembleCity==home.GNBJMIDPNMF&&t.Position.x==0),"vanilla rally hosts remain Assemble at staging before children arrive");
+  foreach(var t in members){t.m_deployState=BCLMBKEEEMG.Expedition;t.Position=t==b.Last?b.BKBGONADDJA:home.BKBGONADDJA;Call("RouteNewRelief",t);}
   Check(b.Last.Position.x==-10&&!b.Last.m_isEnterCity&&b.Last.NativeRouteCommits>0,"rendezvous uses actual native movement without teleport or city admission");Tick();Check(Groups.Count==1,"no early solo attack before real arrival");
   long men=members.Sum(t=>(long)t.GetSoldierNum(false)),food=members.Sum(t=>(long)t.GetFood());var troopIds=members.SelectMany(t=>t.m_dicDeployArmy.Values.SelectMany(v=>v)).Select(t=>t.Pointer).ToHashSet();
   target.Power=600000;Arrive();Tick();Check(Groups.Count==0,"modest enemy growth does not cancel approved assembly");var leader=JCCFMNEPIHL.NHMPIFHGAEK.Values.Single(t=>t.m_targetCity==target.GNBJMIDPNMF);Check(leader.m_deployState==BCLMBKEEEMG.Expedition&&!leader.Dismissed,"merged army really starts attack");

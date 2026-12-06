@@ -18,7 +18,7 @@ public sealed partial class StrategicSupport
     }
     sealed class FoodBattle {
         public BKEDHFGELMK War;public string Name;public bool Direct;public double Next,Last;
-        public readonly Dictionary<IntPtr,FoodWatch> Watches=new();
+        public readonly Dictionary<IntPtr,FoodWatch> Watches=new();public SupplyObservation DefenseTrend=new();
         public readonly List<FoodOrder> Orders=new();
         public readonly int[] Cursor=new int[2];
         public readonly double[] NextDecision={double.NegativeInfinity,double.NegativeInfinity};
@@ -34,7 +34,7 @@ public sealed partial class StrategicSupport
         supplyBuffer=Config.Bind("BattleSupply","EarlyRequestSeconds",30f,new ConfigDescription("Request before predicted exhaustion by ETA plus this safety buffer.",new AcceptableValueRange<float>(10,120)));
         supplyMaxTravel=Config.Bind("BattleSupply","MaxTravelSeconds",600f,new ConfigDescription("Longest accepted supply route including preparation time.",new AcceptableValueRange<float>(30,1800)));
     }
-    static void ResetSupply(){foodBattles.Clear();foodLedger.Clear();}
+    static void ResetSupply(){foodBattles.Clear();foodLedger.Clear();directDefenseCargo.Clear();directDefenseWar=IntPtr.Zero;defenseScanAt=-1;}
     static void ForgetSupply(BKEDHFGELMK war){if(war!=null){if(foodBattles.TryGetValue(war.Pointer,out var b)&&b.Orders.Count>0)Note($"supply-reset war={b.Name} reason=battle-ended pending={b.Orders.Count}");foodBattles.Remove(war.Pointer);}}
     static long ReservedFood(string id,FoodOrder except=null)
     {
@@ -88,7 +88,7 @@ public sealed partial class StrategicSupport
                 {if(b!=null&&b.Orders.Count>0)Note($"supply-reset war={b.Name} reason=identity-mode-or-clock pending={b.Orders.Count} previousClock={b.Last:F1} clock={now:F1}");foodBattles[war.Pointer]=b=new FoodBattle{War=war,Name=war.DJCAONNAOAG,Direct=direct};}
             b.Last=now;if(now<b.Next)return;b.Next=now+5;
             var incoming=IncomingFood(war,direct);
-            var seen=new HashSet<IntPtr>();var requests=new List<FoodWatch>();
+            var seen=new HashSet<IntPtr>();var requests=new List<FoodWatch>();bool assessDefense=false;var defenseCity=DefenseSupplyCity(war,war.MALCGFIEDGL[1]);
             for(int side=0;side<Math.Min(2,war.CAEGJINKHHG.Length);side++){
                 var group=war.CAEGJINKHHG[side];if(group==null)continue;
                 string sideFaction=war.MALCGFIEDGL[side];int period=DecisionDays(sideFaction);
@@ -102,11 +102,12 @@ public sealed partial class StrategicSupport
                     bool sampled=watch.Trend.Samples>0;bool demandChanged=sampled&&nativeBurn>watch.NativeBurn+.001;watch.NativeBurn=nativeBurn;
                     watch.Trend.Sample(now,food,t.GetSoldierNum(false),t.GetMorale(),nativeBurn);
                     if(Gate("supply-watch:"+t.m_id,30))Note($"supply-watch war={b.Name} team={t.m_id} food={food} soldiers={watch.Trend.Soldiers} nativeDailyFood={dailyFood} nativeBurn={nativeBurn:F2}/s measuredBurn={watch.Trend.Burn:F2}/s netFoodChange={(sampled?food-previousFood:0)} sampleSimulationSeconds={sampleSeconds:F1} morale={watch.Trend.Morale} attribution=net-sample-not-strategy-proof");
-                    if((assess||demandChanged)&&watch.Trend.Soldiers>0)requests.Add(watch);
+                    if((assess||demandChanged)&&watch.Trend.Soldiers>0){if(side==1&&defenseCity!=null)assessDefense=true;else requests.Add(watch);}
                 }
             }
             var obsolete=new List<IntPtr>();foreach(var p in b.Watches)if(!seen.Contains(p.Key))obsolete.Add(p.Key);foreach(var key in obsolete)b.Watches.Remove(key);
             ObservePhysicalSupplies(b,now);
+            if(assessDefense)DefenseSupplyTick(b,defenseCity,incoming);
             var forecasts=new Dictionary<FoodWatch,SupplyForecast>();
             foreach(var watch in requests)forecasts[watch]=FoodForecast(b,watch,now,incoming);
             double horizon=supplyMaxTravel.Value+supplyBuffer.Value+20;

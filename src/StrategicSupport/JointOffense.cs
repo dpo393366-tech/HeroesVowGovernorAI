@@ -2,7 +2,7 @@ using System;using System.Linq;using System.Collections.Generic;using UnityEngin
 public sealed partial class StrategicSupport {
  sealed class JointAttack {
   public string Key,Faction,Enemy;public DPEPLODJFLG Target,Stage;public IntPtr World;
-  public long Capacity;public double Deadline,Checked=-1;public int Required;public bool Approved,Ending;
+  public long Capacity;public double Deadline,Checked=-1;public int Required;public bool Approved,Ending,NativeMuster;
   public readonly List<AttackOrder> Members=new();
  }
  static readonly Dictionary<string,JointAttack> jointAttacks=new();
@@ -78,9 +78,11 @@ public sealed partial class StrategicSupport {
    if(g.Ending)yield break;
    if(g.Members.Count==0||JointAttackPower(g)<required){preparationReason=$"insufficient-combined-power actual={JointAttackPower(g)} required={required}";yield break;}
    var approvalBlock=JointAttackBlock(g);if(approvalBlock!=null){preparationReason="approval-"+approvalBlock;yield break;}
+   if(g.Members.Any(o=>!CanNativeMuster(o.Team))){preparationReason="native-muster-state-changed";yield break;}
+   g.NativeMuster=true;foreach(var o in g.Members)PrepareNativeMuster(o.Team,stage);
    g.Deadline=FDJBDOAONLG.PLOCBFJAEHB+50;g.Approved=true;SaveJointAttack(g);committed=true;
    foreach(var o in g.Members){DayReady("attack-source:"+o.City,0,true);if(!o.Team.gameObject.activeSelf)o.Team.gameObject.SetActive(true);}
-   Note($"offense-joint-approved faction={g.Faction} target={target.GNBJMIDPNMF} stage={stage.GNBJMIDPNMF} teams=[{string.Join(",",g.Members.Select(o=>o.Id))}] combinedAdjusted={JointAttackPower(g)} requiredAdjusted={required} deadline={g.Deadline} physicalRendezvous=true");
+   Note($"offense-joint-approved faction={g.Faction} target={target.GNBJMIDPNMF} stage={stage.GNBJMIDPNMF} teams=[{string.Join(",",g.Members.Select(o=>o.Id))}] combinedAdjusted={JointAttackPower(g)} requiredAdjusted={required} deadline={g.Deadline} nativeAssembly=true actualChildArrivalRequired=true");
   }finally{if(!committed)EndJointAttack(g,preparationReason);}
  }
  static bool RouteJointAttack(AttackOrder o,JointAttack g){
@@ -104,7 +106,7 @@ public sealed partial class StrategicSupport {
  }
  static void ReturnJointMember(AttackOrder o,JointAttack g){
   var t=o.Team;if(!JointMemberSafe(o)||t.m_warInfo!=null||t.m_targetWarInfo!=null||t.m_isEnterCity||OtherCampaignOrder(t)||(!string.IsNullOrEmpty(t.m_targetCity)&&t.m_targetCity!=g.Stage.GNBJMIDPNMF))return;
-  if(t.m_deployState==BCLMBKEEEMG.Assemble){DismissSupport(t);return;}
+  if(t.m_deployState==BCLMBKEEEMG.Assemble){if(g.NativeMuster)CancelPendingMuster(t,o.City);DismissSupport(t);return;}
   campaignGoals[t.Pointer]=new(){Id=t.m_id,Faction=t.m_belongPower,Goal=o.City,Returning=true};
   t.ClearTarget(false);t.m_targetCity="";t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();AfterCampaignDay(t);
  }
@@ -115,6 +117,7 @@ public sealed partial class StrategicSupport {
   // Preparation is cooperative, not a rejected plan. A native callback in
   // between donor steps must wait rather than dismiss the first contingent.
   if(!g.Approved)return false;
+  if(g.NativeMuster&&(t.m_listAssemblyCtrl?.Count??0)>0)return false;
   string block=JointAttackBlock(g);if(block==null)return true;
   EndJointAttack(g,"departure-"+block);return false;
  }
@@ -128,7 +131,7 @@ public sealed partial class StrategicSupport {
    if(!JointMemberSafe(o))return "member-lost-or-player-command";
    if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.City,out var c)||!AttackPermission(c,f,o.Governor,g.Enemy))return "source-protected-or-policy";
    if(t.m_deployState==BCLMBKEEEMG.Assemble&&IncomingHostile(c,f))return "source-under-attack";
-   if(t.m_deployState==BCLMBKEEEMG.Assemble&&!AttackFoodSafe(c,f,t,t.m_targetFoodDay))return "source-food-reserve";
+   if(t.m_deployState==BCLMBKEEEMG.Assemble&&!(g.NativeMuster&&MusterStarted(t))&&!AttackFoodSafe(c,f,t,t.m_targetFoodDay))return "source-food-reserve";
    if(t.m_warInfo!=null||t.m_targetWarInfo!=null)continue;
    if(t.GetMorale()<40)return "low-morale";
    if(t.m_deployState!=BCLMBKEEEMG.Assemble&&t.GetFood()<=0)return "no-food";
@@ -139,7 +142,7 @@ public sealed partial class StrategicSupport {
   if(g.Ending||!g.Approved||FDJBDOAONLG.PLOCBFJAEHB-g.Checked<1)return;g.Checked=FDJBDOAONLG.PLOCBFJAEHB;
   if(HandoffJointAttackBattle(g))return;
   string block=JointAttackBlock(g);if(block!=null){EndJointAttack(g,block);return;}
-  var arrived=g.Members.Where(o=>o.Team.m_deployState!=BCLMBKEEEMG.Assemble&&!o.Team.m_isStarting&&Vector3.Distance(o.Team.GetPosition(),g.Stage.BKBGONADDJA)<=1).ToList();
+  var arrived=g.Members.Where(o=>o.Team.m_deployState!=BCLMBKEEEMG.Assemble&&(o.Team.m_listAssemblyCtrl?.Count??0)==0&&!o.Team.m_isStarting&&Vector3.Distance(o.Team.GetPosition(),g.Stage.BKBGONADDJA)<=1).ToList();
   bool expired=FDJBDOAONLG.PLOCBFJAEHB>=g.Deadline;
   if(arrived.Count!=g.Members.Count&&!expired){foreach(var o in g.Members)if(o.Team.m_deployState==BCLMBKEEEMG.Expedition&&(o.Team.m_listMovePos?.Count??0)==0)RouteJointAttack(o,g);return;}
   // Deadline never extends. Only real arrivals count; late members are returned.
@@ -163,7 +166,7 @@ public sealed partial class StrategicSupport {
   int days=CapacityJourneyDays(length,t.GetMoveSpeed(),JGPEBEJLCDM.LFNFDGLKAMD());
   if(days<=0||days>attackMaxDays.Value||t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days+15)){EndJointAttack(g,"merged-food-or-distance");return;}
   if(!MoveRelief(t,g.Target,null,false,f)){t.m_targetCity="";t.m_tmpTargetCity="";EndJointAttack(g,"attack-movement-failed");return;}
-  ReleaseJointAttack(g);RememberCampaign(t);
+  ReleaseJointAttack(g);t.m_assembleCity=lead.City;RememberCampaign(t);
   Note($"offense-joint-departed faction={g.Faction} target={g.Target.GNBJMIDPNMF} team={t.m_id} power={t.GetCombatVal()} soldiers={men} physicalArrivalVerified=true");
  }
  static bool HandoffJointAttackBattle(JointAttack g){

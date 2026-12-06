@@ -10,7 +10,16 @@ public partial class Wo_TransportTeamCtrl {
  public void SetPosition(Vector3 p){Position=p;}public Vector3 GetPosition()=>Position;
  public void SetDestination(Vector3 p){if(FailMove)throw new Exception("injected route failure");NBJKIDFNAGC=p;m_listMovePos.Clear();m_listMovePos.Add(p);}
  public void UpdateMove(){float budget=m_curSpeed*Time.deltaTime;while(m_listMovePos.Count>0){var end=m_listMovePos[0];float d=Vector3.Distance(Position,end);if(d<=budget){Position=end;m_listMovePos.RemoveAt(0);budget-=d;}else{Position=new Vector3(Position.x+(end.x-Position.x)*budget/d,Position.y+(end.y-Position.y)*budget/d,Position.z+(end.z-Position.z)*budget/d);break;}}}
- public void MoveToCity(Ci_CityCtrl c,bool enter,bool sound){if(FailMove){m_toCity="rejected";return;}m_listMovePos.Add(c.City.BKBGONADDJA);}
+ public void MoveToCity(Ci_CityCtrl c,bool enter,bool sound){if(FailMove){m_toCity="rejected";return;}m_toCity=c.City.GNBJMIDPNMF;m_listMovePos.Add(c.City.BKBGONADDJA);}
+ public void FinishMove(int mode){
+  var flags=BindingFlags.NonPublic|BindingFlags.Static;var type=typeof(StrategicSupport);object[] scope={this,null};type.GetMethod("BeginCargoArrival",flags).Invoke(null,scope);
+  try{if(!(bool)type.GetMethod("FinishSupplyConvoy",flags).Invoke(null,new object[]{this}))return;
+   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(m_toCity,out var city))return;
+   object[] siege={city,false};bool native=(bool)type.GetMethod("DefenseUnloadSiege",flags).Invoke(null,siege);
+   if(native?city.NPKOEOFGNCK():(bool)siege[1])return;
+   if(city.AMPFPDCFKML.FCCCAEMCIEL==m_belongPower)city.AMPFPDCFKML.CJOMACINGIP+=m_food;
+  }finally{type.GetMethod("EndCargoArrival",flags).Invoke(null,new[]{scope[1],null});}
+ }
  public void BMFIGNBBINE(){}
  public void RemoveFromCity(){var row=AKPDLMELHJO.GLCKKGJNMFO[m_fromCity].AMPFPDCFKML;foreach(var a in m_listArmy){row.PBJLDMLAPFH.Remove(a);a.HBNILBFAPJA=LGEJGPLIEHN.Transport;}row.CJOMACINGIP-=m_food;if(FailDebit)throw new Exception("injected partial debit");}
  public void Recycle(){Recycled=true;gameObject.SetActive(false);}

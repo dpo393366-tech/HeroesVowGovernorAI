@@ -8,7 +8,7 @@ public static partial class JGPEBEJLCDM{public static float LFNFDGLKAMD()=>2;}
 public static class KOGPOGOOCEH{public static int GPGLEPHCFIN=1,HJNPHCKEEID=1;public static bool ILGMHCGEGPK,FALDMFNBMLK;}
 public static partial class OOAOLFDEOIM{public static bool BCGKLGIAKBM;public static float PLMOHPCFMNI=1;}
 public partial class BKEDHFGELMK:Native{
- public string DJCAONNAOAG="war";public string[] MALCGFIEDGL={"F","enemy"};public List<Wo_DeployTeamCtrl>[] CAEGJINKHHG={new(),new()};
+ public int DEDODPGACMI;public string DJCAONNAOAG="war";public string[] MALCGFIEDGL={"F","enemy"};public List<Wo_DeployTeamCtrl>[] CAEGJINKHHG={new(),new()};
  public List<KABCPBBBEHB>[] PBJLDMLAPFH={new(),new()},JLJKNFNGFBF={new(),new()};public int[] CMHBAAEHCPF={10000,20000};
  public Vector3 HBDCHNBAMFL=new(100);public DPEPLODJFLG OMPCBHNDCGN;public int FKPBEGMPFLC()=>0;
 }

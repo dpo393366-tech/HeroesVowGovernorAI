@@ -24,7 +24,8 @@ public static class Joint145Tests {
   Check((long)Call("JointHuntPower",Group())>=485344,"actual safe commander-adjusted power pooled");Check(hunters.All(t=>t.GetCombatVal()<485344),"neither individual army could previously pass");Check(hunters.All(t=>(bool)Call("GuardHuntStart",t)),"departure guard accepts jointly sufficient staged contingents");
   int calls=a.Calls+b.Calls+c.Calls;Drain("HuntSteps",faction);Check(calls==a.Calls+b.Calls+c.Calls,"active joint target prevents duplicate recruitment");
   int paths=NavMesh.Calls105;for(int i=0;i<1000;i++)Drain("HuntSteps",faction);Check(paths==NavMesh.Calls105&&calls==a.Calls+b.Calls+c.Calls,"1000 active-plan decisions perform no new path search or army generation");
-  foreach(var t in hunters){t.m_deployState=BCLMBKEEEMG.Expedition;Call("RouteNewRelief",t);}
+  Check(hunters.All(t=>t.m_deployState==BCLMBKEEEMG.Assemble&&t.m_assembleCity==a.GNBJMIDPNMF),"native rally hosts wait in Assemble at shared destination");
+  foreach(var t in hunters){t.m_deployState=BCLMBKEEEMG.Expedition;t.Position=t==b.Last?b.BKBGONADDJA:a.BKBGONADDJA;Call("RouteNewRelief",t);}
   Check(hunters.All(t=>!t.m_isEnterCity),"field gathering consumes no city slots");Check(b.Last.Position.x==-10,"route installation never teleports donor");
   Tick();Check(Hunters().All(t=>t.m_attackTarget==null)&&Groups.Count==1,"early arrival waits for distant real arrival");
   var refs=hunters.SelectMany(t=>t.m_dicDeployArmy.Values.SelectMany(x=>x)).Select(u=>u.Pointer).ToHashSet();long soldiers=hunters.Sum(t=>(long)t.GetSoldierNum(false)),food=hunters.Sum(t=>(long)t.Food);int heroes=hunters.Sum(t=>t.m_listHero.Count);
@@ -60,7 +61,7 @@ public static class Joint145Tests {
   // the raider; sufficient donors are behind it, not adjacent to the enemy.
   Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();b.Generated=()=>{b.Last.Combat=400000;b.Last.Food=10000000;b.Last.Position=b.BKBGONADDJA;};
   Check(!(bool)Call("RaiderNear",b,faction,enemy),"rear donor genuinely outside original adjacency gate");
-  Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().Count==2&&Hunters().Any(t=>t.m_assembleCity==b.GNBJMIDPNMF),"rear donor joins full frontier city in field");
+  Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().Count==2&&Hunters().Any(t=>t==b.Last),"rear donor joins full frontier city in field");
   Check(Hunters().All(t=>t.m_attackTarget==null),"rear contingent cannot attack raider alone");
   Arrive();Tick();var rearLead=Hunters().Single();Check(rearLead.m_assembleCity==b.GNBJMIDPNMF&&rearLead.m_attackTarget==enemy,"strong rear leader retains real home after merge");
   Check((bool)Call("GuardHuntStart",rearLead),"rear origin no longer cancels valid merged hunt");
@@ -75,14 +76,14 @@ public static class Joint145Tests {
   Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();a.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(1,9);
   Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().Count==2,"zero-surplus frontier remains a rendezvous for two rear armies");
   Check(a.Calls==0&&a.AMPFPDCFKML.PBJLDMLAPFH.Count==1,"local retained garrison never exported");
-  Check(Hunters().All(t=>t.m_assembleCity!=a.GNBJMIDPNMF&&t.m_attackTarget==null),"only rear donors move before physical gathering");
+  Check(Hunters().All(t=>(t==b.Last||t==c.Last)&&t.m_attackTarget==null),"only rear donors move before physical gathering");
   Arrive();Tick();Check(Hunters().Count==1&&Hunters()[0].m_attackTarget==enemy,"rear-only force merges and hunts after arrival");
   Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();a.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(1,9);b.Generated=()=>{b.Last.Combat=600000;b.Last.Food=10000000;b.Last.Position=b.BKBGONADDJA;};
   Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().Count==1&&c.Calls==0,"one sufficient rear army avoids unnecessary second donor");
   Arrive();Tick();Check(Hunters().Single().m_attackTarget==enemy,"single sufficient rear army proceeds after rendezvous");
   Setup();b.PPDFGFECLKN.Clear();c.PPDFGFECLKN.Clear();a.Roster.Clear();b.Generated=()=>{b.Last.Combat=300000;b.Last.Food=10000000;};c.Generated=()=>{c.Last.Combat=300000;c.Last.Food=10000000;};
-  Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().All(t=>t.m_assembleCity!=a.GNBJMIDPNMF),"native no-officer donor does not cancel other viable donors");
-  Setup();Drain("HuntSteps",faction);var committed=Hunters();foreach(var t in committed){t.Combat=210000;t.m_deployState=BCLMBKEEEMG.Expedition;}
+  Drain("HuntSteps",faction);Check(Groups.Count==1&&Hunters().All(t=>t==b.Last||t==c.Last),"native no-officer donor does not cancel other viable donors");
+  Setup();Drain("HuntSteps",faction);var committed=Hunters();foreach(var t in committed){t.Combat=210000;t.m_deployState=BCLMBKEEEMG.Expedition;t.Position=new(-10);}
   Tick();Check(Groups.Count==1,"committed coalition below departure margin keeps gathering");Arrive();Tick();
   Check(Groups.Count==0&&Hunters().Count==1&&Hunters()[0].m_attackTarget==enemy,"merge accepts still-capable force below launch margin");
   Check((bool)Call("GuardHuntStart",Hunters()[0]),"post-merge hunt uses committed threshold");

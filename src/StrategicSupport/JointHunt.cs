@@ -2,7 +2,7 @@ using System;using System.Collections.Generic;using System.Linq;using UnityEngin
 public sealed partial class StrategicSupport {
  sealed class JointHunt {
   public string Key,Faction;public IntPtr World;public Wo_DeployTeamCtrl Target;public int TargetId;public DPEPLODJFLG Staging;
-  public readonly List<HuntOrder> Members=new();public bool Approved,Ending;public double Started,Until;
+  public readonly List<HuntOrder> Members=new();public bool Approved,Ending,NativeMuster;public double Started,Until;
  }
  static readonly Dictionary<string,JointHunt> jointHunts=new();
  static bool JointHuntOwned(Wo_DeployTeamCtrl t)=>t&&huntOrders.TryGetValue(t.Pointer,out var o)&&o.Id==t.m_id&&o.Joint!=null;
@@ -19,7 +19,7 @@ public sealed partial class StrategicSupport {
    if(!huntOrders.TryGetValue(t.Pointer,out var held)||!ReferenceEquals(held,o))return "member-order-replaced";
    if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.Source,out var city)||city.AMPFPDCFKML?.FCCCAEMCIEL!=g.Faction||!AttackPermission(city,f,city.AMPFPDCFKML.LDLIJCDHLGO)||IncomingHostile(city,f))return "source-policy-or-defense";
    if(t.GetMorale()<(g.Approved&&t.m_deployState!=BCLMBKEEEMG.Assemble?40:60))return "low-morale";
-   if(t.m_deployState==BCLMBKEEEMG.Assemble&&!OffensivePolicy.FoodSafe(city.AMPFPDCFKML.CJOMACINGIP,ReservedFood(city.GNBJMIDPNMF),CityFoodFloor(city,f.GOFNAOOIJBI),t.GetOneDayFood(),t.m_targetFoodDay,t.GetFood()))return "source-food-reserve";
+   if(t.m_deployState==BCLMBKEEEMG.Assemble&&!(g.NativeMuster&&MusterStarted(t))&&!OffensivePolicy.FoodSafe(city.AMPFPDCFKML.CJOMACINGIP,ReservedFood(city.GNBJMIDPNMF),CityFoodFloor(city,f.GOFNAOOIJBI),t.GetOneDayFood(),t.m_targetFoodDay,t.GetFood()))return "source-food-reserve";
    if(t.m_deployState!=BCLMBKEEEMG.Assemble&&t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*Math.Max(10,g.Until-FDJBDOAONLG.PLOCBFJAEHB))return "rendezvous-food";
   }
   return null;
@@ -79,12 +79,15 @@ public sealed partial class StrategicSupport {
      if(!team){Note($"hunt-joint-donor-skip target={g.TargetId} source={c.GNBJMIDPNMF} reason={supportGenerationFailure}");continue;}
      var o=new HuntOrder{Team=team,Target=enemy,Id=team.m_id,TargetId=enemy.m_id,Faction=f.GOFNAOOIJBI,Source=c.GNBJMIDPNMF,RallyCity=staging.GNBJMIDPNMF,Governor=c.AMPFPDCFKML.LDLIJCDHLGO,Started=g.Started,ProgressDay=FDJBDOAONLG.PLOCBFJAEHB,Position=team.GetPosition(),Joint=g};
      g.Members.Add(o);huntOrders[team.Pointer]=o;team.m_targetCity="";team.m_isEnterCity=false;team.m_attackTarget=null;team.m_tmpTargetPos=c.BKBGONADDJA;
+     if(team.gameObject.activeSelf)team.gameObject.SetActive(false);
      team.m_targetFoodDay=longest+35+anchor.Days*2+15;
     }
     if(JointHuntBlock(g)!=null||JointHuntPower(g)<HuntPower(enemy))yield break;
-    g.Started=FDJBDOAONLG.PLOCBFJAEHB;g.Until=g.Started+longest+35;g.Approved=true;committed=true;
+    if(g.Members.Any(o=>!CanNativeMuster(o.Team)))yield break;
+    g.NativeMuster=true;foreach(var o in g.Members){o.NativeMuster=true;PrepareNativeMuster(o.Team,staging);}
+    g.Started=FDJBDOAONLG.PLOCBFJAEHB;g.Until=g.Started+longest+35;g.Approved=true;SaveJointHunt(g);committed=true;
     foreach(var o in g.Members){o.Team.m_tmpTargetPos=staging.BKBGONADDJA;if(!o.Team.gameObject.activeSelf)o.Team.gameObject.SetActive(true);RouteJointHunt(o);}
-    Note($"hunt-joint-approved target={g.TargetId} staging={staging.GNBJMIDPNMF} sources=[{string.Join(",",g.Members.Select(o=>o.Source))}] teams=[{string.Join(",",g.Members.Select(o=>o.Id))}] combinedAdjusted={JointHuntPower(g)} requiredAdjusted={HuntPower(enemy)} rendezvousDays={longest} fieldRendezvous=true citySlotsRequired=0");
+    Note($"hunt-joint-approved target={g.TargetId} staging={staging.GNBJMIDPNMF} sources=[{string.Join(",",g.Members.Select(o=>o.Source))}] teams=[{string.Join(",",g.Members.Select(o=>o.Id))}] combinedAdjusted={JointHuntPower(g)} requiredAdjusted={HuntPower(enemy)} rendezvousDays={longest} nativeAssembly=true actualChildArrivalRequired=true citySlotsRequired=0");
     yield break;
    } finally {if(!committed){
     AbortJointHunt(g,"preparation-invalid-or-insufficient");
@@ -113,7 +116,7 @@ public sealed partial class StrategicSupport {
   Note($"hunt-joint-cancel target={g.TargetId} reason={reason} members={g.Members.Count}");
   foreach(var o in g.Members.ToArray()){
    if(!huntOrders.TryGetValue(o.Team.Pointer,out var own)||!ReferenceEquals(own,o))continue;
-   huntOrders.Remove(o.Team.Pointer);o.Joint=null;
+   DeleteJointHuntSave(o);huntOrders.Remove(o.Team.Pointer);o.Joint=null;
    if(g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer||!JointMemberLive(o)||ManualProtected(o.Team)||o.Team.m_isPrivate||o.Team.IncludePlayer()||o.Team.m_responseToPlayer||o.Team.m_warInfo!=null||o.Team.m_targetWarInfo!=null)continue;
    EndHunt(o,"joint-"+reason);
   }
@@ -126,7 +129,7 @@ public sealed partial class StrategicSupport {
   if(strength!=null){AbortJointHunt(g,strength);return;}
   bool arrived=true;double day=FDJBDOAONLG.PLOCBFJAEHB;
   foreach(var o in g.Members){var t=o.Team;
-   if(t.m_isStarting||t.m_deployState==BCLMBKEEEMG.Assemble){arrived=false;continue;}
+   if(t.m_isStarting||t.m_deployState==BCLMBKEEEMG.Assemble||(t.m_listAssemblyCtrl?.Count??0)>0){arrived=false;continue;}
    if(Vector3.Distance(t.GetPosition(),g.Staging.BKBGONADDJA)<=1){if(t.m_deployState!=BCLMBKEEEMG.Camp)RouteJointHunt(o);continue;}
    arrived=false;if(!o.JointRouted){if(!RouteJointHunt(o)){AbortJointHunt(g,"rendezvous-route-blocked");return;}}
    if(t.m_listMovePos?.Count>0&&!JointStagingRoad(t.m_listMovePos.ToArray().ToList(),g.Target,FDJBDOAONLG.FNILOFPFKJE[g.Faction])){AbortJointHunt(g,"rendezvous-corridor-changed");return;}
@@ -142,12 +145,12 @@ public sealed partial class StrategicSupport {
     if(JointHuntBlock(g)!=null||Vector3.Distance(o.Team.GetPosition(),lead.Team.GetPosition())>2){AbortJointHunt(g,"merge-precondition-changed");return;}
     o.Team.MergeToTeam(lead.Team);
     if(LiveTeam(o.Team)&&o.Team.m_id==o.Id&&o.Team.GetSoldierNum(false)>0){huntOrders[o.Team.Pointer]=o;AbortJointHunt(g,"native-merge-not-completed");return;}
-    huntOrders.Remove(o.Team.Pointer);
+    DeleteJointHuntSave(o);huntOrders.Remove(o.Team.Pointer);
     g.Members.Remove(o);
    }
    var team=lead.Team;int days;
    if(JointHuntBlock(g)!=null||team.GetSoldierNum(false)!=before||HuntStrengthBlock(team.GetCombatVal(),g.Target,true)!=null||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Faction,out var f)||!HuntRoute(g.Staging,f,g.Target,out days)||team.GetFood()<(long)Math.Max(1,team.GetOneDayFood())*(days*2+15)){AbortJointHunt(g,"merged-power-route-or-food");return;}
-   jointHunts.Remove(g.Key);g.Ending=true;lead.Joint=null;lead.ProgressDay=day;lead.Position=team.GetPosition();lead.Started=day;team.SetAttackTarget(g.Target,false);
+   DeleteJointHuntSave(lead);jointHunts.Remove(g.Key);g.Ending=true;lead.Joint=null;team.m_assembleCity=lead.Source;lead.ProgressDay=day;lead.Position=team.GetPosition();lead.Started=day;team.SetAttackTarget(g.Target,false);
    Note($"hunt-joint-attack team={team.m_id} target={g.TargetId} soldiersBefore={before} soldiersAfter={team.GetSoldierNum(false)} actualAdjusted={team.GetCombatVal()} requiredAdjusted={HuntPower(g.Target)} nativeMerge=true physicalArrivalVerified=true");
   } catch {AbortJointHunt(g,"native-merge-error");throw;}
  }
@@ -158,7 +161,7 @@ public sealed partial class StrategicSupport {
   g.Ending=true;jointHunts.Remove(g.Key);
   foreach(var o in g.Members.ToArray()){
    if(!huntOrders.TryGetValue(o.Team.Pointer,out var held)||!ReferenceEquals(held,o))continue;
-   huntOrders.Remove(o.Team.Pointer);o.Joint=null;var t=o.Team;
+   DeleteJointHuntSave(o);huntOrders.Remove(o.Team.Pointer);o.Joint=null;var t=o.Team;
    if(!JointMemberLive(o)||ManualProtected(t)||t.m_isPrivate||t.IncludePlayer()||t.m_responseToPlayer)continue;
    if(t.m_warInfo!=null){EndHunt(o,"joined-battle");continue;}
    if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.Source,out var city)||city.AMPFPDCFKML?.FCCCAEMCIEL!=g.Faction||!AttackPermission(city,f,city.AMPFPDCFKML.LDLIJCDHLGO)||IncomingHostile(city,f)||!PreparedBattlePath(t.GetPosition(),war,f,false,out var road,out double length)){EndHunt(o,"joint-battle-route-or-policy");continue;}

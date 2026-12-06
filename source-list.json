@@ -115,7 +115,9 @@
     "BattleEndHandoff.cs",
     "WorldAgentPlacement.cs",
     "PhysicalSupply.cs",
-    "AbandonedAssembly.cs"
+    "AbandonedAssembly.cs",
+    "NativeMuster.cs",
+    "DefenseSupply.cs"
   ],
   "StrategicSupportTests": [
     "IntegrationTests.cs",
@@ -218,7 +220,8 @@
     "Recovery168Tests.cs",
     "Perf169Tests.cs",
     "Supply170Tests.cs",
-    "Physical171Tests.cs"
+    "Physical171Tests.cs",
+    "Native173Tests.cs"
   ],
   "TreasuryAwards": [
     "TreasuryAwards.cs",

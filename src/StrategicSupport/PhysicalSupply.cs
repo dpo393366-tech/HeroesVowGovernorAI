@@ -85,6 +85,7 @@ public sealed partial class StrategicSupport {
   try{
    if(!LiveCargo(m)||FDJBDOAONLG.MLPIBOOODNN==null||AKPDLMELHJO.GLCKKGJNMFO==null)return false;
    var c=__instance;var t=SupplyRecipient(m);
+   var defense=t?DefenseSupplyCity(t.m_warInfo,t.m_belongPower):null;if(defense!=null){ConvertDefenseCargo(m,defense,t.m_warInfo);return false;}
    if(!t||enabled?.Value!=true||autoSupply?.Value!=true){ReturnSupplyConvoy(m);return false;}
    if(Vector3.Distance(c.GetPosition(),t.m_warInfo.HBDCHNBAMFL)>2||(c.m_listMovePos?.Count??0)>0)return false;
    int before=t.GetFood(),cargo=Math.Max(0,c.m_food),amount=(int)Math.Min(cargo,Math.Max(0L,(long)int.MaxValue-before));
@@ -108,6 +109,7 @@ public sealed partial class StrategicSupport {
  }
  static bool BeforeSupplyConvoyUpdate(Wo_TransportTeamCtrl __instance,ref SupplyUpdateState __state){
   __state=default;
+  if(enabled?.Value==true&&autoSupply?.Value==true&&IsDirect(Wa_Controller.m_warInfo)&&DirectDefenseCargo(__instance,Wa_Controller.m_warInfo))return false;
   if(!supplyConvoys.TryGetValue(__instance.Pointer,out var m)||m.Id!=__instance.m_id)return true;
   try{
    if(!LiveCargo(m)){supplyConvoys.Remove(__instance.Pointer);return true;}
@@ -154,6 +156,7 @@ public sealed partial class StrategicSupport {
   __instance.m_belongGroup="";supplyConvoys.Remove(__instance.Pointer);
  }
  static void AdvanceSupplyConvoys(BKEDHFGELMK war,float speed){
+  AdvanceDefenseConvoys(war,speed);
   movingSupplies.Clear();foreach(var m in supplyConvoys.Values)movingSupplies.Add(m);
   foreach(var m in movingSupplies){
    var t=MovingSupplyRecipient(m);if(!t||!Same(t.m_warInfo,war)||!m.Convoy||!m.Convoy.gameObject.activeSelf)continue;

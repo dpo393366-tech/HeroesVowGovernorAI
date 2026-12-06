@@ -7,7 +7,7 @@ public sealed partial class StrategicSupport {
  }
  sealed class CargoSnapshot {
   public int Id,Food,Money;public IntPtr Pointer;public string From,To,Faction,Operation;public bool Private;
-  public long Soldiers;public IntPtr[] Units;public CargoCitySnapshot Source,Destination;
+  public DefenseUnloadState Defense;public long Soldiers;public IntPtr[] Units;public CargoCitySnapshot Source,Destination;
  }
  static readonly Dictionary<IntPtr,(int Id,string Outcome)> cargoOutcomes=new();
  static CargoCitySnapshot CargoCity(string id){
@@ -52,8 +52,8 @@ public sealed partial class StrategicSupport {
  }catch(Exception e){Error(e);}}
  static void BeginCargoDeparture(Wo_TransportTeamCtrl __instance,out CargoSnapshot __state){__state=null;try{__state=CaptureCargo(__instance,"departure");}catch(Exception e){Error(e);}}
  static void EndCargoDeparture(CargoSnapshot __state,Exception __exception){try{FinishCargoAudit(__state,__exception);}catch(Exception e){Error(e);}}
- static void BeginCargoArrival(Wo_TransportTeamCtrl __instance,out CargoSnapshot __state){__state=null;try{__state=CaptureCargo(__instance,"arrival");}catch(Exception e){Error(e);}}
- static void EndCargoArrival(CargoSnapshot __state,Exception __exception){try{FinishCargoAudit(__state,__exception);}catch(Exception e){Error(e);}}
+ static void BeginCargoArrival(Wo_TransportTeamCtrl __instance,out CargoSnapshot __state){__state=null;try{__state=CaptureCargo(__instance,"arrival");}catch(Exception e){Error(e);}if(__state!=null)try{BeforeDefenseUnload(__instance,ref __state.Defense);}catch(Exception e){Error(e);}}
+ static void EndCargoArrival(CargoSnapshot __state,Exception __exception){try{FinishCargoAudit(__state,__exception);}catch(Exception e){Error(e);}finally{if(__state!=null)AfterDefenseUnload(__state.Defense,__exception);}}
  static void BeginCargoDismissal(Wo_TransportTeamCtrl __instance,out CargoSnapshot __state){__state=null;try{__state=CaptureCargo(__instance,"dismiss");Note($"convoy-dismiss-observed convoy={__instance.m_id} source={__instance.m_fromCity} destination={__instance.m_toCity} managedCaller={Environment.StackTrace.Replace('\r',' ').Replace('\n',' ')}");}catch(Exception e){Error(e);}}
  static void EndCargoDismissal(CargoSnapshot __state,Exception __exception){try{FinishCargoAudit(__state,__exception);}catch(Exception e){Error(e);}}
 }

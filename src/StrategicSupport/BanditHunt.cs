@@ -3,7 +3,7 @@ public sealed partial class StrategicSupport {
  // Explicit vanilla BigMapArmy definitions: exclude private/event armies and
  // groups which have already become diplomatic factions.
  static readonly HashSet<string> raiderDefinitions=new(){"BMA100108","BMA100209","BMA100109","BMA100309","BMA100409","BMA100509","BMA100609","BMA100709"};
- sealed class HuntOrder {public Wo_DeployTeamCtrl Team,Target;public int Id,TargetId;public string Faction,Source,Governor,RallyCity;public double Started,Checked=-1,ProgressDay;public Vector3 Position;public JointHunt Joint;public bool JointRouted,Departed;}
+ sealed class HuntOrder {public Wo_DeployTeamCtrl Team,Target;public int Id,TargetId;public string Faction,Source,Governor,RallyCity,JournalKey;public double Started,Checked=-1,ProgressDay;public Vector3 Position;public JointHunt Joint;public bool JointRouted,Departed,NativeMuster;}
  static readonly Dictionary<IntPtr,HuntOrder> huntOrders=new();
  static bool LiveTeam(Wo_DeployTeamCtrl t)=>t&&JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(t.m_id,out var live)&&live?.Pointer==t.Pointer;
  static bool Raider(Wo_DeployTeamCtrl t)=>LiveTeam(t)&&string.IsNullOrEmpty(t.m_belongPower)&&t.m_bma!=null&&raiderDefinitions.Contains(t.m_bma.GNBJMIDPNMF)&&!t.m_isPrivate&&!t.IncludePlayer()&&!t.m_isInstantTeam&&t.GetSoldierNum(false)>0;
@@ -87,10 +87,10 @@ public sealed partial class StrategicSupport {
   }
  }
  static void EndHunt(HuntOrder o,string reason){
-  var t=o.Team;huntOrders.Remove(t.Pointer);
+  var t=o.Team;DeleteJointHuntSave(o);huntOrders.Remove(t.Pointer);
   Note($"hunt-ended team={o.Id} target={o.TargetId} reason={reason} state={t.m_deployState} ownAdjusted={t.GetCombatVal()} ownSoldiers={t.GetSoldierNum(false)} morale={t.GetMorale()} food={t.GetFood()} enemyAdjusted={(LiveTeam(o.Target)&&o.Target.m_id==o.TargetId?o.Target.GetCombatVal():-1)} enemySoldiers={(LiveTeam(o.Target)&&o.Target.m_id==o.TargetId?o.Target.GetSoldierNum(false):-1)} committedMinimumRatio=0.50");
   if(t.m_warInfo!=null){campaignGoals[t.Pointer]=new(){Id=t.m_id,Faction=t.m_belongPower,Goal=o.Source,Returning=true};return;}
-  if(t.m_deployState==BCLMBKEEEMG.Assemble){DismissSupport(t);return;}
+  if(t.m_deployState==BCLMBKEEEMG.Assemble){if(o.NativeMuster)CancelPendingMuster(t,o.Source);DismissSupport(t);return;}
   t.ClearTarget(false);t.StartCamp();
   var goal=new CampaignGoal{Id=t.m_id,Faction=t.m_belongPower,Goal=o.Source,Returning=true};campaignGoals[t.Pointer]=goal;
   work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,goal).GetEnumerator());
@@ -110,10 +110,11 @@ public sealed partial class StrategicSupport {
  }
  static bool GuardHuntStart(Wo_DeployTeamCtrl t){
   if(!t||!huntOrders.TryGetValue(t.Pointer,out var o)||o.Id!=t.m_id)return true;
-  if(o.Joint!=null){if(HandoffJointBattle(o.Joint))return true;string reason=JointHuntBlock(o.Joint);if(reason==null)return true;AbortJointHunt(o.Joint,reason);return false;}
+  if(o.Joint!=null){if(!o.Joint.Approved||o.Joint.NativeMuster&&(t.m_listAssemblyCtrl?.Count??0)>0)return false;if(HandoffJointBattle(o.Joint))return true;string reason=JointHuntBlock(o.Joint);if(reason==null)return true;AbortJointHunt(o.Joint,reason);return false;}
   string block=HuntBlock(o);if(block==null)return true;EndHunt(o,block);return false;
  }
  static void RestoreSavedHunt(Wo_DeployTeamCtrl t){
+  RestoreJointHunts();
   // Native saves preserve the existing attack target, not this mod's progress
   // dictionary. Reattach monitoring to that SAME raider order after loading.
   if(!t||huntOrders.ContainsKey(t.Pointer)||!Raider(t.m_attackTarget)||!CampaignControlled(t,out _)
