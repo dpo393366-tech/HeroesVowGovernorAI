@@ -181,7 +181,9 @@ public sealed partial class StrategicSupport
         string owner=c.AMPFPDCFKML.FCCCAEMCIEL,governor=c.AMPFPDCFKML.LDLIJCDHLGO;
         var worldAtStart=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
         if(c.EDENKMNBOCG==null||OOAOLFDEOIM.NFDNLJELMEC==null)yield break;
-        var initialRevision=ReadLayoutRevision(c,f);
+        // Pin structure and technology before yielding. Progress is not
+        // compared here and need not evaluate every goal or format strings.
+        var initialRevision=FillLayoutRevision(c,f,new LayoutRevision(),false);
         yield return false;if(!CurrentCity(c,f,governor)||AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart)yield break;
         int reserve=LocalReserve(c);bool hungry=FoodEmergency(c);var goals=ReadGoals(c);var actualGoalBuildings=new HashSet<string>(goals.Buildings.Keys);var civic=ReadCivicFlow(c);AddBarracksGoals(c,f,goals);var barracksMissing=BarracksMissing(c,f);var needs=goals.Buildings;var districts=new List<DistrictPlan>();
         foreach(var d in c.EDENKMNBOCG){
@@ -250,7 +252,8 @@ public sealed partial class StrategicSupport
             }
         }
         LayoutChoice choice=null;LayoutIntent intent=null;string interrupted=null;
-        var scannedRevision=ReadLayoutRevision(c,f);
+        var scannedRevision=planningOnly?new LayoutRevision():ReadLayoutRevision(c,f);
+        if(planningOnly)foreach(var snapshotStep in LayoutSnapshotSteps(c,f,scannedRevision)){yield return false;if(!CurrentCity(c,f,governor)||AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart)yield break;}
         if(initialRevision.StructureChange(scannedRevision) is string changed){
             if(!planningOnly||changed!="buildings-changed"){Note($"layout-scan-discard city={c.GNBJMIDPNMF} reason={changed}");yield break;}
             // Upgrading an existing building does not require enumerating every
@@ -258,7 +261,8 @@ public sealed partial class StrategicSupport
             // limits and goal priorities, and reject parcels occupied meanwhile.
             var refreshed=new List<LayoutChoice>();
             foreach(var step in RefreshScannedChoices(c,f,choices,refreshed)){yield return false;if(!CurrentCity(c,f,governor))yield break;}
-            var refreshedRevision=ReadLayoutRevision(c,f);
+            var refreshedRevision=new LayoutRevision();
+        foreach(var snapshotStep in LayoutSnapshotSteps(c,f,refreshedRevision)){yield return false;if(!CurrentCity(c,f,governor)||AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart)yield break;}
             if(scannedRevision.StructureChange(refreshedRevision) is string again){Note($"layout-scan-discard city={c.GNBJMIDPNMF} reason=refresh-"+again);yield break;}
             Note($"layout-scan-refreshed city={c.GNBJMIDPNMF} reason=buildings-changed before={choices.Count} after={refreshed.Count} geometryReused=true");
             choices=refreshed;initialRevision=scannedRevision=refreshedRevision;goals=ReadGoals(c);AddBarracksGoals(c,f,goals);
@@ -271,7 +275,8 @@ public sealed partial class StrategicSupport
         if(choice!=null){best=choice.Building;spot=choice.Place;block=choice.District;priorityBest=choice.Action.Priority;}
         if(best==null||spot==null){
             if(planningOnly){
-                var latest=suspended?ReadLayoutRevision(c,f):scannedRevision;
+                var latest=scannedRevision;
+                if(suspended){latest=new LayoutRevision();foreach(var step in LayoutSnapshotSteps(c,f,latest)){yield return false;if(!CurrentCity(c,f,governor)||AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=worldAtStart)yield break;}}
                 if(initialRevision.StructureChange(latest)==null)layoutIntents[c.GNBJMIDPNMF]=EmptyLayout(c,f,latest);
             }
             var reasons=new List<string>();foreach(var pair in blocked)reasons.Add(pair.Key+"="+pair.Value);InvestmentAudit(c,$"no-build-candidate allowed={candidates} publicDistricts={districts.Count} legalChoices={choices.Count} parcelProbes={parcelProbes} sizeRejected={sizeRejected} nativeRejected={nativeRejected} nativeBuildScope={nativeBuildScope} blocked=[{string.Join(",",reasons)}]");yield break;

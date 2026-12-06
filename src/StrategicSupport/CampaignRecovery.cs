@@ -55,7 +55,10 @@ public sealed partial class StrategicSupport {
  static void BeforeCampaignDay(Wo_DeployTeamCtrl __instance){try{if(Ready())RememberCampaign(__instance);}catch(Exception e){Error(e);}}
  static void AfterCampaignCamp(Wo_DeployTeamCtrl __instance){
   try{
-   var t=__instance;if(!Ready())return;NotifyDefenseCamp(t);RepairCampMotion(t);if(!CampaignControlled(t,out _)||OtherCampaignOrder(t))return;
+   var t=__instance;if(!Ready())return;NotifyDefenseCamp(t);RepairCampMotion(t);if(!CampaignControlled(t,out var campOwner)||OtherCampaignOrder(t))return;
+   // Native StartCamp can erase the waypoints before the next battle forecast.
+   if(t.m_targetWarInfo!=null&&t.m_warInfo==null&&t.m_deployState==BCLMBKEEEMG.Camp&&battleSupport.Value)
+    CorridorArrivalClear(t,t.m_targetWarInfo,campOwner);
    if(Gate("campaign-camp:"+t.m_id,5)){
     var pos=t.GetPosition();double gap=-1;
     if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_targetCity??"",out var city))gap=Vector3.Distance(pos,city.BKBGONADDJA);
@@ -310,13 +313,13 @@ public sealed partial class StrategicSupport {
   // not rescan the entire empire again just to choose a safe staging city.
   foreach(bool enter in new[]{true,false}){
    var roads=new NearestReturnRoads(t.GetPosition(),f);
-   bool Eligible(DPEPLODJFLG c)=>(!s.RetryAfter.TryGetValue(c.GNBJMIDPNMF,out var until)||until<=FDJBDOAONLG.PLOCBFJAEHB)&&ReturnEndpointSafe(t,c,f,AttackTeams(),enter)&&(!enter||DestinationFoodSafe(c,AttackTeams(),t));
+   bool Eligible(DPEPLODJFLG c){if(s.RetryAfter.TryGetValue(c.GNBJMIDPNMF,out var until)&&until>FDJBDOAONLG.PLOCBFJAEHB)return false;var roster=AttackTeams();return ReturnEndpointSafe(t,c,f,roster,enter)&&(!enter||DestinationFoodSafe(c,roster,t));}
    while(SameCamp(t,s)){
    foreach(var phase in roads.Next(()=>SameCamp(t,s),Eligible))yield return "campaign-return-"+phase;
    var city=roads.City;if(city==null)break;
    teams=AttackTeams();
    if(!SameCamp(t,s))yield break;
-   if(!Eligible(city)||!CampaignRoute(t,city,f,out int days)||!ReturnEndpointSafe(t,city,f,teams,enter))continue;
+   if(!CampaignRoute(t,city,f,out int days)||!ReturnEndpointSafe(t,city,f,teams,enter)||enter&&!DestinationFoodSafe(city,teams,t))continue;
    // Only after partitioning and all legal admission destinations fail, use
    // native dismissal at the safe friendly staging city instead of camping forever.
    if(!enter&&Vector3.Distance(t.GetPosition(),city.BKBGONADDJA)<5){

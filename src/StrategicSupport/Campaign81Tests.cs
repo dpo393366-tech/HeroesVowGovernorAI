@@ -61,6 +61,13 @@ public static class Campaign81Tests {
   t.m_targetWarInfo=w;Check((bool)Call("BeforeSplitReadmission",w,t),"explicit new reinforcement permitted");t.m_targetWarInfo=null;
   Check(!(bool)merge.Invoke(null,new object[]{t,parent,null}),"outbound child cannot immediately merge into its parent");
   Check(!(bool)Call("LeavingSplitFront",t,new BKEDHFGELMK()),"different battle unaffected");
+  t.NativePlayerTeam=true;
+  Check(!(bool)merge.Invoke(null,new object[]{t,parent,null}),"player faction automatic return is not a manual order");
+  t.m_responseToPlayer=true;Check((bool)merge.Invoke(null,new object[]{t,parent,null}),"player response still takes priority");t.m_responseToPlayer=false;
+  Set("OrderedDay",(double)FDJBDOAONLG.PLOCBFJAEHB-3);t.m_isEnterCity=false;t.m_targetCity="";t.m_mergeTarget=parent;
+  Check(!(bool)Call("BeforeSplitReadmission",w,t),"cleared order plus automatic parent contact still protected after two days");
+  t.m_warInfo=w;Check(!(bool)merge.Invoke(null,new object[]{t,parent,null}),"original battle assigned before native merge still protected");
+  t.m_warInfo=null;t.m_mergeTarget=new(){m_id=471};Check((bool)Call("BeforeSplitReadmission",w,t),"different merge target wins");t.m_mergeTarget=null;
   t.Position=new(100);Check(!(bool)Call("LeavingSplitFront",t,w),"exit guard expires after separation");
   Call("ResetWork");Console.WriteLine("PASS r182 foreign siege handoff, own/allied orders, stranded home relief and split departure boundaries");
  }

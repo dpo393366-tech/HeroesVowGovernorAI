@@ -82,9 +82,26 @@ public sealed partial class StrategicSupport {
         return FinishLayoutRevision(c,f,result,progress,goals);
     }
     static LayoutRevision FinishLayoutRevision(DPEPLODJFLG c,GCABJCKPBLL f,LayoutRevision result,List<string> progress,List<string> goals){
+        foreach(var _ in CatalogSlices(c,f,result,progress,goals,false)){}
+        return result;
+    }
+    static IEnumerable<bool> LayoutSnapshotSteps(DPEPLODJFLG c,GCABJCKPBLL f,LayoutRevision result){
+        result.Scale=(int)c.BBDGOHFAAJH(true);result.Relax=relaxBuildingAdjacency?.Value==true;
+        var progress=new List<string>();var goals=new List<string>();
+        var districts=new List<FNAFEMNNBKP>();
+        if(c.EDENKMNBOCG!=null)foreach(var d in c.EDENKMNBOCG)if(d!=null&&d.MNDPBCDFIEL==IPLHPBPEJGB.Public)districts.Add(d);
+        foreach(var d in districts){
+            result.Districts[d.GNBJMIDPNMF]=ReadDistrictState(d,progress,result.Scratch);
+            yield return false;
+        }
+        foreach(var step in CatalogSlices(c,f,result,progress,goals,true))yield return step;
+    }
+    static IEnumerable<bool> CatalogSlices(DPEPLODJFLG c,GCABJCKPBLL f,LayoutRevision result,List<string> progress,List<string> goals,bool sliced){
+        int count=0;
         bool includeProgress=progress!=null;int scale=result.Scale;
         var technology=f.BJAIOOIOMDF;
         if(OOAOLFDEOIM.NFDNLJELMEC!=null)foreach(var kv in OOAOLFDEOIM.NFDNLJELMEC){
+            if(sliced&&++count%8==0)yield return false;
             var b=kv.Value;if(b==null||b.ABOLIJHDGIF||b.FNDHJLOHABN==GHDPIEAINGP.Private)continue;
             var limits=b.OMOFNKIGJHG;int limit=limits!=null&&scale>=0&&scale<limits.Length?limits[scale]:-1;
             bool allowed=b.LGLHAIIKHEA(technology);
@@ -101,6 +118,6 @@ public sealed partial class StrategicSupport {
             progress?.Add($"goal={g.JEEIEPDMEEH}/{g.AEALBPBCFNL(c)}");
         }
         goals.Sort(StringComparer.Ordinal);progress?.Sort(StringComparer.Ordinal);
-        result.Goals=string.Join("|",goals);result.Progress=progress==null?null:string.Join("|",progress);return result;
+        result.Goals=string.Join("|",goals);result.Progress=progress==null?null:string.Join("|",progress);
     }
 }

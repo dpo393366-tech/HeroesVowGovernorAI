@@ -133,7 +133,7 @@ public sealed partial class StrategicSupport {
  }
  static Wo_DeployTeamCtrl GenerateRelief(DPEPLODJFLG c,int requested,DPEPLODJFLG front,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved){
   if(!EmergencyFor(c)&&CoverPlanning(c.AMPFPDCFKML.FCCCAEMCIEL))return null; // wait for decision work, not a timed city cooldown
-  var t=GenerateSupport(c,requested,teams,reserved);if(t||front==null||c.Pointer==front.Pointer)return t;
+  var t=GenerateSupport(c,requested,teams,reserved);if(t||front==null||c.Pointer==front.Pointer||supportGenerationFailure=="placement-unavailable")return t;
   QueueRegionalCover(c,front,teams,reserved);return null;
  }
  static void QueueRegionalCover(DPEPLODJFLG c,DPEPLODJFLG front,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved){

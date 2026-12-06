@@ -42,7 +42,7 @@ public sealed partial class StrategicSupport {
  static bool SupportPlacementReady(DPEPLODJFLG city,BKEDHFGELMK war){
   var at=city.BKBGONADDJA;
   if(NavMesh.SamplePosition(at,out var hit,.75f,NavMesh.AllAreas)&&Vector3.Distance(hit.position,at)<=.75f)return true;
-  if(Gate("placement-wait:"+city.GNBJMIDPNMF,10))Note($"support-placement-wait source={city.GNBJMIDPNMF} war={war.DJCAONNAOAG} position={at} reason=no-local-navmesh");
+  if(Gate("placement-wait:"+city.GNBJMIDPNMF,10))Note($"support-placement-wait source={city.GNBJMIDPNMF} war={war?.DJCAONNAOAG} position={at} reason=no-local-navmesh");
   return false;
  }
  static bool PrepareWorldAgent(NavMeshAgent agent,Vector3 requested,out Vector3 placed){

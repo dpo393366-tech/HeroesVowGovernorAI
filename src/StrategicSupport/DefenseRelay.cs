@@ -249,10 +249,11 @@ public sealed partial class StrategicSupport {
   if(speed<=0||!ReliefPath(from,to,f,allowedDestination,false,out var points,out double length))return false;
   seconds=length/speed;return double.IsFinite(seconds);
  }
- static double DefenseHomePower(DPEPLODJFLG target,List<Wo_DeployTeamCtrl> teams){
+ static double DefenseHomePower(DPEPLODJFLG target,List<Wo_DeployTeamCtrl> teams)=>DefenseRosterPower(target,AttackReserved(teams));
+ static double DefenseRosterPower(DPEPLODJFLG target,HashSet<IntPtr> deployed){
   // KCDPGJMNHBD(city) pairs expedition-eligible commanders with ready units;
   // it can be zero for an occupied city that still has defending soldiers.
-  var deployed=AttackReserved(teams);var seen=new HashSet<IntPtr>();long soldiers=0,raw=0;int units=0;
+  var seen=new HashSet<IntPtr>();long soldiers=0,raw=0;int units=0;
   if(target.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in target.AMPFPDCFKML.PBJLDMLAPFH){
    if(a==null||a.CMHBAAEHCPF<=0||deployed.Contains(a.Pointer)||!seen.Add(a.Pointer))continue;
    units++;soldiers+=a.CMHBAAEHCPF;raw+=Math.Max(0,a.KCDPGJMNHBD());
@@ -343,7 +344,7 @@ public sealed partial class StrategicSupport {
     var c=candidate.City;string why=SupportSourceBlock(c,teams,reserved);if(why!=null){DefenseBlocked(f,id,c.GNBJMIDPNMF,why);continue;}
     // Before contact, there is no observed casualty rate. Use a labelled
     // conservative planning assumption, not fabricated combat telemetry.
-    double eta=candidate.Eta,own=DefenseHomePower(target,teams),loss=foes.Sum(x=>x.Strength)/Math.Max(60,JGPEBEJLCDM.LFNFDGLKAMD()*20);
+    double eta=candidate.Eta,own=DefenseRosterPower(target,reserved),loss=foes.Sum(x=>x.Strength)/Math.Max(60,JGPEBEJLCDM.LFNFDGLKAMD()*20);
     int need=ReinforcementTimeline.Need(own,0,loss,0,eta,Math.Max(eta,horizon),friends,foes,coverage.Value,contact,out string reason,out double hold,true);
     Note($"defense-forecast faction={f.GOFNAOOIJBI} target={id} source={c.GNBJMIDPNMF} ownPower={own} enemyPower={foes.Sum(x=>x.Strength):F0} enemyEta={contact:F1} supportEta={eta:F1} friendlyWaves={friends.Count} lossPowerPerSec={loss:F1} lossBasis=precontact-assumption-capped-25pct holdSeconds={hold:F1} needPower={need} reason={reason}");
     if(need<=0)continue;

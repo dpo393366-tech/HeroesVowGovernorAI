@@ -42,6 +42,7 @@ public sealed partial class StrategicSupport {
   h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"RemoveFromCity"),prefix:H(nameof(BeginCargoDeparture)),finalizer:H(nameof(EndCargoDeparture)));
   h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"FinishMove"),prefix:H(nameof(BeginCargoArrival)),finalizer:H(nameof(EndCargoArrival)));
   h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"Dismiss"),prefix:H(nameof(BeginCargoDismissal)),finalizer:H(nameof(EndCargoDismissal)));
+  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"GetOne"),postfix:H(nameof(CargoReused)));
   h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"Recycle"),prefix:H(nameof(RecycleCargoAudit)),postfix:H(nameof(AfterCargoRecycle)));
  }
  // The HUD lives under a separate canvas. A pooled controller can be
@@ -56,12 +57,41 @@ public sealed partial class StrategicSupport {
   hud.gameObject.SetActive(false);
   Note($"convoy-hud-retired convoy={t.m_id} registryLive=false cargoUntouched=true");return true;
  }
+ // Popups can restore activeSelf on BOTH objects after Recycle. A positive
+ // recycle receipt, invalidated on GetOne, is stronger than visibility.
+ static readonly Dictionary<IntPtr,(Wo_TransportTeamCtrl Team,int Id,HUD_TransportTeam Hud)> retiredCargo=new();
+ static readonly List<IntPtr> expiredCargo=new();
+ static void CargoReused(Wo_TransportTeamCtrl __result){
+  if(__result!=null)retiredCargo.Remove(__result.Pointer);
+ }
  static void AfterCargoRecycle(Wo_TransportTeamCtrl __instance){
-  try{if(enabled?.Value==true)HideRetiredCargoHud(__instance);}catch(Exception e){Error(e);}
+  try{
+   var t=__instance;if(enabled?.Value!=true||!t||t.m_isPrivate||!t.m_hud)return;
+   retiredCargo[t.Pointer]=(t,t.m_id,t.m_hud);HideRetiredCargoHud(t);
+  }catch(Exception e){Error(e);}
+ }
+ static void RestoreCargoVisibility(){
+  var registry=JCCFMNEPIHL.MAFOJGCMMMI;if(registry==null||retiredCargo.Count==0)return;
+  expiredCargo.Clear();
+  foreach(var pair in retiredCargo){
+   var (t,id,hud)=pair.Value;
+   if(!t||!hud||t.m_id!=id||t.m_isPrivate||t.m_hud?.Pointer!=hud.Pointer||
+      hud.m_teamCtrl?.Pointer!=pair.Key||registry.TryGetValue(id,out var live)&&live?.Pointer==pair.Key){
+    expiredCargo.Add(pair.Key);continue;
+   }
+   // Only an observed retired object still in the native pool may have
+   // its 3D model hidden as well. GetOne removes the receipt before reuse.
+   if(t.gameObject.activeSelf&&Wo_TransportTeamCtrl.m_listTransportTeamPool?.Contains(t)==true)t.gameObject.SetActive(false);
+   if(!hud.gameObject.activeSelf)continue;
+   hud.gameObject.SetActive(false);
+   Note($"convoy-hud-retired convoy={id} reason=reactivated-after-recycle cargoUntouched=true");
+  }
+  foreach(var key in expiredCargo)retiredCargo.Remove(key);
  }
  static void SweepCargoHud(){
   if(Environment.TickCount64<nextCargoSweep||enabled?.Value!=true)return;
   nextCargoSweep=Environment.TickCount64+250;
+  RestoreCargoVisibility();
   var pool=Wo_TransportTeamCtrl.m_listTransportTeamPool;if(pool==null)return;
   int count=pool.Count;
   for(int i=0;i<Math.Min(12,count);i++){if(cargoSweepIndex>=count)cargoSweepIndex=0;HideRetiredCargoHud(pool[cargoSweepIndex++]);}

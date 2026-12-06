@@ -147,25 +147,33 @@ public sealed partial class StrategicSupport {
   foreach(var choice in choices.OrderByDescending(x=>x.Score).ThenBy(x=>x.Hero.GNBJMIDPNMF,StringComparer.Ordinal)){
    if(done+pending>=goal||envoys.All(e=>used.Contains(e.Hero.GNBJMIDPNMF)||e.Hero.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None))break;
    (DPEPLODJFLG City,COAEICEFHJA Hero) best=default;double score=double.NegativeInfinity;
+   // The pool already checked home staffing, office and family restrictions.
+   // Rank per hero (speeds differ), then revalidate the winner live.
+   string Destination()=>choice.Hero.NJGELJHBCOF?CaptiveLocation(f,choice.Hero)?.GNBJMIDPNMF:choice.Hero.AMPFPDCFKML?.GDOGLAMADHM;
+   string destination=Destination();if(string.IsNullOrEmpty(destination))continue;
+   var threatByCity=new Dictionary<IntPtr,bool>();
    foreach(var entry in envoys){
     yield return "recruit-envoy";if(!Valid())yield break;
     var c=entry.City;var h=entry.Hero;
-    if(used.Contains(h.GNBJMIDPNMF)||h.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None||!RelocationHome(h,c)||IncomingHostile(c,f))continue;
-    var home=homes[c.GNBJMIDPNMF].Where(x=>RelocationHome(x,c)).ToList();
-    if(home.Count<4||!AdministrativeCandidateIndexed(h,c,cities,home))continue;
-    string destination=choice.Hero.NJGELJHBCOF?CaptiveLocation(f,choice.Hero)?.GNBJMIDPNMF:choice.Hero.AMPFPDCFKML.GDOGLAMADHM;
-    if(string.IsNullOrEmpty(destination))continue;
+    if(used.Contains(h.GNBJMIDPNMF)||h.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None||!RelocationHome(h,c))continue;
+    if(!threatByCity.TryGetValue(c.Pointer,out bool threatened))threatByCity[c.Pointer]=threatened=IncomingHostile(c,f);
+    if(threatened)continue;
     int days=destination==c.GNBJMIDPNMF?0:h.MKJOFALBFLG(destination,false);if(days<0||days==0&&destination!=c.GNBJMIDPNMF)continue;
     double value=h.DPBOMEKBFCD()/(1+days/30d);if(value>score){score=value;best=(c,h);}
    }
    if(best.Hero==null){blocked++;if(blocked<=3)Note($"recruit-queue-block target={choice.Hero.GNBJMIDPNMF} reason=no-idle-eligible-envoy-or-road cities={cities.Count}");continue;}
-   if(!Valid()||QueueRead(k+"enabled")!=1||RecruitTargetBusy(f,choice.Hero.GNBJMIDPNMF,owned)||!RecruitEligible(f,choice.Hero)||!RecruitGender(choice.Hero,gender)||best.Hero.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None||!AdministrativeCandidateIndexed(best.Hero,best.City,cities,homes[best.City.GNBJMIDPNMF].Where(h=>RelocationHome(h,best.City)).ToList()))continue;
+   yield return "recruit-commit";
+   if(!Valid()||QueueRead(k+"enabled")!=1)yield break;
+   var currentHome=homes[best.City.GNBJMIDPNMF].Where(h=>RelocationHome(h,best.City)).ToList();
+   if(currentHome.Count<4||IncomingHostile(best.City,f)||destination!=Destination()||RecruitTargetBusy(f,choice.Hero.GNBJMIDPNMF,owned)||!RecruitEligible(f,choice.Hero)||!RecruitGender(choice.Hero,gender)||best.Hero.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None||!AdministrativeCandidateIndexed(best.Hero,best.City,cities,currentHome))continue;
    string record=prefix+Uri.EscapeDataString(choice.Hero.GNBJMIDPNMF)+"/"+Uri.EscapeDataString(best.Hero.GNBJMIDPNMF);recruitMissions=null;QueueWrite(record,gen);QueueWrite(k+"pending",pending+1); // reserve before native callbacks
+   long nativeStart=Environment.TickCount64;
    best.Hero.OBCHIOKMFME(choice.Hero.GNBJMIDPNMF,false,false,false);
+   long nativeElapsed=Environment.TickCount64-nativeStart;
    bool started=RecruitJob(best.Hero.IPKIALENLGH.DEDODPGACMI)&&best.Hero.IPKIALENLGH.CCGJKEPPCCN==choice.Hero.GNBJMIDPNMF;
    if(choice.Hero.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!choice.Hero.NJGELJHBCOF){QueueWrite(record,-gen);done++;QueueWrite(k+"done",done);QueueWrite(k+"pending",pending);used.Add(best.Hero.GNBJMIDPNMF);}
    else if(started){pending++;QueueWrite(k+"pending",pending);used.Add(best.Hero.GNBJMIDPNMF);}else{QueueWrite(record,0);QueueWrite(k+"pending",pending);QueueWrite(k+"retry/"+choice.Hero.GNBJMIDPNMF,(int)FDJBDOAONLG.PLOCBFJAEHB+3);}
-   Note($"recruit-queue-order target={choice.Hero.GNBJMIDPNMF} envoy={best.Hero.GNBJMIDPNMF} talent={choice.Score:F1} captive={prisoners.Contains(choice.Hero.GNBJMIDPNMF)} started={started} completed={done} pending={pending} goal={goal}");
+   Note($"recruit-queue-order nativeMs={nativeElapsed} target={choice.Hero.GNBJMIDPNMF} envoy={best.Hero.GNBJMIDPNMF} talent={choice.Score:F1} captive={prisoners.Contains(choice.Hero.GNBJMIDPNMF)} started={started} completed={done} pending={pending} goal={goal}");
   }
   Note($"recruit-queue-assess faction={f.GOFNAOOIJBI} candidates={choices.Count} noEnvoyOrRoute={blocked} completed={done} pending={pending} goal={goal} elapsedMs={Environment.TickCount64-startedAt}");
  }

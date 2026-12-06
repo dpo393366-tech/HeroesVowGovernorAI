@@ -14,7 +14,10 @@ public static class BattleRetry118Tests {
  static string Signature()=>(string)Call("BattleDispatchSignature",source,war,faction,JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList());
  public static void Run(){
   Setup();NavMesh.LocalMissing=true;
-  try{Check(Send()==null&&source.Calls==0,"broad road sample cannot authorize missing local placement");}
+  try{
+   Check(Send()==null&&source.Calls==0,"broad road sample cannot authorize missing local placement");
+   Check(!(bool)Call("SupportPlacementReady",source,null),"incoming defense without battle also checks local placement");
+  }
   finally{NavMesh.LocalMissing=false;}
   Check(Send()!=null,"temporary obstacle cleared without blacklisting the city");
   Setup();Check(Send(_=>false)==null&&source.Calls==1&&source.Last.Dismissed,"first actual arrival rejection rolls back generated army");

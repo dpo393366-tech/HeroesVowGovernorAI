@@ -20,24 +20,28 @@ public sealed partial class StrategicSupport {
    City=null;Length=double.PositiveInfinity;
    if(!valid()||!Current()){invalid=true;yield break;}
    while(true){
-    ready.RemoveAll(x=>!eligible(x.City));
-    ready.Sort((a,b)=>{int order=a.Length.CompareTo(b.Length);return order!=0?order:StringComparer.Ordinal.Compare(a.City.GNBJMIDPNMF,b.City.GNBJMIDPNMF);});
+    // Test only the winning road, once. Revalidating all runners-up on
+    // every iteration caused quadratic world roster scans.
     if(ready.Count>0&&(next>=pending.Count||pending[next].Bound>ready[0].Length+.01)){
      if(!valid()||!Current()){invalid=true;yield break;}
+     if(!eligible(ready[0].City)){ready.RemoveAt(0);continue;}
      City=ready[0].City;Length=ready[0].Length;ready.RemoveAt(0);Pruned=pending.Count-next;yield break;
     }
     if(next>=pending.Count)yield break;
     var candidate=pending[next++].City;
-    if(!eligible(candidate))continue;
     yield return "nearest-return-city";
     if(!valid()||!Current()){invalid=true;yield break;}
     if(!eligible(candidate))continue;
+    yield return "nearest-return-road";if(!valid()||world!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer){invalid=true;yield break;}
     var road=new RoutePlan();RoutesChecked++;
     foreach(var phase in ReliefPathSteps(from,candidate.BKBGONADDJA,faction,null,true,road)){
      yield return phase;if(!valid()||world!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer){invalid=true;yield break;}
     }
-    if(!Current()){invalid=true;yield break;}
-    if(road.Success&&eligible(candidate))ready.Add((candidate,road.Length));
+    if(road.Success){
+     int i=ready.Count;string key=candidate.GNBJMIDPNMF;
+     while(i>0&&(ready[i-1].Length>road.Length||ready[i-1].Length==road.Length&&StringComparer.Ordinal.Compare(ready[i-1].City.GNBJMIDPNMF,key)>0))i--;
+     ready.Insert(i,(candidate,road.Length));
+    }
    }
   }
  }

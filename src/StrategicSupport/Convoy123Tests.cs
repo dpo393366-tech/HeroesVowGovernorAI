@@ -20,6 +20,12 @@ public static class Convoy123Tests {
   Check((bool)Call("HideRetiredCargoHud",convoy)&&!convoy.m_hud.gameObject.activeSelf&&convoy.m_food==12345&&convoy.m_listArmy.Count==1,"hide only detached pooled icon");
   convoy.gameObject.SetActive(true);convoy.m_hud.gameObject.SetActive(true);
   Check(!(bool)Call("HideRetiredCargoHud",convoy),"reused controller protected");
+  convoy.gameObject.SetActive(false);Wo_TransportTeamCtrl.m_listTransportTeamPool.Add(convoy);Call("AfterCargoRecycle",convoy);
+  convoy.gameObject.SetActive(true);convoy.m_hud.gameObject.SetActive(true);Call("RestoreCargoVisibility");
+  Check(!convoy.m_hud.gameObject.activeSelf&&convoy.m_food==12345&&convoy.m_listArmy.Count==1,"popup restored both objects after retirement hides only stale icon");
+  Check(!convoy.gameObject.activeSelf,"reactivated model is hidden only while pooled");Wo_TransportTeamCtrl.m_listTransportTeamPool.Remove(convoy);convoy.gameObject.SetActive(true);
+  convoy.m_hud.gameObject.SetActive(true);Call("CargoReused",convoy);Call("RestoreCargoVisibility");
+  Check(convoy.m_hud.gameObject.activeSelf,"new dispatch is safe before registry insertion");
   var s=Call("CaptureCargo",convoy,"arrival");long sourceFood=source.AMPFPDCFKML.CJOMACINGIP,destFood=dest.AMPFPDCFKML.CJOMACINGIP;
   Check(!Credited(Field(s,"Destination"),s),"vanished icon alone never proves delivery");
   dest.AMPFPDCFKML.CJOMACINGIP+=convoy.m_food;dest.AMPFPDCFKML.HEJGKKKAHMB+=convoy.m_money;

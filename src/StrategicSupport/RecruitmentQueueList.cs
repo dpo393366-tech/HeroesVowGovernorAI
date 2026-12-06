@@ -95,5 +95,5 @@ public sealed partial class StrategicSupport {
    QueueWrite(root+"queue/active",0);QueueWrite(root+"enabled",0);yield return "recruit-next-queue";
   }
  }
- static bool RecruitTargetBusy(GCABJCKPBLL f,string target,List<COAEICEFHJA> owned){foreach(var h in owned)if(h?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&h.IPKIALENLGH!=null&&RecruitJob(h.IPKIALENLGH.DEDODPGACMI)&&h.IPKIALENLGH.CCGJKEPPCCN==target)return true;return false;}
+ static bool RecruitTargetBusy(GCABJCKPBLL f,string target,List<COAEICEFHJA> owned){foreach(var h in owned){var job=h?.IPKIALENLGH;if(job!=null&&RecruitJob(job.DEDODPGACMI)&&job.CCGJKEPPCCN==target&&h.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI)return true;}return false;}
 }

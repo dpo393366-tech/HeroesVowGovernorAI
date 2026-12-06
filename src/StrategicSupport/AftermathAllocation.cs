@@ -44,10 +44,10 @@ public sealed partial class StrategicSupport {
  static long HomeProtectionNeed(DPEPLODJFLG city,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams){
   long danger=0;int units=0;var reserved=AttackReserved(teams);var counted=new HashSet<IntPtr>();
   foreach(var a in city.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null&&!reserved.Contains(a.Pointer)&&a.CMHBAAEHCPF>0&&counted.Add(a.Pointer))units++;
-  if(city.PPDFGFECLKN!=null)foreach(var n in city.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(f,n.AMPFPDCFKML.FCCCAEMCIEL))danger+=ReserveCityPower(n,teams);
+  if(city.PPDFGFECLKN!=null)foreach(var n in city.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(f,n.AMPFPDCFKML.FCCCAEMCIEL))danger+=ReservePowerWithRoster(n,reserved);
   double deadline=3*Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD());
-  foreach(var t in teams)if(t&&War(f,t.m_belongPower)&&(t.m_targetCity==city.GNBJMIDPNMF||t.m_warInfo?.OMPCBHNDCGN?.GNBJMIDPNMF==city.GNBJMIDPNMF)){danger+=RawArmy(t);deadline=Math.Min(deadline,t.m_warInfo!=null?0:TeamArrival(t,city.BKBGONADDJA));}
-  long home=ReserveCityPower(city,teams);int minimum=OccupationVulnerable(city)?Math.Max(2,minUnits.Value):minUnits.Value;
+  foreach(var t in teams)if(t&&(t.m_targetCity==city.GNBJMIDPNMF||t.m_warInfo?.OMPCBHNDCGN?.GNBJMIDPNMF==city.GNBJMIDPNMF)&&War(f,t.m_belongPower)){danger+=RawArmy(t);deadline=Math.Min(deadline,t.m_warInfo!=null?0:TeamArrival(t,city.BKBGONADDJA));}
+  long home=ReservePowerWithRoster(city,reserved);int minimum=OccupationVulnerable(city)?Math.Max(2,minUnits.Value):minUnits.Value;
   // Credit only committed, timely arrivals, never hypothetical donor capacity.
   foreach(var t in teams)if(t&&t.m_belongPower==f.GOFNAOOIJBI&&t.m_warInfo==null&&t.m_isEnterCity&&t.m_targetCity==city.GNBJMIDPNMF&&t.m_deployState==BCLMBKEEEMG.Expedition&&!t.m_isStarting&&TeamArrival(t,city.BKBGONADDJA)<=deadline){
    var arriving=TeamTroops(t);arriving.ExceptWith(counted);if(arriving.Count==0)continue;home+=RawArmy(t);units+=arriving.Count;counted.UnionWith(arriving);
@@ -97,7 +97,7 @@ public sealed partial class StrategicSupport {
   }
   // A small detachment may be all the destination can receive. Do not let
   // the main army invade again while any contributing home remains exposed.
-  if(SameCamp(t,goal))foreach(var item in needs){yield return "aftermath-residual-defense";if(!SameCamp(t,goal))yield break;
+  if(!goal.Returning&&SameCamp(t,goal))foreach(var item in needs){yield return "aftermath-residual-defense";if(!SameCamp(t,goal))yield break;
    if(item.City.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&HomeProtectionNeed(item.City,f,AttackTeams())>0){goal.Returning=true;Note($"aftermath-hold-offense team={t.m_id} city={item.City.GNBJMIDPNMF} reason=residual-home-defense");break;}
   }
  }

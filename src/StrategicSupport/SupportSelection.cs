@@ -64,7 +64,7 @@ public sealed partial class StrategicSupport
         long border=0;
         if(urgent){
             foreach(var t in teams)if(t&&(t.m_targetCity==city.GNBJMIDPNMF||t.m_warInfo?.OMPCBHNDCGN?.GNBJMIDPNMF==city.GNBJMIDPNMF)&&War(faction,t.m_belongPower))return Fail("incoming-attack");
-        }else border=hunt?HuntDefenseFloor(city,faction,teams):offenseGenerating?AttackBorderWithRoster(city,faction,teams,reserved):BorderThreat(city,faction,teams);
+        }else border=hunt?HuntDefenseFloor(city,faction,teams):offenseGenerating?AttackBorderWithRoster(city,faction,teams,reserved):BorderThreatWithRoster(city,faction,teams,reserved);
         if(border==long.MaxValue)return Fail("incoming-attack");
         var combat=new Dictionary<IntPtr,int>();long homeCombat=0,awayCombat=0;
         var candidates=new List<KABCPBBBEHB>();var home=new HashSet<IntPtr>();long total=0,away=0,rosterSoldiers=0;int homeUnits=0;
@@ -131,6 +131,9 @@ public sealed partial class StrategicSupport
         }
         Wo_DeployTeamCtrl team=null;
         var observed=offenseGenerating&&requested==int.MaxValue?FormationRoster(city,reserved,officers):default;
+        // Non-battle defense and backfill use the same native generator but
+        // bypass the battle planner. Never allocate a team at a missing mesh.
+        if(!SupportPlacementReady(city,null))return Fail("placement-unavailable");
         var previousOfficers=generatingHomeOfficers;var previousCity=generatingHomeCity;int previousLimit=generatingOfficerPoolLimit;
         try {
             generatingHomeOfficers=officers;generatingHomeCity=city.Pointer;

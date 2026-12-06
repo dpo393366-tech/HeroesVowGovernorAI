@@ -14,19 +14,20 @@ public sealed partial class StrategicSupport {
  static bool LeavingSplitFront(Wo_DeployTeamCtrl t,BKEDHFGELMK w){
   if(!t||w==null||!campaignGoals.TryGetValue(t.Pointer,out var g)||g.ExitWar==null||!Same(g.ExitWar,w)||
      g.ExitName!=w.DJCAONNAOAG||g.Id!=t.m_id||g.Faction!=t.m_belongPower)return false;
-  // Never consume protection on transient StartDeploy, ClearTarget or
-  // interception flags. Only identity, elapsed movement or explicit orders
-  // terminate this scoped departure. A different battle is never blocked.
-  if(Vector3.Distance(g.ExitPosition,t.GetPosition())>5||FDJBDOAONLG.PLOCBFJAEHB<g.OrderedDay||
-     FDJBDOAONLG.PLOCBFJAEHB-g.OrderedDay>2){g.ExitWar=null;return false;}
+  // The native admission callback can run after ClearTarget, or after the
+  // parent has already been selected as a merge target. Neither is a new
+  // order. Keep ownership until the outgoing column clears the contact area.
+  if(Vector3.Distance(g.ExitPosition,t.GetPosition())>5||FDJBDOAONLG.PLOCBFJAEHB<g.OrderedDay){g.ExitWar=null;return false;}
   if(!enabled.Value||!g.Returning||!g.Ordered||string.IsNullOrEmpty(g.OrderTarget)||g.OrderTarget!=g.Goal||
-     t.m_isPrivate||t.IsPlayerTeam()||t.IncludePlayer()||ManualProtected(t)||t.m_responseToPlayer||
-     t.m_targetWarInfo!=null||t.m_warInfo!=null||t.m_mergeTarget||t.m_targetVillage!=null||t.m_targetPass!=null||
+     // IsPlayerTeam includes player-affiliated regular armies. This guard
+     // already requires our exact automatic detachment and original war.
+     t.m_isPrivate||t.IncludePlayer()||ManualProtected(t)||t.m_responseToPlayer||
+     t.m_targetWarInfo!=null||t.m_warInfo!=null&&!Same(t.m_warInfo,w)||t.m_mergeTarget&&t.m_mergeTarget.m_id!=g.ExitParent||t.m_targetVillage!=null||t.m_targetPass!=null||
      !string.IsNullOrEmpty(t.m_targetCamp)||(!string.IsNullOrEmpty(t.m_targetCity)&&g.OrderTarget!=t.m_targetCity)||
      missions.ContainsKey(t.Pointer)||fieldReliefOrders.ContainsKey(t.Pointer)||defenseOrders.ContainsKey(t.Pointer)||coverOrders.ContainsKey(t.Pointer)||
      !AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(g.OrderTarget,out var home)||home?.AMPFPDCFKML?.FCCCAEMCIEL!=g.Faction)return false;
   if(t.m_attackTarget&&!Same(t.m_attackTarget.m_warInfo,w))return false;
-  if(!t.m_isStarting&&!t.m_isEnterCity&&string.IsNullOrEmpty(t.m_targetCity)&&!t.m_attackTarget)return false;
+  // Empty city/entry flags are transient during native battle admission.
   return true;
  }
  static class CityTriggerScope {
