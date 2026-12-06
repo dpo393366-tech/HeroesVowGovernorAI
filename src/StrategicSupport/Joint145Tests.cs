@@ -20,6 +20,11 @@ public static class Joint145Tests {
  static void Tick(){FDJBDOAONLG.PLOCBFJAEHB+=1;foreach(var g in Groups.Values.Cast<object>().ToArray())Call("CheckJointHunt",g);}
  static void Arrive(){foreach(var t in Hunters()){t.m_deployState=BCLMBKEEEMG.Camp;t.Position=a.BKBGONADDJA;t.m_listMovePos.Clear();t.EFKKOGLBEDJ.Clear();}}
  public static void Run(){
+  Setup();var noGroups=new HashSet<IntPtr>{a.Pointer,b.Pointer,c.Pointer};
+  var anchors=new List<(DPEPLODJFLG City,int Days)>{(a,1)};
+  var revisit=((IEnumerable<string>)Call("JointHuntSteps",faction,enemy,anchors,noGroups)).ToList();
+  Check(!revisit.Any(x=>x=="joint-hunt-donor"||x=="joint-hunt-assemble")&&a.Calls+b.Calls+c.Calls==0,"no second assembly after solo rejection");
+  Console.WriteLine("PASS r182 unavailable solo hunt cities stay usable as anchors but avoid repeated assembly");
   Setup();foreach(var city in new[]{a,b,c})city.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(1,9);
   var phases181=((IEnumerable<string>)Call("HuntSteps",faction)).ToList();
   Check(phases181.Count(p=>p=="joint-hunt-review")==3&&!phases181.Any(p=>p=="joint-hunt-donor"||p=="joint-hunt-anchor"),"three unavailable donors screened once each before any joint paths");

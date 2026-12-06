@@ -81,10 +81,31 @@ public sealed partial class StrategicSupport
     }
     static List<COAEICEFHJA> ResearchTeamFor(NHFJBJJBAKC def,int level,List<COAEICEFHJA> pool,int required)
     {
-        var protectedIds=new HashSet<string>();if(researchHomes!=null)foreach(var city in researchHomes.Values.GroupBy(x=>x.Pointer).Select(g=>g.First()))protectedIds.UnionWith(ProtectedCivilOfficers(city));
-        var chosen=new List<COAEICEFHJA>();var counts=new Dictionary<IntPtr,int>();var slotCache=new Dictionary<IntPtr,int>();
-        foreach(var h in pool.OrderBy(ResearchOpportunity).ThenByDescending(h=>h.HHGJLBJJKJD())){
-            if(protectedIds.Contains(h.GNBJMIDPNMF)||!def.CCFLNDKPNCI(h,level)||researchHomes==null||!researchHomes.TryGetValue(h.Pointer,out var c)||!ResearchDutyRoom(c,h,chosen))continue;
+        return ChooseResearchTeam(def,level,new ResearchPool(pool),required);
+    }
+    sealed class ResearchPool {
+        public readonly HashSet<string> Protected=new();
+        public readonly Dictionary<IntPtr,int> Slots=new();
+        public readonly Dictionary<IntPtr,Dictionary<DOAHFMMBMJC,int>> Duties=new();
+        public readonly COAEICEFHJA[] Ordered;
+        public ResearchPool(List<COAEICEFHJA> pool){
+            if(researchHomes!=null)foreach(var city in researchHomes.Values.GroupBy(x=>x.Pointer).Select(g=>g.First())){
+                Protected.UnionWith(ProtectedCivilOfficers(city));
+                Duties[city.Pointer]=ResearchDutyCounts(city);
+            }
+            Ordered=pool.OrderBy(ResearchOpportunity).ThenByDescending(h=>h.HHGJLBJJKJD()).ToArray();
+        }
+    }
+    static List<COAEICEFHJA> ChooseResearchTeam(NHFJBJJBAKC def,int level,ResearchPool pool,int required){
+        var chosen=new List<COAEICEFHJA>();var counts=new Dictionary<IntPtr,int>();var slotCache=pool.Slots;var protectedIds=pool.Protected;
+        foreach(var h in pool.Ordered){
+            if(protectedIds.Contains(h.GNBJMIDPNMF)||!def.CCFLNDKPNCI(h,level)||researchHomes==null||!researchHomes.TryGetValue(h.Pointer,out var c))continue;
+            var duty=h.HGJDKKPPEKO?.DEDODPGACMI??DOAHFMMBMJC.None;
+            if(duty!=DOAHFMMBMJC.None&&duty!=DOAHFMMBMJC.Explore){
+                int keep=duty==DOAHFMMBMJC.Military?ResearchMilitaryKeep(c):1;
+                int usedDuty=chosen.Count(x=>researchHomes[x.Pointer].Pointer==c.Pointer&&x.HGJDKKPPEKO?.DEDODPGACMI==duty);
+                if(!pool.Duties[c.Pointer].TryGetValue(duty,out int workers)||workers<=keep+usedDuty)continue;
+            }
             if(!slotCache.TryGetValue(c.Pointer,out int slots))slotCache[c.Pointer]=slots=ResearchCitySlots(c);
             counts.TryGetValue(c.Pointer,out int used);if(used>=slots)continue;
             chosen.Add(h);counts[c.Pointer]=used+1;if(chosen.Count>=required)break;

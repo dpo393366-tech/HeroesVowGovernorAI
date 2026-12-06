@@ -29,7 +29,12 @@ public static class JointOffense162Tests {
   foreach(var x in new[]{b,c,d})AKPDLMELHJO.GLCKKGJNMFO.Remove(x.GNBJMIDPNMF);
   Check(!((IEnumerable<string>)Call("JointAttackSteps",home,target,faction)).Any()&&Groups.Count==0,"one city never enters joint routing");
   Setup();foreach(var x in new[]{b,c,d})x.AMPFPDCFKML.PBJLDMLAPFH.Clear();
-  var screened=((IEnumerable<string>)Call("JointAttackSteps",home,target,faction)).ToList();
+  var excluded=new HashSet<string>();
+  var screened=((IEnumerable<string>)Call("PlanJointAttack",home,target,faction,excluded)).ToList();
+  Check(excluded.Contains(target.AMPFPDCFKML.FCCCAEMCIEL),"donor shortage retained only for this source pass");
+  var another=new DPEPLODJFLG();another.AMPFPDCFKML.FCCCAEMCIEL=target.AMPFPDCFKML.FCCCAEMCIEL;
+  Check(!((IEnumerable<string>)Call("PlanJointAttack",home,another,faction,excluded)).Any(),"same enemy no duplicate donor pass");
+  Console.WriteLine("PASS r182 joint donor exclusion across targets");
   Check(screened.Count>0&&screened.All(p=>p=="joint-offense-source")&&Groups.Count==0,"one viable city uses no pathfinding");
   Console.WriteLine("PASS r180 joint operation: zero route phases for one city or one eligible source");
   Setup();

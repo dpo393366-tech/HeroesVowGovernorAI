@@ -166,7 +166,7 @@ public sealed partial class StrategicSupport {
      Note($"front-split-rejected parent={parent.m_id} child={child.m_id} city={city.GNBJMIDPNMF} reason={reason} food={child.GetFood()} daily={ration} days={days}");
      child.MergeToTeam(parent);continue;
     }
-    var goal=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=city.GNBJMIDPNMF,Returning=true};campaignGoals[child.Pointer]=goal;
+    var goal=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=city.GNBJMIDPNMF,Returning=true,ExitWar=origin,ExitName=originName,ExitParent=parentId,ExitPosition=child.GetPosition()};campaignGoals[child.Pointer]=goal;
     if(!CampaignMove(child,goal,city,true,"winning-front-surplus-release",days)){campaignGoals.Remove(child.Pointer);child.MergeToTeam(parent);continue;}
     if(!releasedFrontUnits.TryGetValue(origin.Pointer,out var state)||state.Name!=originName)
      releasedFrontUnits[origin.Pointer]=state=(originName,new HashSet<IntPtr>());

@@ -7,7 +7,7 @@ public sealed partial class StrategicSupport {
  static void HandoffRetiringBattle(BKEDHFGELMK ending){
   if(!enabled.Value||!battleSupport.Value)return;
   foreach(var m in missions.Values)if(Same(m.ResumeWar,ending)){m.ResumeWar=null;m.ResumeWarName=null;}
-  foreach(var g in campaignGoals.Values)if(Same(g.ResumeWar,ending)){g.ResumeWar=null;g.ResumeWarName=null;}
+  foreach(var g in campaignGoals.Values){if(Same(g.ExitWar,ending))g.ExitWar=null;if(Same(g.ResumeWar,ending)){g.ResumeWar=null;g.ResumeWarName=null;}}
   foreach(var t in AttackTeams()){
    if(!t)continue;
    missions.TryGetValue(t.Pointer,out var m);

@@ -36,7 +36,31 @@ public static class Campaign81Tests {
   t.m_dicDeployArmy["troops"]=new(){new(){CMHBAAEHCPF=10000}};JCCFMNEPIHL.NHMPIFHGAEK[318]=t;Call("Ready");Goals.Clear();Call("RememberCampaign",t);
  }
  static void Run(){if(Goals.Contains(t.Pointer))foreach(var step in (IEnumerable<string>)Call("RecoverCampaign",t,Goals[t.Pointer])){} }
+ static void Revision182(){
+  Setup();Call("ResetWork");target.Siege=true;t.m_deployState=BCLMBKEEEMG.Expedition;
+  var w=new BKEDHFGELMK{OMPCBHNDCGN=target,MALCGFIEDGL=new[]{"third","enemy"}};
+  var parent=new Wo_DeployTeamCtrl{m_id=470,m_belongPower="third",m_warInfo=w};
+  JCCFMNEPIHL.NHMPIFHGAEK[470]=parent;
+  t.m_isPrivate=true;Check(!(bool)Call("YieldForeignSiege",t),"private order protected");t.m_isPrivate=false;
+  t.m_targetWarInfo=w;Check(!(bool)Call("YieldForeignSiege",t),"allied reinforcement mission preserved");t.m_targetWarInfo=null;
+  w.MALCGFIEDGL[0]="F";Check(!(bool)Call("YieldForeignSiege",t),"own battle retains attack");
+  w.MALCGFIEDGL[0]="third";Check((bool)Call("YieldForeignSiege",t)&&string.IsNullOrEmpty(t.m_targetCity)&&!t.Dismissed,"foreign battle after departure hands off physically");
+  Setup();Call("ResetWork");t.m_targetCity="";t.Position=home.BKBGONADDJA;t.ReturnUnitsOnDismiss=true;
+  var g=Goals[t.Pointer];void Set(string k,object v)=>g.GetType().GetField(k).SetValue(g,v);
+  Set("Returning",true);Set("ReliefHandoff",true);Set("Goal",home.GNBJMIDPNMF);
+  home.AMPFPDCFKML.CJOMACINGIP=0;NavMesh.Blocked=true;Run();NavMesh.Blocked=false;
+  Check(t.Dismissed,"stranded relief at safe origin reclaimed once without a road");
+  Setup();Call("ResetWork");g=Goals[t.Pointer];Set("Returning",true);Set("Ordered",true);Set("ExitWar",w);Set("ExitName",w.DJCAONNAOAG);Set("ExitPosition",t.Position);Set("ExitParent",470);Set("OrderedDay",(double)FDJBDOAONLG.PLOCBFJAEHB);
+  Set("OrderTarget",home.GNBJMIDPNMF);t.m_targetCity=home.GNBJMIDPNMF;t.m_isEnterCity=true;t.m_deployState=BCLMBKEEEMG.Expedition;
+  parent.m_belongPower="F";w.MALCGFIEDGL[0]="F";
+  var merge=typeof(StrategicSupport).GetNestedType("ArmyTransferScope",BindingFlags.NonPublic).GetMethod("BeginMergeTransfer",BindingFlags.NonPublic|BindingFlags.Static);
+  Check(!(bool)merge.Invoke(null,new object[]{t,parent,null}),"outbound child cannot immediately merge into its parent");
+  Check(!(bool)Call("LeavingSplitFront",t,new BKEDHFGELMK()),"different battle unaffected");
+  t.Position=new(100);Check(!(bool)Call("LeavingSplitFront",t,w),"exit guard expires after separation");
+  Call("ResetWork");Console.WriteLine("PASS r182 foreign siege handoff, own/allied orders, stranded home relief and split departure boundaries");
+ }
  public static void RunAll(){
+  Revision182();
   Setup();Run();Check(t.CityMoves==1&&t.m_targetCity==target.GNBJMIDPNMF&&!t.m_isEnterCity,"strong provisioned camp resumes actual goal through native movement");Check(t.Position.x==50&&!t.Dismissed,"no teleport or forced dismissal");
   Setup();f.FCMJCOGCDFK["gov"].HJDLBLHKFGL=ALLNEMONIFJ.StopWar;Run();Check(t.m_isEnterCity&&t.m_targetCity==home.GNBJMIDPNMF,"StopWar returns instead of attacking");
   Setup();t.Combat=1;Run();Check(t.m_isEnterCity,"weak army returns");

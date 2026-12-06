@@ -84,6 +84,7 @@ public sealed partial class StrategicSupport {
     // Donor eligibility is checked separately before every real assembly.
     if(HuntRoute(city,f,enemy,out int days))candidates.Add((city,days));else if(Gate("hunt-route:"+enemy.m_id+":"+city.GNBJMIDPNMF,15))Note($"hunt-block target={enemy.m_id} city={city.GNBJMIDPNMF} reason={(days>0?"travel-limit":"route-unavailable")} travelDays={days} limitDays=20");
    }
+   var unavailable=new HashSet<IntPtr>();
    foreach(var choice in candidates.OrderBy(x=>x.Days)){
     yield return "hunt-dispatch";if(!CurrentFaction(f)||!Raider(enemy)||enemy.m_warInfo!=null)break;
     var c=choice.City;var gov=c.AMPFPDCFKML.LDLIJCDHLGO;
@@ -100,7 +101,7 @@ public sealed partial class StrategicSupport {
      // adjusted army reaches HuntPower. Request the safe available pool;
      // GenerateSupport still enforces home troops/officers/food reserves.
      offenseGenerating=true;try{team=AssembleMission(c,int.MaxValue,teams,reserved,true);}finally{offenseGenerating=false;}
-     if(!team){FailedProbe(c,HuntProbeKey(enemy),HuntPower(enemy));Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} reason=native-assembly-empty-or-home-reserve detail={supportGenerationFailure}");continue;}
+     if(!team){if(noExportableGroup)unavailable.Add(c.Pointer);FailedProbe(c,HuntProbeKey(enemy),HuntPower(enemy));Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} reason=native-assembly-empty-or-home-reserve detail={supportGenerationFailure}");continue;}
      team.m_targetFoodDay=Math.Max(foodDays.Value,days*2+15);
      int actual=team.GetCombatVal(),required=HuntPower(enemy);
      RememberHuntPower(c,enemy,team);
@@ -118,7 +119,7 @@ public sealed partial class StrategicSupport {
     }catch{if(team){huntOrders.Remove(team.Pointer);if(team.m_deployState==BCLMBKEEEMG.Assemble)DismissSupport(team);}throw;}
    }
    if(huntOrders.Values.Any(o=>o.Faction==f.GOFNAOOIJBI&&o.TargetId==enemy.m_id&&LiveTeam(o.Team)))continue;
-   foreach(var phase in JointHuntSteps(f,enemy,candidates))yield return phase;
+   foreach(var phase in JointHuntSteps(f,enemy,candidates,unavailable))yield return phase;
    if(jointHunts.ContainsKey(MusterKey(f.GOFNAOOIJBI,enemy)))continue;
    foreach(var phase in HuntMusterSteps(f,enemy))yield return phase;
   }

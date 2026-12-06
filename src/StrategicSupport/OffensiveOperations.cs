@@ -216,11 +216,12 @@ public sealed partial class StrategicSupport
    if(candidates.Count==0){AttackSkip(c,f,teams,"no-feasible-frontier-target");yield break;}
    // If native assembly cannot supply the first target, try the next feasible
    // one, yielding between attempts. Keep work bounded in crowded mod maps.
+   var unavailableDonors=new HashSet<string>();
    foreach(var candidate in candidates.OrderByDescending(x=>x.Score).Take(4)){
     if(!AttackPermission(c,f,governor))yield break;
     bool sent=!local.Take(2).Any(n=>n.Pointer==candidate.City.Pointer)&&TryAttack(c,candidate.City,f,governor);yield return "offense-dispatch";
     if(sent)yield break;
-    foreach(var phase in JointAttackSteps(c,candidate.City,f))yield return phase;
+    foreach(var phase in PlanJointAttack(c,candidate.City,f,unavailableDonors))yield return phase;
     if(jointAttacks.ContainsKey(JointAttackKey(f.GOFNAOOIJBI,candidate.City.GNBJMIDPNMF)))yield break;
    }
   }finally{attackPlanningCosts.Remove(c.GNBJMIDPNMF);if(attackPlanning.TryGetValue(f.GOFNAOOIJBI,out int n)){if(n<=1)attackPlanning.Remove(f.GOFNAOOIJBI);else attackPlanning[f.GOFNAOOIJBI]=n-1;}}
@@ -316,7 +317,7 @@ public sealed partial class StrategicSupport
   if(missions.ContainsKey(__instance.Pointer)&&__instance.m_deployState==BCLMBKEEEMG.Assemble&&(__instance.m_listAssemblyCtrl?.Count??0)>0)return false;
   if(!GuardFailedIntercept(__instance))return false;
   if(!GuardHuntStart(__instance))return false;
-  if(!GuardCapacityTransfer(__instance))return false;
+  if(!GuardCapacityTransfer(__instance)||YieldForeignSiege(__instance))return false;
   if(Gate("deploy-observe:"+__instance.m_id,30))Note($"native-deploy-attempt faction={__instance.m_belongPower} source={__instance.m_assembleCity} target={__instance.m_targetCity} team={__instance.m_id} state={__instance.m_deployState} private={__instance.m_isPrivate} enterCity={__instance.m_isEnterCity} tracked={attackOrders.ContainsKey(__instance.Pointer)}");
   if(!attackOrders.TryGetValue(__instance.Pointer,out var o)){
    // Native plans (including assemblies restored from a save) were never

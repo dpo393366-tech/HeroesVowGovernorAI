@@ -34,7 +34,15 @@ public sealed partial class StrategicSupport {
    h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"MergeToTeam"),prefix:H(nameof(BeginMergeTransfer)),finalizer:H(nameof(EndArmyTransfer)));
   }
   static void BeginDismissTransfer(Wo_DeployTeamCtrl __instance,out ArmyTransferSnapshot __state){__state=null;try{__state=CaptureArmyTransfer(__instance,null,"dismiss");}catch(Exception e){Error(e);}}
-  static void BeginMergeTransfer(Wo_DeployTeamCtrl __instance,Wo_DeployTeamCtrl __0,out ArmyTransferSnapshot __state){__state=null;try{__state=CaptureArmyTransfer(__instance,__0,"merge");}catch(Exception e){Error(e);}}
+  static bool BeginMergeTransfer(Wo_DeployTeamCtrl __instance,Wo_DeployTeamCtrl __0,out ArmyTransferSnapshot __state){
+   __state=null;try{
+    if(__0&&__instance&&campaignGoals.TryGetValue(__instance.Pointer,out var g)&&g.ExitParent==__0.m_id&&
+       __0.m_belongPower==__instance.m_belongPower&&LeavingSplitFront(__instance,__0.m_warInfo)){
+     Note($"front-exit-preserved team={g.Id} parent={g.ExitParent} city={g.OrderTarget}");return false;
+    }
+    __state=CaptureArmyTransfer(__instance,__0,"merge");
+   }catch(Exception e){Error(e);}return true;
+  }
   static void EndArmyTransfer(ArmyTransferSnapshot __state,Exception __exception){try{ArmyTransferResult(__state,__exception);}catch(Exception e){Error(e);}}
  }
 }

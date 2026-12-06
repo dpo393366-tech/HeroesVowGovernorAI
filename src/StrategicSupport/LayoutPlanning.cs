@@ -82,7 +82,9 @@ public sealed partial class StrategicSupport
     static void CommitLayout(DPEPLODJFLG city,LayoutIntent intent)
     {
         if(intent==null)return;if(intent.Keys.Count>0)intent.Keys.RemoveAt(0);
-        if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(intent.Faction,out var f))intent.Revision=ReadLayoutRevision(city,f);
+        // Registration changes occupied cells. Retain the pre-payment catalog
+        // so even a synchronous technology change invalidates the next purchase.
+        if(intent.Keys.Count>0&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(intent.Faction,out var f))intent.Revision=CaptureLayoutInputs(city,f,intent.Revision);
         if(intent.Keys.Count>0)layoutIntents[city.GNBJMIDPNMF]=intent;else layoutIntents.Remove(city.GNBJMIDPNMF);
     }
     // 1 = purchased, 2 = valid plan awaiting resources, 0 = needs planning.
@@ -112,8 +114,8 @@ public sealed partial class StrategicSupport
             if(blocked!=null||CivicBuildBlock(c,choice.Building)!=null){refresh=true;continue;}
             // A newly missing mandatory building needs a new plan before any
             // optional square is spent. Redevelopment continues independently.
-            bool buildableGoal=Priority(choice)<8&&barracks.Count==0&&goals.Buildings.Keys.Any(id=>OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(id,out var b)&&BuildBlock(c,f,b,LocalReserve(c),true)==null);
-            if(Priority(choice)<8&&(buildableGoal||barracks.Count>0)){refresh=true;return 0;}
+            int priority=Priority(choice);bool buildableGoal=priority<8&&barracks.Count==0&&goals.Buildings.Keys.Any(id=>OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(id,out var b)&&BuildBlock(c,f,b,LocalReserve(c),true)==null);
+            if(priority<8&&(buildableGoal||barracks.Count>0)){refresh=true;return 0;}
             plan.Keys.Remove(choice.Action.Key);plan.Keys.Insert(0,choice.Action.Key);
             // Preserve unaffected districts while a background plan refreshes
             // changes elsewhere. Do not bless stale geometry after committing.

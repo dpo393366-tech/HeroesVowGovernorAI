@@ -10,6 +10,7 @@ public sealed partial class StrategicSupport {
   public bool CaptureHandoff;public string ResumeCity;public Wo_PassCtrl ResumePass;public Wo_VillageCtrl ResumeVillage;
   public bool OrphanMarch;public bool InterceptHandoff;public bool ReliefHandoff;public BKEDHFGELMK ResumeWar;public string ResumeWarName;
   public Vector3 Position; public double OrderedDay,CheckedDay=-1; public int Failures,CheckedPeriod;
+  public BKEDHFGELMK ExitWar;public string ExitName;public int ExitParent;public Vector3 ExitPosition;
   public Vector3 ProgressPosition;public double ProgressDay=-1;public string ProgressTarget;
   public readonly Dictionary<string,double> RetryAfter=new();
  }
@@ -99,7 +100,7 @@ public sealed partial class StrategicSupport {
  static void AfterCampaignDay(Wo_DeployTeamCtrl __instance){
   try{
    if(!Ready())return;ObserveManualTeam(__instance);if(ManualProtected(__instance))return;AdoptCompletedCityOrder(__instance);if(!CampaignControlled(__instance,out _))return;
-   var t=__instance;if(RepairAbandonedAssembly(t)||DismissUnprovisioned(t))return;RememberCampaign(t);ScheduleAttackMarch(t);WatchCampaignMarch(t);ScheduleReturnWatch(t);
+   var t=__instance;if(YieldForeignSiege(t)||RepairAbandonedAssembly(t)||DismissUnprovisioned(t))return;RememberCampaign(t);ScheduleAttackMarch(t);WatchCampaignMarch(t);ScheduleReturnWatch(t);
    if(!campaignGoals.TryGetValue(t.Pointer,out var s))return;
    if(s.Ordered&&(s.OrderTarget==t.m_targetCity||(s.Staging&&string.IsNullOrEmpty(t.m_targetCity)))){
     float moved=Vector3.Distance(s.Position,t.GetPosition());
@@ -134,6 +135,7 @@ public sealed partial class StrategicSupport {
    return;
   }
   int points=(t.m_listMovePos?.Count??0)+(t.EFKKOGLBEDJ?.Count??0);
+  if(points==0&&CampIdle(t)&&s.Returning&&string.IsNullOrEmpty(key)&&!s.Ordered)return;
   s.ProgressDay=day;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;s.OrphanMarch=false;s.InterceptHandoff=true;
   t.ClearTarget(false);t.m_targetCity="";t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
   work.Add("campaign:"+t.m_id,()=>RecoverCampaign(t,s).GetEnumerator());
@@ -260,7 +262,7 @@ public sealed partial class StrategicSupport {
   if(!s.Returning&&!captureChecked)foreach(var phase in CampBattleSteps(t,s,f))yield return phase;
   if(!SameCamp(t,s))yield break;
   string reason="goal-missing";var teams=AttackTeams();
-  if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(s.Goal??"",out var target)&&target.AMPFPDCFKML!=null){
+  if(!s.Returning&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(s.Goal??"",out var target)&&target.AMPFPDCFKML!=null){
    if(CampaignRoute(t,target,f,out int days)){
     reason=CampaignAttackBlock(t,s,target,f,teams,days);
     if(reason==null){CampaignAdvance(t,s,target,f,"goal-still-feasible",days);yield break;}
@@ -318,11 +320,22 @@ public sealed partial class StrategicSupport {
    // Only after partitioning and all legal admission destinations fail, use
    // native dismissal at the safe friendly staging city instead of camping forever.
    if(!enter&&Vector3.Distance(t.GetPosition(),city.BKBGONADDJA)<5){
-    DismissCapacityBlockedCamp(t,s,city,f);yield break;
+    if(DismissCapacityBlockedCamp(t,s,city,f))yield break;
+    yield return "campaign-next-staging";continue;
    }
    if(CampaignMove(t,s,city,enter,reason,days))yield break;
    yield return "campaign-return-retry";
    }
+  }
+  // A retired reinforcement can still be sitting at its own gate when
+  // no usable route exists (including a zero-length road). Let the native
+  // home roster reclaim it only after all physical return attempts failed.
+  if(s.ReliefHandoff&&s.Returning&&SameCamp(t,s)&&ProvisionControlled(t)&&
+     AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var home)&&home!=null&&
+     Vector3.Distance(t.GetPosition(),home.BKBGONADDJA)<5&&ReturnEndpointSafe(t,home,f,AttackTeams(),false)&&
+     !RetainThreatenedLocalDefense(t,s,f)){
+   Note($"campaign-home-release team={t.m_id} source={t.m_assembleCity} reason=no-usable-return-at-home");
+   DismissSupport(t);yield break;
   }
   Note($"campaign-blocked team={t.m_id} goal={s.Goal} reason={reason};no-safe-reachable-return soldiers={t.GetSoldierNum(false)} food={t.GetFood()} retry=next-day");
  }

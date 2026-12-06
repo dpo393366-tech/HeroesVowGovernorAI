@@ -16,6 +16,12 @@ public static class Queue104Tests {
   StrategicSupport.StartRecruitmentQueue(1,2);
   var phases=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).ToList();
   Check(phases.Contains("recruit-roster")&&!phases.Any(x=>x=="recruit-candidate"||x.StartsWith("recruit-envoy")||x=="recruit-home-index"),"empty eligible pool skips every follow-up scan");
+  var firstIndex=Call("CurrentOfficerIndex");
+  var repeat=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).ToList();
+  Check(!repeat.Contains("recruit-roster"),"5634 excluded officers require zero repeat census slices");
+  Check(ReferenceEquals(firstIndex,Call("CurrentOfficerIndex")),"same census reused on empty repeat");
+  Call("ResetWork");Check(!ReferenceEquals(firstIndex,Call("CurrentOfficerIndex")),"world reset drops shared census");
+  Console.WriteLine("PASS r182 repeated recruitment shares officer index and world reset invalidates");
   var newlyAvailable=Add("available",true,90);Drain();Check(Targeted(newlyAvailable),"immediately discovers new eligible officer");
   Check(!((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).Contains("recruit-roster"),"fully reserved queue needs only mission IDs");
   Console.WriteLine("PASS r180 recruitment: 5634 excluded, no candidate/home/envoy traversal, new arrival and pending-only lookup");

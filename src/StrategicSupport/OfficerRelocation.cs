@@ -55,8 +55,11 @@ public sealed partial class StrategicSupport {
   var heroes=new List<COAEICEFHJA>();int probes=0;
   // Include native CityMove jobs after save/load, not only transfers initiated
   // in this session. No army or soldier is required or modified by this path.
-  foreach(var h in OfficerRegistrySnapshot()){
-   if(probes++%8==0){yield return "staffing-roster";if(!Valid())yield break;}
+  var index=CurrentOfficerIndex();
+  while(index.Advance()){yield return "staffing-roster";if(!Valid()||!index.Current())yield break;}
+  foreach(var id in index.Ids(f.GOFNAOOIJBI)){
+   if(probes++%32==0){yield return "staffing-roster";if(!Valid()||!index.Current())yield break;}
+   if(!OOAOLFDEOIM.DBFAOPOHEEP.TryGetValue(id,out var h))continue;
    if(h?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!h.NJGELJHBCOF)heroes.Add(h);
   }
   var cache=new Dictionary<string,OfficerBalancePolicy.Officer>();

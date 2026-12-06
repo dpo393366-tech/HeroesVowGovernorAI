@@ -36,13 +36,15 @@ public sealed partial class StrategicSupport
         researchOwner=faction;researchGovernor=governor;
         try{governor.NFFNJFDHNIA();}catch(Exception e){Error(e);}finally{researchOwner=null;researchGovernor=null;}
         if(before!=faction.HEJGKKKAHMB)Note($"research-invest faction={faction.GOFNAOOIJBI} governor={city.AMPFPDCFKML.LDLIJCDHLGO} selected={researchSelected} spent={before-faction.HEJGKKKAHMB} treasury={faction.HEJGKKKAHMB} reserve={ResearchReserve}");
+        if(!Gate("research-detail:"+faction.GOFNAOOIJBI+":"+governor.Pointer,30))return;
+        bool explain=before==faction.HEJGKKKAHMB&&researchNativeCandidates==0;
         var running=new List<string>();var pending=new List<(int Cost,string Detail)>();int finished=0,remaining=0;
         if(faction.ICIPFONAGCC!=null)foreach(var kv in faction.ICIPFONAGCC){var t=kv.Value;if(t==null)continue;
             if((t.KMPECJMDLEB?.Count??0)>0)running.Add(kv.Key+":"+t.KMPECJMDLEB.Count);
             if(OOAOLFDEOIM.HJMOGPOMJDN!=null&&OOAOLFDEOIM.HJMOGPOMJDN.TryGetValue(kv.Key,out var def)&&def?.JAMBOLFOCOB!=null){
                 if(t.FDEOIMBOCNN>=0&&t.FDEOIMBOCNN<def.JAMBOLFOCOB.Length&&t.BOHHODIGJPA<def.JAMBOLFOCOB[t.FDEOIMBOCNN]){
                     remaining++;
-                    if((t.KMPECJMDLEB?.Count??0)==0){int cost=t.HPABPGOEIDD();int requiredPoints=def.EOJLFKDNIMG!=null&&t.FDEOIMBOCNN<def.EOJLFKDNIMG.Length?def.EOJLFKDNIMG[t.FDEOIMBOCNN]:-1;
+                    if(explain&&(t.KMPECJMDLEB?.Count??0)==0){int cost=t.HPABPGOEIDD();int requiredPoints=def.EOJLFKDNIMG!=null&&t.FDEOIMBOCNN<def.EOJLFKDNIMG.Length?def.EOJLFKDNIMG[t.FDEOIMBOCNN]:-1;
                         pending.Add((cost,$"{kv.Key}:cost={cost}/points={t.ABOGMOONNGM}+{faction.MILFBNOMBDM}/{requiredPoints}"));}
                 }else finished++;
             }
@@ -111,28 +113,40 @@ public sealed partial class StrategicSupport
     }
     static double ResearchWithPrerequisites(string id,ResearchNeeds needs,GCABJCKPBLL faction)
     {
-        double best=ResearchUrgency(id,needs);if(OOAOLFDEOIM.HJMOGPOMJDN==null)return best;
-        foreach(var kv in OOAOLFDEOIM.HJMOGPOMJDN){
-            // A finished/running descendant must not inflate a prerequisite.
-            if(faction.ICIPFONAGCC==null||!faction.ICIPFONAGCC.TryGetValue(kv.Key,out var record)||record==null||kv.Value?.JAMBOLFOCOB==null)continue;
-            int level=record.FDEOIMBOCNN;if(level<0||level>=kv.Value.JAMBOLFOCOB.Length||record.BOHHODIGJPA>=kv.Value.JAMBOLFOCOB[level]||(record.KMPECJMDLEB?.Count??0)>0)continue;
-            double urgency=ResearchUrgency(kv.Key,needs);if(urgency<=best)continue;
-            var frontier=new List<string>{kv.Key};var seen=new HashSet<string>();
-            for(int depth=0;depth<8&&frontier.Count>0;depth++){
-                var next=new List<string>();foreach(var key in frontier){
-                    if(!seen.Add(key)||!OOAOLFDEOIM.HJMOGPOMJDN.TryGetValue(key,out var def)||def?.GJDCMMGEPDI==null)continue;
-                    foreach(var prerequisite in def.GJDCMMGEPDI){if(prerequisite==id)best=Math.Max(best,urgency*Math.Pow(.85,depth+1));else next.Add(prerequisite);}
-                }frontier=next;
+        var scores=PrerequisiteScores(needs,faction);
+        return Math.Max(ResearchUrgency(id,needs),scores.TryGetValue(id,out var inherited)?inherited:0);
+    }
+    // One reverse traversal per unfinished descendant, shared by all candidates
+    // in this native choice. The shortest path has the largest attenuation factor.
+    static Dictionary<string,double> PrerequisiteScores(ResearchNeeds needs,GCABJCKPBLL faction){
+        var scores=new Dictionary<string,double>();
+        var tech=OOAOLFDEOIM.HJMOGPOMJDN;if(tech==null||faction.ICIPFONAGCC==null)return scores;
+        var queue=new Queue<(string Id,int Depth)>();var seen=new HashSet<string>();
+        foreach(var kv in tech){
+            if(!faction.ICIPFONAGCC.TryGetValue(kv.Key,out var record)||record==null||kv.Value?.JAMBOLFOCOB==null)continue;
+            int level=record.FDEOIMBOCNN;
+            if(level<0||level>=kv.Value.JAMBOLFOCOB.Length||record.BOHHODIGJPA>=kv.Value.JAMBOLFOCOB[level]||(record.KMPECJMDLEB?.Count??0)>0)continue;
+            double urgency=ResearchUrgency(kv.Key,needs);
+            seen.Clear();seen.Add(kv.Key);queue.Enqueue((kv.Key,0));
+            while(queue.Count>0){
+                var (key,depth)=queue.Dequeue();
+                if(!tech.TryGetValue(key,out var def)||def?.GJDCMMGEPDI==null)continue;
+                double score=urgency*Math.Pow(.85,depth+1);
+                foreach(var pre in def.GJDCMMGEPDI){
+                    if(string.IsNullOrEmpty(pre)||!seen.Add(pre))continue;
+                    if(!scores.TryGetValue(pre,out var prior)||score>prior)scores[pre]=score;
+                    if(depth+1<8)queue.Enqueue((pre,depth+1));
+                }
             }
         }
-        return best;
+        return scores;
     }
     static bool SelectResearch(GCABJCKPBLL faction,ref Il2CppSystem.Collections.Generic.List<LDJBMBCGPAO> candidates,ref LDJBMBCGPAO selected)
     {
         if(researchOwner==null||faction.Pointer!=researchOwner.Pointer||candidates==null)return true;
         researchNativeCandidates=candidates.Count;
         var affordable=new Il2CppSystem.Collections.Generic.List<LDJBMBCGPAO>();
-        foreach(var t in candidates){if(t==null)continue;int cost=t.HPABPGOEIDD();if(cost>=0&&(long)faction.HEJGKKKAHMB-cost>=ResearchFundsReserve(faction))affordable.Add(t);}
+        int floor=ResearchFundsReserve(faction);foreach(var t in candidates){if(t==null)continue;int cost=t.HPABPGOEIDD();if(cost>=0&&(long)faction.HEJGKKKAHMB-cost>=floor)affordable.Add(t);}
         researchAffordable=affordable.Count;candidates=affordable;
         if(affordable.Count==0){selected=null;return false;}
         // Retain filtering-only behavior when there is no automatic governor
@@ -144,14 +158,15 @@ public sealed partial class StrategicSupport
             var local=c.OHMPACBIHCJ(1,false,false,false,false,false,false);if(local==null||local.Count<=1)continue;
             foreach(var h in local)if(h!=null&&seen.Add(h.Pointer)){idle.Add(h);researchHomes[h.Pointer]=c;}
         }
-        var needs=ReadResearchNeeds(researchGovernor,faction);double best=double.NegativeInfinity,bestUrgency=0;selected=null;int selectedQualified=0,selectedRequired=0;var staffBlocks=new List<string>();List<COAEICEFHJA> bestTeam=null;
+        Dictionary<string,double> inherited=null;var pool=new ResearchPool(idle);var needs=ReadResearchNeeds(researchGovernor,faction);double best=double.NegativeInfinity,bestUrgency=0;selected=null;int selectedQualified=0,selectedRequired=0;var staffBlocks=new List<string>();List<COAEICEFHJA> bestTeam=null;
         foreach(var t in affordable){
             if(OOAOLFDEOIM.HJMOGPOMJDN==null||!OOAOLFDEOIM.HJMOGPOMJDN.TryGetValue(t.LEKEIDCCIDP,out var def)||def==null)continue;
             int level=t.FDEOIMBOCNN;if(level<0||def.MJNMACCGIIH==null||level>=def.MJNMACCGIIH.Length||def.JAMBOLFOCOB==null||level>=def.JAMBOLFOCOB.Length)continue;
             if(t.BOHHODIGJPA>=def.JAMBOLFOCOB[level]||(t.KMPECJMDLEB?.Count??0)>0)continue;
-            int required=Math.Max(1,def.MJNMACCGIIH[level]);var team=ResearchTeamFor(def,level,idle,required);int qualified=team.Count;
+            int required=Math.Max(1,def.MJNMACCGIIH[level]);var team=ChooseResearchTeam(def,level,pool,required);int qualified=team.Count;
             if(qualified<required){if(staffBlocks.Count<8)staffBlocks.Add(t.LEKEIDCCIDP+":"+qualified+"/"+required);continue;}
-            researchStaffable++;double urgency=ResearchWithPrerequisites(t.LEKEIDCCIDP,needs,faction);
+            researchStaffable++;inherited??=PrerequisiteScores(needs,faction);
+            double urgency=Math.Max(ResearchUrgency(t.LEKEIDCCIDP,needs),inherited.TryGetValue(t.LEKEIDCCIDP,out var bonus)?bonus:0);
             double remaining=Math.Max(1,def.JAMBOLFOCOB[level]-t.BOHHODIGJPA);
             // Cost, work and occupied officers can change decisions within the
             // same need tier; they cannot overwhelm an immediate food crisis.

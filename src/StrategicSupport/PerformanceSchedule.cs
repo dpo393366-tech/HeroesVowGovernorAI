@@ -37,7 +37,7 @@ public sealed partial class StrategicSupport
   }
   constructionVisits[c.GNBJMIDPNMF]=new(){City=c.Pointer,Owner=f.GOFNAOOIJBI,Governor=governor,Day=day,Remaining=buildsPerCity.Value};
  }
- static void ResetWork(){work.Clear();ResetFixedRoads();constructionVisits.Clear();coverPlanning.Clear();decisionStamps.Clear();foreach(var key in aiGatePeriods.Keys)next.Remove(key);aiGatePeriods.Clear();cityAdmissions.Clear();}
+ static void ResetWork(){officerIndex=null;work.Clear();ResetFixedRoads();constructionVisits.Clear();coverPlanning.Clear();decisionStamps.Clear();foreach(var key in aiGatePeriods.Keys)next.Remove(key);aiGatePeriods.Clear();cityAdmissions.Clear();}
  static bool CurrentCity(DPEPLODJFLG c,GCABJCKPBLL f,string governor)=>c!=null&&f!=null&&c.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI
   &&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(c.GNBJMIDPNMF,out var registered)&&registered?.Pointer==c.Pointer
   &&c.AMPFPDCFKML.LDLIJCDHLGO==governor&&Eligible(c,out var current)&&current.Pointer==f.Pointer&&!c.NPKOEOFGNCK();

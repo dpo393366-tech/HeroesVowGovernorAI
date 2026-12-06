@@ -14,7 +14,25 @@ public static class CityPlanning128Tests {
  static int Execute(DPEPLODJFLG c,GCABJCKPBLL f,out bool refresh){object[] a={c,f,false};int result=(int)Call("ExecuteSavedLayout",a);refresh=(bool)a[2];return result;}
  static void Drain(IEnumerator<string> steps){using(steps)while(steps.MoveNext()){} }
  static IEnumerator<string> Busy(Action hit){while(true){hit();yield return "busy";}}
+ static void Check182(){
+  var (city,owner,district)=Setup();Plan(city,owner);
+  Check(Execute(city,owner,out _)==1,"first saved purchase");
+  var market=OOAOLFDEOIM.NFDNLJELMEC["market"];market.TechAllowed=false;
+  Check(Execute(city,owner,out bool refresh)==0&&refresh&&district.FHEGCDAKJMK.Count==1,"catalog change after one payment invalidates the next");
+  var tech=OOAOLFDEOIM.HJMOGPOMJDN;var old=tech.ToArray();tech.Clear();
+  try{
+   tech["21"]=new(){GJDCMMGEPDI=new(){"base","link"}};tech["link"]=new(){GJDCMMGEPDI=new(){"base","21"}};
+   owner.ICIPFONAGCC["21"]=new(){LEKEIDCCIDP="21"};
+   var needs=Activator.CreateInstance(typeof(StrategicSupport).GetNestedType("ResearchNeeds",BindingFlags.NonPublic),true);
+   var scores=(Dictionary<string,double>)Call("PrerequisiteScores",needs,owner);
+   Check(Math.Abs(scores["base"]-255)<.001&&!scores.ContainsKey("21"),"cycle-safe shortest prerequisite discount");
+   owner.ICIPFONAGCC["21"].BOHHODIGJPA=10000;
+   Check(((Dictionary<string,double>)Call("PrerequisiteScores",needs,owner)).Count==0,"finished descendant contributes nothing");
+  }finally{tech.Clear();foreach(var kv in old)tech[kv.Key]=kv.Value;}
+  Console.WriteLine("PASS r182 paid layout invalidation and shared research prerequisite scores");
+ }
  public static void Run(){
+  Check182();
   var (c,f,d)=Setup();long cash=(long)c.AMPFPDCFKML.HEJGKKKAHMB+f.HEJGKKKAHMB;Plan(c,f);
   Check(d.FHEGCDAKJMK.Count==0&&cash==(long)c.AMPFPDCFKML.HEJGKKKAHMB+f.HEJGKKKAHMB,"background planning cannot buy or reserve funds");
   Check(Execute(c,f,out bool refresh)==1&&!refresh&&d.FHEGCDAKJMK.Count==1,"cached plan buys without another layout scan");

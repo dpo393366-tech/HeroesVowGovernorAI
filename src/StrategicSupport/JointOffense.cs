@@ -45,7 +45,10 @@ public sealed partial class StrategicSupport {
    &&AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO,target.AMPFPDCFKML.FCCCAEMCIEL)&&!HuntMusterCity(c)
    &&ViableSource(c,teams,AttackReserved(teams));
  }
- static IEnumerable<string> JointAttackSteps(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f){
+ static IEnumerable<string> JointAttackSteps(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f)=>PlanJointAttack(stage,target,f,new());
+ static IEnumerable<string> PlanJointAttack(DPEPLODJFLG stage,DPEPLODJFLG target,GCABJCKPBLL f,HashSet<string> unavailable){
+  string enemy=target.AMPFPDCFKML.FCCCAEMCIEL??"";
+  if(unavailable.Contains(enemy))yield break;
   RestoreJointAttacks();string key=JointAttackKey(f.GOFNAOOIJBI,target.GNBJMIDPNMF);
   bool retrying=jointAttackRetries.TryGetValue(key+"/"+stage.GNBJMIDPNMF,out var retry);
   if(jointAttacks.ContainsKey(key)||!CurrentFaction(f)||retrying&&FDJBDOAONLG.PLOCBFJAEHB<retry.Until)yield break;
@@ -67,7 +70,7 @@ public sealed partial class StrategicSupport {
     if(JointAttackSource(c,target,f,AttackTeams(),out long budget)){capacity+=budget;eligible.Add(c);}
    }
    g.Capacity=capacity;
-   if(eligible.Count<2){preparationReason="fewer-than-two-eligible-sources";yield break;}
+   if(eligible.Count<2){unavailable.Add(g.Enemy??"");preparationReason="fewer-than-two-eligible-sources";yield break;}
    if(retrying&&capacity<=retry.Capacity*1.1&&required>=retry.Required*.9){ReleaseJointAttack(g);yield break;}
    var attackPath=new RoutePlan();foreach(var phase in AttackRouteSteps(stage,target,f,attackPath)){yield return "joint-offense-"+phase;if(g.Ending)yield break;}
    if(!attackPath.Success){preparationReason="attack-route-blocked";yield break;}
@@ -106,7 +109,7 @@ public sealed partial class StrategicSupport {
      }
    }
    if(g.Ending)yield break;
-   if(g.Members.Count==0||JointAttackPower(g)<required){preparationReason=$"insufficient-combined-power actual={JointAttackPower(g)} required={required}";yield break;}
+   long finalPower=JointAttackPower(g);if(g.Members.Count==0||finalPower<required){preparationReason=$"insufficient-combined-power actual={finalPower} required={required}";yield break;}
    var approvalBlock=JointAttackBlock(g);if(approvalBlock!=null){preparationReason="approval-"+approvalBlock;yield break;}
    if(g.Members.Any(o=>!CanNativeMuster(o.Team))){preparationReason="native-muster-state-changed "+string.Join(";",g.Members.Select(o=>MusterState(o.Team)));yield break;}
    g.NativeMuster=true;foreach(var o in g.Members)PrepareNativeMuster(o.Team,stage);

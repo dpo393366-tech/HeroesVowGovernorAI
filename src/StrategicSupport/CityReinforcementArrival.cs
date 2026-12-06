@@ -4,17 +4,32 @@ public sealed partial class StrategicSupport {
  [ThreadStatic]static int cityTriggerId;
  [ThreadStatic]static DPEPLODJFLG cityTriggerCity;
  struct CityTriggerSnapshot {public Wo_DeployTeamCtrl Team;public int Id;public DPEPLODJFLG City;}
+ static bool LeavingSplitFront(Wo_DeployTeamCtrl t,BKEDHFGELMK w){
+  if(!t||w==null||!campaignGoals.TryGetValue(t.Pointer,out var g)||g.ExitWar==null||!Same(g.ExitWar,w)||
+     g.ExitName!=w.DJCAONNAOAG||g.Id!=t.m_id||g.Faction!=t.m_belongPower)return false;
+  if(!g.Returning||!g.Ordered||!t.m_isEnterCity||g.OrderTarget!=t.m_targetCity||t.m_targetWarInfo!=null||t.m_warInfo!=null||
+     t.m_deployState!=BCLMBKEEEMG.Expedition||OtherCampaignOrder(t)||t.IsPlayerTeam()||!CampaignControlled(t,out _)||
+     Vector3.Distance(g.ExitPosition,t.GetPosition())>5||FDJBDOAONLG.PLOCBFJAEHB<g.OrderedDay||FDJBDOAONLG.PLOCBFJAEHB-g.OrderedDay>2){
+   g.ExitWar=null;return false;
+  }
+  return true;
+ }
  static class CityTriggerScope {
   public static void Hook(Harmony h){
    HarmonyMethod H(string n)=>new HarmonyMethod(typeof(CityTriggerScope),n);
    h.Patch(AccessTools.Method(typeof(Ci_CityCtrl),"OnTriggerEnter"),prefix:H(nameof(BeginCityTrigger)),finalizer:H(nameof(EndCityTrigger)));
   }
-  static void BeginCityTrigger(Ci_CityCtrl __instance,Collider __0,out CityTriggerSnapshot __state){
+  static bool BeginCityTrigger(Ci_CityCtrl __instance,Collider __0,out CityTriggerSnapshot __state){
    __state=new(){Team=cityTriggerTeam,Id=cityTriggerId,City=cityTriggerCity};
    cityTriggerTeam=null;cityTriggerId=0;cityTriggerCity=null;
-   if(!enabled.Value||!battleSupport.Value||!__instance||!__0)return;
-   var t=__0.GetComponent<Wo_DeployTeamCtrl>();if(!t)return;
+   if(!enabled.Value||!battleSupport.Value||!__instance||!__0)return true;
+   var t=__0.GetComponent<Wo_DeployTeamCtrl>();if(!t)return true;
    cityTriggerTeam=t;cityTriggerId=t.m_id;cityTriggerCity=__instance.m_cityObject;
+   try{
+    if(campaignGoals.TryGetValue(t.Pointer,out var g)&&g.ExitWar!=null&&g.ExitWar.OMPCBHNDCGN?.Pointer==cityTriggerCity?.Pointer&&LeavingSplitFront(t,g.ExitWar))return false;
+    if(cityTriggerCity!=null&&t.m_targetCity==cityTriggerCity.GNBJMIDPNMF&&YieldForeignSiege(t))return false;
+   }catch(Exception e){Error(e);}
+   return true;
   }
   static void EndCityTrigger(CityTriggerSnapshot __state){cityTriggerTeam=__state.Team;cityTriggerId=__state.Id;cityTriggerCity=__state.City;}
  }

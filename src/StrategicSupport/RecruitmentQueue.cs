@@ -49,12 +49,16 @@ public sealed partial class StrategicSupport {
   }
   if(QueueRead(k+"enabled")!=1||done+pending>=goal)yield break;
   var cities=StateCities(f);var prisoners=new HashSet<string>();foreach(var c in cities)if(c.MGPAICLDMPP!=null)foreach(var h in c.MGPAICLDMPP)if(h!=null)prisoners.Add(h.GNBJMIDPNMF);
-  // One bounded census per assessment. Never persist eligibility across days or saves.
+  // Recheck live eligibility, current orders and newly captured officers on each pass.
   int probes=0;
   var owned=new List<COAEICEFHJA>();var potential=new List<COAEICEFHJA>();var targeted=new HashSet<string>();
   int gender=QueueRead(k+"gender");
-  foreach(var h in OfficerRegistrySnapshot()){
-   if(++probes%8==0){yield return "recruit-roster";if(!Valid())yield break;}
+  var index=CurrentOfficerIndex();
+  while(index.Advance()){yield return "recruit-roster";if(!Valid()||!index.Current())yield break;}
+  // Prisoners are read live even when a foreign officer just changed status.
+  foreach(var id in index.Ids(f.GOFNAOOIJBI).Concat(index.Free[gender is 1 or 2?gender:0]).Concat(prisoners).Distinct()){
+   if(++probes%32==0){yield return "recruit-roster";if(!Valid()||!index.Current())yield break;}
+   if(!registry.TryGetValue(id,out var h))continue;
    if(h==null||string.IsNullOrEmpty(h.GNBJMIDPNMF))continue;
    var data=h.AMPFPDCFKML;if(data==null)continue;string owner=data.FCCCAEMCIEL;
    if(owner==f.GOFNAOOIJBI){

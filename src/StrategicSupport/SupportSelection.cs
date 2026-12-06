@@ -31,8 +31,9 @@ public sealed partial class StrategicSupport
     {
         return AssembleMission(city,requested,teams,reserved,false);
     }
+    [ThreadStatic] static bool noExportableGroup;
     static Wo_DeployTeamCtrl AssembleMission(DPEPLODJFLG city,int requested,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,bool hunt){
-        supportGenerationFailure=null;supportGenerationCreated=false;
+        supportGenerationFailure=null;supportGenerationCreated=false;noExportableGroup=false;
         var previous=transactionWaves;transactionWaves=new();
         try{return GenerateSupportCore(city,requested,teams,reserved,hunt);}
         finally{transactionWaves=previous;}
@@ -90,6 +91,7 @@ public sealed partial class StrategicSupport
         if(rebalancing)slots=Math.Min(1,slots);
         if(capacityTransferLimit>0)slots=Math.Min(capacityTransferLimit,slots);
         if(supportDestinationSlots>0)slots=Math.Min(supportDestinationSlots,slots);
+        noExportableGroup=slots==0||budget<100;
         if(slots==0||budget<100||capacityTransferLimit==0&&row.CJOMACINGIP<total*5)return Fail($"home-reserve slots={slots} soldierBudget={budget} cityFood={row.CJOMACINGIP} foodFloor={total*5}");
         candidates.Sort((a,b)=>b.CMHBAAEHCPF.CompareTo(a.CMHBAAEHCPF));
         var selected=new Il2CppSystem.Collections.Generic.List<KABCPBBBEHB>();
@@ -101,6 +103,7 @@ public sealed partial class StrategicSupport
                 if(timely<=0||remaining+timely<baselineRaw||total-pickedSoldiers-a.CMHBAAEHCPF+timelyMen<baselineMen)continue;
             }
             selected.Add(a);budget-=a.CMHBAAEHCPF;combatBudget-=combat[a.Pointer];pickedSoldiers+=a.CMHBAAEHCPF;pickedPower+=combat[a.Pointer];}
+        if(selected.Count==0)noExportableGroup=true;
         if(selected.Count==0)return Fail($"no-selectable-unit ready={candidates.Count} selected={selected.Count} homePower={homeCombat} border={border} keptPower={keepCombat} freePower={combatBudget}");
         Wo_DeployTeamCtrl team=null;
         var previousOfficers=generatingHomeOfficers;var previousCity=generatingHomeCity;int previousLimit=generatingOfficerPoolLimit;
