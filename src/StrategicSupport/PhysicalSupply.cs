@@ -3,7 +3,7 @@ public sealed partial class StrategicSupport {
  // Public food-only convoys save this mission in the native group string. The
  // ordinary destination stays a real friendly city for safe vanilla fallback.
  const string SupplyTag="HVSUP1:";
- sealed class CargoMission {public Wo_TransportTeamCtrl Convoy;public int Id,Target;public string Leader,War,Tag,Ally;public double CheckAt,InstantCheckAt,RecipientAt=-1;public Wo_DeployTeamCtrl Recipient;}
+ sealed class CargoMission {public Wo_TransportTeamCtrl Convoy;public int Id,Target,ReturnCursor;public bool RoutingHome;public string Leader,War,Tag,Ally;public double CheckAt,InstantCheckAt,RecipientAt=-1;public Wo_DeployTeamCtrl Recipient;}
  static readonly Dictionary<IntPtr,CargoMission> supplyConvoys=new();
  static readonly List<CargoMission> movingSupplies=new();
  static bool LiveCargo(CargoMission m)=>m!=null&&m.Convoy&&m.Convoy.m_id==m.Id&&m.Convoy.m_belongGroup==m.Tag&&JCCFMNEPIHL.MAFOJGCMMMI!=null&&JCCFMNEPIHL.MAFOJGCMMMI.TryGetValue(m.Id,out var current)&&current&&current.Pointer==m.Convoy.Pointer;
@@ -80,14 +80,32 @@ public sealed partial class StrategicSupport {
  static bool ReturnSupplyConvoy(CargoMission m){
   if(!LiveCargo(m))return false;var c=m.Convoy;
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(c.m_belongPower,out var faction))return false;
-  var available=new List<DPEPLODJFLG>();foreach(var kv in AKPDLMELHJO.GLCKKGJNMFO)if(kv.Value?.AMPFPDCFKML?.FCCCAEMCIEL==c.m_belongPower&&!kv.Value.NPKOEOFGNCK())available.Add(kv.Value);
-  var cities=available.OrderBy(x=>Vector3.Distance(c.GetPosition(),x.BKBGONADDJA)).Take(6);
-  foreach(var city in cities){if(!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(city.GNBJMIDPNMF,out var ctrl)||!ctrl)continue;
-   if(!ReliefPath(c.GetPosition(),city.BKBGONADDJA,faction,null,m.Ally!=null,out var points,out _))continue;
-   c.MoveToCity(ctrl,true,false);c.m_toCity=city.GNBJMIDPNMF;c.EFKKOGLBEDJ.Clear();c.m_listMovePos.Clear();foreach(var p in points){c.m_listMovePos.Add(p);}c.NBJKIDFNAGC=city.BKBGONADDJA;
-   c.m_belongGroup="";supplyConvoys.Remove(c.Pointer);Note($"supply-convoy-return convoy={c.m_id} city={city.GNBJMIDPNMF} food={c.m_food} actualTravelRequired=true");return true;
+  var available=new List<DPEPLODJFLG>();foreach(var kv in AKPDLMELHJO.GLCKKGJNMFO)if(kv.Value?.AMPFPDCFKML?.FCCCAEMCIEL==c.m_belongPower)available.Add(kv.Value);
+  // A lost battlefield may now be hostile. Allow departure from the
+  // current region only; intermediate regions still require passage.
+  var start=c.GetPosition();var cities=available.OrderBy(x=>x.NPKOEOFGNCK()).ThenBy(x=>Vector3.Distance(start,x.BKBGONADDJA)).ThenBy(x=>x.GNBJMIDPNMF,StringComparer.Ordinal).ToList();
+  if(m.ReturnCursor>=cities.Count)m.ReturnCursor=0;
+  int end=Math.Min(cities.Count,m.ReturnCursor+2);string failure="no-friendly-endpoint";
+  while(m.ReturnCursor<end){
+   var city=cities[m.ReturnCursor++];string id=city.GNBJMIDPNMF;
+   bool CanUnload()=>!city.NPKOEOFGNCK()||(enabled?.Value==true&&autoSupply?.Value==true&&DefenseWar(city,c.m_belongPower)!=null);
+   if(!CanUnload()){failure="siege-unverified";continue;}
+   if(!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(id,out var ctrl)||!ctrl){failure="controller-missing";continue;}
+   if(!ReliefPath(start,city.BKBGONADDJA,faction,null,true,out var points,out _)||points==null||points.Count==0){failure=reliefRouteFailure??"no-road";continue;}
+   if(!LiveCargo(m)||city.AMPFPDCFKML?.FCCCAEMCIEL!=c.m_belongPower||!CanUnload())return false;
+   // Do not let our own MoveToCity prefix release the tag until the
+   // native command has accepted this destination.
+   string previous=c.m_toCity;m.RoutingHome=true;
+   try{c.MoveToCity(ctrl,true,false);}finally{m.RoutingHome=false;}
+   if(!LiveCargo(m))return false;
+   if(c.m_toCity!=id){c.m_toCity=previous;failure="native-order-rejected";continue;}
+   c.EFKKOGLBEDJ.Clear();c.m_listMovePos.Clear();foreach(var p in points)c.m_listMovePos.Add(p);c.NBJKIDFNAGC=city.BKBGONADDJA;
+   c.m_belongGroup="";supplyConvoys.Remove(c.Pointer);Note($"supply-convoy-return convoy={c.m_id} city={id} food={c.m_food} candidate={m.ReturnCursor}/{cities.Count} actualTravelRequired=true");return true;
   }
-  m.CheckAt=Time.unscaledTime+10;c.m_listMovePos.Clear();c.EFKKOGLBEDJ.Clear();if(Gate("supply-stranded:"+c.m_id,30))Note($"supply-convoy-stranded convoy={c.m_id} food={c.m_food} cargoRetained=true");return false;
+  bool exhausted=m.ReturnCursor>=cities.Count;
+  m.CheckAt=Time.unscaledTime+(exhausted?10:.25);c.m_listMovePos.Clear();c.EFKKOGLBEDJ.Clear();
+  if(exhausted&&Gate("supply-stranded:"+c.m_id,30))Note($"supply-convoy-stranded convoy={c.m_id} food={c.m_food} cargoRetained=true checked={cities.Count} lastFailure={failure} position={start}");
+  return false;
  }
  static bool FinishSupplyConvoy(Wo_TransportTeamCtrl __instance){
   var m=ReadSupplyConvoy(__instance);if(m==null)return true;
@@ -169,7 +187,7 @@ public sealed partial class StrategicSupport {
  static void ForgetSupplyConvoy(Wo_TransportTeamCtrl __instance){supplyConvoys.Remove(__instance.Pointer);}
  static void RedirectSupplyConvoy(Wo_TransportTeamCtrl __instance){
   // An explicit native city/coordinate command takes ownership of the cargo.
-  if(ReadSupplyConvoy(__instance)==null)return;
+  var owned=ReadSupplyConvoy(__instance);if(owned==null||owned.RoutingHome)return;
   __instance.m_belongGroup="";supplyConvoys.Remove(__instance.Pointer);
  }
  static void AdvanceSupplyConvoys(BKEDHFGELMK war,float speed){

@@ -12,6 +12,8 @@ public static class Queue104Tests {
  static void Drain(){int bound=0;foreach(var phase in (IEnumerable<string>)Call("RecruitmentQueueSteps",f))if(++bound>100000)throw new Exception("queue failed to terminate");}
  static bool Targeted(COAEICEFHJA h)=>OOAOLFDEOIM.DBFAOPOHEEP.Values.Any(a=>a.IPKIALENLGH.CCGJKEPPCCN==h.GNBJMIDPNMF&&a.IPKIALENLGH.DEDODPGACMI!=CGDBHKICJEJ.None);
  public static void Run(){
+  Setup();var local192=Add("local192",true,99);COAEICEFHJA.TravelQueries=0;StrategicSupport.StartRecruitmentQueue(1,2);Drain();Check(Targeted(local192)&&COAEICEFHJA.TravelQueries==0,"local recruitment avoids world travel queries");
+  Setup();var far192=Add("far192",true,99);far192.AMPFPDCFKML.GDOGLAMADHM="far";COAEICEFHJA.TravelQueries=0;StrategicSupport.StartRecruitmentQueue(1,2);Drain();Check(Targeted(far192)&&COAEICEFHJA.TravelQueries>0,"distant recruitment still dispatches");
   Setup();StrategicSupport.StartRecruitmentQueue(40,0);
   string prefix=Root+"mission/";
   for(int i=0;i<32;i++)EONGLFEHIGF.EANNGHPLPOJ[prefix+"done"+i+"/actor"]=-Head;

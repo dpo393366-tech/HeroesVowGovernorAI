@@ -166,7 +166,7 @@ public sealed partial class StrategicSupport {
    var fresh=AttackTeams();
    string failure=!ReturnEndpointSafe(child,city,f,fresh,true)?"destination-changed":!DestinationFoodSafe(city,fresh,child)?"destination-food":!CampaignRoute(child,city,f,out days)?"child-route:"+reliefRouteFailure:null;
    if(failure!=null){UndoSplit(t,child,key,failure);continue;}
-   var order=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=city.GNBJMIDPNMF,Returning=true,CompletedOrder=goal.CompletedOrder};campaignGoals[child.Pointer]=order;
+   var order=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=city.GNBJMIDPNMF,Returning=true,CompletedOrder=goal.CompletedOrder,ExitWar=goal.ExitWar,ExitName=goal.ExitName,ExitParent=goal.ExitParent,ExitPosition=goal.ExitPosition};campaignGoals[child.Pointer]=order;
    if(CampaignMove(child,order,city,true,"distributed-return-capacity-and-officers",days))Note($"return-partition original={t.m_id} child={child.m_id} city={city.GNBJMIDPNMF} units={TeamTroops(child).Count} officers={child.m_listHero?.Count} soldiers={child.GetSoldierNum(false)} tier={BorderTier(city,f)} reservedRoom={room}");
    else {Note($"return-split-rejected original={t.m_id} child={child.m_id} city={city.GNBJMIDPNMF} reason=commit-state-or-native-order state={child.m_deployState} camp={CampIdle(child)} controlled={CampaignControlled(child,out _)}");campaignGoals.Remove(child.Pointer);UndoSplit(t,child,key,"partition-order");}
   }

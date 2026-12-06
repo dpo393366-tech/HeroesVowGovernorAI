@@ -10,7 +10,7 @@ public sealed partial class StrategicSupport {
   public bool CaptureHandoff;public string ResumeCity;public Wo_PassCtrl ResumePass;public Wo_VillageCtrl ResumeVillage;
   public bool OrphanMarch;public bool InterceptHandoff;public bool ReliefHandoff;public BKEDHFGELMK ResumeWar;public string ResumeWarName;
   public Vector3 Position; public double OrderedDay,CheckedDay=-1; public int Failures,CheckedPeriod;
-  public BKEDHFGELMK ExitWar;public string ExitName;public int ExitParent;public Vector3 ExitPosition;
+  public BKEDHFGELMK ExitWar;public string ExitName;public int ExitParent;public Vector3 ExitPosition;public long ExitRoadAt;public List<Vector3> ExitRoad;public string ExitRoadPolicy,ExitDestination;
   public Vector3 ProgressPosition;public double ProgressDay=-1;public string ProgressTarget;
   public readonly Dictionary<string,double> RetryAfter=new();
  }

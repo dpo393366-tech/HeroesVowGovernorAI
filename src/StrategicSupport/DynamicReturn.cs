@@ -46,7 +46,7 @@ public sealed partial class StrategicSupport {
  }
  static bool CampaignRouteDistance(Wo_DeployTeamCtrl t,DPEPLODJFLG target,GCABJCKPBLL f,out int days,out double length){
   days=0;length=double.PositiveInfinity;float speed=t.GetMoveSpeed(),seconds=JGPEBEJLCDM.LFNFDGLKAMD();
-  if(speed<=0||seconds<=0||!ReliefPath(t.GetPosition(),target.BKBGONADDJA,f,target.GNBJMIDPNMF,true,out _,out length))return false;
+  if(speed<=0||seconds<=0||!TeamCityPath(t,target,f,target.GNBJMIDPNMF,true,out _,out length))return false;
   double duration=Math.Ceiling(length/speed/seconds);if(!double.IsFinite(duration)||duration>90)return false;days=Math.Max(1,(int)duration);return true;
  }
  static IEnumerable<string> ReturnWatchSteps(Wo_DeployTeamCtrl t,CampaignGoal s){
@@ -56,6 +56,14 @@ public sealed partial class StrategicSupport {
   var world=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;string previous=t.m_targetCity;var start=t.GetPosition();
   string committed=s.Staging?s.OrderTarget:previous;
   bool Valid()=>Ready()&&ReturningMarch(t,s)&&CurrentFaction(f)&&world==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&t.m_targetCity==previous;
+  // Keep a provisioned, admitted retreat. Re-ranking it for a slightly
+  // closer, partially full city sent the same army back through its battle.
+  if(!s.Staging&&ExitOrder(t,out var exit)&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(committed??"",out var booked)){
+   var roster=AttackTeams();var bookedPath=t.m_listMovePos?.ToArray().ToList();
+   if(ReturnEndpointSafe(t,booked,f,roster,true)&&DestinationFoodSafe(booked,roster,t)&&
+      ExitRoadClear(start,exit.ExitWar.HBDCHNBAMFL,bookedPath)&&Vector3.Distance(bookedPath[bookedPath.Count-1],booked.BKBGONADDJA)<=5&&
+      t.GetMoveSpeed()>0&&t.GetFood()>=(long)Math.Max(1,t.GetOneDayFood())*(2+Math.Ceiling((Vector3.Distance(start,bookedPath[0])+CorridorLength(bookedPath))/t.GetMoveSpeed()/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))))yield break;
+  }
   var roads=new NearestReturnRoads(start,f);
   // Rank real roads, not population/officer quotas or an empty city's priority.
   // Capacity and the entire route are checked again immediately before commit.

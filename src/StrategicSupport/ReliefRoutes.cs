@@ -133,6 +133,40 @@ public sealed partial class StrategicSupport {
   }
   result.Points=points;result.Length=length;result.Success=points.Count>0&&double.IsFinite(length);
  }
+ // Allow the initial exit from the battlefield, but not a second entry
+ // on a later segment. The native contact check uses a squared radius of 20.
+ static bool ExitRoadClear(Vector3 from,Vector3 center,List<Vector3> road){
+  if(road==null||road.Count==0)return false;
+  var last=from;bool outside=Vector3.Distance(from,center)>=Math.Sqrt(CorridorRadiusSquared);
+  foreach(var p in road){
+   if(outside){
+    double dx=p.x-last.x,dy=p.y-last.y,dz=p.z-last.z,x=last.x-center.x,y=last.y-center.y,z=last.z-center.z;
+    double d=dx*dx+dy*dy+dz*dz,u=d==0?0:Math.Clamp(-(x*dx+y*dy+z*dz)/d,0d,1d);
+    x+=u*dx;y+=u*dy;z+=u*dz;
+    if(x*x+y*y+z*z<CorridorRadiusSquared)return false;
+   }
+   last=p;outside|=Vector3.Distance(p,center)>=Math.Sqrt(CorridorRadiusSquared);
+  }
+  return outside;
+ }
+ static bool ExitOrder(Wo_DeployTeamCtrl t,out CampaignGoal g)=>campaignGoals.TryGetValue(t.Pointer,out g)&&g.Id==t.m_id&&g.Faction==t.m_belongPower&&g.Returning&&g.ExitWar!=null&&g.ExitWar.DJCAONNAOAG==g.ExitName;
+ static bool TeamCityPath(Wo_DeployTeamCtrl t,DPEPLODJFLG city,GCABJCKPBLL f,string allowed,bool escape,out List<Vector3> points,out double length){
+  var from=t.GetPosition();var to=city.BKBGONADDJA;
+  if(!ExitOrder(t,out var g))return ReliefPath(from,to,f,allowed,escape,out points,out length);
+  var center=g.ExitWar.HBDCHNBAMFL;
+  // StartDeploy may place the new model on the other side of a region
+  // boundary. Reconnect to the already validated route at the launch site.
+  if(g.ExitRoad!=null&&Environment.TickCount64-g.ExitRoadAt<=10000&&g.ExitDestination==city.GNBJMIDPNMF&&Vector3.Distance(g.ExitPosition,from)<=5&&
+     g.ExitRoadPolicy==RoadPolicyStamp(f)&&Vector3.Distance(g.ExitRoad[g.ExitRoad.Count-1],to)<=5&&ExitRoadClear(from,center,g.ExitRoad)){
+   points=new List<Vector3>(g.ExitRoad);length=Vector3.Distance(from,points[0])+CorridorLength(points);return true;
+  }
+  if(!ReliefPath(from,to,f,allowed,escape,out points,out length))return false;
+  if(ExitRoadClear(from,center,points))return true;
+  var alt=new RoutePlan();
+  foreach(var _ in ReliefPathAvoidSteps(from,to,f,allowed,escape,alt,p=>p.Count>0&&ExitRoadClear(p[0],center,p),false)){}
+  if(!alt.Success||!ExitRoadClear(from,center,alt.Points)){points=null;length=double.PositiveInfinity;return false;}
+  points=alt.Points;length=alt.Length;return true;
+ }
  static bool MoveRelief(Wo_DeployTeamCtrl t,DPEPLODJFLG target,BKEDHFGELMK war,bool enter,GCABJCKPBLL f,bool escape=false)
   =>InstallRelief(t,target,war,enter,f,escape,null);
  static bool InstallRelief(Wo_DeployTeamCtrl t,DPEPLODJFLG target,BKEDHFGELMK war,bool enter,GCABJCKPBLL f,bool escape,Mission departure){
@@ -144,7 +178,7 @@ public sealed partial class StrategicSupport {
    if(missions.TryGetValue(t.Pointer,out var planned)&&ValidMission(planned)&&Same(planned.War,war)&&TrimCorridorRoad(t.GetPosition(),planned.PlannedRoad,out points)&&FirstCorridorBlock(points,war,f)==null)length=CorridorLength(points);
    else if(!PreparedBattlePath(t.GetPosition(),war,f,escape,out points,out length))return false;
   }
-  else if(!ReliefPath(t.GetPosition(),end,f,allowed,escape,out points,out length))return false;
+  else if(!TeamCityPath(t,target,f,allowed,escape,out points,out length))return false;
   // StartDeploy already calls MoveToWarInfo for a battle target. Starting
   // its iterator again can queue a second city obstacle pass behind the first.
   // Reuse only a new lock acquired by this exact deployment, never a busy
@@ -173,6 +207,9 @@ public sealed partial class StrategicSupport {
   // preserves the already validated corridor; no extra path search or speed edit.
   if(!t.COMPGLNOKBL||!t.SetDestination(points[points.Count-1],new Vector3(0,0,0))||!t.COMPGLNOKBL.enabled){
    Note($"relief-route-not-started team={t.m_id} destination={target?.GNBJMIDPNMF} reason=native-movement-commit-unavailable");return false;
+  }
+  if(war==null&&ExitOrder(t,out var exit)&&exit.ExitRoad==null&&Vector3.Distance(t.GetPosition(),exit.ExitPosition)<=5){
+   exit.ExitRoadAt=Environment.TickCount64;exit.ExitRoad=new List<Vector3>(points);exit.ExitDestination=target.GNBJMIDPNMF;exit.ExitRoadPolicy=RoadPolicyStamp(f);
   }
   Note($"relief-route-installed team={t.m_id} destination={target?.GNBJMIDPNMF} war={war?.DJCAONNAOAG} length={length:F1} corners={points.Count} nativeWaypoints={t.EFKKOGLBEDJ?.Count} start={t.GetPosition()} end={end} entry={enter} exactValidatedPath=true nativeMovementCommitted=true reusedNativeMarch={reuse}");return true;
  }

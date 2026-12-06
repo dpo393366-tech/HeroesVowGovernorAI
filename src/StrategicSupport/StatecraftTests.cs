@@ -21,7 +21,7 @@ public partial class GCABJCKPBLL{
 }
 public partial class COAEICEFHJA{
  public int Travel=10,Skill=75,MissionCalls;public string Target,AidCity;public IIDJKNAKBOM Proposal;
- public int PKONJNOCFPN()=>Skill;public int MKJOFALBFLG(string target,bool b)=>Travel;public int HCBEJENCMGL(MPIIMPCPOKJ action)=>Skill;
+ public int PKONJNOCFPN()=>Skill;public static int TravelQueries;public int MKJOFALBFLG(string target,bool b){TravelQueries++;return Travel;}public int HCBEJENCMGL(MPIIMPCPOKJ action)=>Skill;
  public void PGPOHNHKHLI(string target,DAMJCPDFIMD proposal){MissionCalls++;Target=target;Proposal=proposal.DEDODPGACMI;AidCity=proposal.HHDEKBPPBEO;IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.StartDiplomacy;IPKIALENLGH.AMBCADBFLDK=AMPFPDCFKML.GDOGLAMADHM;IPKIALENLGH.CCGJKEPPCCN=target;IPKIALENLGH.IAFEGBIAMID.Add(proposal);}
  public void GFAAFMHINHF(string target,string hero,MPIIMPCPOKJ action,bool b){MissionCalls++;Target=target;IPKIALENLGH.DEDODPGACMI=CGDBHKICJEJ.StartScheme;IPKIALENLGH.AMBCADBFLDK=AMPFPDCFKML.GDOGLAMADHM;IPKIALENLGH.ECGCOGKJHGL=target;IPKIALENLGH.CCGJKEPPCCN=hero;IPKIALENLGH.ECILMAJEDLI=action;}
 }

@@ -25,6 +25,22 @@ public static class Physical171Tests {
   Setup();w=Data<BKEDHFGELMK>("war");c=Ship();a=Data<Wo_DeployTeamCtrl>("army");a.m_warInfo=null;UnityEngine.AI.NavMesh.Blocked=true;int stranded=c.m_food;
   Check(!Update(c)&&!Update(c)&&c.m_food==stranded&&JCCFMNEPIHL.MAFOJGCMMMI.Values.Contains(c),"blocked return and retry wait must veto native recycle");Check(c.m_food>0&&c.m_listMovePos.Count==0&&c.m_belongGroup.StartsWith("HVSUP1:"),"no safe return retains stranded cargo");
   UnityEngine.AI.NavMesh.Blocked=false;Time.unscaledTime=11;Update(c);Check(c.m_food>0&&c.m_belongGroup==""&&c.m_listMovePos.Count>0,"return retries after route becomes available");
+  Setup();c=Ship();a=Data<Wo_DeployTeamCtrl>("army");a.m_warInfo=null;c.Position=new(100);int load=c.m_food;
+  var hostile=new DPEPLODJFLG{GNBJMIDPNMF="captured"};hostile.AMPFPDCFKML.FCCCAEMCIEL="enemy";
+  JGPEBEJLCDM.RegionAt=p=>p.x>90?hostile:Data<DPEPLODJFLG>("city");
+  for(int i=1;i<=6;i++){var near=new DPEPLODJFLG{GNBJMIDPNMF="near"+i,BKBGONADDJA=new(100-i)};near.AMPFPDCFKML.FCCCAEMCIEL="F";AKPDLMELHJO.GLCKKGJNMFO[near.GNBJMIDPNMF]=near;}
+  int stock=Data<DPEPLODJFLG>("city").AMPFPDCFKML.CJOMACINGIP;
+  for(int attempt=0;attempt<3;attempt++){Time.unscaledTime++;Check(!Update(c)&&c.m_food==load&&c.m_belongGroup.StartsWith("HVSUP1:"),"search keeps original cargo while advancing past rejected destinations");}
+  Time.unscaledTime++;Check(Update(c)&&c.m_toCity=="C"&&c.m_belongGroup==""&&c.m_food==load&&c.m_listMovePos.Count>0,"seventh destination reached from hostile origin");
+  Check(Data<DPEPLODJFLG>("city").AMPFPDCFKML.CJOMACINGIP==stock,"return order never prepays food");
+  c.m_curSpeed=200;c.UpdateMove();c.FinishMove(0);Check(Data<DPEPLODJFLG>("city").AMPFPDCFKML.CJOMACINGIP==stock+load,"native arrival credits cargo exactly");
+  Setup();c=Ship();a=Data<Wo_DeployTeamCtrl>("army");w=Data<BKEDHFGELMK>("war");var fort=Data<DPEPLODJFLG>("city");fort.Siege=true;c.Position=new(20);load=c.m_food;stock=fort.AMPFPDCFKML.CJOMACINGIP;
+  a.m_warInfo=null;Check(!Update(c)&&c.m_food==load,"unverified siege cannot accept cargo");
+  a.m_warInfo=w;w.DJCAONNAOAG="other";w.OMPCBHNDCGN=fort;w.DEDODPGACMI=1;w.MALCGFIEDGL=new[]{"enemy","F"};w.CAEGJINKHHG[0].Clear();w.CAEGJINKHHG[1].Add(a);
+  Time.unscaledTime+=11;Check(Update(c)&&c.m_toCity=="C"&&c.m_belongGroup==""&&c.m_food==load&&c.m_listMovePos.Count>0&&fort.AMPFPDCFKML.CJOMACINGIP==stock,"remaining defended city takes physical return without advance credit");
+  c.m_curSpeed=200;c.UpdateMove();c.FinishMove(0);Check(fort.AMPFPDCFKML.CJOMACINGIP==stock+load,"defended return credits only on arrival");
+  Setup();c=Ship();a=Data<Wo_DeployTeamCtrl>("army");a.m_warInfo=null;Wo_TransportTeamCtrl.FailMove=true;
+  try{Check(!Update(c)&&c.m_food>0&&c.m_belongGroup.StartsWith("HVSUP1:"),"failed native order retains ownership and food");}finally{Wo_TransportTeamCtrl.FailMove=false;}
   Setup();c=Ship();w=Data<BKEDHFGELMK>("war");a=Data<Wo_DeployTeamCtrl>("army");c.m_listMovePos.Clear();Time.timeScale=0;Update(c);Check(c.Position.x==0&&a.Food==200,"pause cannot trigger completion or replan");Time.timeScale=1;Update(c);Check(c.m_listMovePos.Count>0&&a.Food==200,"lost path replans without fake delivery");
   var ordinary=new Wo_TransportTeamCtrl{m_belongGroup="governor",m_food=99};Check((bool)Call("FinishSupplyConvoy",ordinary)&&Update(ordinary),"unowned native convoys unaffected");
   foreach(string malformed in new[]{"HVSUP1:","HVSUP1:a:!!:??","HVSUP1:2:!:abc","HVSUP1:2::a:b"}){ordinary.m_belongGroup=malformed;Check(Call("ReadSupplyConvoy",ordinary)==null,"malformed mission ignored safely "+malformed);}

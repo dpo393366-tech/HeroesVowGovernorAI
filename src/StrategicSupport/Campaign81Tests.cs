@@ -68,7 +68,13 @@ public static class Campaign81Tests {
   Check(!(bool)Call("BeforeSplitReadmission",w,t),"cleared order plus automatic parent contact still protected after two days");
   t.m_warInfo=w;Check(!(bool)merge.Invoke(null,new object[]{t,parent,null}),"original battle assigned before native merge still protected");
   t.m_warInfo=null;t.m_mergeTarget=new(){m_id=471};Check((bool)Call("BeforeSplitReadmission",w,t),"different merge target wins");t.m_mergeTarget=null;
-  t.Position=new(100);Check(!(bool)Call("LeavingSplitFront",t,w),"exit guard expires after separation");
+  t.Position=new(100);Set("Goal","previous");Set("Ordered",false);
+  Check((bool)Call("LeavingSplitFront",t,w),"return ownership survives separation and re-partition");
+  Check(!(bool)merge.Invoke(null,new object[]{t,parent,null}),"return detour cannot merge into its originating battle");
+  Check(!(bool)Call("ExitRoadClear",new Vector3(20),new Vector3(0),new List<Vector3>{new(-20)}),"crossing the battle between two outside corners is rejected");
+  Check(!(bool)Call("ExitRoadClear",new Vector3(0),new Vector3(0),new List<Vector3>{new(8),new(-8)}),"depart then reenter is rejected");
+  Check((bool)Call("ExitRoadClear",new Vector3(0),new Vector3(0),new List<Vector3>{new(2),new(10),new(20)}),"one outbound crossing permitted");
+  Set("Returning",false);Check(!(bool)Call("LeavingSplitFront",t,w),"replacement mission ends return protection");
   Call("ResetWork");Console.WriteLine("PASS r182 foreign siege handoff, own/allied orders, stranded home relief and split departure boundaries");
  }
  public static void RunAll(){

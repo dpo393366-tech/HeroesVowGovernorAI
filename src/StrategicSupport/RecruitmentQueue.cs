@@ -143,6 +143,7 @@ public sealed partial class StrategicSupport {
     if(h.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.None&&AdministrativeCandidateIndexed(h,c,cities,home))envoys.Add((c,h));
    }
   }
+  var envoysByCity=envoys.ToLookup(e=>e.City.GNBJMIDPNMF,StringComparer.Ordinal);
   Note($"recruit-queue-envoys faction={f.GOFNAOOIJBI} eligible={envoys.Count} cities={cities.Count}");
   foreach(var choice in choices.OrderByDescending(x=>x.Score).ThenBy(x=>x.Hero.GNBJMIDPNMF,StringComparer.Ordinal)){
    if(done+pending>=goal||envoys.All(e=>used.Contains(e.Hero.GNBJMIDPNMF)||e.Hero.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None))break;
@@ -152,14 +153,22 @@ public sealed partial class StrategicSupport {
    string Destination()=>choice.Hero.NJGELJHBCOF?CaptiveLocation(f,choice.Hero)?.GNBJMIDPNMF:choice.Hero.AMPFPDCFKML?.GDOGLAMADHM;
    string destination=Destination();if(string.IsNullOrEmpty(destination))continue;
    var threatByCity=new Dictionary<IntPtr,bool>();
-   foreach(var entry in envoys){
-    yield return "recruit-envoy";if(!Valid())yield break;
-    var c=entry.City;var h=entry.Hero;
-    if(used.Contains(h.GNBJMIDPNMF)||h.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None||!RelocationHome(h,c))continue;
-    if(!threatByCity.TryGetValue(c.Pointer,out bool threatened))threatByCity[c.Pointer]=threatened=IncomingHostile(c,f);
-    if(threatened)continue;
-    int days=destination==c.GNBJMIDPNMF?0:h.MKJOFALBFLG(destination,false);if(days<0||days==0&&destination!=c.GNBJMIDPNMF)continue;
-    double value=h.DPBOMEKBFCD()/(1+days/30d);if(value>score){score=value;best=(c,h);}
+   // The native distant branch constructs an NPC and starts world travel
+   // synchronously. A qualified local envoy uses the original local job
+   // branch. Keep candidate order and rank all eligible locals by ability.
+   foreach(bool local in new[]{true,false}){
+    if(best.Hero!=null)break;
+    foreach(var entry in local?envoysByCity[destination]:envoys){
+     var c=entry.City;var h=entry.Hero;
+     if(!local&&destination==c.GNBJMIDPNMF)continue;
+     yield return "recruit-envoy";if(!Valid())yield break;
+     if(used.Contains(h.GNBJMIDPNMF)||h.IPKIALENLGH?.DEDODPGACMI!=CGDBHKICJEJ.None||!RelocationHome(h,c))continue;
+     if(!threatByCity.TryGetValue(c.Pointer,out bool threatened))threatByCity[c.Pointer]=threatened=IncomingHostile(c,f);
+     if(threatened)continue;
+     if(local&&!AdministrativeCandidateIndexed(h,c,cities,homes[c.GNBJMIDPNMF]))continue;
+     int days=local?0:h.MKJOFALBFLG(destination,false);if(days<0||days==0&&!local)continue;
+     double value=h.DPBOMEKBFCD()/(1+days/30d);if(value>score){score=value;best=(c,h);}
+    }
    }
    if(best.Hero==null){blocked++;if(blocked<=3)Note($"recruit-queue-block target={choice.Hero.GNBJMIDPNMF} reason=no-idle-eligible-envoy-or-road cities={cities.Count}");continue;}
    yield return "recruit-commit";
@@ -173,7 +182,7 @@ public sealed partial class StrategicSupport {
    bool started=RecruitJob(best.Hero.IPKIALENLGH.DEDODPGACMI)&&best.Hero.IPKIALENLGH.CCGJKEPPCCN==choice.Hero.GNBJMIDPNMF;
    if(choice.Hero.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!choice.Hero.NJGELJHBCOF){QueueWrite(record,-gen);done++;QueueWrite(k+"done",done);QueueWrite(k+"pending",pending);used.Add(best.Hero.GNBJMIDPNMF);}
    else if(started){pending++;QueueWrite(k+"pending",pending);used.Add(best.Hero.GNBJMIDPNMF);}else{QueueWrite(record,0);QueueWrite(k+"pending",pending);QueueWrite(k+"retry/"+choice.Hero.GNBJMIDPNMF,(int)FDJBDOAONLG.PLOCBFJAEHB+3);}
-   Note($"recruit-queue-order nativeMs={nativeElapsed} target={choice.Hero.GNBJMIDPNMF} envoy={best.Hero.GNBJMIDPNMF} talent={choice.Score:F1} captive={prisoners.Contains(choice.Hero.GNBJMIDPNMF)} started={started} completed={done} pending={pending} goal={goal}");
+   Note($"recruit-queue-order nativeMs={nativeElapsed} local={destination==best.City.GNBJMIDPNMF} source={best.City.GNBJMIDPNMF} destination={destination} target={choice.Hero.GNBJMIDPNMF} envoy={best.Hero.GNBJMIDPNMF} talent={choice.Score:F1} captive={prisoners.Contains(choice.Hero.GNBJMIDPNMF)} started={started} completed={done} pending={pending} goal={goal}");
   }
   Note($"recruit-queue-assess faction={f.GOFNAOOIJBI} candidates={choices.Count} noEnvoyOrRoute={blocked} completed={done} pending={pending} goal={goal} elapsedMs={Environment.TickCount64-startedAt}");
  }
