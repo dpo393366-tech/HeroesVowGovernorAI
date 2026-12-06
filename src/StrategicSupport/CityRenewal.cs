@@ -62,27 +62,51 @@ public sealed partial class StrategicSupport
             ||!AIGate("renewal-scan:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,20))yield break;
         string governor=c.AMPFPDCFKML.LDLIJCDHLGO;var world=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
         var goals=ReadGoals(c);var actualTargets=new System.Collections.Generic.HashSet<string>(goals.Buildings.Keys);AddCapacityGoal(c,f,goals);var barracksMissing=BarracksMissing(c,f);var defs=new List<HLPPHMOHLGP>();foreach(var p in OOAOLFDEOIM.NFDNLJELMEC)defs.Add(p.Value);
-        var rows=new List<(FNAFEMNNBKP d,BKBIKJFPJJC x)>();foreach(var d in c.EDENKMNBOCG){if(d?.FHEGCDAKJMK==null)continue;foreach(var x in d.FHEGCDAKJMK)if(PublicBuilding(c,d,x))rows.Add((d,x));}
+        // A native district/parcel enumerator cannot survive a scheduler yield.
+        // Stamp each list once. Version also catches replacement at unchanged count.
+        var districts=c.EDENKMNBOCG;if(districts==null)yield break;
+        int revision=districts._version;
+        var layout=new List<(FNAFEMNNBKP District,IntPtr Plots,int Version)>();
+        var rows=new List<(FNAFEMNNBKP d,BKBIKJFPJJC x)>();
+        foreach(var d in districts){
+            if(d?.MNDPBCDFIEL!=IPLHPBPEJGB.Public)continue;
+            var plots=d.APOMOHHDBMM;
+            layout.Add((d,plots?.Pointer??IntPtr.Zero,plots?._version??0));
+            if(d.FHEGCDAKJMK!=null)foreach(var x in d.FHEGCDAKJMK)if(PublicBuilding(c,d,x))rows.Add((d,x));
+        }
+        bool Active()=>AKPDLMELHJO.GLCKKGJNMFO?.Pointer==world&&CurrentCity(c,f,governor)
+            &&maintenance.Value&&demolishBuildings.Value&&construction.Value
+            &&c.EDENKMNBOCG?.Pointer==districts.Pointer&&districts._version==revision;
+        bool SamePlots(FNAFEMNNBKP d,IntPtr pointer,int version){
+            var plots=d.APOMOHHDBMM;
+            return d.MNDPBCDFIEL==IPLHPBPEJGB.Public&&(plots?.Pointer??IntPtr.Zero)==pointer&&(plots?._version??0)==version;
+        }
         BKBIKJFPJJC victim=null;HLPPHMOHLGP target=null;double best=0;var clock=Stopwatch.StartNew();int probes=0;
         foreach(var b in defs){
             // Even rejected definitions call native eligibility/city counters.
             // Yield before each definition, including the no-legal-plot case.
-            yield return false;if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=world||!CurrentCity(c,f,governor))yield break;
+            yield return false;if(!Active())yield break;
             if(barracksMissing.Count>0&&(b==null||!barracksMissing.ContainsKey(b.GNBJMIDPNMF)&&!actualTargets.Contains(b.GNBJMIDPNMF)))continue;
             if(!CanBuild(c,f,b,LocalReserve(c)))continue;
             bool required=goals.Buildings.ContainsKey(b.GNBJMIDPNMF),empty=false;
             if(!required&&goals.Buildings.Count>0)continue;
             // Always prefer an existing legal empty plot to losing a building.
-            foreach(var d in c.EDENKMNBOCG){if(d?.MNDPBCDFIEL!=IPLHPBPEJGB.Public||d.APOMOHHDBMM==null)continue;
-                foreach(var p in d.APOMOHHDBMM){
-                    if(++probes>=24||clock.Elapsed.TotalMilliseconds>=1){yield return false;probes=0;clock.Restart();}
-                    if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=world||!CurrentCity(c,f,governor))yield break;
+            foreach(var (d,pointer,version) in layout){
+                if(!SamePlots(d,pointer,version))yield break;
+                var plots=d.APOMOHHDBMM;if(plots==null)continue;
+                int count=plots.Count;
+                for(int i=0;i<count;i++){
+                    if(++probes>=24||clock.Elapsed.TotalMilliseconds>=1){
+                        yield return false;probes=0;clock.Restart();
+                        if(!Active()||!SamePlots(d,pointer,version))yield break;
+                    }
+                    var p=plots[i];
                     if(p!=null&&p.CDCOIGLLMGL(b)){empty=true;break;}
                 }if(empty)break;
             }if(empty)continue;
             foreach(var (d,x) in rows){
                 if(++probes>=24||clock.Elapsed.TotalMilliseconds>=1){yield return false;probes=0;clock.Restart();}
-                if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=world||!CurrentCity(c,f,governor))yield break;
+                if(!Active())yield break;
                 if(!RenewalVictim(c,d,x,b))continue;
                 double before=LocationValue(d,x.POOICJGIGFM,x),after=LocationValue(d,b,x);
                 if(!required&&!MaintenancePolicy.WorthMoving(before,after,b.EILLIPCJFLD))continue;
@@ -93,6 +117,10 @@ public sealed partial class StrategicSupport
                 if(score>best){best=score;victim=x;target=b;}
             }
         }
+        // A previously scanned district may have gained a free site while
+        // another district was being scored. Never spend against that plan.
+        if(!Active())yield break;
+        foreach(var (d,pointer,version) in layout)if(!SamePlots(d,pointer,version))yield break;
         if(victim==null){foreach(bool step in RebuildSteps(c,f,goals))yield return step;yield break;}
         if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=world||!CurrentCity(c,f,governor)||!Present(victim.CKACGEEMJAH,victim)
             ||!CanBuild(c,f,target,LocalReserve(c))||!RenewalVictim(c,victim.CKACGEEMJAH,victim,target)||!AIGate("renewal-commit:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,120))yield break;

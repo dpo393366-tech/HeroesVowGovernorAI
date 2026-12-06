@@ -19,7 +19,26 @@ public static class RenewalTests {
   d.EDGHNCJEOKF=new(){new(){new(){OMILGEBJBJK=1,LJHBEIMGELF=true,CKACGEEMJAH=d},new(){OMILGEBJBJK=2,LJHBEIMGELF=true,CKACGEEMJAH=d}}};a.Cells=new[]{d.EDGHNCJEOKF[0][0]};b.Cells=new[]{d.EDGHNCJEOKF[0][1]};d.NEGGIIOKJCE=2;d.JCFOLLDODEG=1;
   var goal=Goal();goal.GPLBPOGEPLO=1;return(a,b,goal);
  }
+ static void ChangeDuringScan(int mode){
+  Setup();var low=Instance(Def("low",20));Instance(Def("high",200));var goal=Goal();
+  OOAOLFDEOIM.NFDNLJELMEC.Remove("low");OOAOLFDEOIM.NFDNLJELMEC.Remove("high");
+  for(int i=0;i<60;i++)d.APOMOHHDBMM.Add(new(){CKACGEEMJAH=d,Occupied=true});
+  ((IDictionary)typeof(StrategicSupport).GetField("next",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null)).Clear();
+  int cash=f.HEJGKKKAHMB+c.AMPFPDCFKML.HEJGKKKAHMB;
+  using var scan=((IEnumerable<bool>)Call("RenewalSteps",c,f)).GetEnumerator();
+  Check(scan.MoveNext()&&!scan.Current&&scan.MoveNext()&&!scan.Current,"suspend inside a long public plot scan");
+  if(mode==0)d.APOMOHHDBMM.Clear();
+  if(mode==1)d.APOMOHHDBMM[0]=new(){CKACGEEMJAH=d};
+  if(mode==2)c.EDENKMNBOCG.Clear();
+  if(mode==3)d.APOMOHHDBMM=new(){new(){CKACGEEMJAH=d}};
+  if(mode==4)c.EDENKMNBOCG[0]=new(){JAPMDGNEFOE=c};
+  while(scan.MoveNext())Check(!scan.Current,"stale layout cannot commit");
+  Check(low.POOICJGIGFM.GNBJMIDPNMF=="low"&&cash==f.HEJGKKKAHMB+c.AMPFPDCFKML.HEJGKKKAHMB,"interrupted scan keeps building and cash");
+  c.EDENKMNBOCG.Clear();c.EDENKMNBOCG.Add(d);d.APOMOHHDBMM.Clear();
+  Check(Run()&&low.POOICJGIGFM==goal&&cash-f.HEJGKKKAHMB-c.AMPFPDCFKML.HEJGKKKAHMB==goal.EILLIPCJFLD,"next stable scan renews once at exact cost");
+ }
  public static void RunAll(){
+  for(int mode=0;mode<5;mode++)ChangeDuringScan(mode);
   Setup();var low=Instance(Def("low",20));var high=Instance(Def("high",200));var goal=Goal();goal.TechAllowed=false;
   Check(!Run()&&low.POOICJGIGFM.GNBJMIDPNMF=="low","locked goal must never remove a building");
   goal.TechAllowed=true;FDJBDOAONLG.LFKFFHMDMCI=c;int cash=f.HEJGKKKAHMB+c.AMPFPDCFKML.HEJGKKKAHMB;

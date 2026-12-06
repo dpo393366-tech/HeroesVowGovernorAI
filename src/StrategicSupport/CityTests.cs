@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Linq;
-namespace Il2CppSystem.Collections.Generic{public class List<T>:System.Collections.Generic.List<T>{static int serial;public IntPtr Pointer=(IntPtr)(++serial);}}
+namespace Il2CppSystem.Collections.Generic{public class List<T>:System.Collections.Generic.List<T>{static int serial;public IntPtr Pointer=(IntPtr)(++serial);
+ public int _version=>(int)typeof(System.Collections.Generic.List<T>).GetField("_version",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(this);}}
 public enum BCOOOJIGDJK{None,Military,Civil,Agriculture,Commerce,Resources,Special,Wall}
 public enum GHDPIEAINGP{None,Public,Private}
 public enum JEMJDOIFIDC{None}
@@ -63,7 +64,7 @@ public class FNAFEMNNBKP:Native{
  }
  public string IMNNKPGNBBF;public int ILNNDNOPGGK(PMDMCHGICCH faction,bool privateTax)=>FHEGCDAKJMK.Sum(x=>x.POOICJGIGFM.GIIPKLLADOL);
  public string GNBJMIDPNMF;public DPEPLODJFLG JAPMDGNEFOE;public IPLHPBPEJGB MNDPBCDFIEL=IPLHPBPEJGB.Public;
- public KDHNDPNBIEG DEDODPGACMI=KDHNDPNBIEG.Function;public List<BKBIKJFPJJC>FHEGCDAKJMK=new();public List<KCAOHCMKIMB>APOMOHHDBMM=new();
+ public KDHNDPNBIEG DEDODPGACMI=KDHNDPNBIEG.Function;public List<BKBIKJFPJJC>FHEGCDAKJMK=new();public Il2CppSystem.Collections.Generic.List<KCAOHCMKIMB>APOMOHHDBMM=new();
  public int FIOEKALDGAE()=>FHEGCDAKJMK.Sum(x=>x.POOICJGIGFM.NEIBKFDGBHP);
  public int ONOELHPCIHK()=>FHEGCDAKJMK.Sum(x=>x.POOICJGIGFM.LKAFCIJDKIM);
  public bool NoRegister,ThrowAfterRegister;
@@ -85,7 +86,7 @@ public partial class DPEPLODJFLG{
  // the first unfinished project on it. A registered row with side zero stalls.
  public float DAEIKODOFGJ(float effort,int side){foreach(var x in CMMOBJPCLMH)if(x.NPPGECGIAKF==side&&x.FGJGKGCCBOE()){float used=Math.Min(effort,x.HBEBOCNGAFE-x.PNOHAKFCNCM);x.PNOHAKFCNCM+=used;return effort-used;}return effort;}
  public float NKPGLBHBJNM(CCGHJKKFOFE kind)=>0;
- public List<FNAFEMNNBKP>EDENKMNBOCG=new();public List<AKDIJHLFNGB>PBEIPCKOKGL=new();public bool Siege,CanPlan=true;
+ public Il2CppSystem.Collections.Generic.List<FNAFEMNNBKP>EDENKMNBOCG=new();public List<AKDIJHLFNGB>PBEIPCKOKGL=new();public bool Siege,CanPlan=true;
  public int StaffingCalls;public void KOHFPFADOEF(){StaffingCalls++;}
  // Matches installed native LFCDPHOEDCB: only the actual mayor/governor
  // being the player makes the personal automation flag relevant.
