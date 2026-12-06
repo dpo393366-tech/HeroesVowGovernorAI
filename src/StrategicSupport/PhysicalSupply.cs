@@ -1,0 +1,144 @@
+using System;using System.Collections.Generic;using System.Linq;using System.Text;using HarmonyLib;using UnityEngine;
+public sealed partial class StrategicSupport {
+ // Public food-only convoys save this mission in the native group string. The
+ // ordinary destination stays a real friendly city for safe vanilla fallback.
+ const string SupplyTag="HVSUP1:";
+ sealed class CargoMission {public Wo_TransportTeamCtrl Convoy;public int Id,Target;public string Leader,War,Tag;public double CheckAt,RecipientAt=-1;public Wo_DeployTeamCtrl Recipient;}
+ static readonly Dictionary<IntPtr,CargoMission> supplyConvoys=new();
+ static readonly List<CargoMission> movingSupplies=new();
+ static bool LiveCargo(CargoMission m)=>m!=null&&m.Convoy&&m.Convoy.m_id==m.Id&&m.Convoy.m_belongGroup==m.Tag&&JCCFMNEPIHL.MAFOJGCMMMI!=null&&JCCFMNEPIHL.MAFOJGCMMMI.TryGetValue(m.Id,out var current)&&current&&current.Pointer==m.Convoy.Pointer;
+ static string PackSupply(Wo_DeployTeamCtrl t,BKEDHFGELMK w)=>SupplyTag+t.m_id+":"+Convert.ToBase64String(Encoding.UTF8.GetBytes(t.m_listHero!=null&&t.m_listHero.Count>0?t.m_listHero[0].GNBJMIDPNMF:""))+":"+Convert.ToBase64String(Encoding.UTF8.GetBytes(w.DJCAONNAOAG??""));
+ static CargoMission ReadSupplyConvoy(Wo_TransportTeamCtrl c){
+  if(!c||c.m_isPrivate||c.m_listArmy==null||c.m_listArmy.Count!=0)return null;
+  string tag=c.m_belongGroup;if(tag==null||!tag.StartsWith(SupplyTag,StringComparison.Ordinal))return null;
+  if(supplyConvoys.TryGetValue(c.Pointer,out var cached)&&cached.Id==c.m_id&&cached.Tag==tag)return cached;
+  try{var parts=tag.Substring(SupplyTag.Length).Split(':');if(parts.Length!=3||!int.TryParse(parts[0],out int target))return null;
+   var m=new CargoMission{Convoy=c,Id=c.m_id,Target=target,Leader=Encoding.UTF8.GetString(Convert.FromBase64String(parts[1])),War=Encoding.UTF8.GetString(Convert.FromBase64String(parts[2])),Tag=tag};supplyConvoys[c.Pointer]=m;return m;
+  }catch(FormatException){return null;}
+ }
+ static Wo_DeployTeamCtrl SupplyRecipient(CargoMission m){
+  if(!LiveCargo(m)||JCCFMNEPIHL.NHMPIFHGAEK==null||!JCCFMNEPIHL.NHMPIFHGAEK.TryGetValue(m.Target,out var t)||!t||t.m_id!=m.Target||t.m_belongPower!=m.Convoy.m_belongPower||t.m_warInfo==null||t.m_warInfo.DJCAONNAOAG!=m.War||t.GetSoldierNum(false)<=0)return null;
+  if(m.Leader.Length>0){bool found=false;if(t.m_listHero!=null)foreach(var h in t.m_listHero)if(h!=null&&h.GNBJMIDPNMF==m.Leader){found=true;break;}if(!found)return null;}
+  bool participant=false;if(t.m_warInfo.CAEGJINKHHG!=null)foreach(var group in t.m_warInfo.CAEGJINKHHG)if(group!=null)foreach(var member in group)if(member&&member.Pointer==t.Pointer&&member.m_id==t.m_id){participant=true;break;}if(!participant)return null;
+  return t;
+ }
+ static Wo_DeployTeamCtrl MovingSupplyRecipient(CargoMission m){
+  if(!LiveCargo(m))return null;
+  // Full roster validation is needed at delivery, not once per rendered frame.
+  double now=Time.unscaledTime;var t=m.Recipient;
+  if(m.RecipientAt<0||now<m.RecipientAt||now-m.RecipientAt>=1||!t||t.m_id!=m.Target||t.m_belongPower!=m.Convoy.m_belongPower||t.m_warInfo==null||t.m_warInfo.DJCAONNAOAG!=m.War){m.Recipient=SupplyRecipient(m);m.RecipientAt=now;}
+  return m.Recipient;
+ }
+ static List<CargoMission> PhysicalSupplies(){
+  var list=new List<CargoMission>();if(JCCFMNEPIHL.MAFOJGCMMMI!=null)foreach(var p in JCCFMNEPIHL.MAFOJGCMMMI){var m=ReadSupplyConvoy(p.Value);if(m!=null)list.Add(m);}return list;
+ }
+ static double CargoEta(Wo_TransportTeamCtrl c,Vector3 target){
+  double distance=0;var pos=c.GetPosition();if(c.m_listMovePos!=null)foreach(var p in c.m_listMovePos){distance+=Vector3.Distance(pos,p);pos=p;}
+  if(Vector3.Distance(pos,target)>2)return double.PositiveInfinity;
+  double speed=Wo_TransportTeamCtrl.GetMoveSpeed(c.m_belongPower);return speed>0?distance/speed:double.PositiveInfinity;
+ }
+ static void ObservePhysicalSupplies(FoodBattle b,double now){
+  b.Orders.Clear();foreach(var m in PhysicalSupplies()){
+   var t=SupplyRecipient(m);if(!t||!Same(t.m_warInfo,b.War)||!b.Watches.TryGetValue(t.Pointer,out var watch))continue;
+   var c=m.Convoy;if(c.m_food<=0)continue;double eta=CargoEta(c,b.War.HBDCHNBAMFL);
+   AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(c.m_fromCity??"",out var source);
+   b.Orders.Add(new(){Watch=watch,City=source,CityId=c.m_fromCity,Faction=c.m_belongPower,Amount=c.m_food,Due=now+eta,RouteSeconds=eta,Convoy=c});
+  }
+ }
+ static bool DispatchFoodConvoy(FoodBattle b,FoodOrder order){
+  var source=order.City;var army=order.Watch.Team;
+  if(!FoodMember(b,order.Watch)||order.Amount<=0||FoodSpare(source,order.Faction)<order.Amount||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(order.Faction,out var faction))return false;
+  if(!ReliefPath(source.BKBGONADDJA,b.War.HBDCHNBAMFL,faction,BattleTransitRegion(b.War,faction),false,out var points,out _)||points==null||points.Count==0)return false;
+  Wo_TransportTeamCtrl c=null;int before=source.AMPFPDCFKML.CJOMACINGIP;bool debited=false,done=false;
+  try{
+   c=Wo_TransportTeamCtrl.GetOne(false,false);if(!c)return false;
+   c.m_belongPower=order.Faction;c.m_fromCity=source.GNBJMIDPNMF;c.m_toCity=source.GNBJMIDPNMF;c.m_belongGroup=PackSupply(army,b.War);c.m_money=0;c.m_food=order.Amount;c.m_listArmy.Clear();
+   c.SetPosition(source.BKBGONADDJA);c.SetDestination(b.War.HBDCHNBAMFL);
+   c.EFKKOGLBEDJ.Clear();c.m_listMovePos.Clear();foreach(var p in points){c.EFKKOGLBEDJ.Add(p);c.m_listMovePos.Add(p);}c.NBJKIDFNAGC=b.War.HBDCHNBAMFL;
+   debited=true;c.RemoveFromCity();if(source.AMPFPDCFKML.CJOMACINGIP!=before-order.Amount||c.m_food!=order.Amount)throw new InvalidOperationException("Supply convoy departure debit mismatch");
+   JCCFMNEPIHL.CJJENBPHGLC(c);if(!JCCFMNEPIHL.MAFOJGCMMMI.TryGetValue(c.m_id,out var registered)||registered.Pointer!=c.Pointer)throw new InvalidOperationException("Supply convoy registration failed");
+   c.gameObject.SetActive(true);ReadSupplyConvoy(c);order.Convoy=c;done=true;
+   Note($"supply-convoy-depart war={b.Name} team={army.m_id} convoy={c.m_id} source={source.GNBJMIDPNMF} food={c.m_food} physical=true debitAtDeparture=true");return true;
+  }catch(Exception e){Error(e);return false;}
+  finally{if(!done&&c){if(debited)source.AMPFPDCFKML.CJOMACINGIP=before;RemoveSupplyConvoy(c);}}
+ }
+ static void RemoveSupplyConvoy(Wo_TransportTeamCtrl c){
+  supplyConvoys.Remove(c.Pointer);if(JCCFMNEPIHL.MAFOJGCMMMI!=null&&JCCFMNEPIHL.MAFOJGCMMMI.TryGetValue(c.m_id,out var x)&&x.Pointer==c.Pointer)JCCFMNEPIHL.MAFOJGCMMMI.Remove(c.m_id);
+  c.m_food=0;c.m_money=0;c.m_belongGroup="";c.m_listArmy.Clear();c.Recycle();
+ }
+ static bool ReturnSupplyConvoy(CargoMission m){
+  if(!LiveCargo(m))return false;var c=m.Convoy;
+  if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(c.m_belongPower,out var faction))return false;
+  var available=new List<DPEPLODJFLG>();foreach(var kv in AKPDLMELHJO.GLCKKGJNMFO)if(kv.Value?.AMPFPDCFKML?.FCCCAEMCIEL==c.m_belongPower&&!kv.Value.NPKOEOFGNCK())available.Add(kv.Value);
+  var cities=available.OrderBy(x=>Vector3.Distance(c.GetPosition(),x.BKBGONADDJA)).Take(6);
+  foreach(var city in cities){if(!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(city.GNBJMIDPNMF,out var ctrl)||!ctrl)continue;
+   if(!ReliefPath(c.GetPosition(),city.BKBGONADDJA,faction,null,false,out var points,out _))continue;
+   c.MoveToCity(ctrl,true,false);c.m_toCity=city.GNBJMIDPNMF;c.EFKKOGLBEDJ.Clear();c.m_listMovePos.Clear();foreach(var p in points){c.EFKKOGLBEDJ.Add(p);c.m_listMovePos.Add(p);}c.NBJKIDFNAGC=city.BKBGONADDJA;
+   c.m_belongGroup="";supplyConvoys.Remove(c.Pointer);Note($"supply-convoy-return convoy={c.m_id} city={city.GNBJMIDPNMF} food={c.m_food} actualTravelRequired=true");return true;
+  }
+  m.CheckAt=Time.unscaledTime+10;c.m_listMovePos.Clear();c.EFKKOGLBEDJ.Clear();if(Gate("supply-stranded:"+c.m_id,30))Note($"supply-convoy-stranded convoy={c.m_id} food={c.m_food} cargoRetained=true");return false;
+ }
+ static bool FinishSupplyConvoy(Wo_TransportTeamCtrl __instance){
+  var m=ReadSupplyConvoy(__instance);if(m==null)return true;
+  try{
+   if(!LiveCargo(m)||FDJBDOAONLG.MLPIBOOODNN==null||AKPDLMELHJO.GLCKKGJNMFO==null)return false;
+   var c=__instance;var t=SupplyRecipient(m);
+   if(!t||enabled?.Value!=true||autoSupply?.Value!=true){ReturnSupplyConvoy(m);return false;}
+   if(Vector3.Distance(c.GetPosition(),t.m_warInfo.HBDCHNBAMFL)>2||(c.m_listMovePos?.Count??0)>0)return false;
+   int before=t.GetFood(),cargo=Math.Max(0,c.m_food),amount=(int)Math.Min(cargo,Math.Max(0L,(long)int.MaxValue-before));
+   Exception error=null;try{if(amount>0)t.AddFood(amount);}catch(Exception e){error=e;}
+   int credited=(int)Math.Clamp((long)t.GetFood()-before,0,amount);c.m_food=cargo-credited;
+   if(credited>0){if(foodBattles.TryGetValue(t.m_warInfo.Pointer,out var b)&&b.Watches.TryGetValue(t.Pointer,out var watch))watch.Trend.Credit(credited);if(IsDirect(t.m_warInfo)&&Wa_Controller.m_battleUI!=null)Wa_Controller.RefreshFoodUI();}
+   Note($"supply-convoy-arrive convoy={c.m_id} team={t.m_id} food={credited} remainingCargo={c.m_food} physical=true creditException={error!=null}");
+   if(error!=null)Error(error);
+   if(c.m_food==0)RemoveSupplyConvoy(c);else{m.CheckAt=Time.unscaledTime+5;ReturnSupplyConvoy(m);}return false;
+  }catch(Exception e){Error(e);return false;}
+ }
+ static bool BeforeSupplyConvoyUpdate(Wo_TransportTeamCtrl __instance){
+  if(!supplyConvoys.TryGetValue(__instance.Pointer,out var m)||m.Id!=__instance.m_id)return true;
+  try{
+   if(!LiveCargo(m)){supplyConvoys.Remove(__instance.Pointer);return true;}
+   if(FDJBDOAONLG.MLPIBOOODNN==null||AKPDLMELHJO.GLCKKGJNMFO==null)return false;
+   var recipient=MovingSupplyRecipient(m);bool direct=recipient&&IsDirect(recipient.m_warInfo);
+   // Direct battles advance cargo exactly once in DirectBattleTick. The world
+   // hook must not advance it again, including during paused tactical menus.
+   if(Time.timeScale<=0||OOAOLFDEOIM.BCGKLGIAKBM&&!direct)return false;
+   if(Time.unscaledTime>=m.CheckAt){m.CheckAt=Time.unscaledTime+2;
+    if(__instance.m_belongGroup!=m.Tag){supplyConvoys.Remove(__instance.Pointer);return true;}
+    var t=SupplyRecipient(m);if(!t||!enabled.Value||!autoSupply.Value){ReturnSupplyConvoy(m);return true;}
+    if((__instance.m_listMovePos?.Count??0)==0||Vector3.Distance(__instance.NBJKIDFNAGC,t.m_warInfo.HBDCHNBAMFL)>2){
+     if(Vector3.Distance(__instance.GetPosition(),t.m_warInfo.HBDCHNBAMFL)<=2){FinishSupplyConvoy(__instance);return false;}
+     if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(__instance.m_belongPower,out var f)&&ReliefPath(__instance.GetPosition(),t.m_warInfo.HBDCHNBAMFL,f,BattleTransitRegion(t.m_warInfo,f),false,out var points,out _)){
+      __instance.SetDestination(t.m_warInfo.HBDCHNBAMFL);__instance.EFKKOGLBEDJ.Clear();__instance.m_listMovePos.Clear();foreach(var p in points){__instance.EFKKOGLBEDJ.Add(p);__instance.m_listMovePos.Add(p);}__instance.NBJKIDFNAGC=t.m_warInfo.HBDCHNBAMFL;
+     }
+    }
+   }
+   return !direct;
+  }catch(Exception e){Error(e);return false;}
+ }
+ static void RestoreSupplyConvoy(Wo_TransportTeamCtrl __instance){try{ReadSupplyConvoy(__instance);}catch(Exception e){Error(e);}}
+ static void ForgetSupplyConvoy(Wo_TransportTeamCtrl __instance){supplyConvoys.Remove(__instance.Pointer);}
+ static void RedirectSupplyConvoy(Wo_TransportTeamCtrl __instance){
+  // An explicit native city/coordinate command takes ownership of the cargo.
+  if(ReadSupplyConvoy(__instance)==null)return;
+  __instance.m_belongGroup="";supplyConvoys.Remove(__instance.Pointer);
+ }
+ static void AdvanceSupplyConvoys(BKEDHFGELMK war,float speed){
+  movingSupplies.Clear();foreach(var m in supplyConvoys.Values)movingSupplies.Add(m);
+  foreach(var m in movingSupplies){
+   var t=MovingSupplyRecipient(m);if(!t||!Same(t.m_warInfo,war)||!m.Convoy||!m.Convoy.gameObject.activeSelf)continue;
+   if(Time.deltaTime<=0)continue;var c=m.Convoy;float old=c.m_curSpeed;c.m_curSpeed=Wo_TransportTeamCtrl.GetMoveSpeed(c.m_belongPower)*speed*Time.unscaledDeltaTime/Time.deltaTime;
+   try{c.UpdateMove();if((c.m_listMovePos?.Count??0)==0)FinishSupplyConvoy(c);}finally{if(c)c.m_curSpeed=old;}
+  }
+ }
+ static bool SupplyConvoyInfo(Wo_TransportTeamCtrl __instance,ref string __result){var m=ReadSupplyConvoy(__instance);if(m==null)return true;__result="군량 보급 → "+m.War;return false;}
+ static void HookPhysicalSupply(Harmony h){
+  HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
+  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"FinishMove"),prefix:H(nameof(FinishSupplyConvoy)));
+  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"Update"),prefix:H(nameof(BeforeSupplyConvoyUpdate)));
+  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"ReadFromBinary"),postfix:H(nameof(RestoreSupplyConvoy)));
+  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"Recycle"),prefix:H(nameof(ForgetSupplyConvoy)));
+  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"GetCityInfo"),prefix:H(nameof(SupplyConvoyInfo)));
+  h.Patch(AccessTools.Method(typeof(Wo_TransportTeamCtrl),"MoveToCity"),prefix:H(nameof(RedirectSupplyConvoy)));
+ }
+}

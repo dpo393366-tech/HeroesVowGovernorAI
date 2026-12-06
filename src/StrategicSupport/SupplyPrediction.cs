@@ -38,7 +38,7 @@ public sealed partial class StrategicSupport {
    if(weight>0)forecast.Add(add.At,add.Burn*weight);
   }
   foreach(var o in b.Orders)if(!ReferenceEquals(o,except)&&ReferenceEquals(o.Watch,watch)){
-   int usable=Math.Min(o.Amount,FoodSpare(o.City,o.Faction,o));if(usable>0)forecast.Add(Math.Max(0,o.Due-now)+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()),0,usable);
+   int usable=o.Convoy?Math.Max(0,o.Convoy.m_food):0;if(usable>0)forecast.Add(Math.Max(0,o.Due-now)+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()),0,usable);
   }
   forecast.Sort();return forecast;
  }

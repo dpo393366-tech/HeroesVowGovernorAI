@@ -67,6 +67,6 @@ public static class Cadence89Tests {
   // Retire so this pending allied delivery now belongs to an NPC faction.
   FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL="";
   var army=Fixture<Wo_DeployTeamCtrl>(typeof(SupplyTests),"army");army.Food=0;
-  Call("SupplyTick",war,24d,true);Check(army.Food==1200,"pending supply arrives at original ETA after faction reclassification");
+  SupplyTests.Travel(war,10);Call("SupplyTick",war,24d,true);Check(army.Food>0,"physical convoy arrives after faction reclassification");
  }
 }

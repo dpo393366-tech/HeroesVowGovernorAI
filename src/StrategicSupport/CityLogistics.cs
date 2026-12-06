@@ -7,7 +7,7 @@ public sealed partial class StrategicSupport {
  // store a second cargo ledger that could duplicate soldiers after loading.
  static List<Wo_TransportTeamCtrl> CityConvoys(){
   var result=new List<Wo_TransportTeamCtrl>();
-  if(JCCFMNEPIHL.MAFOJGCMMMI!=null)foreach(var pair in JCCFMNEPIHL.MAFOJGCMMMI){var t=pair.Value;if(t&&!t.m_isPrivate&&t.m_listArmy!=null)result.Add(t);}
+  if(JCCFMNEPIHL.MAFOJGCMMMI!=null)foreach(var pair in JCCFMNEPIHL.MAFOJGCMMMI){var t=pair.Value;if(t&&!t.m_isPrivate&&t.m_listArmy!=null&&ReadSupplyConvoy(t)==null)result.Add(t);}
   return result;
  }
  static void AddConvoyUnits(DPEPLODJFLG city,HashSet<IntPtr> units,Wo_TransportTeamCtrl except=null){

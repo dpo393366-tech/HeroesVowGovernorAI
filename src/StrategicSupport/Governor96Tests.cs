@@ -55,7 +55,7 @@ public static class Governor96Tests {
    Check(source.AMPFPDCFKML.CJOMACINGIP+cargo[0].m_food==100000&&source.AMPFPDCFKML.CJOMACINGIP>=30000&&target.AMPFPDCFKML.CJOMACINGIP==0,"food debited once, donor reserve protected, destination not credited before arrival");
    Drain("CityFoodBalanceSteps",f);Check(JCCFMNEPIHL.MAFOJGCMMMI.Count==1,"in-transit food prevents duplicate balancing orders");
    Fixture(typeof(SupplyTests),"Setup");source=Field<DPEPLODJFLG>(typeof(SupplyTests),"city");var battle=Field<BKEDHFGELMK>(typeof(SupplyTests),"war");var army=Field<Wo_DeployTeamCtrl>(typeof(SupplyTests),"army");f=FDJBDOAONLG.FNILOFPFKJE["F"];Policy(source,f,mode);
-   Call("SupplyTick",battle,0d,true);army.Food=0;Call("SupplyTick",battle,24d,true);Check(army.Food>0&&source.AMPFPDCFKML.CJOMACINGIP<100000,mode+" source supplies a field army after real estimated delivery time");
+   Call("SupplyTick",battle,0d,true);army.Food=0;SupplyTests.Travel(battle,10);Call("SupplyTick",battle,24d,true);Check(army.Food>0&&source.AMPFPDCFKML.CJOMACINGIP<100000,mode+" source supplies a field army after real estimated delivery time");
   }
   for(int failure=1;failure<=3;failure++){
    Fixture(typeof(Logistics93Tests),"Setup");JCCFMNEPIHL.NHMPIFHGAEK.Clear();AKPDLMELHJO.GLCKKGJNMFO.Clear();JCCFMNEPIHL.CCAGIJJGGCE.Clear();

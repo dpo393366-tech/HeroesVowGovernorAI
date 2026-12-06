@@ -19,7 +19,7 @@ public partial class GCABJCKPBLL {
  public Il2CppSystem.Collections.Generic.List<COAEICEFHJA> DGHDHIGANGA(string faction)=>Captives90;
  public bool BLHPCAMCFFF(COAEICEFHJA h,bool b)=>h!=null&&!h.NJGELJHBCOF;
 }
-public partial class Wo_DeployTeamCtrl { public bool m_isStatic; }
+public partial class Wo_DeployTeamCtrl { public bool m_isStatic;public int m_assembleDay,m_startAssembleDay;public List<object> m_listAssemblyCtrl=new(); }
 public partial class COAEICEFHJA {
  public static bool PlayerAuthority94=true;public bool BBGAPBMGDPL()=>PlayerAuthority94&&!NJGELJHBCOF&&IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.None;
  public JDIMJKHCJGI IEPIBONNOID;public bool RecruitFail90;

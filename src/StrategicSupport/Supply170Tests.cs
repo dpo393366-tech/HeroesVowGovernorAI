@@ -25,10 +25,10 @@ public static class Supply170Tests {
  static void Integration(){
   Setup();var w=Fixture<BKEDHFGELMK>("war");var a=Fixture<Wo_DeployTeamCtrl>("army");var c=Fixture<DPEPLODJFLG>("city");a.Food=1000;var t=Incoming(w);
   int nav=UnityEngine.AI.NavMesh.Calls105;var incoming=(IList)Call("IncomingFood",w,true);Check(incoming.Count==1&&UnityEngine.AI.NavMesh.Calls105==nav,"committed reinforcement demand read without extra pathfinding");
-  Call("SupplyTick",w,0d,true);var orders=Orders(w);Check(orders.Count==1&&Data<double>(orders[0],"Due")==20,"incoming army triggers supply before old present-consumption threshold");var original=orders[0];int reserved=Data<int>(original,"Amount");Check(reserved>1200&&c.AMPFPDCFKML.CJOMACINGIP==100000,"larger forecast reserved, not debited early");
-  Call("SupplyTick",w,5d,true);Check(orders.Count==1&&ReferenceEquals(orders[0],original)&&Data<double>(original,"Due")==20,"resampling does not restart or duplicate sufficient cargo");
+  Call("SupplyTick",w,0d,true);var orders=Orders(w);Check(orders.Count==1&&Data<double>(orders[0],"Due")==20,"incoming army triggers supply before old present-consumption threshold");var original=orders[0];int reserved=Data<int>(original,"Amount");Check(reserved>1200&&c.AMPFPDCFKML.CJOMACINGIP==100000-reserved,"larger forecast leaves in actual cargo at departure");
+  Call("SupplyTick",w,5d,true);Check(orders.Count==1&&ReferenceEquals(Data<Wo_TransportTeamCtrl>(orders[0],"Convoy"),Data<Wo_TransportTeamCtrl>(original,"Convoy")),"resampling observes same actual convoy without duplication");
   t.m_targetWarInfo=null;t.m_targetCity="unrelated";Check(((IList)Call("IncomingFood",w,true)).Count==0,"cancelled or redirected reinforcement no longer inflates demand");
-  a.Food=0;Call("SupplyTick",w,24d,true);Check(a.Food+c.AMPFPDCFKML.CJOMACINGIP==100000,"changed forecast delivery conserves real resources");
+  a.Food=0;SupplyTests.Travel(w,10);Call("SupplyTick",w,24d,true);Check(a.Food+c.AMPFPDCFKML.CJOMACINGIP+SupplyTests.Cargo()==100000,"changed forecast delivery conserves real resources");
   Setup();w=Fixture<BKEDHFGELMK>("war");a=Fixture<Wo_DeployTeamCtrl>("army");a.Food=1000;t=Incoming(w);t.m_belongPower="enemy";Call("SupplyTick",w,0d,true);Check(Orders(w).Count==0,"enemy reinforcements never create friendly supply demand");
   Setup();w=Fixture<BKEDHFGELMK>("war");a=Fixture<Wo_DeployTeamCtrl>("army");a.Food=1000;t=Incoming(w);t.m_listMovePos.Clear();Check(((IList)Call("IncomingFood",w,true)).Count==0,"stalled army without committed path is not promised as an arriving army");
   Setup();w=Fixture<BKEDHFGELMK>("war");a=Fixture<Wo_DeployTeamCtrl>("army");a.Food=1000;t=Incoming(w);t.m_warInfo=w;Check(((IList)Call("IncomingFood",w,true)).Count==0,"already joined army not counted twice");
@@ -42,11 +42,11 @@ public static class Supply170Tests {
   for(int second=0;second<=150;second++){
    if(second==20){incoming.m_warInfo=w;incoming.m_targetWarInfo=null;a.DailyFood=220;a.m_dicDeployArmy["g"].Add(new(){CMHBAAEHCPF=10000});}
    if(second<20)incoming.Position=new(-20+second*2);
-   if(second%5==0)Call("SupplyTick",w,(double)second,true);
+   if(second%5==0)Call("SupplyTick",w,(double)second,true);SupplyTests.Travel(w,1);
    if(second==150)break;int burn=a.DailyFood/2;a.Food-=burn;spent+=burn;
    Check(a.Food>0,"discrete pipeline replay never exhausts food during10x reinforcement growth");
    Check(c.AMPFPDCFKML.CJOMACINGIP>=30000,"replay never consumes home reserve");
-   Check((long)a.Food+c.AMPFPDCFKML.CJOMACINGIP+spent==101200,"every replayed unit of food accounted for without phantom reinforcement credit");
+   Check((long)a.Food+c.AMPFPDCFKML.CJOMACINGIP+spent+SupplyTests.Cargo()==101200,"every replayed unit of food accounted for without phantom reinforcement credit");
   }
  }
  public static void Run(){Pure();Integration();Replay();Console.WriteLine($"PASS {checks} supply r170 forecast replay, pipeline, conservation and ownership checks (mock native state; not gameplay)");}

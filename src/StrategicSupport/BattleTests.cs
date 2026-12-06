@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
-namespace UnityEngine{public static class Time{public static float timeScale=1,deltaTime=1,unscaledDeltaTime=1;}}
+namespace UnityEngine{public static class Time{public static float timeScale=1,deltaTime=1,unscaledDeltaTime=1,unscaledTime;}}
 public enum BCLMBKEEEMG{Assemble,Expedition,GoForCamp,Camp,Battle,VillageSuppress,PassSuppress}
 public static partial class JGPEBEJLCDM{public static float LFNFDGLKAMD()=>2;}
 public static class KOGPOGOOCEH{public static int GPGLEPHCFIN=1,HJNPHCKEEID=1;public static bool ILGMHCGEGPK,FALDMFNBMLK;}

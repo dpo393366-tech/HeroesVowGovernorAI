@@ -83,6 +83,7 @@ public sealed partial class StrategicSupport
             // Only our newly ordered reinforcements move here while the world is paused.
             // The native movement routine consumes its own path and calls FinishMove/JoinWar.
             if(battleSupport.Value){AdvanceMissions(w,speed);Assess(w,battleClock,true);}
+            AdvanceSupplyConvoys(w,speed);
             SupplyTick(w,battleClock,true);
         }catch(Exception e){Error(e);}
     }
