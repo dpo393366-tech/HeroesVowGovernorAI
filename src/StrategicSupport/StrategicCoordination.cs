@@ -4,7 +4,9 @@ using System.Linq;
 public sealed partial class StrategicSupport {
  [ThreadStatic] static bool offenseGenerating;
  static long AttackBorderThreat(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams)=>AttackBorderWithRoster(c,f,teams,null);
- static long AttackBorderWithRoster(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved){long sum=0,max=0;var seen=new HashSet<string>();foreach(var t in teams)if(t&&War(f,t.m_belongPower)&&(t.m_targetCity==c.GNBJMIDPNMF||t.m_warInfo?.OMPCBHNDCGN?.GNBJMIDPNMF==c.GNBJMIDPNMF))return long.MaxValue;if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(f,n.AMPFPDCFKML.FCCCAEMCIEL)&&seen.Add(n.GNBJMIDPNMF)){if(!ThreatRoadLength(n,c,n.AMPFPDCFKML.FCCCAEMCIEL,n.BKBGONADDJA,out _,out _))continue;long power=ReservePowerWithRoster(n,reserved??=AttackReserved(teams));max=Math.Max(max,power);sum+=power;}return (long)Math.Ceiling((max+(sum-max)*.35)*Math.Round(coverage.Value,3));}
+ // Stationary neighbours cannot all export their entire garrison. Model the
+ // strongest full garrison plus secondary pressure. A real march vetoes.
+ static long AttackBorderWithRoster(DPEPLODJFLG c,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved){long sum=0,max=0;var seen=new HashSet<string>();foreach(var t in teams)if(t&&War(f,t.m_belongPower)&&(t.m_targetCity==c.GNBJMIDPNMF||t.m_warInfo?.OMPCBHNDCGN?.GNBJMIDPNMF==c.GNBJMIDPNMF))return long.MaxValue;if(c.PPDFGFECLKN!=null)foreach(var n in c.PPDFGFECLKN)if(n?.AMPFPDCFKML!=null&&War(f,n.AMPFPDCFKML.FCCCAEMCIEL)&&seen.Add(n.GNBJMIDPNMF)){if(!ThreatRoadLength(n,c,n.AMPFPDCFKML.FCCCAEMCIEL,n.BKBGONADDJA,out _,out _))continue;long power=ReservePowerWithRoster(n,reserved??=AttackReserved(teams));max=Math.Max(max,power);sum+=power;}return (long)Math.Ceiling((max+(sum-max)*.15)*Math.Round(coverage.Value,3));}
  // All extra consumers respect the same emergency and active mobilization floor.
  // Unspent recruitment quotas are not permanently locked away from research.
  static int SharedReserve(GCABJCKPBLL f)=>Math.Max(ResearchReserve,Math.Max(investmentTreasuryReserve.Value,OffenseCashReserve(f)));

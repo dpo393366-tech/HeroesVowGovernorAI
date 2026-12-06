@@ -99,6 +99,11 @@ public static class Relay82Tests {
   GCABJCKPBLL Faction()=>FDJBDOAONLG.FNILOFPFKJE["F"];
   void Run(){foreach(var step in (IEnumerable<string>)Call("DefenseSteps",Faction())){}}
   IDictionary Orders()=>(IDictionary)typeof(StrategicSupport).GetField("defenseOrders",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null);
+  Setup();Source().AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(2,8);Run();
+  Check(Orders().Count==1&&Source().Last.GetSoldierNum(false)==1000,"two-unit donor can respond to an actual inbound enemy before siege");
+  var relief=Source().Last;relief.Food=0;relief.DailyFood=100;Source().AMPFPDCFKML.CJOMACINGIP=8500;
+  Check((bool)Call("RelayFoodSafe",relief,Source(),0d),"departure provisions and retained unit paid once");
+  Source().AMPFPDCFKML.CJOMACINGIP--;Check(!(bool)Call("RelayFoodSafe",relief,Source(),0d),"missing relief ration still blocks departure");
   Setup();Call("NotifyDefense",JCCFMNEPIHL.NHMPIFHGAEK[1]);var queue=Field<WorkQueue>(typeof(StrategicSupport),"work");Check(queue.Count==1,"enemy departure schedules defense without governor invocation");
   Run();var t=Source().Last;Check(t!=null&&Orders().Count==1,"preventive reinforcement registered");
   Check(!(bool)Call("CampaignControlled",t,null),"campaign recovery cannot override defensive rally");

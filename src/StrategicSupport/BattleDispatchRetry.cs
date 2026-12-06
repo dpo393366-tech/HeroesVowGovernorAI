@@ -1,7 +1,7 @@
 using System;using System.Collections.Generic;using System.Linq;using UnityEngine;
 public sealed partial class StrategicSupport {
  sealed class RejectedBattleDispatch {
-  public IntPtr War;public string Name,Signature,Reason;public double Day,Until,Eta;public int Count;public long Food;public string JourneyRoster;public long TripFood,JourneyRaw;public int Requested;public double Forecast;
+  public IntPtr War;public string Name,Signature,Reason;public double Day,Until,Eta;public int Count;public long Food;public string JourneyRoster;public long TripFood,JourneyRaw,DepartingMen;public int Requested;public double Forecast;
  }
  static readonly Dictionary<string,RejectedBattleDispatch> rejectedBattleDispatches=new();
  [ThreadStatic] static string supportGenerationFailure;
@@ -16,10 +16,11 @@ public sealed partial class StrategicSupport {
  static bool JourneyStillShort(DPEPLODJFLG c,BKEDHFGELMK w,int side,bool direct,double estimate,int requested,long home,long stock,HashSet<IntPtr> reserved,HashSet<string> officers){
   if(!rejectedBattleDispatches.TryGetValue(BattleDispatchKey(c,w,side,direct),out var last)||last.JourneyRoster==null||last.TripFood<=0)return false;
   double age=FDJBDOAONLG.PLOCBFJAEHB-last.Day;
-  if(age<0||age>=10||estimate+.01<last.Forecast||requested<last.Requested*.9||stock-ReservedFood(c.GNBJMIDPNMF)-5L*home>=last.TripFood)return false;
+  long reserve=5L*Math.Max(0,home-last.DepartingMen);
+  if(age<0||age>=10||estimate+.01<last.Forecast||requested<last.Requested*.9||stock-ReservedFood(c.GNBJMIDPNMF)-reserve>=last.TripFood)return false;
   var now=FormationRoster(c,reserved,officers);
   if(last.JourneyRoster!=now.Shape||now.Raw<last.JourneyRaw*.95)return false;
-  if(Gate("journey-short:"+c.GNBJMIDPNMF+":"+w.Pointer,10))Note($"battle-food-preflight source={c.GNBJMIDPNMF} war={w.DJCAONNAOAG} stock={stock} reserve={home*5L} lastTrip={last.TripFood} noArmyCreated=true");
+  if(Gate("journey-short:"+c.GNBJMIDPNMF+":"+w.Pointer,10))Note($"battle-food-preflight source={c.GNBJMIDPNMF} war={w.DJCAONNAOAG} stock={stock} reserve={reserve} lastTrip={last.TripFood} noArmyCreated=true");
   return true;
  }
  static bool BattleDispatchReady(DPEPLODJFLG c,BKEDHFGELMK w,int side,bool direct,string signature,Func<double,bool> useful){

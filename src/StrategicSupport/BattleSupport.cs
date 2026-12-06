@@ -287,7 +287,7 @@ public sealed partial class StrategicSupport
                     if(days>0&&days<=180){
                         var observed=FormationRoster(source,reserved,officers);
                         denied.JourneyRoster=observed.Shape;denied.JourneyRaw=observed.Raw;denied.Requested=need;denied.Forecast=estimate;
-                        denied.TripFood=Math.Max(0,(long)days*Math.Max(1,team.GetOneDayFood())-team.GetFood());
+                        denied.DepartingMen=Math.Max(0,team.GetSoldierNum(false));denied.TripFood=Math.Max(0,(long)days*Math.Max(1,team.GetOneDayFood())-team.GetFood());
                     }
                 }
                 DismissSupport(team);return null;}

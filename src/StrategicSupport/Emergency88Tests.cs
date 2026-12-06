@@ -6,6 +6,14 @@ public static class Emergency88Tests {
  static void Setup(){typeof(BattleIntegrationTests).GetMethod("Setup",F).Invoke(null,null);Call("ResetBattleState");Call("ResetDefense");Call("ResetWork");NavMesh.Blocked=false;NavMesh.Detour=0;JGPEBEJLCDM.Region=null;JGPEBEJLCDM.RegionAt=null;source=(DPEPLODJFLG)typeof(BattleIntegrationTests).GetField("source",F).GetValue(null);war=(BKEDHFGELMK)typeof(BattleIntegrationTests).GetField("war",F).GetValue(null);f=FDJBDOAONLG.FNILOFPFKJE["F"];}
  static Wo_DeployTeamCtrl Send(){var teams=JCCFMNEPIHL.NHMPIFHGAEK.Values.ToList();var used=(HashSet<IntPtr>)Call("AttackReserved",teams);return (Wo_DeployTeamCtrl)Call("GenerateEmergencyRelief",source,war,99999,30d,teams,used);}
  public static void Run(){
+  Setup();var defended=new DPEPLODJFLG{GNBJMIDPNMF="defended"};defended.AMPFPDCFKML.FCCCAEMCIEL="F";war.OMPCBHNDCGN=defended;war.MALCGFIEDGL=new[]{"enemy","F"};
+  Check(Send()?.GetSoldierNum(false)==7000,"own city defense sends seven while preserving at least one quarter of power");Check(Send()==null,"own city emergency cannot drain reserve on repeated scans");
+  Setup();war.OMPCBHNDCGN=defended;war.MALCGFIEDGL=new[]{"enemy","F"};source.AMPFPDCFKML.PBJLDMLAPFH.RemoveRange(2,8);source.HomeOfficerCount=2;
+  var roster=source.AMPFPDCFKML.PBJLDMLAPFH;roster[0].CMHBAAEHCPF=7000;roster[1].CMHBAAEHCPF=3000;roster[0].CombatValue=700;roster[1].CombatValue=300;
+  Check(Send()?.GetSoldierNum(false)==7000,"whole stronger unit can leave a real defending unit and commander");
+  Setup();war.OMPCBHNDCGN=defended;war.MALCGFIEDGL=new[]{"enemy","F"};
+  var nearby=new DPEPLODJFLG{GNBJMIDPNMF="counter",BKBGONADDJA=new(2)};nearby.AMPFPDCFKML.FCCCAEMCIEL="enemy";nearby.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){CombatValue=100000});source.PPDFGFECLKN.Add(nearby);
+  Check(Send()?.GetSoldierNum(false)==4000,"even a friendly siege cannot empty a donor facing immediate counterattack");
   Setup();var first=Send();Check(first!=null&&first.GetSoldierNum(false)==6000,"urgent request sends six of ten rather than ordinary four");Check(Send()==null,"same-battle repeated request keeps initial 35-percent floor instead of recursively emptying city");
   var secondWar=new BKEDHFGELMK{DJCAONNAOAG="other battle"};war=secondWar;Check(Send()==null,"same source cannot reset its home floor by switching to a different battle");
   Setup();var abroad=new Wo_DeployTeamCtrl{m_id=900,m_belongPower="F",m_assembleCity=source.GNBJMIDPNMF};abroad.m_dicDeployArmy["away"]=Enumerable.Range(0,40).Select(_=>new KABCPBBBEHB()).ToList();JCCFMNEPIHL.NHMPIFHGAEK[900]=abroad;Check(Send()?.GetSoldierNum(false)==6000,"already unavailable army does not create an impossible home reserve");

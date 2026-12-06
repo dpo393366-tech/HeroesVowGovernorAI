@@ -239,7 +239,7 @@ public sealed partial class StrategicSupport
   if(reason==null&&strength.Soldiers>0&&formationSamples.ContainsKey((c.Pointer,false))&&RecentFormation(c.Pointer,false,HuntReadiness(c,teams,reserved))*1.25<strength.Required)reason="measured-shortfall";
   if(reason==null&&!CombatProbeReady(c,"city:"+target.Pointer,strength.Required,teams))reason="unchanged-failed-assembly";
   if(reason!=null){AttackSkip(c,f,teams,reason,target);return false;}
-  if(!ViableSource(c,teams,reserved)){AttackSkip(c,f,teams,"source-food-officer-or-troop-readiness",target);return false;}
+  if(SupportSourceBlock(c,teams,reserved) is string blockedSource){AttackSkip(c,f,teams,blockedSource,target);return false;}
   Wo_DeployTeamCtrl team=null;
   try{
    int required=strength.Required;
@@ -296,17 +296,21 @@ public sealed partial class StrategicSupport
   days=CapacityJourneyDays(attackLength,t.GetMoveSpeed(),JGPEBEJLCDM.LFNFDGLKAMD());if(days<=0||days>attackMaxDays.Value)return "travel-too-long";
   int foodDaysNeeded=Math.Max(days+30,t.m_targetFoodDay);
   if(!AttackFoodSafe(c,f,t,foodDaysNeeded))return "food-reserve";
-  if(t.GetMorale()<70)return "low-morale";
+  if(t.GetMorale()<AttackLaunchMorale)return "low-morale";
   return null;
  }
  // Native assembly still references selected troops in the city's roster.
- // Only the real remaining garrison needs the city's 30/60-day reserve;
- // this army's expedition rations are charged separately by FoodSafe.
+ // Rations are not one unit per soldier per day. Keep the existing five
+ // per soldier readiness reserve, doubled on a hostile frontier.
+ static long AttackReserveFood(DPEPLODJFLG city,GCABJCKPBLL faction,long remaining)=>
+  Math.Max(10000L,remaining*(ActiveFront(city,faction)?10L:5L));
+ const int AttackLaunchMorale=50;
+ // Expedition rations are charged separately by FoodSafe.
  static long AttackHomeFoodFloor(DPEPLODJFLG city,GCABJCKPBLL faction,Wo_DeployTeamCtrl departing){
   var leaving=TeamTroops(departing);var seen=new HashSet<IntPtr>();long soldiers=0;
   if(city.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in city.AMPFPDCFKML.PBJLDMLAPFH)
    if(a!=null&&!leaving.Contains(a.Pointer)&&seen.Add(a.Pointer))soldiers+=Math.Max(0,a.CMHBAAEHCPF);
-  return Math.Max(10000,soldiers*(ActiveFront(city,faction)?60L:30L));
+  return AttackReserveFood(city,faction,soldiers);
  }
  static bool AttackFoodSafe(DPEPLODJFLG city,GCABJCKPBLL faction,Wo_DeployTeamCtrl army,int days){
   long floor=AttackHomeFoodFloor(city,faction,army),reserved=ReservedFood(city.GNBJMIDPNMF);int daily=army.GetOneDayFood(),loaded=army.GetFood();

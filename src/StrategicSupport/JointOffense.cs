@@ -144,9 +144,11 @@ public sealed partial class StrategicSupport {
     if(t.gameObject.activeSelf)t.gameObject.SetActive(false);
     int attackDays=CapacityJourneyDays(attackPath.Length,t.GetMoveSpeed(),JGPEBEJLCDM.LFNFDGLKAMD());
     if(!JointMemberSafe(o)){preparationReason="member-ownership-changed";yield break;}
-    if(attackDays<=0||attackDays>attackMaxDays.Value||t.GetMorale()<70||!AttackPermission(c,f,o.Governor,g.Enemy)
-     ||!AttackFoodSafe(c,f,t,t.m_targetFoodDay)){
-      Note($"offense-joint-skip source={o.City} target={o.Target} travelDays={attackDays} morale={t.GetMorale()} reason=member-not-ready");
+    int morale=t.GetMorale();
+    string blocked=attackDays<=0||attackDays>attackMaxDays.Value?"travel-too-long":morale<AttackLaunchMorale?"low-morale":
+     !AttackPermission(c,f,o.Governor,g.Enemy)?"governor-or-control":!AttackFoodSafe(c,f,t,t.m_targetFoodDay)?"food-reserve":null;
+    if(blocked!=null){
+      Note($"offense-joint-skip source={o.City} target={o.Target} travelDays={attackDays} morale={morale} reason={blocked}");
       g.Members.Remove(o);jointAttackTeams.Remove(t.Pointer);ReturnJointMember(o,g);continue;
      }
    }

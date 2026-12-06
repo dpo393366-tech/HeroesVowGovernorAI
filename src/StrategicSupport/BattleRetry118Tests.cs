@@ -49,6 +49,7 @@ public static class BattleRetry118Tests {
   Put189("JourneyRoster",stamp189.Shape);Put189("JourneyRaw",stamp189.Raw);Put189("Requested",10000);Put189("Forecast",30d);Put189("TripFood",7000L);
   bool Short189(long stock,double eta,int request)=>(bool)Call("JourneyStillShort",source,war,0,false,eta,request,1000L,stock,used189,officers189);
   Check(Short189(11999,30,10000)&&!Short189(12000,30,10000),"measured journey reserve blocks repeat generation and reopens on exact stock");
+  Put189("DepartingMen",400L);Check(Short189(9999,30,10000)&&!Short189(10000,30,10000),"retry reserve counts only the remaining 600 garrison");Put189("DepartingMen",0L);
   Check(!Short189(10000,20,10000)&&!Short189(10000,30,5000),"shorter journey or reduced support demand reopens");
   Setup();long originalFood=source.AMPFPDCFKML.CJOMACINGIP;source.Generated=()=>source.AMPFPDCFKML.CJOMACINGIP=0;
   Send();source.AMPFPDCFKML.CJOMACINGIP=(int)originalFood;Send();Check(source.Calls==1,"assembly rollback food refund is not mistaken for new supply");

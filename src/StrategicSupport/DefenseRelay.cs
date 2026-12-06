@@ -278,7 +278,10 @@ public sealed partial class StrategicSupport {
   double duration=Math.Ceiling(travel/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays;if(!double.IsFinite(duration)||duration>180)return false;
   int days=(int)Math.Max(1,duration);
   long need=Math.Max(0,(long)Math.Max(1,t.GetOneDayFood())*days-t.GetFood());
-  long home=0;foreach(var a in source.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null)home+=Math.Max(0,a.CMHBAAEHCPF);
+  // Assembly still lists the departing units at home. Their own provisions
+  // are already included in need and must not be reserved a second time.
+  var seen=TeamTroops(t);long home=0;
+  foreach(var a in source.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null&&seen.Add(a.Pointer))home+=Math.Max(0,a.CMHBAAEHCPF);
   if(source.AMPFPDCFKML.CJOMACINGIP-ReservedFood(source.GNBJMIDPNMF)-need<home*5)return false;
   t.m_targetFoodDay=Math.Max(t.m_targetFoodDay,days);return true;
  }
@@ -329,7 +332,7 @@ public sealed partial class StrategicSupport {
    var sources=new List<(DPEPLODJFLG City,double Eta)>();
    foreach(var c in owned){yield return "source-route";
     if(c==null||c.Pointer==target.Pointer||!DistributionCity(c,out _))continue;
-    string why=SupportSourceBlock(c,teams,reserved);if(why!=null){DefenseBlocked(f,id,c.GNBJMIDPNMF,why);continue;}
+    string why=SupportSourceRules(c,teams,reserved,true);if(why!=null){DefenseBlocked(f,id,c.GNBJMIDPNMF,why);continue;}
     var route=new RoutePlan();foreach(var phase in ReliefPathSteps(c.BKBGONADDJA,target.BKBGONADDJA,f,null,false,route)){yield return phase;if(!CurrentFaction(f)||target.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI)yield break;}
     float routeSpeed=Wo_DeployTeamCtrl.GetMoveSpeed(f.GOFNAOOIJBI,false);
     if(!route.Success||routeSpeed<=0){DefenseBlocked(f,id,c.GNBJMIDPNMF,"no-complete-permitted-route");continue;}double eta=route.Length/routeSpeed;
@@ -341,7 +344,7 @@ public sealed partial class StrategicSupport {
     teams=AttackTeams();if(!DefenseThreat(target,f,teams))break;reserved.Clear();foreach(var t in teams)Reserve(t,reserved);
     RefreshDefenseWaves(f,target,teams,friends,foes);if(foes.Count==0)break;
     contact=foes.Min(x=>x.At);horizon=foes.Max(x=>x.At)+Math.Max(30,JGPEBEJLCDM.LFNFDGLKAMD()*10);
-    var c=candidate.City;string why=SupportSourceBlock(c,teams,reserved);if(why!=null){DefenseBlocked(f,id,c.GNBJMIDPNMF,why);continue;}
+    var c=candidate.City;string why=SupportSourceRules(c,teams,reserved,true);if(why!=null){DefenseBlocked(f,id,c.GNBJMIDPNMF,why);continue;}
     // Before contact, there is no observed casualty rate. Use a labelled
     // conservative planning assumption, not fabricated combat telemetry.
     double eta=candidate.Eta,own=DefenseRosterPower(target,reserved),loss=foes.Sum(x=>x.Strength)/Math.Max(60,JGPEBEJLCDM.LFNFDGLKAMD()*20);

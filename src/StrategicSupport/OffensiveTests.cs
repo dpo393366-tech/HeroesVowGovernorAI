@@ -29,10 +29,13 @@ public static class OffensiveTests
  static void Rejected(string why){RunPlan();Check(c.Last==null||c.Last.Dismissed,why);}
  public static void Run(){
   Setup();c.AMPFPDCFKML.CJOMACINGIP=c.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF)*5;
+  RunPlan();Check(c.Calls==1,"five per soldier may reach formation when remaining reserve fits");
+  Setup();c.AMPFPDCFKML.CJOMACINGIP=c.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF)*5;
+  target.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){CombatValue=8000});c.Generated=()=>c.Last.Combat=30000;
   RunPlan();Check(c.Calls==0,"impossible remaining garrison food blocks before native assembly");
   c.AMPFPDCFKML.CJOMACINGIP=10000000;
   Check((bool)Call("TryAttack",c,target,f,"gov")&&c.Calls==1,"restocking reopens without failed-power cooldown");
-  Setup();int beforeFoodSoldiers=c.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF);c.Generated=()=>{var t=c.Last;t.Combat=t.m_dicDeployArmy.Values.SelectMany(x=>x).Sum(a=>a.KCDPGJMNHBD());t.Food=0;t.DailyFood=100;c.AMPFPDCFKML.CJOMACINGIP=(beforeFoodSoldiers-t.GetSoldierNum(false))*60+7500;};
+  Setup();int beforeFoodSoldiers=c.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF);c.Generated=()=>{var t=c.Last;t.Combat=t.m_dicDeployArmy.Values.SelectMany(x=>x).Sum(a=>a.KCDPGJMNHBD());t.Food=0;t.DailyFood=100;c.AMPFPDCFKML.CJOMACINGIP=(beforeFoodSoldiers-t.GetSoldierNum(false))*10+7500;};
   RunPlan();Check(c.Last!=null&&!c.Last.Dismissed&&Start(),"exact remaining-garrison plus expedition food is sufficient without charging departing soldiers twice");
   Check((long)Call("CityFoodFloor",c,"F")>c.AMPFPDCFKML.CJOMACINGIP,"ordinary city supply floor is unchanged outside offensive departure");
   c.AMPFPDCFKML.CJOMACINGIP--;Check(!Start()&&c.Last.Dismissed,"even one missing ration still blocks departure");
@@ -92,6 +95,8 @@ public static class OffensiveTests
   Setup();target.Power=40000;Rejected("strong defenders and border reserve prevent suicide");
   Setup();var border=new DPEPLODJFLG{GNBJMIDPNMF="other-front",Power=20000};border.AMPFPDCFKML.FCCCAEMCIEL="enemy";border.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){CombatValue=border.Power});c.PPDFGFECLKN.Add(border);Rejected("another frontier is not emptied");
   Setup();c.AMPFPDCFKML.CJOMACINGIP=50000;Rejected("food stock must cover home and army");
+  Setup();c.Generated=()=>{c.Last.Morale=50;c.Last.Combat=100000;};RunPlan();Check(c.Last!=null&&!c.Last.Dismissed&&Start(),"morale 50 can launch after power, home and ration checks");
+  Setup();c.Generated=()=>{c.Last.Morale=49;};Rejected("morale below 50 blocked");
   Setup();c.Generated=()=>{c.Last.Morale=20;};Rejected("low morale blocked");
   Setup();c.OwnershipChangesDuringGeneration=true;Rejected("source owner change rolls back generated team");
   Setup();RunPlan();c.AMPFPDCFKML.LDLIJCDHLGO="replacement";Check(!Start(),"governor replaced before departure");

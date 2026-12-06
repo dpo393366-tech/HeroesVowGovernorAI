@@ -87,8 +87,8 @@ public static class JointOffense162Tests {
   Check(home.Last!=null&&home.Last.m_targetCity==target.GNBJMIDPNMF&&!home.Last.Dismissed,"adjacent launch");
   Console.WriteLine("PASS neighboring attack and solo priority");
   Setup();foreach(var source in new[]{home,b,c,d}){
-   int originalSoldiers=source.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF);int reserveDays=ReferenceEquals(source,home)?60:30;
-   source.Generated=()=>{var t=source.Last;t.Combat=300000;t.Food=0;t.DailyFood=100;t.Position=source.BKBGONADDJA;source.AMPFPDCFKML.CJOMACINGIP=(originalSoldiers-t.GetSoldierNum(false))*reserveDays+12500;};
+   int originalSoldiers=source.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF);int reservePerSoldier=ReferenceEquals(source,home)?10:5;
+   source.Generated=()=>{var t=source.Last;t.Combat=300000;t.Morale=50;t.Food=0;t.DailyFood=100;t.Position=source.BKBGONADDJA;source.AMPFPDCFKML.CJOMACINGIP=Math.Max(10000,(originalSoldiers-t.GetSoldierNum(false))*reservePerSoldier)+12500;};
   }
   Drain();Check(Groups.Count==1&&Members().Count==2&&Members().All(t=>(bool)Call("GuardAttackStart",t)),"joint preparation and native departure use remaining-garrison food, not departing soldiers twice");
   home.AMPFPDCFKML.CJOMACINGIP--;Check(!(bool)Call("GuardAttackStart",Members().First(t=>t.m_assembleCity==home.GNBJMIDPNMF))&&Groups.Count==0,"joint departure still rejects actual one-ration shortage");

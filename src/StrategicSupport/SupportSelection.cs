@@ -87,9 +87,12 @@ public sealed partial class StrategicSupport
         if(urgent){
             var baseline=EmergencyBaseline(city,emergencyContext.War,teams,total,homeCombat);emergencyContext.Budget=baseline;
             double fraction=EmergencyFraction(city,faction,teams,emergencyContext.Eta);
-            keep=(long)Math.Ceiling(baseline.Soldiers*fraction);budget=Math.Max(0,total-keep);
+            // At a threatened friendly city, retain combat power and a physical
+            // garrison without rejecting a whole unit solely for its headcount.
+            double menFraction=emergencyContext.HomeDefense&&emergencyContext.War!=null&&fraction<.6?Math.Min(.2,fraction):fraction;
+            keep=(long)Math.Ceiling(baseline.Soldiers*menFraction);budget=Math.Max(0,total-keep);
             border=(long)Math.Ceiling(baseline.Power*fraction);
-            if(Gate("emergency-budget:"+city.GNBJMIDPNMF,5))Note($"emergency-support-budget city={city.GNBJMIDPNMF} battle={emergencyContext.War?.DJCAONNAOAG??"incoming-march"} homeSoldiers={total} baselineSoldiers={baseline.Soldiers} awaySoldiers={away} keepSoldiers={keep} fraction={fraction:F2} homeRaw={homeCombat} baselineRaw={baseline.Power} keepRaw={border} minimumUnits={minimumUnits} keepOfficers={keepOfficers} mode=support-priority");
+            if(Gate("emergency-budget:"+city.GNBJMIDPNMF,5))Note($"emergency-support-budget city={city.GNBJMIDPNMF} battle={emergencyContext.War?.DJCAONNAOAG??"incoming-march"} homeSoldiers={total} baselineSoldiers={baseline.Soldiers} awaySoldiers={away} keepSoldiers={keep} fraction={fraction:F2} soldierFraction={menFraction:F2} homeDefense={emergencyContext.HomeDefense} homeRaw={homeCombat} baselineRaw={baseline.Power} keepRaw={border} minimumUnits={minimumUnits} keepOfficers={keepOfficers} mode=support-priority");
         }
         long originalBorder=border;long coverPower=0,coverSoldiers=0,coverBaseline=0,coverBaselineSoldiers=0;
         if(coverOrders.Count>0&&!offenseGenerating&&!rebalancing&&capacityTransferLimit==0)RegionalCoverCredit(city,faction,teams,out coverPower,out coverSoldiers,out coverBaseline,out coverBaselineSoldiers);
@@ -122,7 +125,7 @@ public sealed partial class StrategicSupport
         // Native selection can only send a subset. Even a fully provisioned
         // army cannot cover a shortfall in the remaining garrison reserve.
         if(offenseGenerating&&!hunt){
-            long floor=Math.Max(10000L,(rosterSoldiers-pickedSoldiers)*(ActiveFront(city,faction)?60L:30L));
+            long floor=AttackReserveFood(city,faction,rosterSoldiers-pickedSoldiers);
             long available=(long)row.CJOMACINGIP-ReservedFood(city.GNBJMIDPNMF);
             if(available<floor){
                 if(Gate("attack-food-preflight:"+city.GNBJMIDPNMF,10))Note($"attack-food-preflight city={city.GNBJMIDPNMF} available={available} minimumFloor={floor} selected={pickedSoldiers} joint={capacityTransferFoodDays>0}");
