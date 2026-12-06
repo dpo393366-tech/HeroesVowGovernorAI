@@ -11,6 +11,7 @@ public partial class Wo_TransportTeamCtrl {
  public void SetDestination(Vector3 p){if(FailMove)throw new Exception("injected route failure");NBJKIDFNAGC=p;m_listMovePos.Clear();m_listMovePos.Add(p);}
  public void UpdateMove(){float budget=m_curSpeed*Time.deltaTime;while(m_listMovePos.Count>0){var end=m_listMovePos[0];float d=Vector3.Distance(Position,end);if(d<=budget){Position=end;m_listMovePos.RemoveAt(0);budget-=d;}else{Position=new Vector3(Position.x+(end.x-Position.x)*budget/d,Position.y+(end.y-Position.y)*budget/d,Position.z+(end.z-Position.z)*budget/d);break;}}}
  public void MoveToCity(Ci_CityCtrl c,bool enter,bool sound){if(FailMove){m_toCity="rejected";return;}m_listMovePos.Add(c.City.BKBGONADDJA);}
+ public void BMFIGNBBINE(){}
  public void RemoveFromCity(){var row=AKPDLMELHJO.GLCKKGJNMFO[m_fromCity].AMPFPDCFKML;foreach(var a in m_listArmy){row.PBJLDMLAPFH.Remove(a);a.HBNILBFAPJA=LGEJGPLIEHN.Transport;}row.CJOMACINGIP-=m_food;if(FailDebit)throw new Exception("injected partial debit");}
  public void Recycle(){Recycled=true;gameObject.SetActive(false);}
 }
@@ -44,3 +45,5 @@ public static class Logistics93Tests {
   Console.WriteLine("PASS R93 "+checks+" convoy transaction, capacity reservation and failure recovery checks; native calls mocked.");
  }
 }
+
+public partial class GCABJCKPBLL {public bool InstantTransport172;public bool FOEGLEKLBIB()=>InstantTransport172;}

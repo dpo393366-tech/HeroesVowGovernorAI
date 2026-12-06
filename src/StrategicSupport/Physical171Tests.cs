@@ -7,10 +7,12 @@ public static class Physical171Tests {
  static void Check(bool b,string s){n++;if(!b)throw new Exception("Physical171: "+s);}
  static void Setup()=>typeof(SupplyTests).GetMethod("Setup",F).Invoke(null,null);
  static Wo_TransportTeamCtrl Ship(){Call("SupplyTick",Data<BKEDHFGELMK>("war"),0d,true);return JCCFMNEPIHL.MAFOJGCMMMI.Values.Single();}
+ static bool Update(Wo_TransportTeamCtrl c){object[] args={c,null};bool run=(bool)Call("BeforeSupplyConvoyUpdate",args);Call("AfterSupplyConvoyUpdate",c,args[1],null);return run;}
  static void Set(string name,bool value)=>((BepInEx.Configuration.ConfigEntry<bool>)typeof(StrategicSupport).GetField(name,F).GetValue(null)).Value=value;
  public static void Run(){
   for(int fault=0;fault<3;fault++){Setup();Wo_TransportTeamCtrl.FailMove=fault==0;Wo_TransportTeamCtrl.FailDebit=fault==1;Wo_TransportTeamCtrl.FailRegister=fault==2;Call("SupplyTick",Data<BKEDHFGELMK>("war"),0d,true);Check(SupplyTests.Cargo()==0&&Data<DPEPLODJFLG>("city").AMPFPDCFKML.CJOMACINGIP==100000,"departure failure rolls back food and native registry "+fault);}
   Setup();var a=Data<Wo_DeployTeamCtrl>("army");var w=Data<BKEDHFGELMK>("war");a.m_listHero.Add(new(){GNBJMIDPNMF="hero:한글/한자"});w.DJCAONNAOAG="전투:자동/戰";var c=Ship();int cargo=c.m_food;
+  Check(c.EFKKOGLBEDJ.Count==0&&c.m_listMovePos.Count>0,"full native path has no duplicate coarse waypoints to replay");
   SupplyTests.Travel(w,4);Check(c.Position.x==8&&a.Food==200,"travel consumes actual distance before delivery");
   // Emulate the fields serialized by native Write/ReadFromBinary, then rebuild
   // registry and all mod tracking. This is a save-boundary double, not a game save.
@@ -19,12 +21,28 @@ public static class Physical171Tests {
   SupplyTests.Travel(w,5);Check(a.Food==200,"restored convoy still travels remaining route");SupplyTests.Travel(w,1);Check(a.Food==200+cargo&&JCCFMNEPIHL.MAFOJGCMMMI.Count==0,"reload restores exact target and single delivery");
   Setup();a=Data<Wo_DeployTeamCtrl>("army");w=Data<BKEDHFGELMK>("war");c=Ship();var stale=Call("ReadSupplyConvoy",c);JCCFMNEPIHL.MAFOJGCMMMI[c.m_id]=new(){m_id=c.m_id,m_food=99};Check(Call("SupplyRecipient",stale)==null,"same convoy ID reused at different pointer is rejected");Call("FinishSupplyConvoy",c);Check(a.Food==200,"stale convoy cannot transfer cargo");
   Setup();a=Data<Wo_DeployTeamCtrl>("army");c=Ship();Call("RedirectSupplyConvoy",c);Check(c.m_food>0&&c.m_belongGroup==""&&(bool)Call("FinishSupplyConvoy",c),"native manual redirect relinquishes mod control without losing food");
-  Setup();c=Ship();Set("enabled",false);Call("BeforeSupplyConvoyUpdate",c);Check(c.m_food>0&&c.m_belongGroup=="","disabled module returns physical cargo instead of dropping it");
-  Setup();w=Data<BKEDHFGELMK>("war");c=Ship();a=Data<Wo_DeployTeamCtrl>("army");a.m_warInfo=null;UnityEngine.AI.NavMesh.Blocked=true;Call("BeforeSupplyConvoyUpdate",c);Check(c.m_food>0&&c.m_listMovePos.Count==0&&c.m_belongGroup.StartsWith("HVSUP1:"),"no safe return retains stranded cargo");
-  UnityEngine.AI.NavMesh.Blocked=false;Time.unscaledTime=11;Call("BeforeSupplyConvoyUpdate",c);Check(c.m_food>0&&c.m_belongGroup==""&&c.m_listMovePos.Count>0,"return retries after route becomes available");
-  Setup();c=Ship();w=Data<BKEDHFGELMK>("war");a=Data<Wo_DeployTeamCtrl>("army");c.m_listMovePos.Clear();Time.timeScale=0;Call("BeforeSupplyConvoyUpdate",c);Check(c.Position.x==0&&a.Food==200,"pause cannot trigger completion or replan");Time.timeScale=1;Call("BeforeSupplyConvoyUpdate",c);Check(c.m_listMovePos.Count>0&&a.Food==200,"lost path replans without fake delivery");
-  var ordinary=new Wo_TransportTeamCtrl{m_belongGroup="governor",m_food=99};Check((bool)Call("FinishSupplyConvoy",ordinary)&&(bool)Call("BeforeSupplyConvoyUpdate",ordinary),"unowned native convoys unaffected");
+  Setup();c=Ship();Set("enabled",false);Update(c);Check(c.m_food>0&&c.m_belongGroup=="","disabled module returns physical cargo instead of dropping it");
+  Setup();w=Data<BKEDHFGELMK>("war");c=Ship();a=Data<Wo_DeployTeamCtrl>("army");a.m_warInfo=null;UnityEngine.AI.NavMesh.Blocked=true;Update(c);Check(c.m_food>0&&c.m_listMovePos.Count==0&&c.m_belongGroup.StartsWith("HVSUP1:"),"no safe return retains stranded cargo");
+  UnityEngine.AI.NavMesh.Blocked=false;Time.unscaledTime=11;Update(c);Check(c.m_food>0&&c.m_belongGroup==""&&c.m_listMovePos.Count>0,"return retries after route becomes available");
+  Setup();c=Ship();w=Data<BKEDHFGELMK>("war");a=Data<Wo_DeployTeamCtrl>("army");c.m_listMovePos.Clear();Time.timeScale=0;Update(c);Check(c.Position.x==0&&a.Food==200,"pause cannot trigger completion or replan");Time.timeScale=1;Update(c);Check(c.m_listMovePos.Count>0&&a.Food==200,"lost path replans without fake delivery");
+  var ordinary=new Wo_TransportTeamCtrl{m_belongGroup="governor",m_food=99};Check((bool)Call("FinishSupplyConvoy",ordinary)&&Update(ordinary),"unowned native convoys unaffected");
   foreach(string malformed in new[]{"HVSUP1:","HVSUP1:a:!!:??","HVSUP1:2:!:abc","HVSUP1:2::a:b"}){ordinary.m_belongGroup=malformed;Check(Call("ReadSupplyConvoy",ordinary)==null,"malformed mission ignored safely "+malformed);}
+  Setup();c=Ship();a=Data<Wo_DeployTeamCtrl>("army");w=Data<BKEDHFGELMK>("war");cargo=c.m_food;
+  // Replay the native two-frame enable coroutine: its city-router must not
+  // replace the precomputed battlefield route with the source fallback.
+  Check(!(bool)Call("BeforeSupplyNativeRoute",c),"deferred OnEnable must not redirect owned supply to source");
+  Map("supplyConvoys").Clear();Check(!(bool)Call("BeforeSupplyNativeRoute",c),"native ReadFromBinary bootstrap recognizes saved mission before postfix");
+  Call("RestoreSupplyConvoy",c);SupplyTests.Travel(w,10);Check(a.Food==200+cargo&&SupplyTests.Cargo()==0,"deferred initialization and reload still credit battlefield once");
+  Setup();c=Ship();Call("RedirectSupplyConvoy",c);Check((bool)Call("BeforeSupplyNativeRoute",c),"explicit native redirect retains vanilla city initialization");
+  Check((bool)Call("BeforeSupplyNativeRoute",new Wo_TransportTeamCtrl{m_belongGroup="native"}),"ordinary city convoys retain vanilla bootstrap");
+  Setup();a=Data<Wo_DeployTeamCtrl>("army");w=Data<BKEDHFGELMK>("war");a.Food=100000;Call("SupplyTick",w,0d,true);
+  a.Food=0;a.Morale=0;a.m_dicDeployArmy["g"][0].CMHBAAEHCPF=100;Call("SupplyTick",w,5d,true);
+  Check(SupplyTests.Cargo()>0,"starvation losses cannot veto emergency food while recipient is alive");
+  Setup();c=Ship();a=Data<Wo_DeployTeamCtrl>("army");w=Data<BKEDHFGELMK>("war");Wa_Controller.m_warInfo=null;
+  object[] worldUpdate={c,null};Check((bool)Call("BeforeSupplyConvoyUpdate",worldUpdate)&&c.m_toCity=="","native world update cannot mistakenly finish at fallback city");
+  var fault172=new Exception("native update fault");Check(ReferenceEquals(Call("AfterSupplyConvoyUpdate",c,worldUpdate[1],fault172),fault172)&&c.m_toCity=="C","fallback restored even when native update throws; exception preserved");
+  Setup();c=Ship();a=Data<Wo_DeployTeamCtrl>("army");w=Data<BKEDHFGELMK>("war");cargo=c.m_food;FDJBDOAONLG.FNILOFPFKJE["F"].InstantTransport172=true;
+  SupplyTests.Travel(w,1);Check(a.Food==200+cargo&&SupplyTests.Cargo()==0,"native instant-transport effect credits correct army, not fallback source");
   Console.WriteLine($"PASS Physical171 {n} physical arrival, save boundary, failure, manual redirect and no-duplication checks (native doubles, not gameplay)");
  }
 }

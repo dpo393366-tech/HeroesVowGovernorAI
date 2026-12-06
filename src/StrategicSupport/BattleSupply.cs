@@ -125,7 +125,9 @@ public sealed partial class StrategicSupport
                     var city=cities[j];int spare=FoodSpare(city,faction);if(spare<=0)continue;
                     routes++;sideRoutes[side]++;inspected++;if(!SupplyRoute(city,war,faction,out double eta)){RememberSupplyRoute(city,war,faction,double.PositiveInfinity);continue;}RememberSupplyRoute(city,war,faction,eta);
                     int amount=forecast.Shipment(eta+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()),supplyCover.Value,safety,spare);
-                    if(!incoming.Any(x=>x.Faction==faction)&&watch.Trend.Loss>0&&watch.Trend.Soldiers/watch.Trend.Loss<=eta*1.25)amount=0;
+                    // Starvation itself causes accelerating losses. Do not turn
+                    // that symptom into a permanent denial of food. Delivery
+                    // revalidates the living recipient and returns cargo if gone.
                     if(eta>=bestEta)continue;
                     bestEta=eta;best=new FoodOrder{Watch=watch,City=city,CityId=city.GNBJMIDPNMF,Faction=faction,Amount=amount,Due=now+eta,RouteSeconds=eta,CoverSeconds=Math.Max(supplyCover.Value,eta+safety),Destination=war.HBDCHNBAMFL};
                 }

@@ -75,7 +75,7 @@ public static class SupplyTests
   Setup();Tick(0);held=First();for(int i=0;i<100;i++){Time.timeScale=0;Call("DirectBattleTick");}Check(army.Food==200&&held.Position.x==0,"paused direct battle never moves cargo");
   Setup();((BepInEx.Configuration.ConfigEntry<bool>)typeof(StrategicSupport).GetField("battleSupport",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null)).Value=false;
   for(int i=0;i<26;i++)Call("DirectBattleTick");Check(army.Food>200,"supply works independently of troop reinforcement");
-  Setup();Tick(0);held=First();((BepInEx.Configuration.ConfigEntry<bool>)typeof(StrategicSupport).GetField("autoSupply",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null)).Value=false;Call("BeforeSupplyConvoyUpdate",held);Check(held.m_belongGroup==""&&held.m_food>0&&army.Food==200,"disabled supply returns physical cargo");
+  Setup();Tick(0);held=First();((BepInEx.Configuration.ConfigEntry<bool>)typeof(StrategicSupport).GetField("autoSupply",BindingFlags.NonPublic|BindingFlags.Static).GetValue(null)).Value=false;Call("BeforeSupplyConvoyUpdate",held,null);Check(held.m_belongGroup==""&&held.m_food>0&&army.Food==200,"disabled supply returns physical cargo");
   Setup();city.AMPFPDCFKML.CJOMACINGIP=31000;Tick(0);var war2=new BKEDHFGELMK{DJCAONNAOAG="second",HBDCHNBAMFL=new(20)};
   var army2=new Wo_DeployTeamCtrl{m_id=99,m_belongPower="F",m_warInfo=war2};army2.m_dicDeployArmy["g"]=new(){new(){CMHBAAEHCPF=1000}};war2.CAEGJINKHHG[0].Add(army2);JCCFMNEPIHL.NHMPIFHGAEK[99]=army2;
   Call("SupplyTick",war2,0d,true);Check(Cargo()==1000&&city.AMPFPDCFKML.CJOMACINGIP==30000,"two battles cannot spend the same remaining city stock");
