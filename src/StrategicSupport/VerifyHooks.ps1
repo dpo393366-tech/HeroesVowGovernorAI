@@ -8,6 +8,7 @@ try {
  $bindings=@()
  Get-ChildItem -File -Filter '*.cs' | Where-Object {$_.Name -notmatch 'Tests|QA|CompileHooks|ResolveHooks|Treasury'} | ForEach-Object {
   foreach($line in Get-Content -LiteralPath $_.FullName){
+   $line=$line.Replace(',new[]{typeof(Wo_DeployTeamCtrl)}','')
    if($line -match 'h\.Patch\(AccessTools\.Method\(typeof\((\w+)\),"(\w+)"\)'){
     $owner=$Matches[1]; $method=$Matches[2]
     $found=[regex]::Matches($line,'(prefix|postfix|finalizer):(?:H\(nameof\((\w+)\)\)|new HarmonyMethod\(typeof\(StrategicSupport\),nameof\((\w+)\)\))')

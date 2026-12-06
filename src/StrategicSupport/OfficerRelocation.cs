@@ -63,7 +63,6 @@ public sealed partial class StrategicSupport {
    if(h?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!h.NJGELJHBCOF)heroes.Add(h);
   }
   var cache=new Dictionary<string,OfficerBalancePolicy.Officer>();
-  foreach(var h in heroes){if(probes++%8==0){yield return "staffing-ability";if(!Valid())yield break;}if(!string.IsNullOrEmpty(h.GNBJMIDPNMF))cache[h.GNBJMIDPNMF]=ReadOfficer(h);}
   // Index once per assessment; never re-scan the whole faction in sorting,
   // candidate comparisons or reporting. Refresh the two affected cities in
   // bounded slices before issuing each command, including native arrivals.
@@ -101,6 +100,14 @@ public sealed partial class StrategicSupport {
   var tiers=cities.ToDictionary(c=>c.GNBJMIDPNMF,c=>BorderTier(c,f));
   var vulnerable=cities.ToDictionary(c=>c.GNBJMIDPNMF,c=>OccupationVulnerable(c));
   var quotas=OfficerDeploymentPolicy.Quotas(cities.Select(c=>new OfficerDeploymentPolicy.City{Id=c.GNBJMIDPNMF,Tier=tiers[c.GNBJMIDPNMF],Minimum=OfficerDemand(c,f,c.AMPFPDCFKML.PBJLDMLAPFH?.Count??0),Vulnerable=vulnerable[c.GNBJMIDPNMF]}).ToList(),total);
+  // No native ability reads for balanced/single-city factions. Mayor
+  // appointments above still use live ability and manual order checks.
+  if(!cities.Any(c=>Home(c).Count>Math.Max(2,quotas[c.GNBJMIDPNMF]))||
+     !cities.Any(c=>OfficerDeploymentPolicy.NeedsRelocation(Home(c).Count+Arriving(c).Count,Assigned(c),quotas[c.GNBJMIDPNMF],vulnerable[c.GNBJMIDPNMF]||IncomingHostile(c,f))))yield break;
+  foreach(var h in heroes){
+   if(probes++%8==0){yield return "staffing-ability";if(!Valid())yield break;}
+   if(!string.IsNullOrEmpty(h.GNBJMIDPNMF))cache[h.GNBJMIDPNMF]=ReadOfficer(h);
+  }
   Note($"officer-quota faction={f.GOFNAOOIJBI} cities=[{string.Join(";",cities.Select(c=>c.GNBJMIDPNMF+":tier"+tiers[c.GNBJMIDPNMF]+":home"+Home(c).Count+":incoming"+Arriving(c).Count+":target"+quotas[c.GNBJMIDPNMF]))}]");
   int batchLimit=Math.Min(256,total);bool progress=true;
   var corridorPlans=new Dictionary<IntPtr,HashSet<IntPtr>>();

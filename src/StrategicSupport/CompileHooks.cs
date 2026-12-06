@@ -30,7 +30,9 @@ class CompileHooks
         int methods=0,callbacks=0;
         foreach(var group in File.ReadAllLines("hook-bindings.txt").Select(l=>l.Split(' ')).GroupBy(p=>p[0]+" "+p[1])){
             var first=group.First();
-            var original=AccessTools.Method((game.GetType(first[0],false)??Assembly.LoadFrom(Path.Combine(root,"interop","UnityEngine.UI.dll")).GetType(first[0],true)),first[1]);
+            var original=first[0]=="BKEDHFGELMK"&&first[1]=="JIMDCCBMPLL"
+                ?AccessTools.Method(game.GetType(first[0],true),first[1],new[]{game.GetType("Wo_DeployTeamCtrl",true)})
+                :AccessTools.Method((game.GetType(first[0],false)??Assembly.LoadFrom(Path.Combine(root,"interop","UnityEngine.UI.dll")).GetType(first[0],true)),first[1]);
             if(original==null)throw new Exception("Missing original "+group.Key);
             var parameters=original.GetParameters();
             // Managed stand-in uses the installed game's exact argument/return types.

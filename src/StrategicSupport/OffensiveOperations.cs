@@ -38,7 +38,7 @@ public sealed partial class StrategicSupport
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"LeaveCity"),postfix:H(nameof(RecordAttackDeparture)));
   h.Patch(AccessTools.Method(typeof(Wa_ArmyCtrl),"DrawNavigationPath"),prefix:H(nameof(BeforeArmyNavigationDrawing)));
  }
- static void ResetOffense(){jointAttacks.Clear();jointAttackTeams.Clear();jointAttackRetries.Clear();jointRestoreWorld=IntPtr.Zero;jointHuntRestoreWorld=IntPtr.Zero;failedCombatProbes.Clear();attackOrders.Clear();attackPlanning.Clear();attackPlanningCosts.Clear();huntMusters.Clear();huntPowerSamples.Clear();jointHunts.Clear();}
+ static void ResetOffense(){shortPools.Clear();huntWaits.Clear();jointAttacks.Clear();jointAttackTeams.Clear();jointAttackRetries.Clear();jointRestoreWorld=IntPtr.Zero;jointHuntRestoreWorld=IntPtr.Zero;failedCombatProbes.Clear();attackOrders.Clear();attackPlanning.Clear();attackPlanningCosts.Clear();huntMusters.Clear();huntPowerSamples.Clear();jointHunts.Clear();}
  static bool SameAttack(AttackOrder o)=>o.Team&&o.Team.m_id==o.Id&&o.Team.m_belongPower==o.Faction&&o.Team.m_assembleCity==o.City&&o.Team.m_targetCity==o.Target&&!o.Team.m_isEnterCity;
  static int OffenseCashReserve(GCABJCKPBLL f){
   if(f==null||offensive?.Value!=true)return 0;

@@ -37,7 +37,7 @@ public sealed partial class StrategicSupport
   }
   constructionVisits[c.GNBJMIDPNMF]=new(){City=c.Pointer,Owner=f.GOFNAOOIJBI,Governor=governor,Day=day,Remaining=buildsPerCity.Value};
  }
- static void ResetWork(){officerIndex=null;work.Clear();ResetFixedRoads();constructionVisits.Clear();coverPlanning.Clear();decisionStamps.Clear();foreach(var key in aiGatePeriods.Keys)next.Remove(key);aiGatePeriods.Clear();cityAdmissions.Clear();}
+ static void ResetWork(){emptySearch=null;officerIndex=null;work.Clear();ResetFixedRoads();constructionVisits.Clear();coverPlanning.Clear();decisionStamps.Clear();foreach(var key in aiGatePeriods.Keys)next.Remove(key);aiGatePeriods.Clear();cityAdmissions.Clear();}
  static bool CurrentCity(DPEPLODJFLG c,GCABJCKPBLL f,string governor)=>c!=null&&f!=null&&c.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI
   &&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(c.GNBJMIDPNMF,out var registered)&&registered?.Pointer==c.Pointer
   &&c.AMPFPDCFKML.LDLIJCDHLGO==governor&&Eligible(c,out var current)&&current.Pointer==f.Pointer&&!c.NPKOEOFGNCK();
@@ -111,7 +111,10 @@ public sealed partial class StrategicSupport
   int built=0;
   for(int n=0;n<buildsPerCity.Value&&visit.Remaining>0;n++){
    if(!investment.Value||!construction.Value||!CurrentCity(c,f,governor))yield break;
+   long alloc=GC.GetAllocatedBytesForCurrentThread(),at=Stopwatch.GetTimestamp();int gc=GC.CollectionCount(0);
    int result=ExecuteSavedLayout(c,f,out bool refresh);
+   double ms=(Stopwatch.GetTimestamp()-at)*1000d/Stopwatch.Frequency;
+   if(ms>=8)Note($"construction-step city={c.GNBJMIDPNMF} result={result} ms={ms:F2} allocated={GC.GetAllocatedBytesForCurrentThread()-alloc} collections={GC.CollectionCount(0)-gc}");
    if(refresh)ScheduleLayout(c,f,governor);
    if(result!=1){
     if(Gate("construction-wait:"+c.GNBJMIDPNMF,30))Note($"construction-wait city={c.GNBJMIDPNMF} state={(result==2?"plan-waiting-conditions":"awaiting-plan")} refresh={refresh} remainingAllowance={visit.Remaining} planned={(layoutIntents.TryGetValue(c.GNBJMIDPNMF,out var pending)?pending.Keys.Count:0)} treasury={f.HEJGKKKAHMB} cityCash={c.AMPFPDCFKML.HEJGKKKAHMB}");

@@ -43,6 +43,12 @@ public sealed partial class StrategicSupport
     {
         HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
         h.Patch(AccessTools.Method(typeof(BKEDHFGELMK),"KDKLCHHNELN"),postfix:H(nameof(WorldBattleTick)));
+        // Each single-team admission entry may call MergeToTeam directly.
+        // The two-argument overload is a separate battle roster operation.
+        h.Patch(AccessTools.Method(typeof(BKEDHFGELMK),"JIMDCCBMPLL",new[]{typeof(Wo_DeployTeamCtrl)}),prefix:H(nameof(BeforeSplitReadmission)));
+        h.Patch(AccessTools.Method(typeof(BKEDHFGELMK),"CLIONECBIMD"),prefix:H(nameof(BeforeSplitReadmission)));
+        h.Patch(AccessTools.Method(typeof(BKEDHFGELMK),"JGJNLJNBCMH"),prefix:H(nameof(BeforeSplitReadmission)));
+        h.Patch(AccessTools.Method(typeof(BKEDHFGELMK),"NMMAHOCGNHD"),prefix:H(nameof(BeforeSplitReadmission)));
         h.Patch(AccessTools.Method(typeof(BKEDHFGELMK),"Recycle"),prefix:H(nameof(ForgetBattle)));
         h.Patch(AccessTools.Method(typeof(Wa_Controller),"Update"),postfix:H(nameof(DirectBattleTick)));
         h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"Update"),prefix:H(nameof(OwnedMovement)));

@@ -8,6 +8,15 @@ public sealed partial class StrategicSupport {
  static void QueueWrite(string key,int value)=>EONGLFEHIGF.EANNGHPLPOJ[key]=value;
  // Native saved integer flags bind this queue to the loaded save, not a global
  // config file. Targets and envoy IDs are encoded in keys without pointer IDs.
+ sealed class EmptySearch {
+  public OfficerIndex Index;public int Generation,Gender,Goal;public string Owner;public double Day;public HashSet<string> Prisoners;
+ }
+ static EmptySearch emptySearch;
+ static bool SkipEmptySearch(OfficerIndex index,string owner,int gen,int gender,int goal,HashSet<string> prisoners){
+  var e=emptySearch;double day=FDJBDOAONLG.PLOCBFJAEHB;
+  return e!=null&&ReferenceEquals(index,e.Index)&&e.Owner==owner&&e.Generation==gen&&e.Gender==gender&&e.Goal==goal&&
+    day>=e.Day&&day-e.Day<5&&e.Prisoners.SetEquals(prisoners);
+ }
  static void ScheduleRecruitment(GCABJCKPBLL f){
   if(f==null||f.GOFNAOOIJBI!=FDJBDOAONLG.MLPIBOOODNN?.AMPFPDCFKML?.FCCCAEMCIEL||EONGLFEHIGF.EANNGHPLPOJ==null)return;
   string k=RecruitPrefix+f.GOFNAOOIJBI+"/",task="recruit-queue:"+f.GOFNAOOIJBI;
@@ -54,6 +63,13 @@ public sealed partial class StrategicSupport {
   var owned=new List<COAEICEFHJA>();var potential=new List<COAEICEFHJA>();var targeted=new HashSet<string>();
   int gender=QueueRead(k+"gender");
   var index=CurrentOfficerIndex();
+  // Always reconcile pending jobs first. A new queue, captive, registry or
+  // save bypasses the empty-result cache, with a bounded live recheck.
+  if(pending==0&&SkipEmptySearch(index,f.GOFNAOOIJBI,gen,gender,goal,prisoners)){
+   if(Gate("recruit-empty-wait:"+f.GOFNAOOIJBI,15))Note($"recruit-empty-wait faction={f.GOFNAOOIJBI} generation={gen} priorDay={emptySearch.Day} rosterSkipped=true");
+   yield break;
+  }
+  emptySearch=null;
   while(index.Advance()){yield return "recruit-roster";if(!Valid()||!index.Current())yield break;}
   // Prisoners are read live even when a foreign officer just changed status.
   foreach(var id in index.Ids(f.GOFNAOOIJBI).Concat(index.Free[gender is 1 or 2?gender:0]).Concat(prisoners).Distinct()){
@@ -75,6 +91,7 @@ public sealed partial class StrategicSupport {
   }
   Note($"recruit-queue-candidates faction={f.GOFNAOOIJBI} roster={probesAtCensus} candidates={choices.Count} captives={choices.Count(x=>x.Hero.NJGELJHBCOF)} elapsedMs={Environment.TickCount64-startedAt}");
   if(choices.Count==0){
+   if(pending==0&&Valid())emptySearch=new(){Index=index,Owner=f.GOFNAOOIJBI,Generation=gen,Gender=gender,Goal=goal,Day=FDJBDOAONLG.PLOCBFJAEHB,Prisoners=prisoners};
    Note($"recruit-queue-assess faction={f.GOFNAOOIJBI} candidates=0 noEnvoyOrRoute=0 completed={done} pending={pending} goal={goal} screened={potential.Count} elapsedMs={Environment.TickCount64-startedAt}");yield break;
   }
   var used=new HashSet<string>();var homes=new Dictionary<string,List<COAEICEFHJA>>();var byCity=new Dictionary<string,DPEPLODJFLG>();int blocked=0;

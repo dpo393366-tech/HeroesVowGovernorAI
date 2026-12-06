@@ -323,7 +323,7 @@ public sealed partial class StrategicSupport
             if(committed||(block.FHEGCDAKJMK?.Count??0)>count){materials.Committed=true;var cycle=Budget(f);cycle.ConstructionSpent=(int)Math.Min(int.MaxValue,(long)cycle.ConstructionSpent+transfer);}
             if(!committed&&(block.FHEGCDAKJMK?.Count??0)<=count){f.HEJGKKKAHMB=treasury;row.HEJGKKKAHMB=cash;f.MILFBNOMBDM=tech;f.LOJDPCMEOKM=strategy;}
         }
-        CommitLayout(c,intent);
+        CommitLayout(c,intent,block,initialRevision);
         Note($"build-invest city={c.GNBJMIDPNMF} district={blockId} building={id} priority={priorityBest} cost={best.EILLIPCJFLD} transfer={transfer} cityCash={row.HEJGKKKAHMB}");
         return true;
     }

@@ -34,6 +34,10 @@ public static class JointOffense162Tests {
   Check(excluded.Contains(target.AMPFPDCFKML.FCCCAEMCIEL),"donor shortage retained only for this source pass");
   var another=new DPEPLODJFLG();another.AMPFPDCFKML.FCCCAEMCIEL=target.AMPFPDCFKML.FCCCAEMCIEL;
   Check(!((IEnumerable<string>)Call("PlanJointAttack",home,another,faction,excluded)).Any(),"same enemy no duplicate donor pass");
+  Check(!((IEnumerable<string>)Call("JointAttackSteps",home,target,faction)).Any(),"same donor set skipped across independent passes");
+  b.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){CMHBAAEHCPF=10000});
+  Check(((IEnumerable<string>)Call("JointAttackSteps",home,target,faction)).Any(),"new garrison invalidates the negative pool without waiting");
+  Console.WriteLine("PASS r183 negative donor cache and live garrison invalidation");
   Console.WriteLine("PASS r182 joint donor exclusion across targets");
   Check(screened.Count>0&&screened.All(p=>p=="joint-offense-source")&&Groups.Count==0,"one viable city uses no pathfinding");
   Console.WriteLine("PASS r180 joint operation: zero route phases for one city or one eligible source");

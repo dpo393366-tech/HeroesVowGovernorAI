@@ -51,9 +51,14 @@ public static class Campaign81Tests {
   home.AMPFPDCFKML.CJOMACINGIP=0;NavMesh.Blocked=true;Run();NavMesh.Blocked=false;
   Check(t.Dismissed,"stranded relief at safe origin reclaimed once without a road");
   Setup();Call("ResetWork");g=Goals[t.Pointer];Set("Returning",true);Set("Ordered",true);Set("ExitWar",w);Set("ExitName",w.DJCAONNAOAG);Set("ExitPosition",t.Position);Set("ExitParent",470);Set("OrderedDay",(double)FDJBDOAONLG.PLOCBFJAEHB);
-  Set("OrderTarget",home.GNBJMIDPNMF);t.m_targetCity=home.GNBJMIDPNMF;t.m_isEnterCity=true;t.m_deployState=BCLMBKEEEMG.Expedition;
+  Set("Goal",home.GNBJMIDPNMF);Set("OrderTarget",home.GNBJMIDPNMF);t.m_targetCity=home.GNBJMIDPNMF;t.m_isEnterCity=true;t.m_deployState=BCLMBKEEEMG.Expedition;
   parent.m_belongPower="F";w.MALCGFIEDGL[0]="F";
   var merge=typeof(StrategicSupport).GetNestedType("ArmyTransferScope",BindingFlags.NonPublic).GetMethod("BeginMergeTransfer",BindingFlags.NonPublic|BindingFlags.Static);
+  t.m_isStarting=true;t.m_isEnterCity=false;t.m_targetCity="";
+  Check(!(bool)Call("BeforeSplitReadmission",w,t),"protect original battle before model startup restores the return order");
+  t.m_isPrivate=true;Check((bool)Call("BeforeSplitReadmission",w,t),"private order takes precedence");t.m_isPrivate=false;
+  t.m_isStarting=false;t.m_targetCity=home.GNBJMIDPNMF;t.m_isEnterCity=true;
+  t.m_targetWarInfo=w;Check((bool)Call("BeforeSplitReadmission",w,t),"explicit new reinforcement permitted");t.m_targetWarInfo=null;
   Check(!(bool)merge.Invoke(null,new object[]{t,parent,null}),"outbound child cannot immediately merge into its parent");
   Check(!(bool)Call("LeavingSplitFront",t,new BKEDHFGELMK()),"different battle unaffected");
   t.Position=new(100);Check(!(bool)Call("LeavingSplitFront",t,w),"exit guard expires after separation");

@@ -42,10 +42,18 @@ public sealed partial class StrategicSupport {
   // Expired or no-longer-authorized staging does not strand native shipments:
   // their cargo still reaches its friendly city; only the extra attack claim ends.
   if(huntMusters.TryGetValue(key,out var old)&&old.Until<day){huntMusters.Remove(key);Note($"hunt-muster-ended target={enemy.m_id} city={old.City} reason=deadline nativeShipmentsRetained=true");yield break;}
+  if(old!=null){
+   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(old.City,out var locked)||locked?.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI)yield break;
+   if(CityConvoys().Any(t=>t.m_belongPower==f.GOFNAOOIJBI&&t.m_toCity==old.City&&t.m_listArmy?.Count>0))yield break;
+   if(HuntMusterMissing(locked,f,enemy)<=0)yield break;
+  }
   var destinations=new List<(DPEPLODJFLG City,int Days)>();
   var region=JGPEBEJLCDM.OMNPCANJLCK(enemy.GetPosition());
   foreach(var c in cities.Where(c=>c?.AMPFPDCFKML!=null&&NearHuntRegion(c,f,region)).ToArray()){
    yield return "hunt-muster-destination";if(!CurrentFaction(f)||!Raider(enemy)||enemy.m_warInfo!=null)yield break;
+   // Once a load has left, a covered deficit is a wait, never a reason
+   // to reverse the flow by promoting a previous donor to staging.
+   if(old!=null&&old.City!=c.GNBJMIDPNMF||WaitingForHuntFood(c,enemy))continue;
    if(!RaiderNear(c,f,enemy))continue;
    string blocked=!SafeLogisticsEndpoint(c,f)?"unsafe-logistics-endpoint":!AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO)?"governor-policy":CapacityRoom(c,AttackTeams())<=0?"staging-full":HuntMusterMissing(c,f,enemy)<=0?"no-measured-deficit-or-inbound-covered":null;
    if(blocked!=null){if(Gate("hunt-muster-block:"+enemy.m_id+":"+c.GNBJMIDPNMF,30))Note($"hunt-muster-block target={enemy.m_id} staging={c.GNBJMIDPNMF} reason={blocked}");continue;}
@@ -58,6 +66,8 @@ public sealed partial class StrategicSupport {
   foreach(var phase in RankCityRoutes(cities.ToList(),destination,f,true,ranked)){yield return "hunt-muster-"+phase;if(!CurrentFaction(f)||!Raider(enemy)||enemy.m_warInfo!=null)yield break;}
   foreach(var donor in ranked){
    yield return "hunt-muster-source";if(!CurrentFaction(f)||!Raider(enemy)||enemy.m_warInfo!=null)yield break;
+   if(HomeDefensePending(f,AttackTeams())||!RaiderNear(destination,f,enemy)||
+      huntMusters.TryGetValue(key,out var current)&&current.City!=destination.GNBJMIDPNMF)yield break;
    long need=HuntMusterMissing(destination,f,enemy);int room=CapacityRoom(destination,AttackTeams());if(need<=0||room<=0)break;
    var source=donor.City;if(source.Pointer==destination.Pointer||HuntMusterCity(source)||!SafeLogisticsEndpoint(source,f)||!AttackPermission(source,f,source.AMPFPDCFKML.LDLIJCDHLGO)||!AttackPermission(destination,f,destination.AMPFPDCFKML.LDLIJCDHLGO))continue;
    int days=CapacityJourneyDays(donor.Length,Wo_TransportTeamCtrl.GetMoveSpeed(f.GOFNAOOIJBI),JGPEBEJLCDM.LFNFDGLKAMD());if(days<1||days>20)continue;

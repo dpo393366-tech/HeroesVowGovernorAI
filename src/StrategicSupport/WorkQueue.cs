@@ -57,7 +57,20 @@ public sealed class WorkQueue
    long allocated=measured!=null?GC.GetAllocatedBytesForCurrentThread():0;
    bool more=false;long at=measured!=null||slow!=null?Stopwatch.GetTimestamp():0;string stage="end";
    bool previousStep=InStep;StepToken++;InStep=true;
-   try{more=j.Steps.MoveNext();if(more)stage=j.Steps.Current;}catch(Exception e){error(e);}finally{InStep=previousStep;}
+   try{
+    // Several hundred unrelated jobs used to separate tiny roster slices.
+    // Coalesce only cheap planning reads. Keep hard boundaries before native
+    // commands and between commits, with the emergency lane still first.
+    bool staff=j.Key.StartsWith("staffing:")||j.Key.StartsWith("staffing-urgent:");
+    long begin=staff?Stopwatch.GetTimestamp():0;
+    for(int batch=0;;batch++){
+     more=j.Steps.MoveNext();if(!more){stage="end";break;}stage=j.Steps.Current;
+     if(!staff||batch>=5||j.Generation!=generation||stage is not ("staffing-roster" or "relocation-index" or "relocation-revalidate" or "relocation-source" or "relocation-target" or "staffing-ability" or "relocation-candidate"))break;
+     long now=Stopwatch.GetTimestamp();
+     if((now-begin)*1000d/Stopwatch.Frequency>=.25||(now-start)*1000d/Stopwatch.Frequency>=budgetMs)break;
+     StepToken++;
+    }
+   }catch(Exception e){more=false;error(e);}finally{InStep=previousStep;}
    LastStepAllocatedBytes=0;
    if(measured!=null){
     double elapsed=(Stopwatch.GetTimestamp()-at)*1000d/Stopwatch.Frequency;

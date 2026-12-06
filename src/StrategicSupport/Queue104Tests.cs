@@ -20,6 +20,11 @@ public static class Queue104Tests {
   var repeat=((IEnumerable<string>)Call("RecruitmentQueueSteps",f)).ToList();
   Check(!repeat.Contains("recruit-roster"),"5634 excluded officers require zero repeat census slices");
   Check(ReferenceEquals(firstIndex,Call("CurrentOfficerIndex")),"same census reused on empty repeat");
+  var empty=typeof(StrategicSupport).GetField("emptySearch",F).GetValue(null);
+  Check(empty!=null&&(bool)Call("SkipEmptySearch",firstIndex,"F",Head,2,1,new HashSet<string>()),"empty queue avoids repeated candidate checks");
+  Check(!(bool)Call("SkipEmptySearch",firstIndex,"F",Head,2,1,new HashSet<string>{"new-captive"}),"new prisoner bypasses empty result");
+  Check(!(bool)Call("SkipEmptySearch",firstIndex,"F",Head+1,2,1,new HashSet<string>()),"replacement request bypasses empty result");
+  Console.WriteLine("PASS r183 empty search, prisoner and queue replacement");
   Call("ResetWork");Check(!ReferenceEquals(firstIndex,Call("CurrentOfficerIndex")),"world reset drops shared census");
   Console.WriteLine("PASS r182 repeated recruitment shares officer index and world reset invalidates");
   var newlyAvailable=Add("available",true,90);Drain();Check(Targeted(newlyAvailable),"immediately discovers new eligible officer");

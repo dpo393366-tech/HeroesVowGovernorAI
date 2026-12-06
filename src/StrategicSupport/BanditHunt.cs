@@ -53,6 +53,42 @@ public sealed partial class StrategicSupport {
   if(power<minimum)return committed?"major-power-deficit":"departure-power-insufficient";
   return null;
  }
+ // A local hunt has a bounded round trip and no siege garrison.
+ // Count unique retained units only. Incoming threats veto the hunt separately.
+ static long HuntHomeFloor(DPEPLODJFLG c,GCABJCKPBLL f,Wo_DeployTeamCtrl leaving){
+  if(IncomingHostile(c,f))return AttackHomeFoodFloor(c,f,leaving);
+  var away=TeamTroops(leaving);long retained=0;
+  if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var u in c.AMPFPDCFKML.PBJLDMLAPFH)
+   if(u!=null&&away.Add(u.Pointer))retained+=Math.Max(0,u.CMHBAAEHCPF);
+  return Math.Max(10000,retained*30L);
+ }
+ sealed class HuntWait {
+  public double Day;public long MinimumStock;public int Units,Officers;public string Owner;
+  public HashSet<IntPtr> Roster;
+ }
+ static readonly Dictionary<string,HuntWait> huntWaits=new();
+ static string HuntWaitKey(DPEPLODJFLG c,Wo_DeployTeamCtrl enemy)=>c.Pointer+"/"+HuntProbeKey(enemy);
+ static void WaitForHuntFood(DPEPLODJFLG c,GCABJCKPBLL f,Wo_DeployTeamCtrl enemy,Wo_DeployTeamCtrl team){
+  if(huntWaits.Count>=512)huntWaits.Clear();
+  var row=c.AMPFPDCFKML;var roster=new HashSet<IntPtr>();
+  if(row.PBJLDMLAPFH!=null)foreach(var u in row.PBJLDMLAPFH)if(u!=null)roster.Add(u.Pointer);
+  roster.UnionWith(TeamTroops(team));
+  long floor=HuntHomeFloor(c,f,team),trip=Math.Max(0L,(long)team.GetOneDayFood()*team.m_targetFoodDay-team.GetFood());
+  huntWaits[HuntWaitKey(c,enemy)]=new(){Owner=f.GOFNAOOIJBI,Day=FDJBDOAONLG.PLOCBFJAEHB,MinimumStock=floor+trip,Units=roster.Count,Roster=roster,Officers=c.KMPECJMDLEB?.Count??0};
+ }
+ static bool WaitingForHuntFood(DPEPLODJFLG c,Wo_DeployTeamCtrl enemy){
+  if(huntWaits.Count==0)return false;
+  string key=HuntWaitKey(c,enemy);if(!huntWaits.TryGetValue(key,out var wait))return false;
+  var row=c.AMPFPDCFKML;double age=FDJBDOAONLG.PLOCBFJAEHB-wait.Day;
+  if(age>=0&&age<7&&row.FCCCAEMCIEL==wait.Owner&&row.CJOMACINGIP-ReservedFood(c.GNBJMIDPNMF)<wait.MinimumStock&&
+     (c.KMPECJMDLEB?.Count??0)==wait.Officers&&row.PBJLDMLAPFH?.Count==wait.Units){
+   bool unchanged=true;foreach(var u in row.PBJLDMLAPFH)if(u==null||!wait.Roster.Contains(u.Pointer)){unchanged=false;break;}
+   if(unchanged)return true;
+  }
+  huntWaits.Remove(key);failedCombatProbes.Remove(c.GNBJMIDPNMF+"/"+HuntProbeKey(enemy));return false;
+ }
+ static bool HuntFoodSafe(DPEPLODJFLG c,GCABJCKPBLL f,Wo_DeployTeamCtrl army)=>
+  OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),HuntHomeFloor(c,f,army),army.GetOneDayFood(),army.m_targetFoodDay,army.GetFood());
  static IEnumerable<string> HuntSteps(GCABJCKPBLL f){
   if(!Ready()||!CurrentFaction(f))yield break;
   var initial=AttackTeams();var targets=initial.Where(Raider).ToArray();
@@ -93,6 +129,7 @@ public sealed partial class StrategicSupport {
     if(teams.Any(t=>t.m_belongPower==f.GOFNAOOIJBI&&(t.m_assembleCity==c.GNBJMIDPNMF&&t.m_deployState==BCLMBKEEEMG.Assemble||t.m_attackTarget?.Pointer==enemy.Pointer)))continue;
     var reserved=AttackReserved(teams);
     if(!ViableSource(c,teams,reserved)||MissionStock(c,f,teams,true,reserved).Budget<=0||f.HEJGKKKAHMB<MobilizationCost(c))continue;
+    if(WaitingForHuntFood(c,enemy)){unavailable.Add(c.Pointer);continue;}
     if(!CombatProbeReady(c,HuntProbeKey(enemy),HuntPower(enemy),teams))continue;
     if(!HuntRoute(c,f,enemy,out int days))continue;
     Wo_DeployTeamCtrl team=null;
@@ -107,9 +144,10 @@ public sealed partial class StrategicSupport {
      RememberHuntPower(c,enemy,team);
      Note($"hunt-power-probe city={c.GNBJMIDPNMF} target={enemy.m_id} rawSelected={RawArmy(team)} actualAdjusted={actual} requiredAdjusted={required} soldiers={team.GetSoldierNum(false)} sameScale=true");
      if(actual<required){DismissSupport(team);FailedProbe(c,HuntProbeKey(enemy),required);Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} reason=assembled-power-insufficient actualAdjusted={actual} requiredAdjusted={required}");continue;}
-     string finalBlock=!Raider(enemy)||enemy.m_warInfo!=null?"target-ended":HomeDefensePending(f,AttackTeams())||IncomingHostile(c,f)?"source-invaded":!AttackPermission(c,f,gov)?"governor-policy":team.GetMorale()<60?"low-morale":!OffensivePolicy.FoodSafe(c.AMPFPDCFKML.CJOMACINGIP,ReservedFood(c.GNBJMIDPNMF),CityFoodFloor(c,f.GOFNAOOIJBI),team.GetOneDayFood(),team.m_targetFoodDay,team.GetFood())?"source-food-reserve":null;
+     string finalBlock=!Raider(enemy)||enemy.m_warInfo!=null?"target-ended":HomeDefensePending(f,AttackTeams())||IncomingHostile(c,f)?"source-invaded":!AttackPermission(c,f,gov)?"governor-policy":team.GetMorale()<60?"low-morale":!HuntFoodSafe(c,f,team)?"source-food-reserve":null;
      if(finalBlock!=null){
-      Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} team={team.m_id} reason={finalBlock} actualAdjusted={actual} requiredAdjusted={required} morale={team.GetMorale()} cityFood={c.AMPFPDCFKML.CJOMACINGIP} reservedFood={ReservedFood(c.GNBJMIDPNMF)} homeFoodFloor={CityFoodFloor(c,f.GOFNAOOIJBI)} loadedFood={team.GetFood()} dailyFood={team.GetOneDayFood()} plannedFoodDays={team.m_targetFoodDay}");
+      if(finalBlock=="source-food-reserve"){unavailable.Add(c.Pointer);WaitForHuntFood(c,f,enemy,team);}
+      Note($"hunt-block city={c.GNBJMIDPNMF} target={enemy.m_id} team={team.m_id} reason={finalBlock} actualAdjusted={actual} requiredAdjusted={required} morale={team.GetMorale()} cityFood={c.AMPFPDCFKML.CJOMACINGIP} reservedFood={ReservedFood(c.GNBJMIDPNMF)} homeFoodFloor={HuntHomeFloor(c,f,team)} loadedFood={team.GetFood()} dailyFood={team.GetOneDayFood()} plannedFoodDays={team.m_targetFoodDay}");
       DismissSupport(team);FailedProbe(c,HuntProbeKey(enemy),required);continue;
      }
      team.m_targetCity="";team.m_isEnterCity=false;team.m_attackTarget=enemy;
@@ -139,6 +177,7 @@ public sealed partial class StrategicSupport {
   var anchor=c;
   if(!string.IsNullOrEmpty(o.RallyCity)&&(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.RallyCity,out anchor)||anchor.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI))return "rendezvous-owner-changed";
   if(IncomingHostile(c,f)||o.Team.m_deployState==BCLMBKEEEMG.Assemble&&HomeDefensePending(f,AttackTeams())||!RaiderNear(anchor,f,o.Target))return "defense-priority-or-target-left";
+  if(o.Team.m_deployState==BCLMBKEEEMG.Assemble&&o.Team.m_targetFoodDay>0&&!HuntFoodSafe(c,f,o.Team))return "source-food-reserve";
   string strength=HuntStrengthBlock(o.Team.GetCombatVal(),o.Target,o.Team.m_deployState!=BCLMBKEEEMG.Assemble);
   if(strength!=null)return strength;
   if(o.Team.GetMorale()<40)return "low-morale";

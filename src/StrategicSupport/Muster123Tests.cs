@@ -20,6 +20,11 @@ public static class Muster123Tests {
   Check(staging.AMPFPDCFKML.PBJLDMLAPFH.Count==before&&staging.Last==null,"no phantom early credit and no understrength expedition");
   Check(a.AMPFPDCFKML.PBJLDMLAPFH.Count>=4&&b.AMPFPDCFKML.PBJLDMLAPFH.Count>=4,"both donors retain physical defense");
   Check(convoys.All(t=>t.m_toCity=="Runan")&&(long)Call("HuntMusterMissing",staging,faction,enemy)==0,"incoming troops fully reserve the remaining estimated need");
+  var rival=new Wo_DeployTeamCtrl{Combat=12000};rival.m_dicDeployArmy["officer"]=new(){new(){CMHBAAEHCPF=6000}};
+  Call("RememberHuntPower",a,enemy,rival);a.Capacity=40;
+  var pending183=((IEnumerable<string>)Call("HuntMusterSteps",faction,enemy)).ToList();
+  Check(!pending183.Contains("hunt-muster-source")&&Convoys().Count==2,"no change of anchor while incoming cargo covers original deficit");
+  Console.WriteLine("PASS r183 stable muster under competing destination and inbound cargo");
   Drain("HuntMusterSteps",faction,enemy);Check(Convoys().Count==2,"repeat decision cannot double book incoming cargo");
   Check((bool)Call("HuntMusterCity",staging),"staging is protected from extra offensive planning while assembling");
   foreach(var t in convoys){foreach(var u in t.m_listArmy){u.HBNILBFAPJA=LGEJGPLIEHN.None;staging.AMPFPDCFKML.PBJLDMLAPFH.Add(u);}staging.AMPFPDCFKML.CJOMACINGIP+=t.m_food;JCCFMNEPIHL.MAFOJGCMMMI.Remove(t.m_id);t.Recycle();}

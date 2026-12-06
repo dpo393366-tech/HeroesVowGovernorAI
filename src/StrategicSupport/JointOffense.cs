@@ -8,6 +8,35 @@ public sealed partial class StrategicSupport {
  static readonly Dictionary<string,JointAttack> jointAttacks=new();
  static readonly Dictionary<IntPtr,JointAttack> jointAttackTeams=new();
  static readonly Dictionary<string,(double Until,long Capacity,int Required)> jointAttackRetries=new();
+ // Only negative availability is shared. Never reuse approval, a path,
+ // combat strength or a reservation. The donor set is stage-dependent.
+ static readonly Dictionary<string,(double Day,int Stamp)> shortPools=new();
+ static string PoolKey(GCABJCKPBLL f,string enemy,List<DPEPLODJFLG> pool)=>
+  f.GOFNAOOIJBI+"/"+enemy+"/"+string.Join(",",pool.Select(x=>x.Pointer.ToInt64()).OrderBy(x=>x));
+ static int PoolStamp(GCABJCKPBLL f,List<DPEPLODJFLG> pool,List<Wo_DeployTeamCtrl> teams){
+  var stamp=new HashCode();stamp.Add(f.HEJGKKKAHMB/10000);
+  foreach(var c in pool.OrderBy(c=>c.Pointer.ToInt64())){
+   var row=c.AMPFPDCFKML;stamp.Add(row?.FCCCAEMCIEL);stamp.Add(row?.LDLIJCDHLGO);stamp.Add(c.NPKOEOFGNCK());
+   if(row==null)continue;
+   if(f.FCMJCOGCDFK.TryGetValue(row.LDLIJCDHLGO??"",out var g)&&g!=null){stamp.Add(g.HJDLBLHKFGL);stamp.Add(g.HNKGEINDHNC);}
+   stamp.Add(c.KMPECJMDLEB?.Count??0);stamp.Add(row.CJOMACINGIP/100000);
+   if(row.PBJLDMLAPFH!=null)foreach(var unit in row.PBJLDMLAPFH)if(unit!=null){
+    stamp.Add(unit.Pointer);stamp.Add(unit.CMHBAAEHCPF/1000);stamp.Add(unit.HBNILBFAPJA);
+   }
+  }
+  foreach(var t in teams)if(t.m_belongPower==f.GOFNAOOIJBI||!string.IsNullOrEmpty(t.m_targetCity)&&War(f,t.m_belongPower)){
+   stamp.Add(t.m_id);stamp.Add(t.m_targetCity);stamp.Add(t.m_deployState);
+  }
+  return stamp.ToHashCode();
+ }
+ static bool ShortPool(GCABJCKPBLL f,string enemy,List<DPEPLODJFLG> pool,List<Wo_DeployTeamCtrl> teams){
+  if(shortPools.Count==0)return false;
+  string key=PoolKey(f,enemy,pool);if(!shortPools.TryGetValue(key,out var prev))return false;
+  double age=FDJBDOAONLG.PLOCBFJAEHB-prev.Day;
+  if(age<0||age>=9||prev.Stamp!=PoolStamp(f,pool,teams)){shortPools.Remove(key);return false;}
+  if(Gate("joint-pool-wait:"+key,15))Note($"joint-pool-wait faction={f.GOFNAOOIJBI} enemy={enemy} donors={pool.Count} age={age:F1} reason=unchanged-shortage");
+  return true;
+ }
  static string JointAttackKey(string faction,string target)=>faction+"/"+target;
  static bool JointAttackOwned(Wo_DeployTeamCtrl t)=>t&&jointAttackTeams.TryGetValue(t.Pointer,out var g)&&!g.Ending&&g.World==AKPDLMELHJO.GLCKKGJNMFO?.Pointer&&g.Members.Any(o=>o.Id==t.m_id&&o.Team.Pointer==t.Pointer&&o.Faction==t.m_belongPower);
  static bool JointOperationOwned(Wo_DeployTeamCtrl t)=>JointHuntOwned(t)||JointAttackOwned(t);
@@ -19,7 +48,7 @@ public sealed partial class StrategicSupport {
   bool retrying=jointAttackRetries.TryGetValue(key+"/"+stage.GNBJMIDPNMF,out var retry);
   if(jointAttacks.ContainsKey(key)||retrying&&FDJBDOAONLG.PLOCBFJAEHB<retry.Until)yield break;
   long capacity=0;int donors=0;
-  var pool=JointDonors(stage,f);if(pool.Count<2)yield break;
+  var pool=JointDonors(stage,f);if(pool.Count<2||ShortPool(f,target.AMPFPDCFKML.FCCCAEMCIEL,pool,AttackTeams()))yield break;
   foreach(var c in pool){
    yield return "joint-candidate-capacity";
    if(jointAttacks.ContainsKey(key)||!CurrentFaction(f)||target?.AMPFPDCFKML==null)yield break;
@@ -54,7 +83,7 @@ public sealed partial class StrategicSupport {
   if(jointAttacks.ContainsKey(key)||!CurrentFaction(f)||retrying&&FDJBDOAONLG.PLOCBFJAEHB<retry.Until)yield break;
   var donors=JointDonors(stage,f);if(donors.Count<2)yield break;
   var snapshot=AttackTeams();
-  if(!EnemyTarget(stage,target,f,stage.AMPFPDCFKML.LDLIJCDHLGO,snapshot))yield break;
+  if(ShortPool(f,enemy,donors,snapshot)||!EnemyTarget(stage,target,f,stage.AMPFPDCFKML.LDLIJCDHLGO,snapshot))yield break;
   int required=AttackDefense(target,snapshot);
   var choices=new List<(DPEPLODJFLG City,int Days)>();long capacity=0;
   var g=new JointAttack{Key=key,Faction=f.GOFNAOOIJBI,Enemy=target.AMPFPDCFKML.FCCCAEMCIEL,Target=target,Stage=stage,World=AKPDLMELHJO.GLCKKGJNMFO.Pointer,Required=required,Capacity=capacity};jointAttacks[key]=g;
@@ -70,7 +99,11 @@ public sealed partial class StrategicSupport {
     if(JointAttackSource(c,target,f,AttackTeams(),out long budget)){capacity+=budget;eligible.Add(c);}
    }
    g.Capacity=capacity;
-   if(eligible.Count<2){unavailable.Add(g.Enemy??"");preparationReason="fewer-than-two-eligible-sources";yield break;}
+   if(eligible.Count<2){
+    if(shortPools.Count>512)shortPools.Clear();
+    shortPools[PoolKey(f,g.Enemy,donors)]=(FDJBDOAONLG.PLOCBFJAEHB,PoolStamp(f,donors,AttackTeams()));
+    unavailable.Add(g.Enemy??"");preparationReason="fewer-than-two-eligible-sources";yield break;
+   }
    if(retrying&&capacity<=retry.Capacity*1.1&&required>=retry.Required*.9){ReleaseJointAttack(g);yield break;}
    var attackPath=new RoutePlan();foreach(var phase in AttackRouteSteps(stage,target,f,attackPath)){yield return "joint-offense-"+phase;if(g.Ending)yield break;}
    if(!attackPath.Success){preparationReason="attack-route-blocked";yield break;}
@@ -135,7 +168,7 @@ public sealed partial class StrategicSupport {
   if(g.Ending)return;ReleaseJointAttack(g);Note($"offense-joint-ended faction={g.Faction} target={g.Target?.GNBJMIDPNMF} reason={reason} members={g.Members.Count}");
   if(g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)return;
   bool insufficient=reason.StartsWith("insufficient-combined-power",StringComparison.Ordinal)||reason.StartsWith("deadline-",StringComparison.Ordinal);
-  if(g.Stage!=null)jointAttackRetries[g.Key+"/"+g.Stage.GNBJMIDPNMF]=(FDJBDOAONLG.PLOCBFJAEHB+15,insufficient?g.Capacity:-1,g.Required);
+  if(g.Stage!=null&&reason!="fewer-than-two-eligible-sources")jointAttackRetries[g.Key+"/"+g.Stage.GNBJMIDPNMF]=(FDJBDOAONLG.PLOCBFJAEHB+15,insufficient?g.Capacity:-1,g.Required);
   foreach(var o in g.Members)ReturnJointMember(o,g);
  }
  static void ReturnJointMember(AttackOrder o,JointAttack g){

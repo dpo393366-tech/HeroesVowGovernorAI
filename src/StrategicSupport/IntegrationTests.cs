@@ -15,7 +15,7 @@ namespace BepInEx.Unity.IL2CPP{public class BasePlugin{public BepInEx.Logging.Ma
 namespace HarmonyLib{
  public class HarmonyMethod{public HarmonyMethod(Type t,string s){}}
  public class Harmony{public Harmony(string s){}public void UnpatchSelf(){}public void Patch(object o,HarmonyMethod prefix=null,HarmonyMethod postfix=null,HarmonyMethod finalizer=null){}}
- public static class AccessTools{public static object Method(Type t,string s)=>null;}
+ public static class AccessTools{public static object Method(Type t,string s,params Type[] args)=>null;}
 }
 namespace UnityEngine{
  public class MonoBehaviour{public MonoBehaviour(IntPtr p){}}

@@ -79,12 +79,12 @@ public sealed partial class StrategicSupport
         if(steps.Count>1&&Gate("layout-log:"+city.GNBJMIDPNMF,10))Note($"layout-plan city={city.GNBJMIDPNMF} depth={steps.Count} sequence={string.Join(" -> ",steps.Select(i=>shortlist[i].Action.Id+"@"+shortlist[i].Action.District))} cashBudget={cash}");
         complete(shortlist[steps[0]],intent);yield return true;
     }
-    static void CommitLayout(DPEPLODJFLG city,LayoutIntent intent)
+    static void CommitLayout(DPEPLODJFLG city,LayoutIntent intent,FNAFEMNNBKP block,LayoutRevision paid)
     {
         if(intent==null)return;if(intent.Keys.Count>0)intent.Keys.RemoveAt(0);
         // Registration changes occupied cells. Retain the pre-payment catalog
         // so even a synchronous technology change invalidates the next purchase.
-        if(intent.Keys.Count>0&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(intent.Faction,out var f))intent.Revision=CaptureLayoutInputs(city,f,intent.Revision);
+        if(intent.Keys.Count>0)intent.Revision=paid.AfterPurchase(block);
         if(intent.Keys.Count>0)layoutIntents[city.GNBJMIDPNMF]=intent;else layoutIntents.Remove(city.GNBJMIDPNMF);
     }
     // 1 = purchased, 2 = valid plan awaiting resources, 0 = needs planning.
@@ -107,7 +107,7 @@ public sealed partial class StrategicSupport
         if(choices.Count==0){refresh=true;return 0;}
         foreach(var choice in choices){
             string district=choice.District.GNBJMIDPNMF;
-            if(change!=null&&(!plan.Revision.Districts.TryGetValue(district,out var old)||!revision.Districts.TryGetValue(district,out var now)||old!=now))continue;
+            if(change!=null&&(!plan.Revision.Districts.TryGetValue(district,out var old)||!revision.Districts.TryGetValue(district,out var now)||!old.Buildings.SequenceEqual(now.Buildings)))continue;
             if(!CurrentPlot(c,choice.District,choice.Place,choice.Action.Tiles)||!choice.Place.CDCOIGLLMGL(choice.Building)){refresh=true;continue;}
             string blocked=BuildBlock(c,f,choice.Building,LocalReserve(c));
             if(blocked=="cash"||blocked=="research-or-strategy-points"||blocked=="upgrade-or-item-cost")return 2;

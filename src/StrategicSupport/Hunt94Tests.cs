@@ -70,6 +70,18 @@ public static class Hunt94Tests {
  }
  public static void Run(){
   PatrolTest();Allied178();
+  Setup();var units183=source.AMPFPDCFKML.PBJLDMLAPFH;units183.Clear();
+  for(int i=0;i<11;i++)units183.Add(new(){CMHBAAEHCPF=10000});
+  var army183=new Wo_DeployTeamCtrl{m_targetFoodDay=60,Food=0};
+  army183.m_dicDeployArmy["leader"]=new(){units183[0],units183[1],units183[2]};
+  source.PPDFGFECLKN.Add(new DPEPLODJFLG{GNBJMIDPNMF="border183",AMPFPDCFKML=new(){FCCCAEMCIEL="enemy"}});
+  source.AMPFPDCFKML.CJOMACINGIP=3606381;
+  Check((long)Call("HuntHomeFloor",source,faction,army183)==2400000,"only remaining 80k need local reserve");
+  Check((bool)Call("HuntFoodSafe",source,faction,army183),"historical food covers garrison and journey");
+  source.AMPFPDCFKML.CJOMACINGIP=2300000;Check(!(bool)Call("HuntFoodSafe",source,faction,army183),"reserve never spent");
+  Call("WaitForHuntFood",source,faction,enemy,army183);Check((bool)Call("WaitingForHuntFood",source,enemy),"skip unchanged underfunded muster");
+  source.AMPFPDCFKML.CJOMACINGIP=3606381;Check(!(bool)Call("WaitingForHuntFood",source,enemy),"delivery wakes immediately");
+  Console.WriteLine("PASS r183 hunt food: 110k roster, 30k leaving, reserve and supply wakeup");
   Setup(100);
   var border181=new DPEPLODJFLG{GNBJMIDPNMF="fort181",BKBGONADDJA=new(-10)};
   border181.AMPFPDCFKML.FCCCAEMCIEL="enemy";border181.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){CombatValue=90000,CMHBAAEHCPF=90000});
