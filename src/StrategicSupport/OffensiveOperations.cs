@@ -34,7 +34,7 @@ public sealed partial class StrategicSupport
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"StartCamp"),postfix:H(nameof(AfterCampaignCamp)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"StartDeploy"),prefix:H(nameof(GuardAttackStart)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"StartDeploy"),postfix:H(nameof(RecordDeployResult)));
-  h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"Dismiss"),prefix:H(nameof(RecordDismissal)));
+  h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"Dismiss"),prefix:H(nameof(RecordDismissalNative)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"LeaveCity"),postfix:H(nameof(RecordAttackDeparture)));
   h.Patch(AccessTools.Method(typeof(Wa_ArmyCtrl),"DrawNavigationPath"),prefix:H(nameof(BeforeArmyNavigationDrawing)));
  }
@@ -326,6 +326,10 @@ public sealed partial class StrategicSupport
  }
  static void RecordDeployResult(Wo_DeployTeamCtrl __instance){
   try {RouteNewRelief(__instance);AfterInterceptDeploy(__instance);NotifyDefense(__instance);if(__instance!=null&&Gate("deploy-result:"+__instance.m_id,30))Note($"native-deploy-result team={__instance.m_id} faction={__instance.m_belongPower} source={__instance.m_assembleCity} target={__instance.m_targetCity} state={__instance.m_deployState} active={__instance.gameObject.activeSelf} tracked={attackOrders.ContainsKey(__instance.Pointer)} departureRequiresLeaveCity=true");}catch(Exception e){Error(e);}
+ }
+ static bool RecordDismissalNative(Wo_DeployTeamCtrl __instance,bool __0,bool __1){
+  if(KeepProvisionedSupport(__instance,__0,__1)||KeepCityBattleReinforcement(__instance,__0,__1))return false;
+  return RecordDismissal(__instance);
  }
  static bool RecordDismissal(Wo_DeployTeamCtrl __instance){
   if(PreserveDeployedInterception(__instance))return false;

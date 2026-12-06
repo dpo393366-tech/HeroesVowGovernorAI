@@ -13,7 +13,7 @@ public sealed partial class StrategicSupport {
  static bool CampBattleNeedAt(Wo_DeployTeamCtrl t,BKEDHFGELMK war,GCABJCKPBLL f,List<Wo_DeployTeamCtrl> teams,double eta,out int need,out int side){
   need=0;side=WarSide(war,f.GOFNAOOIJBI);
   if(side<0||Soldiers(war,0,IsDirect(war))<=0||Soldiers(war,1,IsDirect(war))<=0||!BattleOpponent(f,war,side)||!CampSupportPermission(t,f)||!teams.Any(x=>Same(x.m_warInfo,war))||!double.IsFinite(eta)||eta>maxTravelSeconds.Value)return false;
-  if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+15))return false;
+  if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays))return false;
   var friends=new List<ReinforcementTimeline.Wave>();var enemies=new List<ReinforcementTimeline.Wave>();
   foreach(var x in teams)if(x.Pointer!=t.Pointer&&x.m_warInfo==null&&Same(x.m_targetWarInfo,war)){
    double arrival=TeamArrival(x,war.HBDCHNBAMFL);if(!double.IsFinite(arrival))continue;

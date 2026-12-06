@@ -128,6 +128,12 @@ public sealed partial class StrategicSupport
             if(timely<=0||homeCombat-sentCombat+timely<baselineRaw||total-sent+timelyMen<baselineMen)valid=false;
         }
         if(!valid){DismissSupport(team);return Fail($"native-result-invalid sentUnits={ids.Count} sentOfficers={sentOfficers.Count} keptOfficers={officers.Count-sentOfficers.Count} sentPower={sentCombat} keptPower={homeCombat-sentCombat} requiredKeep={keepCombat}");}
+        // GetOne reuses a recycled host without clearing m_startAssembleDay.
+        // Only this freshly generated, validated nomination is safe to reset:
+        // every selected unit is still available in its authoritative home roster.
+        // Existing armies and native children never pass through this boundary.
+        if(team.m_deployState==BCLMBKEEEMG.Assemble&&(team.m_listAssemblyCtrl?.Count??0)==0&&team.m_warInfo==null&&team.m_targetWarInfo==null)
+            team.m_startAssembleDay=0;
         if(Gate("assembly-command:"+city.GNBJMIDPNMF,15))Note($"assembly-command city={city.GNBJMIDPNMF} team={team.m_id} purpose={(offenseGenerating?"attack":"support")} requestedPower={requested} actualAdjusted={team.GetCombatVal()} homeOfficers={officers.Count} keepOfficers={keepOfficers} selectedUnits={selected.Count} selectedSoldiers={pickedSoldiers} selectedRawPower={pickedPower} sentUnits={ids.Count} sentOfficers={sentOfficers.Count} sentSoldiers={sent} unselectedSoldiers={total-pickedSoldiers} unassignedSelectedSoldiers={pickedSoldiers-sent} nativeCommandCaps=true transportFallback=false");
         if(urgent){
             if(IncomingHostile(city,faction)||city.NPKOEOFGNCK()){DismissSupport(team);return Fail("emergency-source-invaded-during-assembly");}

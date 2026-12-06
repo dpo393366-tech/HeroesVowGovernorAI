@@ -1,7 +1,12 @@
 using System;using System.Linq;using System.Collections.Generic;using UnityEngine;
 public sealed partial class StrategicSupport {
  static bool MusterStarted(Wo_DeployTeamCtrl t)=>t.m_startAssembleDay>0||(t.m_listAssemblyCtrl?.Count??0)>0;
- static bool CanNativeMuster(Wo_DeployTeamCtrl t)=>t&&t.m_deployState==BCLMBKEEEMG.Assemble&&!MusterStarted(t)&&!t.m_isStarting&&t.m_warInfo==null&&t.m_targetWarInfo==null;
+ // Native OnEnable/GBCLBBLAIOB sets m_isStarting before yielding a frame.
+ // Our pending hosts are deliberately inactive during cooperative approval;
+ // that coroutine cannot clear the flag until reactivation. It does not mean
+ // soldiers have departed. Preserve the flag; native startup owns clearing it.
+ static bool CanNativeMuster(Wo_DeployTeamCtrl t)=>t&&t.m_deployState==BCLMBKEEEMG.Assemble&&!MusterStarted(t)&&t.m_warInfo==null&&t.m_targetWarInfo==null;
+ static string MusterState(Wo_DeployTeamCtrl t)=>t?$"team:{t.m_id},state:{t.m_deployState},starting:{t.m_isStarting},started:{t.m_startAssembleDay},children:{t.m_listAssemblyCtrl?.Count??0},battle:{t.m_warInfo!=null},targetBattle:{t.m_targetWarInfo!=null}":"missing-team";
  static void PrepareNativeMuster(Wo_DeployTeamCtrl t,DPEPLODJFLG stage){
   // This is the vanilla rally host, not troops teleported from a donor. Native
   // StartDeploy creates Wo_AssembleCtrl children from each hero's home city.

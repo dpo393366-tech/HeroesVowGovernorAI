@@ -78,7 +78,7 @@ public sealed partial class StrategicSupport {
    if(g.Ending)yield break;
    if(g.Members.Count==0||JointAttackPower(g)<required){preparationReason=$"insufficient-combined-power actual={JointAttackPower(g)} required={required}";yield break;}
    var approvalBlock=JointAttackBlock(g);if(approvalBlock!=null){preparationReason="approval-"+approvalBlock;yield break;}
-   if(g.Members.Any(o=>!CanNativeMuster(o.Team))){preparationReason="native-muster-state-changed";yield break;}
+   if(g.Members.Any(o=>!CanNativeMuster(o.Team))){preparationReason="native-muster-state-changed "+string.Join(";",g.Members.Select(o=>MusterState(o.Team)));yield break;}
    g.NativeMuster=true;foreach(var o in g.Members)PrepareNativeMuster(o.Team,stage);
    g.Deadline=FDJBDOAONLG.PLOCBFJAEHB+50;g.Approved=true;SaveJointAttack(g);committed=true;
    foreach(var o in g.Members){DayReady("attack-source:"+o.City,0,true);if(!o.Team.gameObject.activeSelf)o.Team.gameObject.SetActive(true);}
@@ -164,7 +164,7 @@ public sealed partial class StrategicSupport {
   double parity=required/(Math.Round(attackAdvantage.Value,3)+NativeWarFrequencyMargin());
   if(t.GetSoldierNum(false)!=men||t.GetCombatVal()<parity*.5||!AttackRoute(g.Stage,g.Target,f,out double length)){EndJointAttack(g,"merged-power-or-route");return;}
   int days=CapacityJourneyDays(length,t.GetMoveSpeed(),JGPEBEJLCDM.LFNFDGLKAMD());
-  if(days<=0||days>attackMaxDays.Value||t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days+15)){EndJointAttack(g,"merged-food-or-distance");return;}
+  if(days<=0||days>attackMaxDays.Value||t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days+TransitArrivalReserveDays)){EndJointAttack(g,"merged-food-or-distance");return;}
   if(!MoveRelief(t,g.Target,null,false,f)){t.m_targetCity="";t.m_tmpTargetCity="";EndJointAttack(g,"attack-movement-failed");return;}
   ReleaseJointAttack(g);t.m_assembleCity=lead.City;RememberCampaign(t);
   Note($"offense-joint-departed faction={g.Faction} target={g.Target.GNBJMIDPNMF} team={t.m_id} power={t.GetCombatVal()} soldiers={men} physicalArrivalVerified=true");

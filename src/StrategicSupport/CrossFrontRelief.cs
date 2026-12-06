@@ -51,7 +51,7 @@ public sealed partial class StrategicSupport {
    Wo_DeployTeamCtrl child=null;
    for(int attempt=0;attempt<3&&budget>1;attempt++){
     child=SplitArmyCore(parent,budget,true);if(!child)break;
-    if(child.GetSoldierNum(false)<=available&&child.GetCombatVal()<=powerLimit&&CampBattleNeed(child,target,f,AttackTeams(),out eta,out need,out targetSide)&&child.GetFood()>=Math.Max(1,child.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+15))break;
+    if(child.GetSoldierNum(false)<=available&&child.GetCombatVal()<=powerLimit&&CampBattleNeed(child,target,f,AttackTeams(),out eta,out need,out targetSide)&&child.GetFood()>=Math.Max(1,child.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays))break;
     child.MergeToTeam(parent);child=null;budget/=2;
    }
    if(!child)continue;

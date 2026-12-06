@@ -75,15 +75,15 @@ public sealed partial class StrategicSupport {
      var c=choice.City;if(JointHuntBlock(g)!=null||!AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO)||IncomingHostile(c,f))yield break;
      var teams=AttackTeams();if(!ViableSource(c,teams,AttackReserved(teams))||f.HEJGKKKAHMB<MobilizationCost(c)||teams.Any(t=>t.m_belongPower==f.GOFNAOOIJBI&&t.m_assembleCity==c.GNBJMIDPNMF&&t.m_deployState==BCLMBKEEEMG.Assemble))yield break;
      Wo_DeployTeamCtrl team;offenseGenerating=true;int previous=capacityTransferFoodDays;
-     try{capacityTransferFoodDays=longest+35+anchor.Days*2+15;team=GenerateSupport(c,int.MaxValue,teams,AttackReserved(teams));}finally{capacityTransferFoodDays=previous;offenseGenerating=false;}
+     try{capacityTransferFoodDays=longest+35+anchor.Days*2+TransitArrivalReserveDays;team=GenerateSupport(c,int.MaxValue,teams,AttackReserved(teams));}finally{capacityTransferFoodDays=previous;offenseGenerating=false;}
      if(!team){Note($"hunt-joint-donor-skip target={g.TargetId} source={c.GNBJMIDPNMF} reason={supportGenerationFailure}");continue;}
      var o=new HuntOrder{Team=team,Target=enemy,Id=team.m_id,TargetId=enemy.m_id,Faction=f.GOFNAOOIJBI,Source=c.GNBJMIDPNMF,RallyCity=staging.GNBJMIDPNMF,Governor=c.AMPFPDCFKML.LDLIJCDHLGO,Started=g.Started,ProgressDay=FDJBDOAONLG.PLOCBFJAEHB,Position=team.GetPosition(),Joint=g};
      g.Members.Add(o);huntOrders[team.Pointer]=o;team.m_targetCity="";team.m_isEnterCity=false;team.m_attackTarget=null;team.m_tmpTargetPos=c.BKBGONADDJA;
      if(team.gameObject.activeSelf)team.gameObject.SetActive(false);
-     team.m_targetFoodDay=longest+35+anchor.Days*2+15;
+     team.m_targetFoodDay=longest+35+anchor.Days*2+TransitArrivalReserveDays;
     }
     if(JointHuntBlock(g)!=null||JointHuntPower(g)<HuntPower(enemy))yield break;
-    if(g.Members.Any(o=>!CanNativeMuster(o.Team)))yield break;
+    if(g.Members.Any(o=>!CanNativeMuster(o.Team))){Note("hunt-native-muster-rejected "+string.Join(";",g.Members.Select(o=>MusterState(o.Team))));yield break;}
     g.NativeMuster=true;foreach(var o in g.Members){o.NativeMuster=true;PrepareNativeMuster(o.Team,staging);}
     g.Started=FDJBDOAONLG.PLOCBFJAEHB;g.Until=g.Started+longest+35;g.Approved=true;SaveJointHunt(g);committed=true;
     foreach(var o in g.Members){o.Team.m_tmpTargetPos=staging.BKBGONADDJA;if(!o.Team.gameObject.activeSelf)o.Team.gameObject.SetActive(true);RouteJointHunt(o);}
@@ -149,7 +149,7 @@ public sealed partial class StrategicSupport {
     g.Members.Remove(o);
    }
    var team=lead.Team;int days;
-   if(JointHuntBlock(g)!=null||team.GetSoldierNum(false)!=before||HuntStrengthBlock(team.GetCombatVal(),g.Target,true)!=null||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Faction,out var f)||!HuntRoute(g.Staging,f,g.Target,out days)||team.GetFood()<(long)Math.Max(1,team.GetOneDayFood())*(days*2+15)){AbortJointHunt(g,"merged-power-route-or-food");return;}
+   if(JointHuntBlock(g)!=null||team.GetSoldierNum(false)!=before||HuntStrengthBlock(team.GetCombatVal(),g.Target,true)!=null||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Faction,out var f)||!HuntRoute(g.Staging,f,g.Target,out days)||team.GetFood()<(long)Math.Max(1,team.GetOneDayFood())*(days*2+TransitArrivalReserveDays)){AbortJointHunt(g,"merged-power-route-or-food");return;}
    DeleteJointHuntSave(lead);jointHunts.Remove(g.Key);g.Ending=true;lead.Joint=null;team.m_assembleCity=lead.Source;lead.ProgressDay=day;lead.Position=team.GetPosition();lead.Started=day;team.SetAttackTarget(g.Target,false);
    Note($"hunt-joint-attack team={team.m_id} target={g.TargetId} soldiersBefore={before} soldiersAfter={team.GetSoldierNum(false)} actualAdjusted={team.GetCombatVal()} requiredAdjusted={HuntPower(g.Target)} nativeMerge=true physicalArrivalVerified=true");
   } catch {AbortJointHunt(g,"native-merge-error");throw;}

@@ -200,7 +200,7 @@ public sealed partial class StrategicSupport {
   foreach(var phase in BattleRouteQuote(c,w,f,key)){}eta=battleRoutes.TryGetValue(key,out var quote)?quote.Eta:double.PositiveInfinity;return double.IsFinite(eta);
  }
  static bool RelayFoodSafe(Wo_DeployTeamCtrl t,DPEPLODJFLG source,double travel){
-  double duration=Math.Ceiling(travel/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+15;if(!double.IsFinite(duration)||duration>180)return false;
+  double duration=Math.Ceiling(travel/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays;if(!double.IsFinite(duration)||duration>180)return false;
   int days=(int)Math.Max(1,duration);
   long need=Math.Max(0,(long)Math.Max(1,t.GetOneDayFood())*days-t.GetFood());
   long home=0;foreach(var a in source.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null)home+=Math.Max(0,a.CMHBAAEHCPF);

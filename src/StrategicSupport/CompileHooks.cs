@@ -47,7 +47,7 @@ class CompileHooks
             il.Emit(OpCodes.Ret);
             var target=tb.CreateType().GetMethod("Invoke");
             foreach(var binding in group){
-                var patch=patches.GetMethod(binding[3],BindingFlags.Static|BindingFlags.NonPublic)??plugin.GetType("StrategicSupport+ArrivalReportScope")?.GetMethod(binding[3],BindingFlags.Static|BindingFlags.NonPublic);
+                var patch=patches.GetMethod(binding[3],BindingFlags.Static|BindingFlags.NonPublic)??patches.GetNestedTypes(BindingFlags.NonPublic|BindingFlags.Public).Select(t=>t.GetMethod(binding[3],BindingFlags.Static|BindingFlags.NonPublic)).FirstOrDefault(m=>m!=null);
                 if(patch==null)throw new Exception("Missing patch "+binding[3]);
                 Console.WriteLine("BIND "+patch.Name+" "+string.Join(",",patch.GetParameters().Select(p=>p.Name)));
                 foreach(var p in args.Contains("--skip-contract")?Array.Empty<ParameterInfo>():patch.GetParameters()){
@@ -56,7 +56,7 @@ class CompileHooks
                         if(original.IsStatic||!pt.IsAssignableFrom(original.DeclaringType))throw new Exception("Bad instance "+patch.Name);
                     }else if(p.Name=="__result"){
                         if(pt!=original.ReturnType)throw new Exception("Bad result "+patch.Name);
-                    }else if(p.Name=="__state"||p.Name=="__exception"){} 
+                    }else if(p.Name=="__state"||p.Name=="__exception"){}
                     else{
                         int index;
                         var source=p.Name.StartsWith("__")&&int.TryParse(p.Name.Substring(2),out index)?parameters.ElementAtOrDefault(index):parameters.FirstOrDefault(a=>a.Name==p.Name);

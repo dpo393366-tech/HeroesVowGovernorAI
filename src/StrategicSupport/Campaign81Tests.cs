@@ -5,7 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
-public class Ci_CityCtrl:Native {public NavMeshObstacle m_navObstacle;public DPEPLODJFLG City;public static implicit operator bool(Ci_CityCtrl c)=>c!=null;}
+public class Ci_CityCtrl:Native {public NavMeshObstacle m_navObstacle;public DPEPLODJFLG City;public DPEPLODJFLG m_cityObject=>City;public static implicit operator bool(Ci_CityCtrl c)=>c!=null;}
 public static partial class JCCFMNEPIHL {public static Dictionary<string,Ci_CityCtrl> CCAGIJJGGCE=new();}
 public sealed class MockMovementAgent:UnityEngine.AI.NavMeshAgent {}
 public partial class Wo_DeployTeamCtrl {

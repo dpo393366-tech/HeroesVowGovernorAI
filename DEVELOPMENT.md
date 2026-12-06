@@ -1,3 +1,13 @@
+# 2026-12-06 r169–r175 publication
+
+Includes the previously local r169 recruitment/route work, r170 arrival-aware consumption forecast, r171 physical cargo and empty-assembly recovery, r172 deferred cargo bootstrap/starvation correction, r173 native musters and defender/native convoy separation, r174 coroutine-safe muster admission and event-only resource observations, and r175 fixes.
+
+r175 root evidence: pooled GetOne/Recycle retains m_startAssembleDay; reset only freshly validated nominations. UpdateOneDay retires marching AI below 20 food-days, conflicting with a 15-day arrival allowance; manifests now include native floor plus prior margin. A scoped daily callback exception protects only a valid support mission with positive food/morale and an existing route affordable with a two-day margin. No global Dismiss suppression. Ci_CityCtrl.OnTriggerEnter treats a reinforcement as a solo raid (army*4 vs city defenders); a nested callback scope preserves only that live city's valid committed reinforcement and leaves native trigger/join logic intact. FinishMove can dismiss a no-longer-hostile city objective before queued recovery runs; known automatic city arrivals now hand off before that tail, preserving diplomacy, new/manual orders and native physical return.
+
+Live reference: team17105 (19.06 food-days, morale93) low-reserve retirement; city trigger retirements17248/17284/17486/17515; XinDu->YuZhang17233 FinishMove retirement with3,766,321 food, later mutual Ally relation. The user's 460k count and prior YuZhang180k identity are not independently verified. Do not present the latter as fixed by a known matching reproduction.
+
+Validation: r17558 boundary checks, r17435, all earlier AI/treasury/settings regression suites,140 production callbacks over77 installed-native-signature stand-ins. r175 not yet observed in gameplay. r174 recorded27 field convoy arrivals without repeated arrival IDs or credit exceptions; this does not prove all future supply scenarios. No 60fps guarantee.
+
 # 2026-12-06 · r168 interceptor ownership, stationary waypoints and interior reserves
 
 - Live r167: 13 missing-opponent cleanups were followed by orphan dismissal. Example 10374 still had 30,000 soldiers and 41 movement points. RepairOrphanResponse removed the target but retained geometry, excluding CampIdle; the daily sweep then dismissed it. Released interception now clears obsolete geometry, installs recovery ownership before callbacks and uses the existing sliced scheduler. Delayed native route completion is also monitored, including Camp state. New/manual/private/battle/merge/city/capture orders remain protected; ordinary empty/provisionless dismissal remains available.

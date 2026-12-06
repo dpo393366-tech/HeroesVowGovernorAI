@@ -31,7 +31,7 @@ public sealed partial class StrategicSupport {
   if(!FieldThreat(enemy,f,out var current)||current.Pointer!=victim.Pointer||t.m_warInfo!=null)return false;
   string region=JGPEBEJLCDM.OMNPCANJLCK(enemy.GetPosition())?.GNBJMIDPNMF;
   if(!ReliefPath(t.GetPosition(),enemy.GetPosition(),f,region,true,out var route,out double length)||route.Count==0||t.GetMoveSpeed()<=0)return false;
-  double eta=length/t.GetMoveSpeed();if(eta>maxTravelSeconds.Value||t.GetFood()<Math.Max(1,t.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+15))return false;
+  double eta=length/t.GetMoveSpeed();if(eta>maxTravelSeconds.Value||t.GetFood()<Math.Max(1,t.GetOneDayFood())*(Math.Ceiling(eta/Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()))+TransitArrivalReserveDays))return false;
   var oldWar=t.m_targetWarInfo;
   t.SetAttackTarget(enemy,true);
   if(t.m_deployState!=BCLMBKEEEMG.Expedition||t.m_listMovePos==null){if(oldWar!=null)MoveRelief(t,oldWar.OMPCBHNDCGN,oldWar,false,f,true);return false;}

@@ -82,14 +82,19 @@ public sealed partial class StrategicSupport {
   WakeCityDefenders(b.War,city);
   foreach(var m in PhysicalSupplies()){var t=SupplyRecipient(m);if(t&&Same(t.m_warInfo,b.War)&&t.m_belongPower==city.AMPFPDCFKML.FCCCAEMCIEL)ConvertDefenseCargo(m,city,b.War);}
   string faction=city.AMPFPDCFKML.FCCCAEMCIEL;var forecast=DefenseForecast(b,city,incoming);double safety=supplyBuffer.Value+DecisionInterval(faction,5)+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD());
-  if(forecast.EmptyAt(supplyMaxTravel.Value+safety)>supplyMaxTravel.Value+safety)return;
+  double emptyAt=forecast.EmptyAt(supplyMaxTravel.Value+safety);
+  bool audit=Gate("supply-defense-watch:"+city.GNBJMIDPNMF,30);
+  if(audit)Note($"supply-defense-watch war={b.Name} city={city.GNBJMIDPNMF} faction={faction} cityFood={city.AMPFPDCFKML.CJOMACINGIP} totalUsableFood={forecast.Food:F0} burn={forecast.Burn:F2} projectedEmptySeconds={emptyAt:F1} pendingChanges={forecast.Changes.Count} horizon={supplyMaxTravel.Value+safety:F1}");
+  if(emptyAt>supplyMaxTravel.Value+safety){if(audit)Note($"supply-defense-result city={city.GNBJMIDPNMF} reason=stock-or-pending-cargo-covers-horizon");return;}
   var sources=new List<DPEPLODJFLG>();foreach(var e in AKPDLMELHJO.GLCKKGJNMFO)if(e.Value?.AMPFPDCFKML?.FCCCAEMCIEL==faction&&e.Value.Pointer!=city.Pointer)sources.Add(e.Value);
-  int probes=0;foreach(var source in sources.OrderBy(c=>SupplyRank(c,b.War,faction))){
-   int spare=FoodSpare(source,faction);if(spare<=0)continue;if(probes++>=3)break;
-   if(!SupplyRoute(source,b.War,faction,out double eta))continue;
+  int probes=0,noSpare=0,noRoute=0,notDue=0,failed=0;bool sent=false;foreach(var source in sources.OrderBy(c=>SupplyRank(c,b.War,faction))){
+   int spare=FoodSpare(source,faction);if(spare<=0){noSpare++;continue;}if(probes>=3)break;probes++;
+   if(!SupplyRoute(source,b.War,faction,out double eta)){noRoute++;continue;}
    int amount=forecast.Shipment(eta+5+Math.Max(.1,JGPEBEJLCDM.LFNFDGLKAMD()),supplyCover.Value,safety,spare);
-   if(amount>0&&DispatchDefenseConvoy(source,city,b.War,amount))break;
+   if(amount<=0){notDue++;continue;}
+   if(DispatchDefenseConvoy(source,city,b.War,amount)){sent=true;break;}failed++;
   }
+  if(audit&&!sent)Note($"supply-defense-result city={city.GNBJMIDPNMF} sources={sources.Count} inspected={probes} noSpare={noSpare} noRoute={noRoute} pendingOrNotDue={notDue} dispatchFailed={failed}");
  }
  [ThreadStatic] static IntPtr defenseUnloadCity;
  struct DefenseUnloadState {public IntPtr Previous;public DPEPLODJFLG City;public BKEDHFGELMK War;public int Before,Convoy;}

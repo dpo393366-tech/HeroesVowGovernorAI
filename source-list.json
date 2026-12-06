@@ -117,7 +117,11 @@
     "PhysicalSupply.cs",
     "AbandonedAssembly.cs",
     "NativeMuster.cs",
-    "DefenseSupply.cs"
+    "DefenseSupply.cs",
+    "ArmyTransferAudit.cs",
+    "TransitFood.cs",
+    "ChangedCityArrival.cs",
+    "CityReinforcementArrival.cs"
   ],
   "StrategicSupportTests": [
     "IntegrationTests.cs",
@@ -221,7 +225,11 @@
     "Perf169Tests.cs",
     "Supply170Tests.cs",
     "Physical171Tests.cs",
-    "Native173Tests.cs"
+    "Native173Tests.cs",
+    "Native174Tests.cs",
+    "Native175Tests.cs",
+    "Transit175Tests.cs",
+    "Arrival175Tests.cs"
   ],
   "TreasuryAwards": [
     "TreasuryAwards.cs",

@@ -156,7 +156,7 @@ public sealed partial class StrategicSupport {
   if(t.GetWoundNum()>t.GetSoldierNum(false)/2)return "heavy-wounds";
   var resistance=AttackStrength(target,teams);if(t.GetCombatVal()<resistance.Required)return "insufficient-power";
   if(t.GetSoldierNum(false)<Math.Ceiling(resistance.Soldiers*.75))return "insufficient-manpower";
-  if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days*2+15))return "insufficient-roundtrip-food";
+  if(t.GetFood()<(long)Math.Max(1,t.GetOneDayFood())*(days*2+TransitArrivalReserveDays))return "insufficient-roundtrip-food";
   return null;
  }
  // Return destination safety is independent of food carried by the army.
