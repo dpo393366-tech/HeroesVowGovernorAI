@@ -32,6 +32,10 @@ public sealed partial class StrategicSupport
     {
         var plan=new GoalPlan();if(c.PBEIPCKOKGL==null)return plan;
         int scale=(int)c.BBDGOHFAAJH(true);
+        var pending=new List<AKDIJHLFNGB>();
+        foreach(var goal in c.PBEIPCKOKGL)
+            if(goal!=null&&!goal.JEEIEPDMEEH&&goal.DKLNNBIEKJD<=scale&&goal.EIMKHBHMAAJ!=null&&!goal.AEALBPBCFNL(c))pending.Add(goal);
+        if(pending.Count==0)return plan;
         // Registered construction already consumes a place and is a committed
         // investment. Use it as a floor for planned output, not a second addition
         // to native totals (which may already include part of that output).
@@ -47,20 +51,31 @@ public sealed partial class StrategicSupport
                 projectedSecurity+=Math.Max(0,b.AFNPFKDFJGN);projectedPopular+=Math.Max(0,b.CPPMGBHOPKJ);
             }
         }
-        double commerce=Math.Max(c.IDELHPCACNK(),projectedCommerce),agriculture=Math.Max(c.AGEOGJAODDA(),projectedAgriculture);
-        double money=Math.Max(c.ILNNDNOPGGK(),projectedMoney),food=Math.Max(c.KEPCMCNEJBC(false),projectedFood);
-        double security=Math.Max(c.EMGMHODBFIA(c.AMPFPDCFKML.FCCCAEMCIEL),projectedSecurity),popular=Math.Max(c.OACPGDMDHGH(),projectedPopular);
-        foreach(var goal in c.PBEIPCKOKGL){
-            if(goal==null||goal.JEEIEPDMEEH||goal.DKLNNBIEKJD>scale||goal.EIMKHBHMAAJ==null||goal.AEALBPBCFNL(c))continue;
+        // These native totals scan city data. A building-count goal must not
+        // pay for all six unrelated income/flow calculations on every probe.
+        var values=new Dictionary<NBEOAEMKHIF,double>();var counts=new Dictionary<string,int>();
+        double Value(NBEOAEMKHIF kind){
+            if(values.TryGetValue(kind,out double value))return value;
+            switch(kind){
+                case NBEOAEMKHIF.CityCommerce:value=Math.Max(c.IDELHPCACNK(),projectedCommerce);break;
+                case NBEOAEMKHIF.CityAgriculture:value=Math.Max(c.AGEOGJAODDA(),projectedAgriculture);break;
+                case NBEOAEMKHIF.CityMoneyIncome:value=Math.Max(c.ILNNDNOPGGK(),projectedMoney);break;
+                case NBEOAEMKHIF.CityFoodIncome:value=Math.Max(c.KEPCMCNEJBC(false),projectedFood);break;
+                case NBEOAEMKHIF.CitySecurity:value=Math.Max(c.EMGMHODBFIA(c.AMPFPDCFKML.FCCCAEMCIEL),projectedSecurity);break;
+                case NBEOAEMKHIF.CityPopularFeel:value=Math.Max(c.OACPGDMDHGH(),projectedPopular);break;
+            }
+            values[kind]=value;return value;
+        }
+        foreach(var goal in pending){
             foreach(var condition in goal.EIMKHBHMAAJ){
                 if(condition==null)continue;int target=condition.IBGKPCKJFOG;
                 switch(condition.DEDODPGACMI){
-                    case NBEOAEMKHIF.CityCommerce:AddNeed(plan,"commerce",target,commerce);break;
-                    case NBEOAEMKHIF.CityAgriculture:AddNeed(plan,"agriculture",target,agriculture);break;
-                    case NBEOAEMKHIF.CityMoneyIncome:AddNeed(plan,"money",target,money);break;
-                    case NBEOAEMKHIF.CityFoodIncome:AddNeed(plan,"food",target,food);break;
-                    case NBEOAEMKHIF.CitySecurity:AddNeed(plan,"security",target,security);break;
-                    case NBEOAEMKHIF.CityPopularFeel:AddNeed(plan,"popular",target,popular);break;
+                    case NBEOAEMKHIF.CityCommerce:AddNeed(plan,"commerce",target,Value(condition.DEDODPGACMI));break;
+                    case NBEOAEMKHIF.CityAgriculture:AddNeed(plan,"agriculture",target,Value(condition.DEDODPGACMI));break;
+                    case NBEOAEMKHIF.CityMoneyIncome:AddNeed(plan,"money",target,Value(condition.DEDODPGACMI));break;
+                    case NBEOAEMKHIF.CityFoodIncome:AddNeed(plan,"food",target,Value(condition.DEDODPGACMI));break;
+                    case NBEOAEMKHIF.CitySecurity:AddNeed(plan,"security",target,Value(condition.DEDODPGACMI));break;
+                    case NBEOAEMKHIF.CityPopularFeel:AddNeed(plan,"popular",target,Value(condition.DEDODPGACMI));break;
                     case NBEOAEMKHIF.TwoBlockCommerce:AddDistrictNeeds(plan,c,true,target);break;
                     case NBEOAEMKHIF.TwoBlockAgriculture:AddDistrictNeeds(plan,c,false,target);break;
                 }
@@ -70,7 +85,7 @@ public sealed partial class StrategicSupport
                     if(!OOAOLFDEOIM.NFDNLJELMEC.TryGetValue(condition.KAHEPPKCPJB,out var b)||b.OMOFNKIGJHG==null||scale<0||scale>=b.OMOFNKIGJHG.Length)continue;
                     required=b.OMOFNKIGJHG[scale];
                 }else if(condition.DEDODPGACMI!=NBEOAEMKHIF.BuildingNum)continue;
-                int current=c.NNJENCFINMD(condition.KAHEPPKCPJB,false,true)?.Count??0;
+                if(!counts.TryGetValue(condition.KAHEPPKCPJB,out int current))counts[condition.KAHEPPKCPJB]=current=c.NNJENCFINMD(condition.KAHEPPKCPJB,false,true)?.Count??0;
                 registered.TryGetValue(condition.KAHEPPKCPJB,out int planned);current=Math.Max(current,planned);
                 if(required>current){plan.Buildings.TryGetValue(condition.KAHEPPKCPJB,out int n);plan.Buildings[condition.KAHEPPKCPJB]=Math.Max(n,required-current);AddNeed(plan,"building:"+condition.KAHEPPKCPJB,required,current);}
             }

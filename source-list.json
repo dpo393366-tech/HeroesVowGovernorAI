@@ -8,6 +8,7 @@
     "BattlePolicy.cs",
     "BattleSupport.cs",
     "BattleSupply.cs",
+    "FoodAudit.cs",
     "SupplyPolicy.cs",
     "InvestmentPolicy.cs",
     "CityInvestment.cs",
@@ -210,7 +211,8 @@
     "March152Tests.cs",
     "JointOffense162Tests.cs",
     "BattleEnd167Tests.cs",
-    "Recovery168Tests.cs"
+    "Recovery168Tests.cs",
+    "Perf169Tests.cs"
   ],
   "TreasuryAwards": [
     "TreasuryAwards.cs",

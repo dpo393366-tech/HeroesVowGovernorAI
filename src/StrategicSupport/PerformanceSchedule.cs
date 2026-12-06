@@ -68,11 +68,16 @@ public sealed partial class StrategicSupport
    // Goal-driven demolition has its own slot; a long vacant-plot search or
    // an existing cached construction plan cannot suppress redevelopment.
    work.Add("economy:renewal:"+c.GNBJMIDPNMF,()=>CityRenewalWork(c,f,governor));
-   AuditDevelopmentAgenda(c,f);
+   yield return "city-investment-admitted";
+   if(!Ready()||!investment.Value||!CurrentCity(c,f,governor))yield break;
+   AuditDevelopmentAgenda(c,f);yield return "city-agenda";
+   if(!Ready()||!investment.Value||!CurrentCity(c,f,governor))yield break;
    var row=c.AMPFPDCFKML;
    if(budget.Value&&row.PBJLDMLAPFH!=null&&row.PBJLDMLAPFH.Count<c.PADAAGAGELK()&&row.DNNLCFGBLNI>0){
     Fund(c,true);if(row.HEJGKKKAHMB>=50001&&AIGate("staff-invest:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,10))c.KOHFPFADOEF();
    }
+   yield return "city-recruitment";
+   if(!Ready()||!CurrentCity(c,f,governor))yield break;
   }
   ScheduleStaffing(f);yield return "city-admitted";
   if(CurrentCity(c,f,governor)&&domestic.Value&&AIGate("domestic:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,30)&&DayReady("domestic:"+c.GNBJMIDPNMF,DecisionDays(f.GOFNAOOIJBI))){

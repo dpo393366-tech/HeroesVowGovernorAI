@@ -35,17 +35,35 @@ public sealed partial class StrategicSupport {
  }
  sealed class SupplyQuote {public long Until;public double Eta;public Vector3 Destination;}
  static readonly Dictionary<string,SupplyQuote> supplyQuotes=new();
+ static string SupplyQuoteKey(DPEPLODJFLG c,BKEDHFGELMK war,string faction)=>c.Pointer+":"+war.Pointer+":"+war.DJCAONNAOAG+":"+faction;
+ static void StoreSupplyQuote(string key,SupplyQuote quote){
+  // Evict one oldest entry, never invalidate every other battle's ranking.
+  if(supplyQuotes.Count>=1024&&!supplyQuotes.ContainsKey(key)){
+   string oldest=null;long until=long.MaxValue;foreach(var pair in supplyQuotes)if(pair.Value.Until<until){oldest=pair.Key;until=pair.Value.Until;}
+   if(oldest!=null)supplyQuotes.Remove(oldest);
+  }
+  supplyQuotes[key]=quote;
+ }
+ static void RememberSupplyRoute(DPEPLODJFLG c,BKEDHFGELMK war,string faction,double eta)
+  =>StoreSupplyQuote(SupplyQuoteKey(c,war,faction),new(){Until=Environment.TickCount64+(double.IsFinite(eta)?15000:5000),Eta=eta,Destination=war.HBDCHNBAMFL});
  static IEnumerable<string> SupplyQuoteSteps(DPEPLODJFLG c,BKEDHFGELMK war,GCABJCKPBLL f,string key){
   var route=new RoutePlan();var end=war.HBDCHNBAMFL;var name=war.DJCAONNAOAG;
   foreach(var phase in ReliefPathSteps(c.BKBGONADDJA,end,f,BattleTransitRegion(war,f),false,route)){yield return phase;if(!CurrentFaction(f)||c.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI||war.DJCAONNAOAG!=name||Vector3.Distance(end,war.HBDCHNBAMFL)>.01f)yield break;}
   double speed=Wo_TransportTeamCtrl.GetMoveSpeed(f.GOFNAOOIJBI);double eta=route.Success&&speed>0?10+route.Length/speed:double.PositiveInfinity;
-  if(supplyQuotes.Count>1024)supplyQuotes.Clear();supplyQuotes[key]=new(){Until=Environment.TickCount64+15000,Eta=eta,Destination=end};
+  StoreSupplyQuote(key,new(){Until=Environment.TickCount64+(double.IsFinite(eta)?15000:5000),Eta=eta,Destination=end});
  }
  static double SupplyRank(DPEPLODJFLG c,BKEDHFGELMK war,string faction){
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(faction,out var f)||f==null||FoodSpare(c,faction)<=0)return double.PositiveInfinity;
-  string key=c.Pointer+":"+war.Pointer+":"+war.DJCAONNAOAG+":"+faction;
-  if(supplyQuotes.TryGetValue(key,out var q)&&q.Until>Environment.TickCount64&&Vector3.Distance(q.Destination,war.HBDCHNBAMFL)<.01f)return q.Eta;
-  if(schedulerOnline){work.Add("supply-route:"+key,()=>SupplyQuoteSteps(c,war,f,key).GetEnumerator());return double.PositiveInfinity;}
+  string key=SupplyQuoteKey(c,war,faction);long now=Environment.TickCount64;
+  bool same=supplyQuotes.TryGetValue(key,out var q)&&Vector3.Distance(q.Destination,war.HBDCHNBAMFL)<.01f;
+  if(same&&q.Until>now)return q.Eta;
+  if(schedulerOnline){
+   work.Add("supply-route:"+key,()=>SupplyQuoteSteps(c,war,f,key).GetEnumerator());
+   // Ranking is only a hint; dispatch AND delivery still validate a fresh native path.
+   // A 15s refresh must not make a known nearby city disappear behind distant cities
+   // just because hundreds of unrelated city jobs are ahead of its refresh.
+   return same&&now-q.Until<=300000&&double.IsFinite(q.Eta)?q.Eta:double.PositiveInfinity;
+  }
   foreach(var phase in SupplyQuoteSteps(c,war,f,key)){}return supplyQuotes.TryGetValue(key,out q)?q.Eta:double.PositiveInfinity;
  }
 }
