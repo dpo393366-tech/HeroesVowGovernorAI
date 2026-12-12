@@ -228,7 +228,7 @@ public sealed partial class StrategicSupport {
    m.Partner=b.MALCGFIEDGL[side];m.Foe=b.MALCGFIEDGL[1-side];
    if(EONGLFEHIGF.EANNGHPLPOJ!=null&&t.m_listHero?.Count>0){m.Marker=AllyKey(t,b,side);QueueWrite(m.Marker,1);}
   }
-  Note($"battle-corridor-reroute team={t.m_id} original={name} blocker={m.Name} action=breakthrough soldiers={t.GetSoldierNum(false)} ally={ally} originalArrivalCredit=0");return true;
+  Report($"battle-corridor-reroute team={t.m_id} original={name} blocker={m.Name} action=breakthrough soldiers={t.GetSoldierNum(false)} ally={ally} originalArrivalCredit=0",()=>Military(t.m_belongPower,"지원 경로 변경",JTeam(t)+" · "+(false?"우회":"돌파")));return true;
  }
  static IEnumerable<string> RepairCorridorSteps(Wo_DeployTeamCtrl t,Mission mission,GCABJCKPBLL f){
   bool Valid()=>enabled.Value&&battleSupport.Value&&ValidMission(mission)&&missions.TryGetValue(t.Pointer,out var current)&&ReferenceEquals(current,mission)&&!ManualProtected(t)&&!t.m_responseToPlayer&&!t.m_isPrivate&&!t.IncludePlayer()&&CurrentFaction(f);
@@ -254,7 +254,7 @@ public sealed partial class StrategicSupport {
    // connecting segment in the final combat check before installing it.
    if(!TrimCorridorRoad(t.GetPosition(),route.Points,out var install))yield break;
    if(FirstCorridorBlock(install,target,f)!=null)yield break;
-   if(!InstallCorridorRoad(t,target,install))yield break;mission.PlannedRoad=install;Note($"battle-corridor-reroute team={t.m_id} original={mission.Name} action=detour corners={install.Count}");yield break;
+   if(!InstallCorridorRoad(t,target,install))yield break;mission.PlannedRoad=install;Report($"battle-corridor-reroute team={t.m_id} original={mission.Name} action=detour corners={install.Count}",()=>Military(t.m_belongPower,"지원 경로 변경",JTeam(t)+" · "+(true?"우회":"돌파")));yield break;
   }
   var blocker=route.CorridorBlocker;
   if(blocker!=null&&ReferenceEquals(route,mission.FailedCorridor)&&JoinBlockingFront(t,mission,f,blocker))yield break;
@@ -293,6 +293,6 @@ public sealed partial class StrategicSupport {
  static void ObserveCorridorOutcome(Mission m){
   if(!m.Team||m.Team.m_id!=m.Id||m.Team.m_belongPower!=m.Faction)return;
   var actual=m.Team.m_warInfo;
-  if(actual!=null)Note($"battle-support-arrival team={m.Id} source={m.Source} original={m.Name} actual={actual.DJCAONNAOAG} intercepted={!Same(actual,m.War)} soldiers={m.Team.GetSoldierNum(false)}");
+  if(actual!=null)Report($"battle-support-arrival team={m.Id} source={m.Source} original={m.Name} actual={actual.DJCAONNAOAG} intercepted={!Same(actual,m.War)} soldiers={m.Team.GetSoldierNum(false)}",()=>Military(m.Faction,Same(actual,m.War)?"증원 합류":"도중 교전",JMove(m.Source,actual.OMPCBHNDCGN?.GNBJMIDPNMF),m.Team.GetSoldierNum(false)));
  }
 }

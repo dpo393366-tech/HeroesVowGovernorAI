@@ -27,6 +27,7 @@ public sealed partial class StrategicSupport {
   RefreshDistrictZone(d);
  }
  static void RegisterConstruction(DPEPLODJFLG c,FNAFEMNNBKP d,HLPPHMOHLGP b,KCAOHCMKIMB p){
+  SeedBook(c);
   if(!d.CGNMGLNJLLF){d.LLBMGBBFGBK(b,p);return;}
   var q=ConstructionSocket(c,d,p);
   if(q==null||b.DEDODPGACMI!=BCOOOJIGDJK.Wall||!DefensiveBuilding(b))throw new InvalidOperationException("Invalid wall construction socket");

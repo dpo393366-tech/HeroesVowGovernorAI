@@ -16,7 +16,6 @@ public sealed partial class StrategicSupport {
  static void CapacityChange(CapacityObservation before,string cause){
   try {
    if(before==null)return;var after=ObserveCapacity(before.City);if(after==null)return;
-   bool player=after.Faction==FDJBDOAONLG.MLPIBOOODNN?.AMPFPDCFKML?.FCCCAEMCIEL;
    bool changed=before.Capacity!=after.Capacity||before.Units!=after.Units||before.Soldiers!=after.Soldiers;
    if(!changed&&before.BuildingCapacity==0)return;
    // Keep losses and capacity/slot changes immediately; coalesce ordinary growth.
@@ -41,11 +40,11 @@ public sealed partial class StrategicSupport {
  }
  static void AfterCapacityTick(){if(capacityTicks?.Count>0)CapacityChange(capacityTicks.Pop(),"native-recruit-tick");}
  static void BeforeBuildingChange(BKBIKJFPJJC __instance,string __0,out CapacityObservation __state){
-  __state=null;try{__state=ObserveCapacity(__instance?.CKACGEEMJAH?.JAPMDGNEFOE);if(__state!=null){__state.Building=__instance.POOICJGIGFM?.GNBJMIDPNMF;__state.BuildingCapacity=__instance.POOICJGIGFM?.OKEJELMFEKC??0;__state.Target=__0;}}catch{}
+  __state=null;try{SeedBook(__instance?.CKACGEEMJAH?.JAPMDGNEFOE);__state=ObserveCapacity(__instance?.CKACGEEMJAH?.JAPMDGNEFOE);if(__state!=null){__state.Building=__instance.POOICJGIGFM?.GNBJMIDPNMF;__state.BuildingCapacity=__instance.POOICJGIGFM?.OKEJELMFEKC??0;__state.Target=__0;}}catch{}
  }
  static void AfterBuildingChange(CapacityObservation __state){InvalidatePlanningReads();CapacityChange(__state,"building-change");}
  static void BeforeBuildingRemoval(FNAFEMNNBKP __instance,BKBIKJFPJJC __0,out CapacityObservation __state){
-  __state=null;try{__state=ObserveCapacity(__instance?.JAPMDGNEFOE);if(__state!=null){__state.Building=__0?.POOICJGIGFM?.GNBJMIDPNMF;__state.BuildingCapacity=__0?.POOICJGIGFM?.OKEJELMFEKC??0;__state.Target="removed";}}catch{}
+  __state=null;try{SeedBook(__instance?.JAPMDGNEFOE);__state=ObserveCapacity(__instance?.JAPMDGNEFOE);if(__state!=null){__state.Building=__0?.POOICJGIGFM?.GNBJMIDPNMF;__state.BuildingCapacity=__0?.POOICJGIGFM?.OKEJELMFEKC??0;__state.Target="removed";}}catch{}
  }
  static void AfterBuildingRemoval(CapacityObservation __state){InvalidatePlanningReads();CapacityChange(__state,"building-removal");}
 }

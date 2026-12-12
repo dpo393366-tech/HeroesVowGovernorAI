@@ -47,7 +47,7 @@ public sealed partial class StrategicSupport {
   string key="active-scheme:"+f.GOFNAOOIJBI+":"+victim.Hero.GNBJMIDPNMF;if(!DayReady(key,(rescue?2:5)*DecisionDays(f.GOFNAOOIJBI)))yield break;
   DayReady(key,0,true);actor.Hero.GFAAFMHINHF(victim.City.GNBJMIDPNMF,victim.Hero.GNBJMIDPNMF,kind,false);
   bool started=MissionJob(actor.Hero.IPKIALENLGH?.DEDODPGACMI??CGDBHKICJEJ.None);
-  Note($"statecraft-active-scheme faction={f.GOFNAOOIJBI} kind={kind} city={victim.City.GNBJMIDPNMF} target={victim.Hero.GNBJMIDPNMF} officer={actor.Hero.GNBJMIDPNMF} etaDays={eta} started={started} nativeOutcome=true");
+  Report($"statecraft-active-scheme faction={f.GOFNAOOIJBI} kind={kind} city={victim.City.GNBJMIDPNMF} target={victim.Hero.GNBJMIDPNMF} officer={actor.Hero.GNBJMIDPNMF} etaDays={eta} started={started} nativeOutcome=true",()=>{if(started)Record(f.GOFNAOOIJBI,kind==MPIIMPCPOKJ.Rescue?"구출 시도":"암살 시도",JHero(actor.Hero.GNBJMIDPNMF)+" → "+JHero(victim.Hero.GNBJMIDPNMF));});
   if(started)yield return "scheme-commit";
  }
 }

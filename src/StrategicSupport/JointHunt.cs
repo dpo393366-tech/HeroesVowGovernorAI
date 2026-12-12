@@ -188,7 +188,7 @@ public sealed partial class StrategicSupport {
    var team=lead.Team;int days;
    if(JointHuntBlock(g)!=null||team.GetSoldierNum(false)!=before||HuntStrengthBlock(team.GetCombatVal(),g.Target,true)!=null||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Faction,out var f)||!HuntRoute(g.Staging,f,g.Target,out days)||team.GetFood()<(long)Math.Max(1,team.GetOneDayFood())*(days*2+TransitArrivalReserveDays)){AbortJointHunt(g,"merged-power-route-or-food");return;}
    DeleteJointHuntSave(lead);jointHunts.Remove(g.Key);g.Ending=true;lead.Joint=null;team.m_assembleCity=lead.Source;lead.ProgressDay=day;lead.Position=team.GetPosition();lead.Started=day;team.SetAttackTarget(g.Target,false);
-   Note($"hunt-joint-attack team={team.m_id} target={g.TargetId} soldiersBefore={before} soldiersAfter={team.GetSoldierNum(false)} actualAdjusted={team.GetCombatVal()} requiredAdjusted={HuntPower(g.Target)} nativeMerge=true physicalArrivalVerified=true");
+   Report($"hunt-joint-attack team={team.m_id} target={g.TargetId} soldiersBefore={before} soldiersAfter={team.GetSoldierNum(false)} actualAdjusted={team.GetCombatVal()} requiredAdjusted={HuntPower(g.Target)} nativeMerge=true physicalArrivalVerified=true",()=>Military(g.Faction,"토벌 개시",JTeam(team),team.GetSoldierNum(false)));
   } catch {AbortJointHunt(g,"native-merge-error");throw;}
  }
  static bool HandoffJointBattle(JointHunt g){

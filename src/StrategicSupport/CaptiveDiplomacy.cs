@@ -24,7 +24,7 @@ public sealed partial class StrategicSupport {
    if(!CurrentFaction(f)||f.HEJGKKKAHMB<ResearchReserve||present==null||!present.ToArray().Any(h=>h?.GNBJMIDPNMF==candidate.Captive.GNBJMIDPNMF)||!SafeStateOfficer(envoy.City,envoy.Hero)||!MissionCapacity(envoy.City,f)||CaptiveMissionPending(ActiveMissions(f),candidate.Captive.GNBJMIDPNMF))continue;
    DayReady("ransom:"+f.GOFNAOOIJBI+":"+candidate.Captor.GOFNAOOIJBI,0,true);
    envoy.Hero.PGPOHNHKHLI(candidate.Captor.GOFNAOOIJBI,new DAMJCPDFIMD{DEDODPGACMI=IIDJKNAKBOM.ReturnCaptive,HHDEKBPPBEO=candidate.Captive.GNBJMIDPNMF});
-   Note($"ransom-request faction={f.GOFNAOOIJBI} captor={candidate.Captor.GOFNAOOIJBI} captive={candidate.Captive.GNBJMIDPNMF} envoy={envoy.Hero.GNBJMIDPNMF} job={envoy.Hero.IPKIALENLGH?.DEDODPGACMI} nativeProposal=true");
+   Report($"ransom-request faction={f.GOFNAOOIJBI} captor={candidate.Captor.GOFNAOOIJBI} captive={candidate.Captive.GNBJMIDPNMF} envoy={envoy.Hero.GNBJMIDPNMF} job={envoy.Hero.IPKIALENLGH?.DEDODPGACMI} nativeProposal=true",()=>Record(f.GOFNAOOIJBI,"포로 반환 요청",JHero(candidate.Captive.GNBJMIDPNMF)+" · "+JFaction(candidate.Captor.GOFNAOOIJBI)));
    yield return "diplomacy-commit";yield break;
   }
  }

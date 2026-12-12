@@ -56,7 +56,7 @@ public sealed partial class StrategicSupport {
      if(first){take.HBEFCIIHEGK(a.GNBJMIDPNMF,0,false);second=take.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.CityMove&&take.IPKIALENLGH.ECGCOGKJHGL==a.GNBJMIDPNMF;}
     }finally{
      if(first||second){moving.Add(a.GNBJMIDPNMF);moving.Add(b.GNBJMIDPNMF);next["officer-balance:"+give.GNBJMIDPNMF]=next["officer-balance:"+take.GNBJMIDPNMF]=Environment.TickCount64+300000;}
-     Note($"officer-quality-exchange a={a.GNBJMIDPNMF} tierA={at} b={b.GNBJMIDPNMF} tierB={bt} give={give.GNBJMIDPNMF} take={take.GNBJMIDPNMF} first={first} second={second} score={best:F3} independentOfTroops=true");
+     Report($"officer-quality-exchange a={a.GNBJMIDPNMF} tierA={at} b={b.GNBJMIDPNMF} tierB={bt} give={give.GNBJMIDPNMF} take={take.GNBJMIDPNMF} first={first} second={second} score={best:F3} independentOfTroops=true",()=>Civil(a,"교환 배치",JHero(give.GNBJMIDPNMF)+" ↔ "+JCity(b.GNBJMIDPNMF)+" "+JHero(take.GNBJMIDPNMF)));
     }
     if(first)break;
    }

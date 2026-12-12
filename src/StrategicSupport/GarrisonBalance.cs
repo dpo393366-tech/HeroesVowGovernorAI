@@ -74,7 +74,7 @@ public sealed partial class StrategicSupport
             team.m_targetCity=target.GNBJMIDPNMF;team.m_isEnterCity=true;
             if(!team.gameObject.activeSelf)team.gameObject.SetActive(true);
             next["officer-balance:"+chosen.Id]=Environment.TickCount64+300000;
-            Note($"garrison-balance source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} officers={home}->{home-1} targetProjected={targetCount+1} officer={chosen.Id} abilityGain={best:F4} team={team.m_id}; native travel");return true;
+            Report($"garrison-balance source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} officers={home}->{home-1} targetProjected={targetCount+1} officer={chosen.Id} abilityGain={best:F4} team={team.m_id}; native travel",()=>Record(team.m_belongPower,"주둔 장수 이동",JHero(chosen.Id)+" · "+JMove(source.GNBJMIDPNMF,target.GNBJMIDPNMF)));return true;
         }catch{if(team){try{DismissSupport(team);}catch{}}throw;}finally{selectedOfficer=null;selectedOfficerCity=IntPtr.Zero;rebalancing=false;}
     }
 }

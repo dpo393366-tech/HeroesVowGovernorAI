@@ -66,9 +66,9 @@ public sealed partial class StrategicSupport {
    int state=QueueRead(record);if(Math.Abs((long)state)!=gen)continue;
    if(state== -gen){done++;claimed.Add(target);continue;}
    registry.TryGetValue(target,out var h);registry.TryGetValue(actor,out var envoy);
-   if(h?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!h.NJGELJHBCOF){QueueWrite(record,-gen);done++;claimed.Add(target);Note($"recruit-queue-joined faction={f.GOFNAOOIJBI} officer={target} completed={done} goal={goal}");}
+   if(h?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!h.NJGELJHBCOF){QueueWrite(record,-gen);done++;claimed.Add(target);Report($"recruit-queue-joined faction={f.GOFNAOOIJBI} officer={target} completed={done} goal={goal}",()=>Record(f.GOFNAOOIJBI,"등용 성공",JHero(target)+" 합류"));}
    else if(envoy?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&envoy.IPKIALENLGH!=null&&RecruitJob(envoy.IPKIALENLGH.DEDODPGACMI)&&envoy.IPKIALENLGH.CCGJKEPPCCN==target){pending++;claimed.Add(target);}
-   else {QueueWrite(record,0);QueueWrite(k+"retry/"+target,(int)FDJBDOAONLG.PLOCBFJAEHB+7);Note($"recruit-queue-failed faction={f.GOFNAOOIJBI} officer={target} retryDays=7");}
+   else {QueueWrite(record,0);QueueWrite(k+"retry/"+target,(int)FDJBDOAONLG.PLOCBFJAEHB+7);Report($"recruit-queue-failed faction={f.GOFNAOOIJBI} officer={target} retryDays=7",()=>Record(f.GOFNAOOIJBI,"등용 실패",JHero(target)+" · 7일 후 재시도 가능"));}
   }
   QueueWrite(k+"done",done);QueueWrite(k+"pending",pending);
   if(done>=goal){
@@ -182,7 +182,7 @@ public sealed partial class StrategicSupport {
    bool started=RecruitJob(best.Hero.IPKIALENLGH.DEDODPGACMI)&&best.Hero.IPKIALENLGH.CCGJKEPPCCN==choice.Hero.GNBJMIDPNMF;
    if(choice.Hero.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI&&!choice.Hero.NJGELJHBCOF){QueueWrite(record,-gen);done++;QueueWrite(k+"done",done);QueueWrite(k+"pending",pending);used.Add(best.Hero.GNBJMIDPNMF);}
    else if(started){pending++;QueueWrite(k+"pending",pending);used.Add(best.Hero.GNBJMIDPNMF);}else{QueueWrite(record,0);QueueWrite(k+"pending",pending);QueueWrite(k+"retry/"+choice.Hero.GNBJMIDPNMF,(int)FDJBDOAONLG.PLOCBFJAEHB+3);}
-   Note($"recruit-queue-order nativeMs={nativeElapsed} local={destination==best.City.GNBJMIDPNMF} source={best.City.GNBJMIDPNMF} destination={destination} target={choice.Hero.GNBJMIDPNMF} envoy={best.Hero.GNBJMIDPNMF} talent={choice.Score:F1} captive={prisoners.Contains(choice.Hero.GNBJMIDPNMF)} started={started} completed={done} pending={pending} goal={goal}");
+   Report($"recruit-queue-order nativeMs={nativeElapsed} local={destination==best.City.GNBJMIDPNMF} source={best.City.GNBJMIDPNMF} destination={destination} target={choice.Hero.GNBJMIDPNMF} envoy={best.Hero.GNBJMIDPNMF} talent={choice.Score:F1} captive={prisoners.Contains(choice.Hero.GNBJMIDPNMF)} started={started} completed={done} pending={pending} goal={goal}",()=>{if(started)Civil(best.City,"등용 파견",JHero(best.Hero.GNBJMIDPNMF)+" → "+JHero(choice.Hero.GNBJMIDPNMF));});
   }
   Note($"recruit-queue-assess faction={f.GOFNAOOIJBI} candidates={choices.Count} noEnvoyOrRoute={blocked} completed={done} pending={pending} goal={goal} elapsedMs={Environment.TickCount64-startedAt}");
  }

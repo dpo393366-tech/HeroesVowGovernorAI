@@ -30,7 +30,7 @@ public sealed partial class StrategicSupport
     static bool SpendMaintenance(DPEPLODJFLG c,GCABJCKPBLL f,int cost,int tech,int strategy,Action execute,Func<bool> changed)
     {
         int local=LocalReserve(c);
-        if(cost<0||tech<0||strategy<0||f.MILFBNOMBDM<tech||f.LOJDPCMEOKM<strategy
+        if(cost<0||tech<0||strategy<0||f.MILFBNOMBDM<tech||strategy>0&&SpendableStrategy(f)<strategy
             ||!InvestmentPolicy.CanPurchase(f.HEJGKKKAHMB,c.AMPFPDCFKML.HEJGKKKAHMB,cost,InvestmentReserve(f),local))return false;
         int transfer=InvestmentPolicy.TransferForPurchase(f.HEJGKKKAHMB,c.AMPFPDCFKML.HEJGKKKAHMB,cost,InvestmentReserve(f),local);
         var row=c.AMPFPDCFKML;int cash=row.HEJGKKKAHMB,treasury=f.HEJGKKKAHMB,t=f.MILFBNOMBDM,s=f.LOJDPCMEOKM;
@@ -78,7 +78,7 @@ public sealed partial class StrategicSupport
         if(!b.LGLHAIIKHEA(f.BJAIOOIOMDF))return "technology";
         if(!b.OFNLBNBKCGD(c,false))return "prerequisite";
         if(b.GMELNFHINBM(c,false))return "native-limit";
-        if(f.MILFBNOMBDM<b.DMOLOMJCFJH||f.LOJDPCMEOKM<b.GJHNPFMIBAC)return "points";
+        if(f.MILFBNOMBDM<b.DMOLOMJCFJH||b.GJHNPFMIBAC>0&&SpendableStrategy(f)<b.GJHNPFMIBAC)return "points";
         return InvestmentPolicy.CanPurchase(f.HEJGKKKAHMB,c.AMPFPDCFKML.HEJGKKKAHMB,b.EILLIPCJFLD,InvestmentReserve(f),LocalReserve(c))?null:"cash-reserve";
     }
     static bool Retirable(DPEPLODJFLG c,FNAFEMNNBKP d,BKBIKJFPJJC x)
@@ -151,7 +151,7 @@ public sealed partial class StrategicSupport
             if(selected!=null&&Present(selected.CKACGEEMJAH,selected)&&Completed(selected)&&!OccupiedBuilding(selected)&&CanUpgrade(c,f,selected,target)){var old=selected.POOICJGIGFM;var oldProgress=selected.PNOHAKFCNCM;
                 if(SpendBuilding(c,f,target,()=>selected.IIKDACALCJI(target.GNBJMIDPNMF,false),()=>selected.POOICJGIGFM?.Pointer!=old.Pointer||selected.PNOHAKFCNCM!=oldProgress)){
                     upgraded.Add(selected.Pointer);
-                    Note($"maintain upgrade city={c.GNBJMIDPNMF} building={old.GNBJMIDPNMF}->{target.GNBJMIDPNMF} batch={upgraded.Count}/8");yield return true;continue;
+                    BookChange($"maintain upgrade city={c.GNBJMIDPNMF} building={old.GNBJMIDPNMF}->{target.GNBJMIDPNMF} batch={upgraded.Count}/8",c);yield return true;continue;
                 }
             }
             break;
@@ -170,7 +170,7 @@ public sealed partial class StrategicSupport
             if(!MaintenancePolicy.WorthMoving(LocationValue(job.Source,b,job.Old),LocationValue(job.Target,b,job.Replacement),b.EILLIPCJFLD)){remodelJobs.Remove(c.GNBJMIDPNMF);yield break;}
             if(!AIGate("remodel:"+c.GNBJMIDPNMF,f.GOFNAOOIJBI,120))yield break;
             job.Source.HPGIBKCLPBH(job.Old);
-            if(!Present(job.Source,job.Old)){remodelJobs.Remove(c.GNBJMIDPNMF);Note($"maintain demolish city={c.GNBJMIDPNMF} building={b.GNBJMIDPNMF} replacement={job.Replacement.GNBJMIDPNMF}");yield return true;yield break;}
+            if(!Present(job.Source,job.Old)){remodelJobs.Remove(c.GNBJMIDPNMF);BookChange($"maintain demolish city={c.GNBJMIDPNMF} building={b.GNBJMIDPNMF} replacement={job.Replacement.GNBJMIDPNMF}",c);yield return true;yield break;}
             yield break;
         }
         foreach(var (d,x) in rows){yield return false;if(AKPDLMELHJO.GLCKKGJNMFO?.Pointer!=world||!CurrentCity(c,f,governor))yield break;if(!Present(d,x)||!PublicBuilding(c,d,x))continue;var b=x.POOICJGIGFM;int kind=EconomicKind(b),zone=DistrictZone(d);
@@ -190,7 +190,7 @@ public sealed partial class StrategicSupport
                         }
                     }}
                     if(SpendBuilding(c,f,b,CreateReplacement,()=>other.FHEGCDAKJMK.Count>count)){
-                        Note($"maintain relocate-build city={c.GNBJMIDPNMF} building={b.GNBJMIDPNMF} from={d.GNBJMIDPNMF} to={other.GNBJMIDPNMF}; original retained until completion");yield return true;yield break;
+                        BookChange($"maintain relocate-build city={c.GNBJMIDPNMF} building={b.GNBJMIDPNMF} from={d.GNBJMIDPNMF} to={other.GNBJMIDPNMF}; original retained until completion",c);yield return true;yield break;
                     }
                 }
             }

@@ -11,7 +11,7 @@ public sealed partial class StrategicSupport {
   long need=returnDays<0?0:daily*(long)returnDays;
   if(food>0&&(returnDays<0||food>=need))return false;
   int id=t.m_id;string faction=t.m_belongPower;long men=t.GetSoldierNum(false);
-  Note($"campaign-provisions-dismiss team={id} faction={faction} food={food} dailyFood={daily} returnDays={returnDays} required={need} destination={destination} soldiers={men} reason={(food<=0?"food-exhausted":"insufficient-nearest-return-food")} action=native-field-dismiss");
+  Report($"campaign-provisions-dismiss team={id} faction={faction} food={food} dailyFood={daily} returnDays={returnDays} required={need} destination={destination} soldiers={men} reason={(food<=0?"food-exhausted":"insufficient-nearest-return-food")} action=native-field-dismiss",()=>Military(faction,"군량 부족 해산","귀환 불가 · 남은 군량 "+JNum(food),men));
   DismissSupport(t);campaignGoals.Remove(t.Pointer);return true;
  }
  static IEnumerable<string> ReturnProvisionSteps(Wo_DeployTeamCtrl t,CampaignGoal s,GCABJCKPBLL f){

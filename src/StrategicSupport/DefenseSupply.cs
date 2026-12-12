@@ -75,7 +75,7 @@ public sealed partial class StrategicSupport {
    c.EFKKOGLBEDJ.Clear();c.m_listMovePos.Clear();foreach(var pt in points)c.m_listMovePos.Add(pt);c.NBJKIDFNAGC=city.BKBGONADDJA;
    debited=true;c.RemoveFromCity();if(source.AMPFPDCFKML.CJOMACINGIP!=before-amount||c.m_food!=amount)throw new InvalidOperationException("Native defender cargo debit mismatch");
    JCCFMNEPIHL.CJJENBPHGLC(c);if(!LiveNativeConvoy(c))throw new InvalidOperationException("Native defender convoy registration failed");
-   c.gameObject.SetActive(true);done=true;Note($"supply-defense-depart convoy={c.m_id} source={source.GNBJMIDPNMF} city={city.GNBJMIDPNMF} food={amount} method=native-city-convoy");return true;
+   c.gameObject.SetActive(true);done=true;Report($"supply-defense-depart convoy={c.m_id} source={source.GNBJMIDPNMF} city={city.GNBJMIDPNMF} food={amount} method=native-city-convoy",()=>Record(source.AMPFPDCFKML.FCCCAEMCIEL,"수성 보급 출발",JMove(source.GNBJMIDPNMF,city.GNBJMIDPNMF)+" · 군량 "+JNum(amount)));return true;
   }catch(Exception e){Error(e);return false;}finally{if(!done&&c){if(debited)source.AMPFPDCFKML.CJOMACINGIP=before;RemoveSupplyConvoy(c);}}
  }
  static void DefenseSupplyTick(FoodBattle b,DPEPLODJFLG city,List<IncomingFoodDemand> incoming){
@@ -114,7 +114,7 @@ public sealed partial class StrategicSupport {
  static Exception AfterDefenseUnload(DefenseUnloadState __state,Exception __exception){
   defenseUnloadCity=__state.Previous;
   try{if(__state.City!=null&&__state.City.AMPFPDCFKML.CJOMACINGIP>__state.Before){int gain=__state.City.AMPFPDCFKML.CJOMACINGIP-__state.Before;
-   WakeCityDefenders(__state.War,__state.City);Note($"supply-defense-arrive convoy={__state.Convoy} city={__state.City.GNBJMIDPNMF} cityFoodAdded={gain} nativeCredit=true");
+   WakeCityDefenders(__state.War,__state.City);Report($"supply-defense-arrive convoy={__state.Convoy} city={__state.City.GNBJMIDPNMF} cityFoodAdded={gain} nativeCredit=true",()=>Civil(__state.City,"수성 보급 도착","군량 +"+JNum(gain)));
    if(IsDirect(__state.War)&&Wa_Controller.m_battleUI!=null)Wa_Controller.RefreshFoodUI();
   }}catch(Exception e){Error(e);}return __exception;
  }

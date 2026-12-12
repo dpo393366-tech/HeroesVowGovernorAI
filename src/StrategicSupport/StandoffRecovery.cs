@@ -59,6 +59,9 @@ public sealed partial class StrategicSupport {
   if(!t||!t.m_responseToPlayer||!t.m_responseTeam||t.m_isPrivate||t.IncludePlayer()||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(t.m_belongPower??"",out var f)||!War(f,t.m_responseTeam.m_belongPower))return;
   var target=t.m_responseTeam;
   if(standoffs.TryGetValue(t.Pointer,out var old)&&old.Id==t.m_id&&old.Faction==t.m_belongPower&&old.TargetPointer==target.Pointer)return;
+  // The first observation can be a preflight check. LeaveCity reports actual departures.
+  if(old!=null&&old.Id==t.m_id&&old.Faction==t.m_belongPower&&old.Target!=target.m_id)
+   JournalIntercept(t,target);
   standoffs[t.Pointer]=new(){Id=t.m_id,Faction=t.m_belongPower,Target=target.m_id,TargetFaction=target.m_belongPower,TargetPointer=target.Pointer,Position=t.GetPosition(),TargetPosition=target.GetPosition(),Day=FDJBDOAONLG.PLOCBFJAEHB};
  }
  static void AfterInterceptDeploy(Wo_DeployTeamCtrl t){

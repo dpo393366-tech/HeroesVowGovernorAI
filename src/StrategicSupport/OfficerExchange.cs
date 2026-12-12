@@ -34,7 +34,7 @@ public sealed partial class StrategicSupport {
    first.m_targetCity=target.GNBJMIDPNMF;first.m_isEnterCity=true;second.m_targetCity=source.GNBJMIDPNMF;second.m_isEnterCity=true;
    first.gameObject.SetActive(true);second.gameObject.SetActive(true);committed=true;
    next["officer-balance:"+give.Id]=next["officer-balance:"+take.Id]=Environment.TickCount64+300000;
-   Note($"officer-exchange a={source.GNBJMIDPNMF} b={target.GNBJMIDPNMF} give={give.Id} take={take.Id} gain={best:F4} nativeTravel=true");return true;
+   Report($"officer-exchange a={source.GNBJMIDPNMF} b={target.GNBJMIDPNMF} give={give.Id} take={take.Id} gain={best:F4} nativeTravel=true",()=>Civil(source,"교환 배치",JHero(give.Id)+" ↔ "+JCity(target.GNBJMIDPNMF)+" "+JHero(take.Id)));return true;
   }finally{selectedOfficer=null;selectedOfficerCity=IntPtr.Zero;rebalancing=false;if(!committed){if(first)DismissSupport(first);if(second)DismissSupport(second);}}
  }
 }

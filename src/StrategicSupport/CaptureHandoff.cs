@@ -1,17 +1,20 @@
 using System;using System.Collections.Generic;
 public sealed partial class StrategicSupport {
  struct CaptureSnapshot {
-  public int Id;public string Faction;public IntPtr Response;public Wo_PassCtrl Pass;public Wo_VillageCtrl Village;
+  public bool ObserveOnly;public int Id;public string Faction;public IntPtr Response;public Wo_PassCtrl Pass;public Wo_VillageCtrl Village;
  }
  // No polling, world scan or route search in the suppression callback. Only an
  // ownership transition is queued into the existing sliced campaign scheduler.
  static void BeforeCaptureProgress(Wo_DeployTeamCtrl __instance,out CaptureSnapshot __state){
   __state=default;var t=__instance;
   try {
-   if(!t||(t.m_deployState!=BCLMBKEEEMG.PassSuppress&&t.m_deployState!=BCLMBKEEEMG.VillageSuppress)||!Ready()||!CaptureArmyEligible(t))return;
+   if(!t||(t.m_deployState!=BCLMBKEEEMG.PassSuppress&&t.m_deployState!=BCLMBKEEEMG.VillageSuppress)||!Ready())return;
+   JournalFront(t);
+   bool observeOnly=!CaptureArmyEligible(t);
+   if(observeOnly&&!journalFront.ContainsKey(t.Pointer))return;
    var pass=t.m_targetPass;var village=t.m_targetVillage;
-   if(pass!=null&&pass.m_belongPower!=t.m_belongPower)__state=new(){Id=t.m_id,Faction=t.m_belongPower,Response=t.m_responseTeam?.Pointer??IntPtr.Zero,Pass=pass};
-   else if(village?.m_village!=null&&village.m_village.FCCCAEMCIEL!=t.m_belongPower)__state=new(){Id=t.m_id,Faction=t.m_belongPower,Response=t.m_responseTeam?.Pointer??IntPtr.Zero,Village=village};
+   if(pass!=null&&pass.m_belongPower!=t.m_belongPower)__state=new(){ObserveOnly=observeOnly,Id=t.m_id,Faction=t.m_belongPower,Response=t.m_responseTeam?.Pointer??IntPtr.Zero,Pass=pass};
+   else if(village?.m_village!=null&&village.m_village.FCCCAEMCIEL!=t.m_belongPower)__state=new(){ObserveOnly=observeOnly,Id=t.m_id,Faction=t.m_belongPower,Response=t.m_responseTeam?.Pointer??IntPtr.Zero,Village=village};
   }catch(Exception e){Error(e);}
  }
  static bool CaptureArmyEligible(Wo_DeployTeamCtrl t)=>t&&t.gameObject.activeSelf&&!t.m_isPrivate&&!t.IncludePlayer()&&!ManualProtected(t)
@@ -22,9 +25,11 @@ public sealed partial class StrategicSupport {
  static void AfterCaptureProgress(Wo_DeployTeamCtrl __instance,CaptureSnapshot __state){
   try {
    var t=__instance;var s=__state;
-   if(s.Faction==null||!t||t.m_id!=s.Id||t.m_belongPower!=s.Faction||!Ready()||!CaptureArmyEligible(t))return;
+   if(s.Faction==null||!t||t.m_id!=s.Id||t.m_belongPower!=s.Faction||!Ready())return;
    bool captured=s.Pass!=null?s.Pass.m_belongPower==s.Faction:s.Village?.m_village?.FCCCAEMCIEL==s.Faction;
    if(!captured)return;
+   JournalCaptured(t);
+   if(s.ObserveOnly||!CaptureArmyEligible(t))return;
    // Native already resumed a real battle, city, camp, merge or attack order:
    // keep that destination; a completed intermediate gate is not a new mission.
    bool friendlyReturn=t.m_isEnterCity&&!string.IsNullOrEmpty(t.m_targetCity)

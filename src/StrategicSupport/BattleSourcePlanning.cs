@@ -48,7 +48,7 @@ public sealed partial class StrategicSupport {
  static void EndAlly(Mission m){
   if(m?.Partner==null)return;
   if(m.Marker!=null)EONGLFEHIGF.EANNGHPLPOJ?.Remove(m.Marker);
-  if(m.Team&&m.Team.m_id==m.Id&&Same(m.Team.m_warInfo,m.War))Note($"ally-battle-arrived team={m.Id} owner={m.Faction} ally={m.Partner} war={m.Name} side={m.Side}");
+  if(m.Team&&m.Team.m_id==m.Id&&Same(m.Team.m_warInfo,m.War))Report($"ally-battle-arrived team={m.Id} owner={m.Faction} ally={m.Partner} war={m.Name} side={m.Side}",()=>Military(m.Faction,"동맹전 합류",JTeam(m.Team)+" → "+JFaction(m.Partner)));
  }
  static void RestoreAlliedMarch(Wo_DeployTeamCtrl t,BKEDHFGELMK w){
   if(!t||t.m_warInfo!=null||!Same(t.m_targetWarInfo,w)||w?.MALCGFIEDGL?.Length!=2||WarSide(w,t.m_belongPower)>=0||missions.ContainsKey(t.Pointer)||!AllyOrder(t)||t.m_listHero==null||t.m_listHero.Count==0)return;
@@ -68,7 +68,7 @@ public sealed partial class StrategicSupport {
    m.HomeCheck=day;
    if(FDJBDOAONLG.FNILOFPFKJE.TryGetValue(m.Faction,out var f)&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(m.Source,out var c)&&c?.AMPFPDCFKML!=null&&AttackPermission(c,f,c.AMPFPDCFKML.LDLIJCDHLGO,m.Foe)&&!HomeFirst(f,AttackTeams().Where(x=>x.Pointer!=t.Pointer).ToList()))return true;
   }
-  EndAlly(m);missions.Remove(t.Pointer);Note($"ally-battle-recall team={m.Id} owner={m.Faction} ally={m.Partner} war={m.Name}");
+  EndAlly(m);missions.Remove(t.Pointer);Report($"ally-battle-recall team={m.Id} owner={m.Faction} ally={m.Partner} war={m.Name}",()=>Military(m.Faction,"동맹 지원 철수",JTeam(t)+" · "+JFaction(m.Partner)));
   if(t.m_deployState==BCLMBKEEEMG.Assemble){DismissSupport(t);return false;}
   t.ClearTarget(false);t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();
   var goal=new CampaignGoal{Id=m.Id,Faction=m.Faction,Goal=m.Source,Returning=true,CompletedOrder=true,ReliefHandoff=true};campaignGoals[t.Pointer]=goal;

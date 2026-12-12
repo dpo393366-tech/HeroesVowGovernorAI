@@ -165,7 +165,7 @@ public sealed partial class StrategicSupport
         // Upgrades and consumable-item constructions keep their native execution path.
         if(!string.IsNullOrEmpty(b.MLPFGCCJPMJ)||!planning&&!HasMaterials(f,b))return "upgrade-or-item-cost";
         if(b.DEDODPGACMI==BCOOOJIGDJK.None||b.DEDODPGACMI==BCOOOJIGDJK.Wall&&!DefensiveBuilding(b)||b.DEDODPGACMI==BCOOOJIGDJK.Resources)return "other-category";
-        if(!planning&&(f.MILFBNOMBDM<Math.Max(0,b.DMOLOMJCFJH)||f.LOJDPCMEOKM<Math.Max(0,b.GJHNPFMIBAC)))return "research-or-strategy-points";
+        if(!planning&&(f.MILFBNOMBDM<Math.Max(0,b.DMOLOMJCFJH)||b.GJHNPFMIBAC>0&&SpendableStrategy(f)<b.GJHNPFMIBAC))return "research-or-strategy-points";
         if(!planning&&!InvestmentPolicy.CanPurchase(f.HEJGKKKAHMB,c.AMPFPDCFKML.HEJGKKKAHMB,b.EILLIPCJFLD,InvestmentReserve(f),localReserve))return "cash";
         if(!b.LGLHAIIKHEA(f.BJAIOOIOMDF))return "technology";
         if(!b.OFNLBNBKCGD(c,false))return "prerequisites";
@@ -326,6 +326,7 @@ public sealed partial class StrategicSupport
         if(commitBlock==null&&!CurrentPlot(c,block,spot,choice.Action.Tiles))commitBlock="parcel-changed-or-occupied";
         if(commitBlock==null&&!spot.CDCOIGLLMGL(best))commitBlock="native-parcel-rejected";
         if(commitBlock!=null){layoutIntents.Remove(c.GNBJMIDPNMF);InvestmentAudit(c,$"build-commit-blocked building={best.GNBJMIDPNMF} district={block.GNBJMIDPNMF} reason={commitBlock} cost={best.EILLIPCJFLD} treasury={f.HEJGKKKAHMB} cityCash={c.AMPFPDCFKML.HEJGKKKAHMB} reserve={reserve}");return false;}
+        if(best.GJHNPFMIBAC>0&&SpendableStrategy(f)<best.GJHNPFMIBAC)return false;
         int transfer=InvestmentPolicy.TransferForPurchase(f.HEJGKKKAHMB,c.AMPFPDCFKML.HEJGKKKAHMB,best.EILLIPCJFLD,InvestmentReserve(f),reserve);
         var row=c.AMPFPDCFKML;int treasury=f.HEJGKKKAHMB,cash=row.HEJGKKKAHMB,tech=f.MILFBNOMBDM,strategy=f.LOJDPCMEOKM;
         int count=block.FHEGCDAKJMK?.Count??0;string id=best.GNBJMIDPNMF,blockId=block.GNBJMIDPNMF;
@@ -346,7 +347,7 @@ public sealed partial class StrategicSupport
             if(!committed&&(block.FHEGCDAKJMK?.Count??0)<=count){f.HEJGKKKAHMB=treasury;row.HEJGKKKAHMB=cash;f.MILFBNOMBDM=tech;f.LOJDPCMEOKM=strategy;}
         }
         CommitLayout(c,intent,block,initialRevision);
-        Note($"build-invest city={c.GNBJMIDPNMF} district={blockId} building={id} priority={priorityBest} cost={best.EILLIPCJFLD} transfer={transfer} cityCash={row.HEJGKKKAHMB}");
+        BookChange($"build-invest city={c.GNBJMIDPNMF} district={blockId} building={id} priority={priorityBest} cost={best.EILLIPCJFLD} transfer={transfer} cityCash={row.HEJGKKKAHMB}",c);
         return true;
     }
 

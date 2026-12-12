@@ -38,7 +38,7 @@ public sealed partial class StrategicSupport
         try{governor.NFFNJFDHNIA();}catch(Exception e){Error(e);}finally{researchOwner=null;researchGovernor=null;}
         double ms=(System.Diagnostics.Stopwatch.GetTimestamp()-start)*1000d/System.Diagnostics.Stopwatch.Frequency;
         if(ms>=8)Note($"research-native-slow faction={faction.GOFNAOOIJBI} tech={researchSelected} candidates={researchNativeCandidates} staffable={researchStaffable} elapsedMs={ms:F2} allocated={GC.GetAllocatedBytesForCurrentThread()-allocated}");
-        if(before!=faction.HEJGKKKAHMB)Note($"research-invest faction={faction.GOFNAOOIJBI} governor={city.AMPFPDCFKML.LDLIJCDHLGO} selected={researchSelected} spent={before-faction.HEJGKKKAHMB} treasury={faction.HEJGKKKAHMB} reserve={ResearchReserve}");
+        if(before!=faction.HEJGKKKAHMB)Report($"research-invest faction={faction.GOFNAOOIJBI} governor={city.AMPFPDCFKML.LDLIJCDHLGO} selected={researchSelected} spent={before-faction.HEJGKKKAHMB} treasury={faction.HEJGKKKAHMB} reserve={ResearchReserve}",()=>Record(faction.GOFNAOOIJBI,"기술 연구",JCity(city.GNBJMIDPNMF)+" · 투자 "+JNum(before-faction.HEJGKKKAHMB)));
         if(!Gate("research-detail:"+faction.GOFNAOOIJBI+":"+governor.Pointer,30))return;
         bool explain=before==faction.HEJGKKKAHMB&&researchNativeCandidates==0;
         var running=new List<string>();var pending=new List<(int Cost,string Detail)>();int finished=0,remaining=0;

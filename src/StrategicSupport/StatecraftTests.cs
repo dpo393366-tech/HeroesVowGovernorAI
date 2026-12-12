@@ -27,6 +27,9 @@ public partial class COAEICEFHJA{
 }
 public partial class JHMOMCAOPBG{public string AMBCADBFLDK,CCGJKEPPCCN,ECGCOGKJHGL;}
 public static partial class OOAOLFDEOIM{public static Dictionary<string,COAEICEFHJA> DBFAOPOHEEP=new();public static COAEICEFHJA LFADKEFAPMN(string id)=>new(){GNBJMIDPNMF=id,AMPFPDCFKML=new(){FCCCAEMCIEL=id,GDOGLAMADHM="capital"}};}
+public partial class COAEICEFHJA{public Localized90 DJCAONNAOAG;}
+public partial class DPEPLODJFLG{public Localized90 DJCAONNAOAG;}
+public static partial class OOAOLFDEOIM{public static Dictionary<string,BFDKMDIGFBB> IPHDFPMDCMD=new();}
 public static class StatecraftTests{
  const BindingFlags Flags=BindingFlags.Static|BindingFlags.NonPublic;static int tests;
  static object Call(string name,params object[] args)=>typeof(StrategicSupport).GetMethod(name,Flags).Invoke(null,args);
@@ -44,7 +47,63 @@ public static class StatecraftTests{
  static BFDKMDIGFBB Strategy(string id,int effect,int amount=20,int instant=1){var s=new BFDKMDIGFBB{GNBJMIDPNMF=id,ALHLHDEFDIM=f.Strategies.Count+1,JEHKKIHCNPA=instant};s.KJIEAGGCDEN.Add(new(){DEDODPGACMI=(JEMJDOIFIDC)effect,LCLIOIIPGBA=amount});f.Strategies.Add(s);return s;}
  static object Pool()=>Call("StateOfficers",cities,f);
  static GCABJCKPBLL Enemy(string id,EENMIPKGEJO relation){var other=new GCABJCKPBLL{GOFNAOOIJBI=id};FDJBDOAONLG.FNILOFPFKJE[id]=other;f.LJLGEILIFKP[id]=new(){PAEABACMIMN=relation};return other;}
+ static void CheckActivity(){
+  Setup();var player=FDJBDOAONLG.MLPIBOOODNN;var previous=player.AMPFPDCFKML.FCCCAEMCIEL;
+  try{
+   player.AMPFPDCFKML.FCCCAEMCIEL="F";StrategicSupport.ClearActivity();
+   Check(StrategicSupport.HasStrategyFaction()&&StrategicSupport.PlayerStrategyReserve.Value==100&&!StrategicSupport.UnlimitedPlayerStrategy.Value,"default reserve");
+   f.LOJDPCMEOKM=199;f.HEJGKKKAHMB=0;var s=Strategy("cash",32,5000);s.DJCAONNAOAG=new(){Text="국고 확충"};
+   Check(!(bool)Call("TryStateStrategy",f,cities)&&s.Executed==0&&StrategicSupport.ActivityRows(0).Length==0,"blocked spend is silent");
+   f.LOJDPCMEOKM=200;
+   Check((bool)Call("TryStateStrategy",f,cities)&&f.LOJDPCMEOKM==100,"exact threshold permitted");
+   Check(StrategicSupport.ActivityRows(1).Single().Contains("국고 확충")&&StrategicSupport.ActivityRows(2).Length==0,"localized successful strategy");
+   StrategicSupport.PlayerStrategyReserve.Value=222;
+   Check((int)Call("SpendableStrategy",f)==0,"custom floor above balance");
+   StrategicSupport.UnlimitedPlayerStrategy.Value=true;
+   Check((int)Call("SpendableStrategy",f)==100,"unlimited");
+   StrategicSupport.UnlimitedPlayerStrategy.Value=false;
+   player.AMPFPDCFKML.FCCCAEMCIEL="";
+   Check(!StrategicSupport.HasStrategyFaction()&&(int)Call("SpendableStrategy",f)==100,"resigned");
+   player.AMPFPDCFKML.FCCCAEMCIEL="old";
+   Check(!StrategicSupport.HasStrategyFaction()&&(int)Call("SpendableStrategy",f)==100,"missing faction");
+   var enemy=Enemy("E",EENMIPKGEJO.War);enemy.LOJDPCMEOKM=500;
+   player.AMPFPDCFKML.FCCCAEMCIEL="E";
+   Check((int)Call("SpendableStrategy",enemy)==278&&(int)Call("SpendableStrategy",f)==100,"transferred service");
+   player.AMPFPDCFKML.FCCCAEMCIEL="F";OOAOLFDEOIM.DBFAOPOHEEP["E"]=new(){DJCAONNAOAG=new(){Text="조조"}};
+   Call("Military","E","요격","전선",12345L);Call("Record","E","내정","숨김",false);
+   Check(StrategicSupport.ActivityRows(2).Single().Contains("조조군")&&StrategicSupport.ActivityRows(0)[0].Contains("12,345명"),"foreign military only, newest first");
+   var d=c.EDENKMNBOCG[0];var a=new HLPPHMOHLGP{GNBJMIDPNMF="b",DJCAONNAOAG=new(){Text="시장"}};
+   var b=new HLPPHMOHLGP{GNBJMIDPNMF="b2",DJCAONNAOAG=new(){Text="대시장"}};
+   OOAOLFDEOIM.NFDNLJELMEC["b"]=a;OOAOLFDEOIM.NFDNLJELMEC["b2"]=b;
+   string[] Book()=>StrategicSupport.CityJournalRows("city");
+   Check(Book().Length==0,"first scan establishes baseline");
+   d.FHEGCDAKJMK.Add(new(){GNBJMIDPNMF=11,POOICJGIGFM=a});
+   Check(Book().Single().Contains("건설")&&Book().Length==1,"build once");
+   d.FHEGCDAKJMK[0].POOICJGIGFM=b;Check(Book()[0].Contains("시장 → 대시장"),"upgrade");
+   d.FHEGCDAKJMK.Clear();Check(Book()[0].Contains("철거"),"demolition");
+   c.Scale++;Check(Book()[0].Contains("도시 확장"),"scale change");
+   Check(StrategicSupport.CityJournalRows("other").Length==0&&StrategicSupport.ActivityRows(0).Length==2,"city isolation and no building in L");
+   Check(StrategicSupport.ActivityView(2,1).Single()[2]=="red"&&StrategicSupport.ActivityView(1,2).Single()[0].Contains("책략 실행"),"independent faction and topic filters");
+   Call("Military","F","증원 출발","병력",1L);Call("Record","F","기술 연구","연구",false);
+   Check(StrategicSupport.ActivityView(1,1).Single()[2]=="normal"&&StrategicSupport.ActivityView(1,3).Single()[1]=="연구"&&StrategicSupport.ActivityView(2,3).Length==0,"reinforcement stays normal and research filtered");
+   var force=new Wo_DeployTeamCtrl{m_belongPower="E",m_id=120,m_deployState=BCLMBKEEEMG.Assemble,m_responseToPlayer=true};
+   var foe=new Wo_DeployTeamCtrl{m_belongPower="F",m_id=121};force.m_responseTeam=foe;
+   int before=StrategicSupport.ActivityRows(2).Length;
+   Call("ObserveIntercept",force);
+   Check(StrategicSupport.ActivityRows(2).Length==before,"preflight does not announce an order");
+   force.m_deployState=BCLMBKEEEMG.Expedition;Call("JournalDeparture",force,c);Call("ObserveIntercept",force);
+   Check(StrategicSupport.ActivityRows(2).Length==before+1&&StrategicSupport.ActivityView(2,1)[0][0].Contains("요격 출발"),"intercept result recorded exactly once");
+   StrategicSupport.SetActivityPageSize(14);
+   for(int i=0;i<2100;i++)Call("Record","F","수송",i.ToString(),false);
+   Check(StrategicSupport.ActivityRows(0).Length==700&&StrategicSupport.ActivityRows(0)[0].EndsWith("2099")&&StrategicSupport.ActivityView(0,0)[699][1]=="1400"&&StrategicSupport.ActivityView(0,0)[0][2]=="gold","50 pages, oldest purged, yellow logistics");
+   StrategicSupport.SetActivityPageSize(9);StrategicSupport.SetActivityPageSize(20);
+   Check(StrategicSupport.ActivityRows(0).Length==450,"resizing never restores purged rows");
+   StrategicSupport.ClearActivity();Check(Book().Length==0&&StrategicSupport.ActivityRows(0).Length==0,"clear all journals");
+   Console.WriteLine("PASS reserve, live affiliation, action filters and separate city history");
+  }finally{player.AMPFPDCFKML.FCCCAEMCIEL=previous;StrategicSupport.PlayerStrategyReserve.Value=100;StrategicSupport.UnlimitedPlayerStrategy.Value=false;}
+ }
  public static void Run(){
+  CheckActivity();
   Setup();f.HEJGKKKAHMB=0;var money=Strategy("cash",32,5000);Check((bool)Call("TryStateStrategy",f,cities)&&money.Executed==1&&f.LOJDPCMEOKM==1900,"native instant effect paid once");Check(!(bool)Call("TryStateStrategy",f,cities)&&money.Executed==1,"native cooldown prevents duplicate");
   Setup();c.AMPFPDCFKML.CJOMACINGIP=0;var food=Strategy("food",16,20,0);food.ONDLDJDFKLE=40;var existing=new KDJHEEIIEAM{ABFNAABEOGI=new(){GNBJMIDPNMF="manual",ALHLHDEFDIM=99,ONDLDJDFKLE=30}};f.HKGEOLGAFPF.Add(existing);
   Check((bool)Call("TryStateStrategy",f,cities)&&f.HKGEOLGAFPF.Count==2&&f.HKGEOLGAFPF.Contains(existing),"ongoing benefit preserves existing manual strategy");Check(!(bool)Call("TryStateStrategy",f,cities)&&f.HKGEOLGAFPF.Count==2,"active type does not stack");

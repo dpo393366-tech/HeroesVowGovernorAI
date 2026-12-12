@@ -13,7 +13,7 @@ public enum GLILHGHKEDA{Up,Down,Left,Right}
 public enum KDHNDPNBIEG{Commerce,Agriculture,Function}
 public enum NBEOAEMKHIF{BuildingMax,BuildingNum,CityCommerce,CityAgriculture,CityMoneyIncome,CityFoodIncome,CityPopularFeel,CitySecurity,CityPopulation,TwoBlockCommerce,TwoBlockAgriculture}
 public class PMDMCHGICCH{}
-public class HLPPHMOHLGP:Native{
+public class HLPPHMOHLGP:Native{public Localized90 DJCAONNAOAG;
  public GHDPIEAINGP FNDHJLOHABN;
  public string GNBJMIDPNMF,MLPFGCCJPMJ,EJKGJDFEGKE,IIHHKPMBCDG;public bool ABOLIJHDGIF,DHNKAJEHIBA;
  public int EILLIPCJFLD=600,NPELFPKLIKE=2,GPLBPOGEPLO=2,OKEJELMFEKC,DMOLOMJCFJH,GJHNPFMIBAC,KJLNBJFGJHO;
@@ -145,6 +145,14 @@ public static class CityIntegrationTests
   Setup();var b=Add("market");b.TechAllowed=false;Check(!Build(),"technology lock preserved");b.TechAllowed=true;b.Prerequisite=false;Check(!Build(),"prerequisite preserved");
   b.Prerequisite=true;b.ABOLIJHDGIF=true;Check(!Build(),"banAI preserved");b.ABOLIJHDGIF=false;b.MLPFGCCJPMJ="base";Check(!Build(),"upgrades not created as free new building");
   b.MLPFGCCJPMJ=null;b.IIHHKPMBCDG="item";b.KJLNBJFGJHO=1;Check(!Build(),"item payment not bypassed");
+  Setup();b=Add("book");b.GJHNPFMIBAC=80;
+  var playerOwner=FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL;
+  try{
+   FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL="F";
+   f.LOJDPCMEOKM=179;Check(!Build()&&f.LOJDPCMEOKM==179&&d.FHEGCDAKJMK.Count==0,"construction cannot overdraw reserved points");
+   f.LOJDPCMEOKM=180;Check(Build()&&f.LOJDPCMEOKM==100,"construction can spend down to reserve");
+   Check(StrategicSupport.CityJournalRows("city").Length==1&&StrategicSupport.ActivityRows(0).Length==0,"committed construction belongs only in city journal");
+  }finally{FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL=playerOwner;}
   Setup();b=Add("building");b.DMOLOMJCFJH=100;b.GJHNPFMIBAC=80;Check(Build()&&f.MILFBNOMBDM==900&&f.LOJDPCMEOKM==920,"points charged once");
   Setup();Add("market");f.HEJGKKKAHMB=10000;c.AMPFPDCFKML.HEJGKKKAHMB=10000;Check(!Build(),"reserves cannot be spent");
   f.HEJGKKKAHMB=104000;((System.Collections.IDictionary)typeof(StrategicSupport).GetField("budgets",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null)).Clear();Check(Build()&&f.HEJGKKKAHMB==103400&&c.AMPFPDCFKML.HEJGKKKAHMB==10000,"exact required treasury transfer");

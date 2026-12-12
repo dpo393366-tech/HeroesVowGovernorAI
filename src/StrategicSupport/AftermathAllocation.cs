@@ -88,7 +88,7 @@ public sealed partial class StrategicSupport {
    }
    if(child){
     var order=new CampaignGoal{Id=child.m_id,Faction=f.GOFNAOOIJBI,Goal=c.GNBJMIDPNMF,Returning=true,CompletedOrder=goal.CompletedOrder};campaignGoals[child.Pointer]=order;
-    if(CampaignMove(child,order,c,true,"restore-contributing-city-defense",days)){dispatched++;Note($"aftermath-allocation original={t.m_id} detachment={child.m_id} city={c.GNBJMIDPNMF} role={(local?.Pointer==c.Pointer?"occupation-garrison":"home-return")} soldiers={child.GetSoldierNum(false)}");}
+    if(CampaignMove(child,order,c,true,"restore-contributing-city-defense",days)){dispatched++;Report($"aftermath-allocation original={t.m_id} detachment={child.m_id} city={c.GNBJMIDPNMF} role={(local?.Pointer==c.Pointer?"occupation-garrison":"home-return")} soldiers={child.GetSoldierNum(false)}",()=>Military(child.m_belongPower,"전후 병력 배치",JTeam(child)+" → "+JCity(c.GNBJMIDPNMF),child.GetSoldierNum(false)));}
     else {campaignGoals.Remove(child.Pointer);UndoSplit(t,child,key,"garrison-order");goal.Returning=true;}
    }else if(TeamTroops(t).Count<=room&&DestinationFoodSafe(c,teams,t)){
     goal.Returning=true;CampaignMove(t,goal,c,true,"home-defense-requires-undivided-army",days);yield break;

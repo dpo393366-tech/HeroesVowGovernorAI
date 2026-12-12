@@ -37,7 +37,7 @@ public sealed partial class StrategicSupport
     var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("TreasuryAwards")).FirstOrDefault(t=>t!=null);
     var api=type?.GetMethod("RunScopedAutomatic",System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.Static);
     if(api==null)Note("treasury-auto unavailable: compatible Treasury Awards not loaded");
-    else Note("treasury-auto "+api.Invoke(null,new object[]{f,(Func<COAEICEFHJA,bool>)AutomaticAwardEligible}));
+    else JournalTreasury(api.Invoke(null,new object[]{f,(Func<COAEICEFHJA,bool>)AutomaticAwardEligible}) as string);
    }
   }catch(Exception e){Error(e);}
  }
@@ -66,7 +66,7 @@ public sealed partial class StrategicSupport
    bool started=hero.NDCPPOJGCEL&&hero.HGJDKKPPEKO?.DEDODPGACMI==duty;
    bool assigned=hero.HGJDKKPPEKO?.DEDODPGACMI==duty&&hero.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.None;
    if(assigned){counts[duty]=Count(duty)+1;i++;}else rejected.Add(duty);
-   Note($"domestic city={c.GNBJMIDPNMF} officer={hero.GNBJMIDPNMF} duty={duty} assigned={assigned} working={started} beforeDuty={beforeDuty} beforeJob={beforeJob} afterJob={hero.IPKIALENLGH?.DEDODPGACMI} home={hero.AMPFPDCFKML.GDOGLAMADHM} faction={f.GOFNAOOIJBI}");
+   Report($"domestic city={c.GNBJMIDPNMF} officer={hero.GNBJMIDPNMF} duty={duty} assigned={assigned} working={started} beforeDuty={beforeDuty} beforeJob={beforeJob} afterJob={hero.IPKIALENLGH?.DEDODPGACMI} home={hero.AMPFPDCFKML.GDOGLAMADHM} faction={f.GOFNAOOIJBI}",()=>{if(assigned||started)Civil(c,"업무 배정",JHero(hero.GNBJMIDPNMF)+" · "+JDuty(duty.ToString()));});
   }
  }
  static void AssignTitles(GCABJCKPBLL f){foreach(var step in TitleSteps(f)){} }
@@ -106,7 +106,7 @@ public sealed partial class StrategicSupport
    if(UI_OfficialTitleUI.HBPDANLMOMG&&UI_OfficialTitleUI.HBPDANLMOMG.gameObject.activeInHierarchy)yield break;
    int old=best.AMPFPDCFKML.AOPKMMLKGKP;if(old>=0&&old<=index)continue;
    best.AMPFPDCFKML.AOPKMMLKGKP=index;occupied.Add(index);if(old>=0)occupied.Remove(old);assigned.Add(best.Pointer);changed++;
-   Note($"official-title faction={f.GOFNAOOIJBI} officer={best.GNBJMIDPNMF} title={old}->{index} nativeEligible=true");yield return "title-commit";
+   Report($"official-title faction={f.GOFNAOOIJBI} officer={best.GNBJMIDPNMF} title={old}->{index} nativeEligible=true",()=>Record(f.GOFNAOOIJBI,"관직 임명",JHero(best.GNBJMIDPNMF)));yield return "title-commit";
   }
  }
 }

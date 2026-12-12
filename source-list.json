@@ -1,6 +1,8 @@
 {
   "StrategicSupport": [
     "StrategicSupport.cs",
+    "ActivityJournal.cs",
+    "CityJournal.cs",
     "NativeInterception.cs",
     "CaptureHandoff.cs",
     "ArrivalReports.cs",
@@ -239,6 +241,7 @@
   ],
   "Settings": [
     "UnifiedSettings.cs",
+    "NativeJournal.cs",
     "SettingsRegistry.cs"
   ],
   "Updater": [

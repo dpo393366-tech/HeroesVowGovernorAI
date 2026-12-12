@@ -72,7 +72,7 @@ public sealed partial class StrategicSupport {
   var t=g.Team;if(!allyGuards.TryGetValue(t.Pointer,out var live)||!ReferenceEquals(g,live))return;
   if(!LiveArmy(t)||t.m_id!=g.Id||t.m_belongPower!=g.Owner||t.m_warInfo!=null||t.m_targetWarInfo!=null||ManualProtected(t)||t.IncludePlayer()||t.m_isPrivate||t.m_responseToPlayer||t.m_attackTarget?.Pointer!=g.Enemy.Pointer){allyGuards.Remove(t.Pointer);return;}
   if(support.Value&&battleSupport.Value&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Owner,out var f)&&LiveArmy(g.Enemy)&&g.Enemy.m_id==g.Target&&g.Enemy.m_belongPower==g.Foe&&AttackedAlly(g.Enemy,f)==g.Ally&&FDJBDOAONLG.PLOCBFJAEHB-g.Start<45&&!HomeFirst(f,AttackTeams().Where(x=>x.Pointer!=t.Pointer).ToList()))return;
-  allyGuards.Remove(t.Pointer);Note($"ally-recall team={g.Id} owner={g.Owner} ally={g.Ally}");
+  allyGuards.Remove(t.Pointer);Report($"ally-recall team={g.Id} owner={g.Owner} ally={g.Ally}",()=>Military(g.Owner,"요격대 소환",JTeam(t)+" · "+JFaction(g.Ally)));
   if(t.m_deployState==BCLMBKEEEMG.Assemble){DismissSupport(t);return;}
   t.ClearTarget(false);t.StartCamp();var goal=new CampaignGoal{Id=g.Id,Faction=g.Owner,Goal=t.m_assembleCity,Returning=true};campaignGoals[t.Pointer]=goal;
   work.Add("campaign:"+g.Id,()=>RecoverCampaign(t,goal).GetEnumerator());
@@ -213,7 +213,7 @@ public sealed partial class StrategicSupport {
   if(t.m_warInfo!=null){
    AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.Target,out var arrivalCity);FDJBDOAONLG.FNILOFPFKJE.TryGetValue(o.Faction,out var arrivalFaction);
    bool matched=DefenseBattleMatches(t.m_warInfo,arrivalCity,arrivalFaction);
-   Note($"defense-battle-arrival team={o.Id} intended={o.Target} actual={BattleTransitRegion(t.m_warInfo,arrivalFaction)} matched={matched}");ReleaseDefense(o,matched?"joined-battle":"unexpected-battle",false);return;
+   Report($"defense-battle-arrival team={o.Id} intended={o.Target} actual={BattleTransitRegion(t.m_warInfo,arrivalFaction)} matched={matched}",()=>Military(o.Faction,matched?"방어 합류":"도중 교전",JTeam(t)+" · "+JCity(t.m_warInfo?.OMPCBHNDCGN?.GNBJMIDPNMF)));ReleaseDefense(o,matched?"joined-battle":"unexpected-battle",false);return;
   }
   if(!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(o.Faction,out var f)||!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.Target,out var target)||target.AMPFPDCFKML?.FCCCAEMCIEL!=o.Faction){ReleaseDefense(o,"destination-lost",true);return;}
   var teams=AttackTeams();bool threat=DefenseThreat(target,f,teams);

@@ -21,7 +21,12 @@ public static class CaptureHandoff154Tests {
  static object BeginNative(){object[] a={faction,new Il2CppSystem.Collections.Generic.List<Wo_DeployTeamCtrl>(),null};Call("BeforeNativeInterception",a);return a[2];}
  static void NativeCleanup(){for(int i=faction.GFIDIHDJKHJ.Count-1;i>=0;i--){var t=faction.GFIDIHDJKHJ[i];if(t.m_warInfo==null&&t.m_responseTeam==null){if((bool)Call("RecordDismissal",t))t.Dismiss(false,false);faction.GFIDIHDJKHJ.RemoveAt(i);}}}
  public static void Run(){
-  Setup();var pass=army.m_targetPass;var state=Begin();int soldiers=army.GetSoldierNum(false),food=army.GetFood();var pos=army.GetPosition();pass.m_belongPower=army.m_belongPower;army.m_targetPass=null;Finish(state);
+  Setup();var pass=army.m_targetPass;pass.m_name=new(){Text="무관"};StrategicSupport.ClearActivity();
+  Begin();var state=Begin();
+  var lines=StrategicSupport.ActivityView(0,1);
+  Check(lines.Length==1&&lines[0][0].Contains("관문 압제")&&lines[0][1].Contains("무관")&&lines[0][2]=="red","repeated pass progress logged once, even without departure");
+  int soldiers=army.GetSoldierNum(false),food=army.GetFood();var pos=army.GetPosition();pass.m_belongPower=army.m_belongPower;army.m_targetPass=null;Finish(state);
+  Check(StrategicSupport.ActivityView(0,1).Length==2&&StrategicSupport.ActivityView(0,1)[0][0].Contains("관문 점령"),"ownership transition recorded once");
   Check(army.m_deployState==BCLMBKEEEMG.Camp&&faction.GFIDIHDJKHJ.Count==0&&faction.LOKCAJFAAAI.Count==0,"captured gate transfers ownership and detaches stale interception before cleanup");
   Pump();Check(army.m_targetWarInfo==war&&army.m_listMovePos.Count>0&&army.COMPGLNOKBL.enabled,"capture -> needed battle -> committed native route, no immediate disband");
   Check(army.GetSoldierNum(false)==soldiers&&army.GetFood()==food&&army.GetPosition().x==pos.x&&!army.Dismissed,"troops food and position conserved");
@@ -50,8 +55,11 @@ public static class CaptureHandoff154Tests {
   Setup();state=Begin();army.m_targetPass.m_belongPower=army.m_belongPower;army.m_targetPass=null;army.m_targetCity=army.m_assembleCity;army.m_isEnterCity=true;war.CMHBAAEHCPF=new[]{50000,1000};Finish(state);Pump();Check(army.m_targetWarInfo==null&&army.m_isEnterCity&&!army.Dismissed,"no support need retains real return travel");
   Setup();state=Begin();army.m_targetPass.m_belongPower=army.m_belongPower;army.Morale=20;Finish(state);Pump();Check(army.m_targetWarInfo==null&&army.m_isEnterCity,"low morale is never forced into follow-up battle");
   Setup();army.m_isPrivate=true;var privateState=Begin();army.m_targetPass.m_belongPower=army.m_belongPower;Finish(privateState);Check(army.m_deployState==BCLMBKEEEMG.PassSuppress,"private capture not enrolled in handoff");
-  Setup();FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL=army.m_belongPower;var key=Call("ManualKey",army.m_belongPower,"team",army.m_id.ToString());Call("QueueWrite",key,-1);state=Begin();army.m_targetPass.m_belongPower=army.m_belongPower;Finish(state);Check(army.m_deployState==BCLMBKEEEMG.PassSuppress,"explicit player order never enrolled");Call("QueueWrite",key,0);Call("ResetManualOrders");
+  Setup();FDJBDOAONLG.MLPIBOOODNN.AMPFPDCFKML.FCCCAEMCIEL=army.m_belongPower;var key=Call("ManualKey",army.m_belongPower,"team",army.m_id.ToString());Call("QueueWrite",key,-1);StrategicSupport.ClearActivity();state=Begin();army.m_targetPass.m_belongPower=army.m_belongPower;Finish(state);Check(army.m_deployState==BCLMBKEEEMG.PassSuppress,"explicit player order never enrolled");Check(StrategicSupport.ActivityView(0,1).Length==2,"report capture without handing manual army to AI");Call("QueueWrite",key,0);Call("ResetManualOrders");
   Setup();state=Begin();army.m_targetPass.m_belongPower=army.m_belongPower;army.MissingCampVisual=true;Finish(state);Pump();Check(army.m_targetWarInfo==war,"missing camp visual cannot prevent capture support handoff");
+  Setup();StrategicSupport.ClearActivity();army.m_targetPass=null;army.m_warInfo=war;army.m_deployState=BCLMBKEEEMG.Battle;
+  Call("JournalFront",army);Call("JournalFront",army);
+  Check(StrategicSupport.ActivityView(0,1).Length==1&&StrategicSupport.ActivityView(0,1)[0][0].Contains("교전"),"battle observed once even when loaded in progress");
   Call("ResetWork");Call("ResetBattleState");Console.WriteLine($"PASS Capture154 {count} captured-objective handoff and native early-dismissal regressions; native callbacks simulated.");
  }
 }

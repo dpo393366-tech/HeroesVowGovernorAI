@@ -176,7 +176,7 @@ public sealed partial class StrategicSupport {
   foreach(var o in g.Members){if(jointAttackTeams.TryGetValue(o.Team.Pointer,out var held)&&ReferenceEquals(held,g))jointAttackTeams.Remove(o.Team.Pointer);if(sameWorld)DeleteJointAttackSave(g,o);}
  }
  static void EndJointAttack(JointAttack g,string reason){
-  if(g.Ending)return;ReleaseJointAttack(g);Note($"offense-joint-ended faction={g.Faction} target={g.Target?.GNBJMIDPNMF} reason={reason} members={g.Members.Count}");
+  if(g.Ending)return;ReleaseJointAttack(g);Report($"offense-joint-ended faction={g.Faction} target={g.Target?.GNBJMIDPNMF} reason={reason} members={g.Members.Count}",()=>Military(g.Faction,"합동 작전 종료",JCity(g.Target?.GNBJMIDPNMF)+" 방면"));
   if(g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer)return;
   bool insufficient=reason.StartsWith("insufficient-combined-power",StringComparison.Ordinal)||reason.StartsWith("deadline-",StringComparison.Ordinal);
   if(g.Stage!=null&&reason!="fewer-than-two-eligible-sources")jointAttackRetries[g.Key+"/"+g.Stage.GNBJMIDPNMF]=(FDJBDOAONLG.PLOCBFJAEHB+15,insufficient?g.Capacity:-1,g.Required);
@@ -262,7 +262,7 @@ public sealed partial class StrategicSupport {
   if(JointTargetBusy(g.Target,g.Faction)){EndJointAttack(g,"target-battle-started");return;}
   if(!MoveRelief(t,g.Target,null,false,f)){t.m_targetCity="";t.m_tmpTargetCity="";EndJointAttack(g,"attack-movement-failed");return;}
   ReleaseJointAttack(g);t.m_assembleCity=lead.City;RememberCampaign(t);
-  Note($"offense-joint-departed faction={g.Faction} target={g.Target.GNBJMIDPNMF} team={t.m_id} power={t.GetCombatVal()} soldiers={men} physicalArrivalVerified=true");
+  Report($"offense-joint-departed faction={g.Faction} target={g.Target.GNBJMIDPNMF} team={t.m_id} power={t.GetCombatVal()} soldiers={men} physicalArrivalVerified=true",()=>Military(g.Faction,"합류 후 진격",JTeam(t)+" → "+JCity(g.Target.GNBJMIDPNMF),men));
  }
  static bool HandoffJointAttackBattle(JointAttack g){
   if(g.World!=AKPDLMELHJO.GLCKKGJNMFO?.Pointer||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(g.Faction,out var f))return false;

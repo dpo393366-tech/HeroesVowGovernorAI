@@ -194,7 +194,7 @@ public sealed partial class StrategicSupport
    if(awardsApi==null){if(Gate("treasury-api-missing",120))Note("treasury-auto skipped: incremental API requires TreasuryAwards 1.4.4");}
    else if(awardsApi.Invoke(null,new object[]{f,(Func<COAEICEFHJA,bool>)AutomaticAwardEligible}) is IEnumerable<string> steps){
     foreach(var phase in SafePhases(steps)){
-     if(phase.StartsWith("result:"))Note("treasury-auto "+phase.Substring(7));
+     if(phase.StartsWith("result:"))JournalTreasury(phase.Substring(7));
      yield return phase.StartsWith("result:")?"treasury-result":phase;
      if(!CurrentFaction(f))yield break;
     }
@@ -236,7 +236,7 @@ public sealed partial class StrategicSupport
    bool campaignRunning=!OOAOLFDEOIM.BCGKLGIAKBM;
    bool directRunning=Wa_Controller.m_warInfo!=null&&!Wa_Controller.m_isBeforeWar&&!Wa_Controller.m_isQuiting&&!Wa_Controller.m_isByEvent&&Wa_Controller.m_mockInfo==null&&Wa_Controller.m_battleSpeed>0&&(Wa_Controller.m_isRoundMode||campaignRunning);
    if(Ready()&&Time.timeScale>0&&(campaignRunning||directRunning)){
-    if(campaignRunning){PollManualOrders();PollDefense();}
+    if(campaignRunning){PollManualOrders();PollDefense();PollBuildings();}
     // Cheap yielded probes previously hit the eight-step cap far below the
     // time budget, stretching a city scan into minutes on a populated map.
     // Retain the frame budget and priority lanes without profiling game Update.

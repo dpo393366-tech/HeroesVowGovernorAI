@@ -90,7 +90,7 @@ public sealed partial class StrategicSupport {
     if(value>score){score=value;best=h;}
    }
    if(best!=null&&Eligible(c,out _)&&string.IsNullOrEmpty(c.AMPFPDCFKML.BBDPNDGIEFN)&&MayorCandidate(best,c,owned)){
-    c.AMPFPDCFKML.BBDPNDGIEFN=best.GNBJMIDPNMF;Note($"mayor-appoint city={c.GNBJMIDPNMF} faction={f.GOFNAOOIJBI} officer={best.GNBJMIDPNMF} score={score:F1} vacantOnly=true");
+    c.AMPFPDCFKML.BBDPNDGIEFN=best.GNBJMIDPNMF;Report($"mayor-appoint city={c.GNBJMIDPNMF} faction={f.GOFNAOOIJBI} officer={best.GNBJMIDPNMF} score={score:F1} vacantOnly=true",()=>Civil(c,"태수 임명",JHero(best.GNBJMIDPNMF)));
    }else if(best==null)Note($"mayor-blocked city={c.GNBJMIDPNMF} reason=no-local-idle-candidate home={Home(c).Count} arriving={Arriving(c).Count}");
   }
   if(!rebalanceGarrisons.Value||cities.Count<2)yield break;
@@ -188,7 +188,7 @@ public sealed partial class StrategicSupport {
     double commandMs=(System.Diagnostics.Stopwatch.GetTimestamp()-commandAt)*1000d/System.Diagnostics.Stopwatch.Frequency;
     bool started=chosen.IPKIALENLGH?.DEDODPGACMI==CGDBHKICJEJ.CityMove&&chosen.IPKIALENLGH.ECGCOGKJHGL==target.GNBJMIDPNMF;
     if(started)next["officer-balance:"+chosen.GNBJMIDPNMF]=Environment.TickCount64+300000;
-    Note($"officer-relocation source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} sourceGovernor={source.AMPFPDCFKML.LDLIJCDHLGO} targetGovernor={target.AMPFPDCFKML.LDLIJCDHLGO} crossDistrict={source.AMPFPDCFKML.LDLIJCDHLGO!=target.AMPFPDCFKML.LDLIJCDHLGO} officer={chosen.GNBJMIDPNMF} travelDays={days} abilityGain={checkedGain:F4} started={started} gameDay={FDJBDOAONLG.PLOCBFJAEHB:F4} paused={OOAOLFDEOIM.BCGKLGIAKBM} independentOfTroops=true validationMs={(commandAt-validationAt)*1000d/System.Diagnostics.Stopwatch.Frequency:F2} nativeMs={commandMs:F2} sourceBefore={sourceNow.Count} targetProjectedBefore={targetNow.Count} wanted={wanted} targetTier={tiers[target.GNBJMIDPNMF]} occupationPriority={vulnerable[target.GNBJMIDPNMF]}");
+    Report($"officer-relocation source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} sourceGovernor={source.AMPFPDCFKML.LDLIJCDHLGO} targetGovernor={target.AMPFPDCFKML.LDLIJCDHLGO} crossDistrict={source.AMPFPDCFKML.LDLIJCDHLGO!=target.AMPFPDCFKML.LDLIJCDHLGO} officer={chosen.GNBJMIDPNMF} travelDays={days} abilityGain={checkedGain:F4} started={started} gameDay={FDJBDOAONLG.PLOCBFJAEHB:F4} paused={OOAOLFDEOIM.BCGKLGIAKBM} independentOfTroops=true validationMs={(commandAt-validationAt)*1000d/System.Diagnostics.Stopwatch.Frequency:F2} nativeMs={commandMs:F2} sourceBefore={sourceNow.Count} targetProjectedBefore={targetNow.Count} wanted={wanted} targetTier={tiers[target.GNBJMIDPNMF]} occupationPriority={vulnerable[target.GNBJMIDPNMF]}",()=>{if(started)Record(f.GOFNAOOIJBI,"장수 전근",JHero(chosen.GNBJMIDPNMF)+" · "+JMove(source.GNBJMIDPNMF,target.GNBJMIDPNMF));});
     if(started){Home(source).Remove(chosen);Add(arrivals,target.GNBJMIDPNMF,chosen);assigned[source.GNBJMIDPNMF]=Math.Max(0,Assigned(source)-1);assigned[target.GNBJMIDPNMF]=freshAssigned+1;sent++;progress=true;}yield return "relocation-commit";if(!Valid())yield break;
    }
   }

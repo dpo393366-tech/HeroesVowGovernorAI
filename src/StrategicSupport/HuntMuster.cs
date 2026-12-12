@@ -78,7 +78,7 @@ public sealed partial class StrategicSupport {
    var created=CityConvoys().Where(t=>!before.Contains(t.m_id)&&t.m_fromCity==source.GNBJMIDPNMF&&t.m_toCity==destination.GNBJMIDPNMF&&t.m_listArmy.Count>0).ToList();
    if(created.Count==0)continue;
    if(old==null||old.City!=destination.GNBJMIDPNMF){old=new(){Faction=f.GOFNAOOIJBI,City=destination.GNBJMIDPNMF,Target=enemy.m_id,TargetPointer=enemy.Pointer,Until=day+60};huntMusters[key]=old;}
-   Note($"hunt-muster-dispatched target={enemy.m_id} source={source.GNBJMIDPNMF} staging={destination.GNBJMIDPNMF} convoys=[{string.Join(",",created.Select(t=>t.m_id))}] soldiers={created.Sum(t=>t.m_listArmy.ToArray().Sum(a=>(long)Math.Max(0,a.CMHBAAEHCPF)))} etaDays={days} remainingRawEstimate={HuntMusterMissing(destination,f,enemy)} actualPowerRecheckOnArrival=true");
+   Report($"hunt-muster-dispatched target={enemy.m_id} source={source.GNBJMIDPNMF} staging={destination.GNBJMIDPNMF} convoys=[{string.Join(",",created.Select(t=>t.m_id))}] soldiers={created.Sum(t=>t.m_listArmy.ToArray().Sum(a=>(long)Math.Max(0,a.CMHBAAEHCPF)))} etaDays={days} remainingRawEstimate={HuntMusterMissing(destination,f,enemy)} actualPowerRecheckOnArrival=true",()=>Military(f.GOFNAOOIJBI,"토벌대 보강",JMove(source.GNBJMIDPNMF,destination.GNBJMIDPNMF)));
   }
  }
 }

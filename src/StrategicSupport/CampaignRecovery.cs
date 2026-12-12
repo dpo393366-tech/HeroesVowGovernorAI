@@ -52,7 +52,7 @@ public sealed partial class StrategicSupport {
    campaignGoals[t.Pointer]=new CampaignGoal{Id=t.m_id,Faction=t.m_belongPower,Goal=goal,Returning=t.m_isEnterCity};
   else if(goal!=s.Goal&&goal!=s.OrderTarget){s.Goal=goal;s.Returning=t.m_isEnterCity;s.Ordered=false;s.Failures=0;}
  }
- static void BeforeCampaignDay(Wo_DeployTeamCtrl __instance){try{if(Ready())RememberCampaign(__instance);}catch(Exception e){Error(e);}}
+ static void BeforeCampaignDay(Wo_DeployTeamCtrl __instance){try{if(Ready()){JournalFront(__instance);RememberCampaign(__instance);}}catch(Exception e){Error(e);}}
  static void AfterCampaignCamp(Wo_DeployTeamCtrl __instance){
   try{
    var t=__instance;if(!Ready())return;NotifyDefenseCamp(t);RepairCampMotion(t);if(!CampaignControlled(t,out _)||OtherCampaignOrder(t))return;
@@ -189,7 +189,7 @@ public sealed partial class StrategicSupport {
   if(!s.Ordered){s.Failures++;s.RetryAfter[target.GNBJMIDPNMF]=FDJBDOAONLG.PLOCBFJAEHB+3;}
   double endpointGap=t.m_listMovePos?.Count>0?Vector3.Distance(t.m_listMovePos[t.m_listMovePos.Count-1],target.BKBGONADDJA):-1;
   Note($"campaign-route team={t.m_id} target={target.GNBJMIDPNMF} position={s.Position} cityPosition={target.BKBGONADDJA} pathEndGap={endpointGap:F2} waypoints={t.EFKKOGLBEDJ?.Count} nativeControl={t.CanControl()}");
-  Note($"campaign-decision team={t.m_id} faction={s.Faction} goal={s.Goal} target={target.GNBJMIDPNMF} action={(enter?"return-enter":s.Returning?"return-staging":"advance")} reason={reason} power={t.GetCombatVal()} soldiers={t.GetSoldierNum(false)} morale={t.GetMorale()} food={t.GetFood()} travelDays={days} state={t.m_deployState} path={t.m_listMovePos?.Count} accepted={s.Ordered}");
+  Report($"campaign-decision team={t.m_id} faction={s.Faction} goal={s.Goal} target={target.GNBJMIDPNMF} action={(enter?"return-enter":s.Returning?"return-staging":"advance")} reason={reason} power={t.GetCombatVal()} soldiers={t.GetSoldierNum(false)} morale={t.GetMorale()} food={t.GetFood()} travelDays={days} state={t.m_deployState} path={t.m_listMovePos?.Count} accepted={s.Ordered}",()=>{if(s.Ordered)Military(s.Faction,enter||s.Returning?"회군":"진군",JTeam(t)+" → "+JCity(target.GNBJMIDPNMF),t.GetSoldierNum(false));});
   if(s.Ordered)AIGate("return-watch:"+t.m_id,t.m_belongPower,2);
   return s.Ordered;
  }
@@ -240,7 +240,7 @@ public sealed partial class StrategicSupport {
   // Do not fake EnterCity, delete units or force all soldiers into the staging city.
   if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(t.m_assembleCity??"",out var home)||home.AMPFPDCFKML?.FCCCAEMCIEL!=f.GOFNAOOIJBI)return false;
   int id=t.m_id;long soldiers=t.GetSoldierNum(false);string source=t.m_assembleCity;
-  Note($"campaign-capacity-dismiss team={id} city={city.GNBJMIDPNMF} source={source} soldiers={soldiers} reason=no-compatible-officer-group-capacity action=native-dismiss");
+  Report($"campaign-capacity-dismiss team={id} city={city.GNBJMIDPNMF} source={source} soldiers={soldiers} reason=no-compatible-officer-group-capacity action=native-dismiss",()=>Military(city.AMPFPDCFKML.FCCCAEMCIEL,"수용 한도 해산",JCity(city.GNBJMIDPNMF),soldiers));
   DismissSupport(t);return true;
  }
  static IEnumerable<string> RecoverCampaignCore(Wo_DeployTeamCtrl t,CampaignGoal s){

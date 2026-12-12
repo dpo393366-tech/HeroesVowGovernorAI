@@ -44,6 +44,6 @@ public sealed partial class StrategicSupport {
   s.Returning=true;s.Ordered=false;s.Staging=false;s.CheckedDay=-1;
   t.ClearTarget(false);t.m_targetCity="";t.m_tmpTargetCity="";t.m_listMovePos?.Clear();t.EFKKOGLBEDJ?.Clear();t.StartCamp();
   work.Add("campaign:"+id,()=>RecoverCampaign(t,s).GetEnumerator());
-  Note($"offense-march-withdraw team={id} target={goal} combinedAdjusted={available} requiredAdjusted={required} defenderAdjusted={defenderPower} minimumPowerRatio=0.50 ownSoldiers={men} defenderSoldiers={resistance.Soldiers} reason={(powerDeficit?"major-power-deficit":"empty-attack-army")} action=physical-return noInstantDismiss=true");
+  Report($"offense-march-withdraw team={id} target={goal} combinedAdjusted={available} requiredAdjusted={required} defenderAdjusted={defenderPower} minimumPowerRatio=0.50 ownSoldiers={men} defenderSoldiers={resistance.Soldiers} reason={(powerDeficit?"major-power-deficit":"empty-attack-army")} action=physical-return noInstantDismiss=true",()=>Military(t.m_belongPower,"공격 철수",JTeam(t)+" · "+JCity(goal)+(powerDeficit?" 전력 열세":" 병력 소진"),men));
  }
 }

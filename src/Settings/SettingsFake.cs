@@ -1,6 +1,21 @@
 using System;using System.Runtime.CompilerServices;
 #if StrategicSupport
 public static class StrategicSupport {
+ public static BepInEx.Configuration.ConfigEntry<bool> UnlimitedPlayerStrategy=new(false);
+ public static BepInEx.Configuration.ConfigEntry<int> PlayerStrategyReserve=new(100);
+ public static bool HasStrategyFaction()=>true;
+ public static int ActivityRevision()=>2;
+ public static int LastSide,LastTopic,Size;
+ public static void SetActivityPageSize(int size)=>Size=size;
+ public static string[][] ActivityView(int side,int topic){
+  LastSide=side;LastTopic=topic;
+  var a=new string[Size*50];return Array.ConvertAll(a,_=>new[]{"출진","낙양 → 허창","red"});
+ }
+ public static string[] ActivityRows(int filter)=>new[]{"아군 · 출진\\n낙양 → 허창"};
+ public static int CityJournalRevision()=>2;
+ public static string CityJournalName(string id)=>"허창";
+ public static string[] CityJournalRows(string id)=>new[]{"건설\\n시장"};
+ public static void ClearActivity(){}
  public static BepInEx.Configuration.ConfigEntry<bool> ShowCityArrivalReport=new(true),ShowCityCapacityReport=new(true);
  public static BepInEx.Configuration.ConfigEntry<bool> ProtectFamilyPrivateTraining=new(true),ExcludeFamilyAutoRelocation=new(false);
  public static int Amount,Gender,Calls,CancelledId,PausedId;public static bool Paused;

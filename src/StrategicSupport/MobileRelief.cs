@@ -38,7 +38,7 @@ public sealed partial class StrategicSupport {
   t.EFKKOGLBEDJ?.Clear();t.m_listMovePos.Clear();foreach(var point in route)t.m_listMovePos.Add(point);t.m_isEnterCity=false;
   missions.Remove(t.Pointer);campaignGoals.Remove(t.Pointer);defenseOrders.Remove(t.Pointer);coverOrders.Remove(t.Pointer);reliefLoans.Remove(t.Pointer);
   fieldReliefOrders[t.Pointer]=new(){Team=t,Enemy=enemy,Protected=victim,Id=t.m_id,EnemyId=enemy.m_id,ProtectedId=victim.m_id,Faction=f.GOFNAOOIJBI,Day=FDJBDOAONLG.PLOCBFJAEHB,Eta=eta};
-  Note($"field-relief-commit team={t.m_id} enemy={enemy.m_id} protected={victim.m_id} source={t.m_assembleCity} priorWar={oldWar?.DJCAONNAOAG} soldiers={t.GetSoldierNum(false)} eta={eta:F1} reason=army-pursuit-threat actualRoad=true");return true;
+  Report($"field-relief-commit team={t.m_id} enemy={enemy.m_id} protected={victim.m_id} source={t.m_assembleCity} priorWar={oldWar?.DJCAONNAOAG} soldiers={t.GetSoldierNum(false)} eta={eta:F1} reason=army-pursuit-threat actualRoad=true",()=>Military(t.m_belongPower,"야전 구원",JTeam(t)+" → "+JTeam(victim),t.GetSoldierNum(false)));return true;
  }
  static IEnumerable<string> MobileReliefSteps(GCABJCKPBLL f){
   if(!Ready()||!CurrentFaction(f)||!battleSupport.Value)yield break;

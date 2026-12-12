@@ -167,7 +167,7 @@ public sealed partial class StrategicSupport
   foreach(var pair in attackOrders.ToArray()){
    var o=pair.Value;
    if(!SameAttack(o)||o.Team.m_deployState!=BCLMBKEEEMG.Assemble){attackOrders.Remove(pair.Key);continue;}
-   if(FDJBDOAONLG.PLOCBFJAEHB-o.Day>=60){attackOrders.Remove(pair.Key);o.Team.Dismiss(true,false);Note($"offense-cancel team={o.Id} reason=assembly-timeout");}
+   if(FDJBDOAONLG.PLOCBFJAEHB-o.Day>=60){attackOrders.Remove(pair.Key);o.Team.Dismiss(true,false);Report($"offense-cancel team={o.Id} reason=assembly-timeout",()=>Military(o.Faction,"공격 취소",JMove(o.City,o.Target)));}
   }
   var teams=AttackTeams();string reason=AttackReadiness(c,f,governor,teams,out long powerBudget);
   if(reason==null&&HomeOfficers(c,teams).Count<=2)reason="home-command";
@@ -347,7 +347,7 @@ public sealed partial class StrategicSupport
     if(governor.HJDLBLHKFGL==ALLNEMONIFJ.StopWar)blocked="native-governor-StopWar";
     else if(governor.HJDLBLHKFGL==ALLNEMONIFJ.AttackPower&&governor.HNKGEINDHNC!=(destination.AMPFPDCFKML.FCCCAEMCIEL??""))blocked="native-designated-enemy";
    }
-   if(blocked!=null){__instance.Dismiss(true,false);Note($"offense-cancel team={__instance.m_id} faction={owner.GOFNAOOIJBI} source={source.GNBJMIDPNMF} target={destination.GNBJMIDPNMF} origin=native reason={blocked}");return false;}
+   if(blocked!=null){__instance.Dismiss(true,false);Report($"offense-cancel team={__instance.m_id} faction={owner.GOFNAOOIJBI} source={source.GNBJMIDPNMF} target={destination.GNBJMIDPNMF} origin=native reason={blocked}",()=>Military(owner.GOFNAOOIJBI,"공격 취소",JMove(source.GNBJMIDPNMF,destination.GNBJMIDPNMF)));return false;}
    if(Gate("native-policy-pass:"+__instance.m_id,30))Note($"native-deploy-policy-pass team={__instance.m_id} faction={owner.GOFNAOOIJBI} source={source.GNBJMIDPNMF} target={destination.GNBJMIDPNMF} treasury={owner.HEJGKKKAHMB} cityCash={source.AMPFPDCFKML.HEJGKKKAHMB} extraOffenseRules=false nativeLifecycle=true");
    return true;
    } catch(Exception e){Error(e);Note($"native-deploy-observation-error team={__instance.m_id} nativeLifecycle=true");return true;}
@@ -359,7 +359,7 @@ public sealed partial class StrategicSupport
    if(reason==null)return true;
   }catch(Exception e){reason="validation-error";Error(e);}
   int actualPower=__instance.GetCombatVal();
-  Note($"offense-cancel team={o.Id} faction={o.Faction} source={o.City} target={o.Target} reason={reason} phase=before-dismiss");
+  Report($"offense-cancel team={o.Id} faction={o.Faction} source={o.City} target={o.Target} reason={reason} phase=before-dismiss",()=>Military(o.Faction,"공격 취소",JMove(o.City,o.Target)));
   attackOrders.Remove(__instance.Pointer);DismissSupport(__instance);
   if(AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.City,out var failedSource)&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(o.Target,out var failedTarget)&&failedSource.AMPFPDCFKML?.FCCCAEMCIEL==o.Faction)
    FailedAttackProbe(failedSource,failedTarget,AttackDefense(failedTarget,AttackTeams()),actualPower,reason);
@@ -380,7 +380,7 @@ public sealed partial class StrategicSupport
   if(PreserveDeployedInterception(__instance))return false;
   try{ObserveBattleDispatchDismissal(__instance);}catch(Exception e){Error(e);}
   try{LogDismissCallsite(__instance);}catch(Exception e){Error(e);}
-  if(__instance!=null)fieldReliefOrders.Remove(__instance.Pointer);
+  if(__instance!=null){fieldReliefOrders.Remove(__instance.Pointer);journalFront.Remove(__instance.Pointer);}
   if(__instance!=null){reliefLoans.Remove(__instance.Pointer);coverOrders.Remove(__instance.Pointer);defenseOrders.Remove(__instance.Pointer);NotifyDefense(__instance);capacityOrders.Remove(__instance.Pointer);campaignGoals.Remove(__instance.Pointer);}
   try {if(__instance!=null&&Gate("dismiss-observe:"+__instance.m_id,30))Note($"army-dismiss-observed team={__instance.m_id} faction={__instance.m_belongPower} source={__instance.m_assembleCity} target={__instance.m_targetCity} state={__instance.m_deployState} tracked={attackOrders.ContainsKey(__instance.Pointer)} private={__instance.m_isPrivate} enterCity={__instance.m_isEnterCity}");}catch(Exception e){Error(e);}
   return true;
@@ -389,9 +389,10 @@ public sealed partial class StrategicSupport
   try{
    if(__instance==null||__0==null)return;
    if(missions.TryGetValue(__instance.Pointer,out var mission)&&mission.Id==__instance.m_id&&mission.Faction==__instance.m_belongPower&&!mission.Departed){mission.Departed=true;mission.DepartureTick=Environment.TickCount64;mission.DepartureDay=FDJBDOAONLG.PLOCBFJAEHB;mission.DeparturePosition=__instance.GetPosition();}
+   JournalDeparture(__instance,__0);
    NotifyDefense(__instance);
    RememberCampaign(__instance);
-   if(capacityOrders.TryGetValue(__instance.Pointer,out var transfer)&&transfer.Id==__instance.m_id){capacityOrders.Remove(__instance.Pointer);Note($"capacity-transfer-departed team={transfer.Id} source={transfer.Source} target={transfer.Target} nativeLeaveCity=true");}
+   if(capacityOrders.TryGetValue(__instance.Pointer,out var transfer)&&transfer.Id==__instance.m_id){capacityOrders.Remove(__instance.Pointer);Report($"capacity-transfer-departed team={transfer.Id} source={transfer.Source} target={transfer.Target} nativeLeaveCity=true",()=>Military(__instance.m_belongPower,"병력 재배치",JMove(transfer.Source,transfer.Target)));}
    if(attackOrders.TryGetValue(__instance.Pointer,out var o)&&SameAttack(o)&&__0.GNBJMIDPNMF==o.City){
     attackOrders.Remove(__instance.Pointer);Note($"offense-departed faction={o.Faction} source={o.City} target={o.Target} team={o.Id} nativeLeaveCity=true food={__instance.GetFood()}");
    }else Note($"native-departed faction={__instance.m_belongPower} source={__0.GNBJMIDPNMF} target={__instance.m_targetCity} team={__instance.m_id} enterCity={__instance.m_isEnterCity} private={__instance.m_isPrivate} power={__instance.GetCombatVal()}");

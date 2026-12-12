@@ -134,7 +134,7 @@ public sealed partial class StrategicSupport {
    if(selected.Any(a=>row.PBJLDMLAPFH.Contains(a))||row.CJOMACINGIP!=oldFood-food||convoy.m_food!=food)throw new InvalidOperationException("Native convoy cargo debit mismatch");
    JCCFMNEPIHL.CJJENBPHGLC(convoy);if(!JCCFMNEPIHL.MAFOJGCMMMI.TryGetValue(convoy.m_id,out var registered)||registered.Pointer!=convoy.Pointer)throw new InvalidOperationException("Convoy registration failed");
    convoy.gameObject.SetActive(true);committed=true;
-   Note($"city-logistics-order convoy={convoy.m_id} source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} units={selected.Count} soldiers={selected.Sum(a=>(long)a.CMHBAAEHCPF)} foodCargo={food} etaDays={days} reason={reason} method=native-transport officers=independent-city-move");
+   Report($"city-logistics-order convoy={convoy.m_id} source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} units={selected.Count} soldiers={selected.Sum(a=>(long)a.CMHBAAEHCPF)} foodCargo={food} etaDays={days} reason={reason} method=native-transport officers=independent-city-move",()=>Record(f.GOFNAOOIJBI,"도시 수송",JMove(source.GNBJMIDPNMF,target.GNBJMIDPNMF)+" · 병력 "+JNum(selected.Sum(a=>(long)a.CMHBAAEHCPF))+" · 군량 "+JNum(food)));
    ScheduleStaffing(f);return true;
   }catch(Exception e){Error(e);return false;}
   finally{if(!committed&&convoy){

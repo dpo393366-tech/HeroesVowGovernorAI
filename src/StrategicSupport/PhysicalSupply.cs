@@ -69,7 +69,7 @@ public sealed partial class StrategicSupport {
    debited=true;c.RemoveFromCity();if(source.AMPFPDCFKML.CJOMACINGIP!=before-order.Amount||c.m_food!=order.Amount)throw new InvalidOperationException("Supply convoy departure debit mismatch");
    JCCFMNEPIHL.CJJENBPHGLC(c);if(!JCCFMNEPIHL.MAFOJGCMMMI.TryGetValue(c.m_id,out var registered)||registered.Pointer!=c.Pointer)throw new InvalidOperationException("Supply convoy registration failed");
    c.gameObject.SetActive(true);ReadSupplyConvoy(c);order.Convoy=c;done=true;
-   Note($"supply-convoy-depart war={b.Name} team={army.m_id} convoy={c.m_id} source={source.GNBJMIDPNMF} food={c.m_food} physical=true debitAtDeparture=true");return true;
+   Report($"supply-convoy-depart war={b.Name} team={army.m_id} convoy={c.m_id} source={source.GNBJMIDPNMF} food={c.m_food} physical=true debitAtDeparture=true",()=>Record(c.m_belongPower,c.m_belongPower==army.m_belongPower?"보급 출발":"동맹 보급 출발",JCity(source.GNBJMIDPNMF)+" → "+JTeam(army)+" · "+JNum(c.m_food)));return true;
   }catch(Exception e){Error(e);return false;}
   finally{if(!done&&c){if(debited)source.AMPFPDCFKML.CJOMACINGIP=before;RemoveSupplyConvoy(c);}}
  }
@@ -100,7 +100,7 @@ public sealed partial class StrategicSupport {
    if(!LiveCargo(m))return false;
    if(c.m_toCity!=id){c.m_toCity=previous;failure="native-order-rejected";continue;}
    c.EFKKOGLBEDJ.Clear();c.m_listMovePos.Clear();foreach(var p in points)c.m_listMovePos.Add(p);c.NBJKIDFNAGC=city.BKBGONADDJA;
-   c.m_belongGroup="";supplyConvoys.Remove(c.Pointer);Note($"supply-convoy-return convoy={c.m_id} city={id} food={c.m_food} candidate={m.ReturnCursor}/{cities.Count} actualTravelRequired=true");return true;
+   c.m_belongGroup="";supplyConvoys.Remove(c.Pointer);Report($"supply-convoy-return convoy={c.m_id} city={id} food={c.m_food} candidate={m.ReturnCursor}/{cities.Count} actualTravelRequired=true",()=>Record(c.m_belongPower,"수송대 회군",JCity(id)+" 방면 · 군량 "+JNum(c.m_food)));return true;
   }
   bool exhausted=m.ReturnCursor>=cities.Count;
   m.CheckAt=Time.unscaledTime+(exhausted?10:.25);c.m_listMovePos.Clear();c.EFKKOGLBEDJ.Clear();
@@ -125,7 +125,7 @@ public sealed partial class StrategicSupport {
    Exception error=null;try{if(amount>0)t.AddFood(amount);}catch(Exception e){error=e;}
    int credited=(int)Math.Clamp((long)t.GetFood()-before,0,amount);c.m_food=cargo-credited;
    if(credited>0){if(foodBattles.TryGetValue(t.m_warInfo.Pointer,out var b)&&b.Watches.TryGetValue(t.Pointer,out var watch))watch.Trend.Credit(credited);if(IsDirect(t.m_warInfo)&&Wa_Controller.m_battleUI!=null)Wa_Controller.RefreshFoodUI();}
-   Note($"supply-convoy-arrive convoy={c.m_id} team={t.m_id} food={credited} remainingCargo={c.m_food} physical=true creditException={error!=null}");
+   Report($"supply-convoy-arrive convoy={c.m_id} team={t.m_id} food={credited} remainingCargo={c.m_food} physical=true creditException={error!=null}",()=>{if(credited>0){Record(c.m_belongPower,"보급 도착",JTeam(t)+" · 군량 +"+JNum(credited));if(c.m_belongPower!=t.m_belongPower)Record(t.m_belongPower,"동맹 보급 수령",JTeam(t)+" · 군량 +"+JNum(credited));}});
    if(error!=null)Error(error);
    if(c.m_food==0)RemoveSupplyConvoy(c);else{m.CheckAt=Time.unscaledTime+5;ReturnSupplyConvoy(m);}return false;
   }catch(Exception e){Error(e);return false;}

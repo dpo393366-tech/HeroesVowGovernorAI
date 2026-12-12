@@ -8,7 +8,7 @@ namespace UnityEngine {
 }
 public class HUD_DeployTeam:Native{public GameObject gameObject=new(){activeSelf=true};public static implicit operator bool(HUD_DeployTeam x)=>x!=null;}
 public class Wo_VillageCtrl:Native{public string m_id;public NNAPPDFPPAG m_village;}
-public class NNAPPDFPPAG:Native{public string FCCCAEMCIEL;}
+public class NNAPPDFPPAG:Native{public Localized90 DJCAONNAOAG;public string FCCCAEMCIEL;}
 public partial class Wo_DeployTeamCtrl{public HUD_DeployTeam m_hud;public LineRenderer m_lineRenderer,m_lineRendererArrow;}
 public partial class GCABJCKPBLL {public Il2CppSystem.Collections.Generic.List<Wo_DeployTeamCtrl> JNOICMKBPII=new(),LOKCAJFAAAI=new();}
 public static class Runtime89Tests

@@ -7,7 +7,25 @@ public sealed partial class StrategicSupport
 {
  static ConfigEntry<bool> statecraft,autoStrategies,autoDiplomacy,autoSchemes;
  static readonly Dictionary<string,double> statecraftDays=new();
+ public static ConfigEntry<int> PlayerStrategyReserve;
+ public static ConfigEntry<bool> UnlimitedPlayerStrategy;
+ // Always read live membership. A faction selected before resignation must
+ // not keep the player's budget when a deferred plan eventually commits.
+ static string StrategyFaction(){
+  var player=FDJBDOAONLG.MLPIBOOODNN;
+  var id=player?.AMPFPDCFKML?.FCCCAEMCIEL;
+  return player==null||player.NJGELJHBCOF||string.IsNullOrWhiteSpace(id)||FDJBDOAONLG.FNILOFPFKJE==null
+   ||!FDJBDOAONLG.FNILOFPFKJE.TryGetValue(id,out var power)||power==null?null:id;
+ }
+ public static bool HasStrategyFaction()=>StrategyFaction()!=null;
+ static int SpendableStrategy(GCABJCKPBLL f){
+  int points=f.LOJDPCMEOKM;
+  if(UnlimitedPlayerStrategy?.Value==true||string.IsNullOrEmpty(f.GOFNAOOIJBI)||f.GOFNAOOIJBI!=ManualFaction||f.GOFNAOOIJBI!=StrategyFaction())return points;
+  return Math.Max(0,Math.Max(0,points)-(PlayerStrategyReserve?.Value??100));
+ }
  void ConfigureStatecraft(){
+  PlayerStrategyReserve=Config.Bind("Statecraft","PlayerStrategyReserve",100,new ConfigDescription("Strategy points reserved for manual use in the player faction.",new AcceptableValueRange<int>(1,999999)));
+  UnlimitedPlayerStrategy=Config.Bind("Statecraft","UnlimitedPlayerStrategy",false,"Allow player-faction AI to use the reserved points too.");
   statecraft=Config.Bind("Statecraft","Enabled",true,"Situational statecraft for factions with delegated AI cities, using native strategy effects and travelling missions.");
   autoStrategies=Config.Bind("Statecraft","Strategies",true,"Use understood beneficial national/city strategies for actual needs; preserve native unlocks, costs, upkeep and cooldowns.");
   autoDiplomacy=Config.Bind("Statecraft","Diplomacy",true,"Send native ceasefire, allied aid or shared-enemy alliance proposals. Acceptance is decided by the game. No automatic concessions or treaty breaking.");
@@ -113,7 +131,7 @@ public sealed partial class StrategicSupport
    if(s.DFAKOIJFDKN){Reject("native-ai-ban");continue;}
    string block=StrategyBlock(f,s);if(block!=null){Reject(block);continue;}
    if(s.KJIEAGGCDEN==null||s.KJIEAGGCDEN.Count==0){Reject("unsupported-effect");continue;}
-   if(!StatecraftPolicy.Affordable(f.LOJDPCMEOKM,s.AEMHJOAKNNJ,s.ONDLDJDFKLE,StrategyUpkeep(f,s,upkeep),production)){Reject("points-or-upkeep");continue;}
+   if(!StatecraftPolicy.Affordable(SpendableStrategy(f),s.AEMHJOAKNNJ,s.ONDLDJDFKLE,StrategyUpkeep(f,s,upkeep),production)){Reject("points-or-upkeep");continue;}
    double score=ScoreStrategy(s,needs,out string effectReason);
    if(score<=0){Reject(effectReason??"no-current-benefit");continue;}
    if(!StrategyCivicSafe(s,cities)){Reject("normal-city-growth-would-turn-negative");continue;}
@@ -151,7 +169,7 @@ public sealed partial class StrategicSupport
    if(abort==null&&StrategyTarget(best,f,cities)!=bestTarget)abort="target-changed";
    upkeep=0;foreach(var active in f.HKGEOLGAFPF)if(active?.ABFNAABEOGI!=null)upkeep+=Math.Max(0,active.ABFNAABEOGI.ONDLDJDFKLE);
    production=TimedAI(f,"strategy-production",()=>f.BIMEDMHINFP(false));
-   if(abort==null&&!StatecraftPolicy.Affordable(f.LOJDPCMEOKM,best.AEMHJOAKNNJ,best.ONDLDJDFKLE,StrategyUpkeep(f,best,upkeep),production))abort="budget-changed";
+   if(abort==null&&!StatecraftPolicy.Affordable(SpendableStrategy(f),best.AEMHJOAKNNJ,best.ONDLDJDFKLE,StrategyUpkeep(f,best,upkeep),production))abort="budget-changed";
    if(abort!=null){if(diagnostic)Note($"strategy-commit-block faction={f.GOFNAOOIJBI} id={best.GNBJMIDPNMF} reason={abort}");continue;}
    if(!cities.Any(c=>StaffingDestination(c,f)))yield break;
    int before=f.LOJDPCMEOKM;KDJHEEIIEAM pending=null;
@@ -163,7 +181,7 @@ public sealed partial class StrategicSupport
     f.HKGEOLGAFPF.Add(pending);if(replace>=0){f.CLFIAEMGKLO(replace);Note($"strategy-upgrade faction={f.GOFNAOOIJBI} old={old} new={best.GNBJMIDPNMF} nativeStop=true");}
    }else {best.KOHDBECLOIH(f.GOFNAOOIJBI,bestTarget,f.GOFNAOOIJBI);if(best.HHOMNPNALFD>0)f.DEADJJAOADM[best.GNBJMIDPNMF]=best.HHOMNPNALFD;}
    InvalidatePlanningReads();committed++;
-   Note($"statecraft-strategy faction={f.GOFNAOOIJBI} id={best.GNBJMIDPNMF} points={before}->{f.LOJDPCMEOKM} upkeep={upkeep}+{best.ONDLDJDFKLE}/{production} score={value:F1} nativeEffect=true batch={batch}");yield return true;
+   Report($"statecraft-strategy faction={f.GOFNAOOIJBI} id={best.GNBJMIDPNMF} points={before}->{f.LOJDPCMEOKM} upkeep={upkeep}+{best.ONDLDJDFKLE}/{production} score={value:F1} nativeEffect=true batch={batch}",()=>Record(f.GOFNAOOIJBI,"책략 실행",JClean(best.DJCAONNAOAG?.JAKHMPMGKHB(),"세력 책략")+" · "+before+" → "+f.LOJDPCMEOKM+"점"));yield return true;
    if(!batch||committed>=32)yield break;
   }
  }
@@ -262,7 +280,7 @@ public sealed partial class StrategicSupport
   if(aid!=null&&(HomeFirst(target,AttackTeams())||aid.AMPFPDCFKML?.FCCCAEMCIEL!=target.GOFNAOOIJBI||IncomingHostile(aid,target)||StateBorder(aid,target)||FoodEmergency(aid)||!f.ICFKADBHMMA(target.GOFNAOOIJBI,aid.GNBJMIDPNMF)))yield break;
   DayReady("diplomacy:"+f.GOFNAOOIJBI+":"+target.GOFNAOOIJBI,0,true);
   envoy.Hero.PGPOHNHKHLI(target.GOFNAOOIJBI,new DAMJCPDFIMD{DEDODPGACMI=action,HHDEKBPPBEO=aid?.GNBJMIDPNMF??""});
-  Note($"statecraft-diplomacy faction={f.GOFNAOOIJBI} target={target.GOFNAOOIJBI} action={action} aidSource={aid?.GNBJMIDPNMF} envoy={envoy.Hero.GNBJMIDPNMF} job={envoy.Hero.IPKIALENLGH.DEDODPGACMI} started={MissionJob(envoy.Hero.IPKIALENLGH.DEDODPGACMI)} proposalOnly=true");yield return "diplomacy-commit";
+  Report($"statecraft-diplomacy faction={f.GOFNAOOIJBI} target={target.GOFNAOOIJBI} action={action} aidSource={aid?.GNBJMIDPNMF} envoy={envoy.Hero.GNBJMIDPNMF} job={envoy.Hero.IPKIALENLGH.DEDODPGACMI} started={MissionJob(envoy.Hero.IPKIALENLGH.DEDODPGACMI)} proposalOnly=true",()=>{if(MissionJob(envoy.Hero.IPKIALENLGH.DEDODPGACMI))Record(f.GOFNAOOIJBI,JDiplomacy(action.ToString())+" 제안",JHero(envoy.Hero.GNBJMIDPNMF)+" → "+JFaction(target.GOFNAOOIJBI));});yield return "diplomacy-commit";
  }
  static bool TryStateSpy(GCABJCKPBLL f,List<DPEPLODJFLG> cities,List<(DPEPLODJFLG City,COAEICEFHJA Hero)> pool)=>StateSpyWithMissions(f,cities,pool,ActiveMissions(f));
  static bool StateSpyWithMissions(GCABJCKPBLL f,List<DPEPLODJFLG> cities,List<(DPEPLODJFLG City,COAEICEFHJA Hero)> pool,List<COAEICEFHJA> missions){bool done=false;foreach(var phase in SpySteps(f,cities,pool,missions))done|=phase=="spy-commit";return done;}
@@ -281,7 +299,7 @@ public sealed partial class StrategicSupport
   if(f.FCMJCOGCDFK.TryGetValue(home.AMPFPDCFKML.LDLIJCDHLGO,out var currentGovernor)&&currentGovernor?.HJDLBLHKFGL==ALLNEMONIFJ.StopWar)yield break;
   DayReady("spy:"+f.GOFNAOOIJBI+":"+target.GNBJMIDPNMF,0,true);
   actor.GFAAFMHINHF(target.GNBJMIDPNMF,"",MPIIMPCPOKJ.Spy,false);
-  Note($"statecraft-spy faction={f.GOFNAOOIJBI} target={target.GNBJMIDPNMF} officer={actor.GNBJMIDPNMF} job={actor.IPKIALENLGH.DEDODPGACMI} started={MissionJob(actor.IPKIALENLGH.DEDODPGACMI)} nativeTravel=true");yield return "spy-commit";
+  Report($"statecraft-spy faction={f.GOFNAOOIJBI} target={target.GNBJMIDPNMF} officer={actor.GNBJMIDPNMF} job={actor.IPKIALENLGH.DEDODPGACMI} started={MissionJob(actor.IPKIALENLGH.DEDODPGACMI)} nativeTravel=true",()=>{if(MissionJob(actor.IPKIALENLGH.DEDODPGACMI))Record(f.GOFNAOOIJBI,"첩보 파견",JHero(actor.GNBJMIDPNMF)+" → "+JCity(target.GNBJMIDPNMF));});yield return "spy-commit";
  }
  static IEnumerable<string> SafeMissionPhases(IEnumerable<string> phases){
   using(var it=phases.GetEnumerator())while(true){

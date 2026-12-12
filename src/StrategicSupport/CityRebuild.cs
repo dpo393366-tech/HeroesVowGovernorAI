@@ -8,7 +8,7 @@ public sealed partial class StrategicSupport {
   if(NativeUpgradePointsBanned(f,b))return false;
   return !b.ABOLIJHDGIF&&b.FNDHJLOHABN!=GHDPIEAINGP.Private&&b.EILLIPCJFLD>=0&&b.DMOLOMJCFJH>=0&&b.GJHNPFMIBAC>=0&&b.NPELFPKLIKE>0&&b.GPLBPOGEPLO>0
    &&(c.NNJENCFINMD(b.MLPFGCCJPMJ,false,true)?.Count??0)>0&&b.LGLHAIIKHEA(f.BJAIOOIOMDF)&&b.OFNLBNBKCGD(c,false)&&!b.GMELNFHINBM(c,false)&&HasMaterials(f,b)
-   &&f.MILFBNOMBDM>=b.DMOLOMJCFJH&&f.LOJDPCMEOKM>=b.GJHNPFMIBAC&&InvestmentPolicy.CanPurchase(f.HEJGKKKAHMB,c.AMPFPDCFKML.HEJGKKKAHMB,b.EILLIPCJFLD,InvestmentReserve(f),LocalReserve(c));
+   &&f.MILFBNOMBDM>=b.DMOLOMJCFJH&&(b.GJHNPFMIBAC==0||SpendableStrategy(f)>=b.GJHNPFMIBAC)&&InvestmentPolicy.CanPurchase(f.HEJGKKKAHMB,c.AMPFPDCFKML.HEJGKKKAHMB,b.EILLIPCJFLD,InvestmentReserve(f),LocalReserve(c));
  }
  static long RenewalCash(DPEPLODJFLG c,GCABJCKPBLL f)=>Math.Max(0L,(long)c.AMPFPDCFKML.HEJGKKKAHMB-LocalReserve(c))+Math.Max(0L,(long)f.HEJGKKKAHMB-ResearchFundsReserve(f));
  static bool IncomeHeadroom(DPEPLODJFLG c,FNAFEMNNBKP d,IEnumerable<BKBIKJFPJJC> removed,HLPPHMOHLGP b,bool food,int target,bool replacementReady=true){
@@ -192,6 +192,6 @@ public sealed partial class StrategicSupport {
    }
   }
   bool done=SpendBuilding(c,f,best.Building,Replace,()=>changed);
-  if(done){nativeZones.Remove(best.District.Pointer);Note($"renewal-rebuild city={c.GNBJMIDPNMF} removed=[{string.Join(",",best.Removed.Select(x=>x.POOICJGIGFM.GNBJMIDPNMF))}] target={best.Building.GNBJMIDPNMF} nativeConstruction=true");yield return true;}
+  if(done){nativeZones.Remove(best.District.Pointer);BookChange($"renewal-rebuild city={c.GNBJMIDPNMF} removed=[{string.Join(",",best.Removed.Select(x=>x.POOICJGIGFM.GNBJMIDPNMF))}] target={best.Building.GNBJMIDPNMF} nativeConstruction=true",c);yield return true;}
  }
 }

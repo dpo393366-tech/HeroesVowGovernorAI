@@ -142,6 +142,6 @@ public sealed partial class StrategicSupport
         // demolition interval, guessed tile mutation, free completion or refund.
         bool done=SpendBuilding(c,f,target,
             Convert,()=>victim.POOICJGIGFM?.GNBJMIDPNMF!=old.GNBJMIDPNMF);
-        if(done){nativeZones.Remove(victim.CKACGEEMJAH.Pointer);Note($"renewal-replace city={c.GNBJMIDPNMF} instance={id} old={old.GNBJMIDPNMF} new={target.GNBJMIDPNMF} cost={target.EILLIPCJFLD} nativeConstruction=true");yield return true;}
+        if(done){nativeZones.Remove(victim.CKACGEEMJAH.Pointer);BookChange($"renewal-replace city={c.GNBJMIDPNMF} instance={id} old={old.GNBJMIDPNMF} new={target.GNBJMIDPNMF} cost={target.EILLIPCJFLD} nativeConstruction=true",c);yield return true;}
     }
 }
