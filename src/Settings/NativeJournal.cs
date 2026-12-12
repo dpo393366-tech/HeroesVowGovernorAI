@@ -6,15 +6,15 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace Vow.Settings {
  internal static class NativeJournal {
-  // Both map controllers read Unity Input directly, outside IMGUI. No
+  // Map controllers poll Unity Input directly, outside IMGUI. No
   // instance is accessed by the prefix. Sample once regardless of Update order.
   static int sampledFrame=-1;
   static bool ownsFrame;
   internal static void InstallMapInput(){
    var h=new HarmonyLib.Harmony("local.heroesvow.unifiedsettings.logpointer");
-   foreach(var type in new[]{typeof(WorldCameraCtrl),typeof(BigMapCameraCtrl)}){
+   foreach(var type in new[]{typeof(WorldCameraCtrl),typeof(BigMapCameraCtrl),typeof(Ci_CameraCtrl),typeof(Ci_VillageCameraCtrl),typeof(CampCameraCtrl)}){
     try{
-     var method=HarmonyLib.AccessTools.DeclaredMethod(type,"Update",Type.EmptyTypes);
+     var method=HarmonyLib.AccessTools.DeclaredMethod(type,type==typeof(CampCameraCtrl)?"LateUpdate":"Update",Type.EmptyTypes);
      if(method==null||method.IsStatic||method.ReturnType!=typeof(void))continue;
      h.Patch(method,prefix:new HarmonyLib.HarmonyMethod(typeof(NativeJournal),nameof(AllowMapInput)));
      UnifiedSettings.instance.Log.LogInfo("Log pointer capture ready: "+type.Name);
@@ -25,18 +25,68 @@ namespace Vow.Settings {
   internal static void PollHandle(){
    int frame=Time.frameCount;if(frame==sampledFrame)return;
    sampledFrame=frame;
-   bool prior=ownsFrame;ownsFrame=false;
+   ownsFrame=false;
    try{
-    bool down=Input.GetMouseButtonDown(0);
-    if(!prior&&!down)return;
-    var pos=Input.mousePosition;
-    ownsFrame=SettingsPanel.HandlePointer(pos.x,Screen.height-pos.y,down,Input.GetMouseButton(0),Input.GetMouseButtonUp(0));
+    if(!SettingsPanel.HasGesture&&!SettingsPanel.Surface(out _,out _))return;
+    var pos=Input.mousePosition;float x=pos.x,y=Screen.height-pos.y;
+    if(!SettingsPanel.HasGesture&&!SettingsPanel.OverJournal(x,y))return;
+    int down=0,held=0,up=0;
+    for(int b=0;b<3;b++){
+     if(Input.GetMouseButtonDown(b))down|=1<<b;
+     if(Input.GetMouseButton(b))held|=1<<b;
+     if(Input.GetMouseButtonUp(b))up|=1<<b;
+    }
+    var delta=Input.mouseScrollDelta;
+    ownsFrame=SettingsPanel.RoutePointer(x,y,down,held,up,delta.x!=0||delta.y!=0);
    }catch(Exception e){SettingsPanel.CancelHandle();Warn(e);}
+  }
+  // A native GraphicRaycaster prevents clicks and scroll from reaching the
+  // vanilla buttons beneath IMGUI. Never change the game's EventSystem or canvas.
+  static GameObject shield;
+  static RectTransform hitArea;
+  static Image blocker;
+  static Sprite buttonMask;
+  static bool maskFailed;
+  internal static void SyncShield(){
+   if(maskFailed)return;
+   try{
+    if(!SettingsPanel.Surface(out var r,out bool circle)){
+     if(shield&&shield.activeSelf)shield.SetActive(false);
+     return;
+    }
+    if(!shield){
+     shield=new GameObject("GovernorJournalInput",new Il2CppReferenceArray<Il2CppSystem.Type>(new[]{Il2CppInterop.Runtime.Il2CppType.Of<RectTransform>()}));
+     shield.SetActive(false);
+     var layer=shield.AddComponent<Canvas>();
+     layer.renderMode=RenderMode.ScreenSpaceOverlay;layer.sortingOrder=32767;
+     shield.AddComponent<GraphicRaycaster>();
+     hitArea=MakeRect("Journal hit area",shield.transform);
+     hitArea.anchorMin=hitArea.anchorMax=hitArea.pivot=new Vector2(0,1);
+     blocker=hitArea.gameObject.AddComponent<Image>();
+     blocker.color=new Color(0,0,0,0);blocker.raycastTarget=true;
+     blocker.canvasRenderer.cullTransparentMesh=false;
+    }
+    if(circle&&!buttonMask){
+     EnsureDisc();
+     buttonMask=Sprite.Create(disc,new Rect(0,0,96,96),new Vector2(.5f,.5f),100f);
+     buttonMask.hideFlags=HideFlags.HideAndDontSave;
+    }
+    var sprite=circle?buttonMask:null;
+    if(blocker.sprite!=sprite){
+     blocker.alphaHitTestMinimumThreshold=0;blocker.sprite=sprite;
+     if(circle)blocker.alphaHitTestMinimumThreshold=.25f;
+    }
+    var size=new Vector2(r.width,r.height);var pos=new Vector2(r.x,-r.y);
+    if(hitArea.sizeDelta!=size)hitArea.sizeDelta=size;
+    if(hitArea.anchoredPosition!=pos)hitArea.anchoredPosition=pos;
+    if(!shield.activeSelf)shield.SetActive(true);
+   }catch(Exception e){
+    maskFailed=true;if(shield)shield.SetActive(false);Warn(e);
+   }
   }
   static Texture2D disc;
   static GUIStyle caption;
-  internal static void DrawDisc(Rect r,bool pressed){
-   if(Event.current.type!=EventType.Repaint)return;
+  static void EnsureDisc(){
    if(!disc){
     const int n=96;
     var data=new Il2CppStructArray<Color32>(n*n);
@@ -48,8 +98,12 @@ namespace Vow.Settings {
     }
     disc=new Texture2D(n,n,TextureFormat.RGBA32,false);
     disc.hideFlags=HideFlags.HideAndDontSave;disc.filterMode=FilterMode.Bilinear;
-    disc.SetPixels32(data);disc.Apply(false,true);
+    disc.SetPixels32(data);disc.Apply(false,false);
    }
+  }
+  internal static void DrawDisc(Rect r,bool pressed){
+   if(Event.current.type!=EventType.Repaint)return;
+   EnsureDisc();
    caption??=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontSize=14,wordWrap=false,padding=new RectOffset(0,0,0,0)};
    GUI.color=pressed?new Color(.8f,.85f,.9f):Color.white;
    GUI.DrawTexture(r,disc);GUI.color=new Color(1,.91f,.67f);GUI.Label(r,"로그",caption);GUI.color=Color.white;
@@ -121,7 +175,7 @@ namespace Vow.Settings {
    if(atMenu&&!wasMenu){
     wasMenu=true;Release();tips=null;anchor=null;canvas=null;
     SettingsPanel.EndJournalSession();
-    UnifiedSettings.instance.Log.LogInfo("Governor settings 1.4.7: start menu detected, journal cleared.");
+    UnifiedSettings.instance.Log.LogInfo("Governor settings 1.4.8: start menu detected, journal cleared.");
    }else if(!atMenu)wasMenu=false;
   }
   static void Release(){

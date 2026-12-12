@@ -1,7 +1,7 @@
 {
   "id": "governorai",
   "title": "도독 AI · 국고 분배 · 자동 등용",
-  "version": "1.5.53 / 설정1.4.7",
+  "version": "1.5.53 / 설정1.4.8",
   "files": [
     {
       "path": "BepInEx/plugins/StrategicSupport/StrategicSupport.dll",
@@ -13,7 +13,7 @@
     },
     {
       "path": "BepInEx/plugins/HeroesVowSettings.dll",
-      "sha256": "67487E955E14D08D7ED241FE633385AF4267355D280929AAE17A052C8BECB9F1"
+      "sha256": "C28483CCF8B8BF4F7CBDB239AAB28FF81F0F73A4F1A0C4562B53E97E6F74F76A"
     },
     {
       "path": "BepInEx/patchers/HeroesVowGovernorAI/GovernorAutoUpdate.dll",

@@ -1,12 +1,12 @@
 using System;using System.Collections.Generic;using System.Linq;using System.Reflection;
 using BepInEx;using BepInEx.Configuration;using BepInEx.Unity.IL2CPP;using HarmonyLib;using UnityEngine;
 namespace Vow.Settings {
- [BepInPlugin("local.heroesvow.unifiedsettings","Heroes Vow governor settings","1.4.7")]
+ [BepInPlugin("local.heroesvow.unifiedsettings","Heroes Vow governor settings","1.4.8")]
  [BepInDependency("local.heroesvow.treasuryawards",BepInDependency.DependencyFlags.SoftDependency)]
  [BepInDependency("local.heroesvow.governorwatch",BepInDependency.DependencyFlags.SoftDependency)]
  public sealed class UnifiedSettings:BasePlugin {
   internal static UnifiedSettings instance;
-  public override void Load(){instance=this;SettingsPanel.BindShortcut(Config);NativeJournal.InstallMapInput();AddComponent<SettingsPanel>();SettingsPanel.Discover();Log.LogInfo("Governor settings 1.4.7 loaded. Shortcut: "+SettingsPanel.bindingText);}
+  public override void Load(){instance=this;SettingsPanel.BindShortcut(Config);NativeJournal.InstallMapInput();AddComponent<SettingsPanel>();SettingsPanel.Discover();Log.LogInfo("Governor settings 1.4.8 loaded. Shortcut: "+SettingsPanel.bindingText);}
  }
  public sealed class SettingsPanel:MonoBehaviour {
   public SettingsPanel(IntPtr p):base(p){}
@@ -113,12 +113,13 @@ namespace Vow.Settings {
   }
   public void LateUpdate(){
    NativeJournal.Tick();
+   LayoutJournal();
+   NativeJournal.SyncShield();
    if(Time.unscaledTime>=nextScan){nextScan=Time.unscaledTime+2;Discover();}
    // Synchronize convenience panels only; never touch the independent parry input gate.
    foreach(var field in openFields)field.SetValue(null,menu.open);
   }
   public void OnGUI(){
-   handleVisible=false;
    if(!menu.open){DrawJournal();return;}
    if(menu.tabs.Count==0)return;
    var oldMatrix=GUI.matrix;var oldColor=GUI.color;var oldBackground=GUI.backgroundColor;
@@ -193,11 +194,38 @@ namespace Vow.Settings {
   static int savedX,savedY;
   static float grabX,grabY,pressX,pressY,freeX,freeY,handleZoom;
   static Rect hitHandle;
+  static bool surfaceVisible,surfaceFolded,surfaceCity;
+  static Rect surface;
+  static int capturedButtons;
+  internal static bool HasGesture=>capturedButtons!=0;
+  internal static bool Surface(out Rect bounds,out bool circle){
+   bounds=surface;circle=surfaceFolded;
+   return surfaceVisible&&!menu.open&&surfaceCity==(journalCity!=null)&&(surfaceCity||circle!=journalOpen);
+  }
+  internal static bool OverJournal(float x,float y){
+   if(!Surface(out var r,out bool circle))return false;
+   float dx=x-r.x,dy=y-r.y;
+   if(dx<0||dy<0||dx>=r.width||dy>=r.height)return false;
+   if(!circle)return true;
+   float radius=r.width*.5f;dx-=radius;dy-=radius;
+   return dx*dx+dy*dy<=radius*radius;
+  }
+  // Button ownership is decided on press, independently of the draw event.
+  // Keep the release frame even when the pointer has already left the panel.
+  internal static bool RoutePointer(float x,float y,int down,int held,int up,bool wheel){
+   bool over=OverJournal(x,y);
+   if(over)capturedButtons|=down;
+   int active=capturedButtons;
+   capturedButtons&=held&~up;
+   if((active&1)!=0)
+    HandlePointer(x,y,(down&1)!=0,(held&1)!=0,(up&1)!=0);
+   return active!=0||(over&&wheel);
+  }
   static string[][] rows=Array.Empty<string[]>();
   static readonly string[] sides={"전체","아군","타 세력"},topics={"전체 분야","전투","책략","연구"};
   static void ResetJournalPage(){dragging=false;page=0;lastRev=-1;readAt=0;rows=Array.Empty<string[]>();}
   internal static void EndJournalSession(){
-   handleVisible=pressed=false;journalOpen=false;journalCity=null;cityTitle=null;filter=topic=lastCount=0;ResetJournalPage();GovernorCall("ClearActivity");
+   CancelHandle();journalOpen=false;journalCity=null;cityTitle=null;filter=topic=lastCount=0;ResetJournalPage();GovernorCall("ClearActivity");
   }
   internal static void OpenCityJournal(string id){
    journalCity=id;cityTitle=GovernorCall("CityJournalName",id) as string??"도시";ResetJournalPage();
@@ -264,22 +292,35 @@ namespace Vow.Settings {
    }
    return true;
   }
-  internal static void CancelHandle(){dragging=pressed=false;handleVisible=false;}
-  static void JournalMouse(bool city,float zoom,float width,float height,int pages,ref float x,ref float y){
+  internal static void CancelHandle(){dragging=pressed=handleVisible=surfaceVisible=false;capturedButtons=0;}
+  static int layoutFrame=-1,visibleRows;
+  static Rect panel;
+  static float panelZoom;
+  static void SetJournalBounds(bool city,float zoom,float width,float height,float x,float y){
    if(!city){
     freeX=Math.Max(1,Screen.width/zoom-width-10);freeY=Math.Max(1,Screen.height/zoom-height-10);
     if(moved){x=5+freeX*Mathf.Clamp(savedX,0,10000)/10000f;y=5+freeY*Mathf.Clamp(savedY,0,10000)/10000f;}
     hitHandle=new Rect(x+5,y+4,42,42);handleZoom=zoom;handleVisible=true;
    }
-   var e=Event.current;if(e==null||e.type!=EventType.ScrollWheel||(!city&&!journalOpen))return;
-   float px=e.mousePosition.x/zoom,py=e.mousePosition.y/zoom;
-   if(px>=x&&px<x+width&&py>=y&&py<y+height){
-    page=Mathf.Clamp(page+Math.Sign(e.delta.y),0,pages-1);e.Use();
+   surfaceCity=city;surfaceFolded=!city&&!journalOpen;
+   surface=surfaceFolded?new Rect(hitHandle.x*zoom,hitHandle.y*zoom,hitHandle.width*zoom,hitHandle.height*zoom)
+                        :new Rect(x*zoom,y*zoom,width*zoom,height*zoom);
+   panel=new Rect(x,y,width,height);panelZoom=zoom;surfaceVisible=true;
+  }
+  static void JournalWheel(int pages){
+   var e=Event.current;if(e==null||e.type!=EventType.ScrollWheel)return;
+   if(OverJournal(e.mousePosition.x,e.mousePosition.y)){
+    if(!surfaceFolded)page=Mathf.Clamp(page+Math.Sign(e.delta.y),0,pages-1);
+    e.Use();
    }
   }
-  static void DrawJournal(){
+  // The raycast surface and the rendered panel must use the same bounds
+  // on the very first frame of opening, folding or moving.
+  static void LayoutJournal(){
+   layoutFrame=Time.frameCount;
+   handleVisible=surfaceVisible=false;
+   if(menu.open||governorApi==null)return;
    bool city=journalCity!=null,folded=!city&&!journalOpen;
-   if(governorApi==null)return;
    float w=Screen.width,h=Screen.height,zoom=JournalZoom();
    float left,right,top;
    if(city){left=w*.64f;right=w-12;top=h*.77f;}
@@ -291,14 +332,23 @@ namespace Vow.Settings {
    int count=city?Math.Min(10,(int)((bottom-header-Footer-5)/RowHeight)):PageSize(bottom);
    if(count<1){dragging=false;return;}
    if(!city)SyncCapacity(count);
+   visibleRows=count;
+   float height=header+RowHeight*count+Footer;
+   SetJournalBounds(city,zoom,width,height,x,bottom-height);
+  }
+  static void DrawJournal(){
+   if(layoutFrame!=Time.frameCount)LayoutJournal();
+   if(!Surface(out _,out bool folded))return;
+   bool city=surfaceCity;int count=visibleRows;
+   float x=panel.x,y=panel.y,width=panel.width,height=panel.height,bottom=y+height;
+   float header=city?34:Heading,zoom=panelZoom;
    if(!folded)RefreshJournal(city,count);
    int pages=Math.Max(1,(rows.Length+count-1)/count);
    if(!city)pages=Math.Min(50,pages);
    page=Math.Min(page,pages-1);
-   float height=header+RowHeight*count+Footer,y=bottom-height;
    var matrix=GUI.matrix;var color=GUI.color;var bg=GUI.backgroundColor;
    try{
-    JournalMouse(city,zoom,width,height,pages,ref x,ref y);bottom=y+height;
+    JournalWheel(pages);
     GUI.matrix=Matrix4x4.Scale(new Vector3(zoom,zoom,1));
     GUI.color=new Color(.045f,.067f,.079f,.96f);
     if(!folded)GUI.DrawTexture(new Rect(x,y,width,height),Texture2D.whiteTexture);
@@ -327,7 +377,13 @@ namespace Vow.Settings {
     if(!city&&moved&&GUI.Button(new Rect(x+width-184,bottom-30,66,25),"원위치")){moved=false;journalPosition.Value="";}
     if(GUI.Button(new Rect(x+width-114,bottom-30,53,25),"이전")&&page>0)page--;
     if(GUI.Button(new Rect(x+width-58,bottom-30,53,25),"다음")&&page+1<pages)page++;
-   }catch(Exception e){Fault("journal",e);}finally{GUI.matrix=matrix;GUI.color=color;GUI.backgroundColor=bg;}
+   }catch(Exception e){Fault("journal",e);}finally{
+    GUI.matrix=matrix;GUI.color=color;GUI.backgroundColor=bg;
+    // Let the journal's own IMGUI buttons process the event first.
+    var evt=Event.current;
+    if(evt!=null&&(evt.type==EventType.MouseDown||evt.type==EventType.MouseDrag||evt.type==EventType.MouseUp)
+       &&(HasGesture||OverJournal(evt.mousePosition.x,evt.mousePosition.y)))evt.Use();
+   }
   }
   static void StrategyBudget(){
    var min=governorApi?.GetField("PlayerStrategyReserve",Fields)?.GetValue(null) as ConfigEntry<int>;

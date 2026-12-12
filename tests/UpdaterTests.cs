@@ -23,7 +23,7 @@ class UpdaterTests {
   bool Matches(Dictionary<string,byte[]> files)=>Engine.Names.All(n=>Engine.Hash(File.ReadAllBytes(Engine.Destination(root,n)))==Engine.Hash(files[n]));
   Check(Engine.PluginVersion(newer["StrategicSupport"],"StrategicSupport")==new Version("1.5.53"),"Actual BepInPlugin version parser");
   Check(Engine.PluginVersion(newer["TreasuryAwards"],"TreasuryAwards")==new Version("1.4.5"),"Treasury version parser");
-  Check(Engine.PluginVersion(newer["HeroesVowSettings"],"HeroesVowSettings")==new Version("1.4.7"),"Settings version parser");
+  Check(Engine.PluginVersion(newer["HeroesVowSettings"],"HeroesVowSettings")==new Version("1.4.8"),"Settings version parser");
   Check(!AppDomain.CurrentDomain.GetAssemblies().Any(a=>Engine.Names.Contains(a.GetName().Name)),"Metadata inspection loaded a plugin");
   Reset();var config=Path.Combine(root,"BepInEx/user.cfg");File.WriteAllText(config,"user choice");var unrelated=Path.Combine(root,"BepInEx/plugins/other.dll");File.WriteAllText(unrelated,"unrelated");
   var zip=Pack(newer);var hash=Engine.Hash(zip);

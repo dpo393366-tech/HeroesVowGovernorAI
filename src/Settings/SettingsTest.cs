@@ -7,6 +7,7 @@ namespace Vow.Settings {
   public static void Tick(){}
   public static void InstallMapInput(){}
   public static void PollHandle(){}
+  public static void SyncShield(){}
   public static void DrawDisc(UnityEngine.Rect r,bool pressed){UnityEngine.GUI.handle=r;}
   public static bool Position(out float l,out float r,out float t){l=950;r=1270;t=475;return true;}
  }
@@ -114,12 +115,26 @@ class SettingsTest {
   Check(UnityEngine.GUI.pages=="1 / 50"&&handle.y<40&&(int)governor.GetField("Size").GetValue(null)==8,"taller journal and 50 page limit at 720p");
   bool Mouse(UnityEngine.EventType kind,float px,float py,float wheel=0){
    if(kind!=UnityEngine.EventType.ScrollWheel){
-    bool captured=SettingsPanel.HandlePointer(px,py,kind==UnityEngine.EventType.MouseDown,kind!=UnityEngine.EventType.MouseUp,kind==UnityEngine.EventType.MouseUp);
+    bool captured=SettingsPanel.RoutePointer(px,py,kind==UnityEngine.EventType.MouseDown?1:0,kind!=UnityEngine.EventType.MouseUp?1:0,kind==UnityEngine.EventType.MouseUp?1:0,false);
     ui.OnGUI();return captured;
    }
    var e=UnityEngine.Event.current;e.type=kind;e.mousePosition=new UnityEngine.Vector2{x=px,y=py};e.delta=new UnityEngine.Vector2{y=wheel};ui.OnGUI();
    bool used=e.type==UnityEngine.EventType.Used;e.type=UnityEngine.EventType.Repaint;return used;
   }
+  void CheckMapGate(string label){
+   Check(SettingsPanel.Surface(out var rect,out bool circle)&&!circle,label+" rectangular UI shield");
+   float x=rect.x+rect.width*.67f,y=rect.y+rect.height*.55f;
+   bool Route(int down,int held,int up,bool outside=false,bool wheel=false)=>SettingsPanel.RoutePointer(outside?1:x,outside?1:y,down,held,up,wheel);
+   Check(Route(0,0,0,false,true)&&!Route(0,0,0,true,true)&&!Route(0,0,0),label+" wheel isolated, outside input and idle updates preserved");
+   foreach(int b in new[]{1,2,4}){
+    Check(Route(b,b,0)&&Route(0,b,0,true)&&Route(0,0,b,true)&&!Route(0,0,0,true),label+" drag out and release isolated, button "+b);
+    Check(!Route(b,b,0,true)&&!Route(0,b,0)&&!Route(0,0,b),label+" outside-origin drag stays with map");
+   }
+   Check(Route(1,1,0)&&Route(2,3,0)&&Route(0,2,1,true)&&Route(0,0,2,true)&&!SettingsPanel.HasGesture,label+" simultaneous buttons");
+   Check(Route(1,1,0)&&Route(0,0,0,true)&&!SettingsPanel.HasGesture,label+" recover missing release");
+   Check(SettingsPanel.OverJournal(rect.x,rect.y)&&!SettingsPanel.OverJournal(rect.x+rect.width,rect.y),label+" exact edges");
+  }
+  CheckMapGate("AI journal");
   Check(Mouse(UnityEngine.EventType.MouseDown,handle.x+21,handle.y+21)&&Mouse(UnityEngine.EventType.MouseDrag,1,1)&&Mouse(UnityEngine.EventType.MouseUp,handle.x+21,handle.y+21)&&SettingsPanel.journalOpen,"drag back never toggles panel");
   Click("원위치");ui.OnGUI();
   Check(!Mouse(UnityEngine.EventType.ScrollWheel,100,250,1)&&UnityEngine.GUI.pages=="1 / 50","outside wheel untouched");
@@ -129,6 +144,7 @@ class SettingsTest {
   Check(UnityEngine.GUI.pages=="50 / 50","wheel clamps at oldest page");Click("최신");
   Check(Mouse(UnityEngine.EventType.MouseDown,handle.x+21,handle.y+21)&&Mouse(UnityEngine.EventType.MouseDrag,126,101)&&Mouse(UnityEngine.EventType.MouseUp,126,101),"drag by top left handle");
   Press(UnityEngine.KeyCode.L);SettingsPanel.BindShortcut(UnifiedSettings.instance.Config);Press(UnityEngine.KeyCode.L);ui.OnGUI();
+  Check(!SettingsPanel.OverJournal(1100,250)&&SettingsPanel.OverJournal(200,210),"shield follows movement and frees old location");
   Check(Math.Abs(UnityEngine.GUI.handle.x-105)<.2&&Math.Abs(UnityEngine.GUI.handle.y-80)<.2,"L reopen and config reload preserve drag position");
   Click("원위치");ui.OnGUI();Check(UnityEngine.GUI.handle.x==handle.x,"restore journal position");
   Click("타 세력");Click("전투");ui.OnGUI();
@@ -136,9 +152,11 @@ class SettingsTest {
   Click("아군");Click("책략");ui.OnGUI();Check((int)governor.GetField("LastTopic").GetValue(null)==2,"strategy tab");
   Click("연구");ui.OnGUI();Check((int)governor.GetField("LastTopic").GetValue(null)==3,"research tab");
   Click("전체 분야");ui.OnGUI();
-  Check(!Mouse(UnityEngine.EventType.MouseDown,handle.x+1,handle.y+1),"round button corners pass through");
+  Check(Mouse(UnityEngine.EventType.MouseDown,handle.x+1,handle.y+1)&&Mouse(UnityEngine.EventType.MouseUp,handle.x+1,handle.y+1)&&SettingsPanel.journalOpen,"panel under round corner captures map without toggling");
   bool Tap()=>Mouse(UnityEngine.EventType.MouseDown,handle.x+21,handle.y+21)&&Mouse(UnityEngine.EventType.MouseUp,handle.x+22,handle.y+22);
   Check(Tap()&&!SettingsPanel.journalOpen,"click log disc to fold");
+  Check(!Mouse(UnityEngine.EventType.MouseDown,handle.x+1,handle.y+1)&&!SettingsPanel.HasGesture,"folded transparent corners pass through");
+  Check(SettingsPanel.RoutePointer(handle.x+21,handle.y+21,0,0,0,true)&&!SettingsPanel.RoutePointer(1050,250,0,0,0,true),"folded wheel shield follows disc only");
   Check(Tap()&&SettingsPanel.journalOpen,"click log disc to expand");
   Check(Tap()&&!SettingsPanel.journalOpen,"click again to fold");
   UnityEngine.GUI.handle=default;UnityEngine.GUI.pages=null;ui.OnGUI();
@@ -163,8 +181,12 @@ class SettingsTest {
   ui.OnGUI();UnityEngine.GUILayout.select=null;UnityEngine.GUILayout.click="기본 100점";ui.OnGUI();Check(!unlimited.Value&&reserve.Value==100,"restore reserve");
   Press(UnityEngine.KeyCode.F12);Press(UnityEngine.KeyCode.L);Check(!SettingsPanel.journalOpen,"old log key disabled");
   Press(UnityEngine.KeyCode.K,UnityEngine.KeyCode.RightAlt);Check(SettingsPanel.journalOpen,"changed journal shortcut persisted");
-  SettingsPanel.OpenCityJournal("city");Click("닫기");Check(SettingsPanel.journalCity==null&&SettingsPanel.journalOpen,"city closed without losing L");
-  SettingsPanel.OpenCityJournal("city");SettingsPanel.EndJournalSession();Check(SettingsPanel.journalCity==null&&!SettingsPanel.journalOpen,"menu clears both panels");
+  SettingsPanel.OpenCityJournal("city");ui.OnGUI();CheckMapGate("construction journal");
+  UnityEngine.Screen.width=2560;UnityEngine.Screen.height=1440;ui.OnGUI();CheckMapGate("scaled city journal");
+  UnityEngine.Screen.width=1280;UnityEngine.Screen.height=720;ui.OnGUI();
+  Click("닫기");Check(SettingsPanel.journalCity==null&&SettingsPanel.journalOpen,"city closed without losing L");
+  ui.OnGUI();CheckMapGate("restored AI journal");
+  SettingsPanel.OpenCityJournal("city");ui.OnGUI();SettingsPanel.EndJournalSession();Check(!SettingsPanel.Surface(out _,out _)&&!SettingsPanel.HasGesture,"no stale shield after menu");Check(SettingsPanel.journalCity==null&&!SettingsPanel.journalOpen,"menu clears both panels");
   Check(PanelShortcut.Parse("Ctrl+Shift+Alt+K").ToString()=="Ctrl+Shift+Alt+K"&&PanelShortcut.Parse("unbound").ToString()=="F12","multi-modifier config and invalid config recovery");
  }
 }
@@ -177,7 +199,7 @@ namespace BepInEx.Unity.IL2CPP {public abstract class BasePlugin {public BepInEx
 namespace UnityEngine {
  public class MonoBehaviour{public MonoBehaviour(IntPtr p){}}
  public enum KeyCode{None=0,Escape=27,Alpha2=50,K=107,L=108,F1=282,F11=292,F12,LeftControl=306,RightControl,LeftShift,RightShift,LeftAlt,RightAlt}public static class Input{public static KeyCode? held,pressed;public static bool anyKeyDown=>pressed!=null||f11||f12;public static bool GetKey(KeyCode k)=>held==k;public static bool f11,f12;public static bool GetKeyDown(KeyCode k)=>pressed==k||(k==KeyCode.F11&&f11)||(k==KeyCode.F12&&f12);}
- public static class Time{public static float unscaledTime;}public static class Screen{public static int width=1280,height=720;}
+ public static class Time{static int frame;public static int frameCount=>++frame;public static float unscaledTime;}public static class Screen{public static int width=1280,height=720;}
  public enum EventType{Repaint,MouseDown,MouseUp,MouseDrag,ScrollWheel,Used}
  public class Event{public static Event current=new();public EventType type;public int button;public Vector2 delta,mousePosition;public void Use()=>type=EventType.Used;}
  public struct Vector2{public float x,y;public static Vector2 zero=>default;}
