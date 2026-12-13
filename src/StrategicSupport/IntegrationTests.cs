@@ -48,7 +48,7 @@ public partial class COAEICEFHJA:Native{
 public class JMNPJDHBFGC{public EENMIPKGEJO PAEABACMIMN;}
 public partial class GCABJCKPBLL:Native{public string GOFNAOOIJBI;public int HEJGKKKAHMB;public Dictionary<string,MKDMPIHLAFE> FCMJCOGCDFK=new();public Dictionary<string,JMNPJDHBFGC>LJLGEILIFKP=new();}
 public class EPAHEEGHJAB{public float PPNJGJJFLMI=500;public Dictionary<string,float> MPMJKOMIHGM=new();public string FCCCAEMCIEL,LDLIJCDHLGO,BBDPNDGIEFN;public int HEJGKKKAHMB,DNNLCFGBLNI=10000,CJOMACINGIP=10000000;public Il2CppSystem.Collections.Generic.List<KABCPBBBEHB>PBJLDMLAPFH=new();}
-public partial class KABCPBBBEHB:Native{public string FCCCAEMCIEL;public string OBCCEJPMFHE="";public int GNBJMIDPNMF;public PKFFMIMDFAH NPJKMAFKCFK;public int CombatValue;public int KCDPGJMNHBD()=>CombatValue>0?CombatValue:CMHBAAEHCPF;public bool NDCPPOJGCEL=true,DHBNHNDIDNB=true;public int CMHBAAEHCPF=1000;public LGEJGPLIEHN HBNILBFAPJA;}
+public partial class KABCPBBBEHB:Native{public string FCCCAEMCIEL,DGPFCIEJEGE;public string OBCCEJPMFHE="";public int GNBJMIDPNMF;public PKFFMIMDFAH NPJKMAFKCFK;public int CombatValue;public int KCDPGJMNHBD()=>CombatValue>0?CombatValue:CMHBAAEHCPF;public bool NDCPPOJGCEL=true,DHBNHNDIDNB=true;public int CMHBAAEHCPF=1000;public LGEJGPLIEHN HBNILBFAPJA;}
 public static partial class LAOCCPECILG{public static int[] BKOMOEHLFKJ={1000,2000,3000,4000},HAOIPKJFMML={100000,200000,300000,400000};public static int ELJOEEEBFDI=2000;}
 public static class FDJBDOAONLG{public static DPEPLODJFLG LFKFFHMDMCI;public static double PLOCBFJAEHB;public static COAEICEFHJA MLPIBOOODNN=new();public static string NAOOFCELAOB="player";public static Dictionary<string,GCABJCKPBLL>FNILOFPFKJE=new();public static List<string> BJKBMIBJOOD=new(),MFIFIONMACH=new();}
 public static class AKPDLMELHJO{public static Dictionary<int,Ci_BuildingCtrl> OMIILBPGIPB=new();public static NativeDict<string,DPEPLODJFLG> GLCKKGJNMFO=new();}
@@ -81,7 +81,8 @@ public partial class Wo_DeployTeamCtrl:Native{
  public int Combat=10000;public int GetCombatVal()=>Combat;public bool IncludePlayer()=>false;
  public int GetSoldierNum(bool b)=>m_dicDeployArmy.Values.SelectMany(x=>x).Sum(x=>x.CMHBAAEHCPF);
  public bool IsPassEnemyCity(UnityEngine.Vector3 v)=>Blocked;public bool ReturnUnitsOnDismiss;
- public void Dismiss(bool a,bool b){Dismissed=true;if(ReturnUnitsOnDismiss&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(m_assembleCity,out var city))foreach(var list in m_dicDeployArmy.Values)foreach(var unit in list)city.AMPFPDCFKML.PBJLDMLAPFH.Add(unit);JCCFMNEPIHL.NHMPIFHGAEK.Remove(m_id);}
+ public Action<bool,bool> DismissProbe;
+ public void Dismiss(bool a,bool b){DismissProbe?.Invoke(a,b);Dismissed=true;if(ReturnUnitsOnDismiss&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(m_assembleCity,out var city))foreach(var list in m_dicDeployArmy.Values)foreach(var unit in list)city.AMPFPDCFKML.PBJLDMLAPFH.Add(unit);JCCFMNEPIHL.NHMPIFHGAEK.Remove(m_id);}
 }
 public class IntegrationTests{
  static int tests;

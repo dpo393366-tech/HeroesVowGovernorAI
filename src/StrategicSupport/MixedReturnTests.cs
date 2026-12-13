@@ -27,7 +27,7 @@ public sealed partial class StrategicSupport {
  static T MixedUnit(int id,string city,int men){
   var h=new COAEICEFHJA{GNBJMIDPNMF="h"+id,AMPFPDCFKML=new(){GDOGLAMADHM=city,FCCCAEMCIEL="F"}};
   var t=new T{m_id=id,m_belongPower="F",m_assembleCity=city,m_deployState=BCLMBKEEEMG.Camp,
-   Food=2000,DailyFood=100,Morale=90,m_listHero=new(){h},m_dicDeployArmy=new(){{h.GNBJMIDPNMF,new(){new(){GNBJMIDPNMF=id,FCCCAEMCIEL="F",CMHBAAEHCPF=men}}}}};
+   Food=2000,DailyFood=100,Morale=90,m_listHero=new(){h},m_dicDeployArmy=new(){{h.GNBJMIDPNMF,new(){new(){GNBJMIDPNMF=id,FCCCAEMCIEL="F",DGPFCIEJEGE=city,CMHBAAEHCPF=men}}}}};
   JCCFMNEPIHL.NHMPIFHGAEK[id]=t;return t;
  }
  static void MixedCommand(T t){
@@ -44,6 +44,48 @@ public sealed partial class StrategicSupport {
  }
  static T MixedEnemy(){
   var e=MixedUnit(7200,"front",50000);e.m_belongPower="enemy";e.m_targetCity="front";return e;
+ }
+ static void TestMixedCapacity(){
+  foreach(bool rev in new[]{false,true})foreach(bool reload in new[]{false,true})
+  foreach(int full in new[]{1,2,3})foreach(bool threat in new[]{false,true}){
+   SetupMixed();var t=Mix(8000,rev);
+   var cities=AKPDLMELHJO.GLCKKGJNMFO;var p=cities["personal"];var d=cities["delegated"];
+   p.Capacity=(full&1)==0?10:1;d.Capacity=(full&2)==0?10:1;
+   foreach(var c in new[]{p,d})c.AMPFPDCFKML.PBJLDMLAPFH.Add(new(){GNBJMIDPNMF=8000,CMHBAAEHCPF=1200});
+   if(threat)MixedEnemy();
+   var pu=t.m_dicDeployArmy["h8000"][0];var du=t.m_dicDeployArmy["h8001"][0];
+   pu.DGPFCIEJEGE="delegated"; // merged stack routed to the wrong city
+   int calls=0;
+   t.DismissProbe=(instant,other)=>{
+    calls++;ExpectMixed(instant&&!other,"instant native return");
+    foreach(var u in t.m_dicDeployArmy.Values.SelectMany(x=>x))cities[u.DGPFCIEJEGE].AMPFPDCFKML.PBJLDMLAPFH.Add(u);
+   };
+   FDJBDOAONLG.PLOCBFJAEHB=103;PollMixed();
+   if(reload){ResetManualOrders();RestoreMixed();}
+   FDJBDOAONLG.PLOCBFJAEHB=105.999;PollMixed();
+   ExpectMixed(!t.Dismissed&&calls==0&&mixed.Count==1&&pu.DGPFCIEJEGE=="delegated","no early overflow");
+   FDJBDOAONLG.PLOCBFJAEHB=106;PollMixed();PollMixed();
+   ExpectMixed(t.Dismissed&&calls==1&&mixed.Count==0,"exactly once at six days");
+   ExpectMixed(p.AMPFPDCFKML.PBJLDMLAPFH.Count==2&&p.AMPFPDCFKML.PBJLDMLAPFH.Contains(pu)
+    &&d.AMPFPDCFKML.PBJLDMLAPFH.Count==2&&d.AMPFPDCFKML.PBJLDMLAPFH.Contains(du),"distinct home arrivals");
+   ExpectMixed(pu.CMHBAAEHCPF+du.CMHBAAEHCPF==94000&&t.m_listHero.Single(h=>h.GNBJMIDPNMF=="h8000").AMPFPDCFKML.GDOGLAMADHM=="personal","survivors conserved");
+   ExpectMixed(CapacityRoom((full&1)!=0?p:d,AttackTeams())==0,"shared capacity still enforced");
+   var plain=MixedUnit(8300,"delegated",900);FDJBDOAONLG.PLOCBFJAEHB=120;PollMixed();
+   ExpectMixed(!plain.Dismissed,"unmixed unit untouched");
+  }
+  SetupMixed();var multi=Mix(8350);var own=multi.m_dicDeployArmy["h8350"][0];own.DGPFCIEJEGE="mayor";
+  AKPDLMELHJO.GLCKKGJNMFO["mayor"].Capacity=0;
+  FDJBDOAONLG.PLOCBFJAEHB=103;PollMixed();ExpectMixed(!multi.Dismissed,"full independent direct troop origin");
+  FDJBDOAONLG.PLOCBFJAEHB=106;PollMixed();ExpectMixed(multi.Dismissed&&own.DGPFCIEJEGE=="mayor","preserve independent direct origin");
+  SetupMixed();var prisoner=Mix(8380);prisoner.m_listHero[0].NJGELJHBCOF=true;
+  FDJBDOAONLG.PLOCBFJAEHB=106;PollMixed();ExpectMixed(!prisoner.Dismissed,"no capture override at six days");
+  SetupMixed();var t2=Mix(8400);var c2=AKPDLMELHJO.GLCKKGJNMFO["personal"];c2.Capacity=0;
+  FDJBDOAONLG.PLOCBFJAEHB=103;PollMixed();c2.Capacity=10;
+  FDJBDOAONLG.PLOCBFJAEHB=104;PollMixed();ExpectMixed(t2.Dismissed,"space freed before deadline");
+  SetupMixed();var fail=Mix(8500);var unit=fail.m_dicDeployArmy["h8500"][0];unit.DGPFCIEJEGE="front";
+  fail.DismissProbe=(instant,b)=>throw new InvalidOperationException("native failure");
+  try{DismissMixed(mixed[fail.m_id]);}catch(InvalidOperationException){}
+  ExpectMixed(LiveTeam(fail)&&unit.DGPFCIEJEGE=="front","failed dismissal restored previous destination");
  }
  internal static void TestMixedReturn(){
   SetupMixed();
@@ -96,13 +138,14 @@ public sealed partial class StrategicSupport {
     case "depleted":t.m_dicDeployArmy.Values.Last()[0].CMHBAAEHCPF=0;break;
     case "dupe":city.AMPFPDCFKML.PBJLDMLAPFH.Add(t.m_dicDeployArmy.Values.First()[0]);break;
    }
-   PollMixed();ExpectMixed(t.Dismissed==(op=="restore"||op=="redirect"),op);
+   PollMixed();ExpectMixed(t.Dismissed==(op=="restore"||op=="redirect"||op=="full"),op);
    if(op is "battle" or "between" or "nested"){
     enemy.m_targetCity="";FDJBDOAONLG.PLOCBFJAEHB=108.999;PollMixed();ExpectMixed(!t.Dismissed,"renewed "+op);
     FDJBDOAONLG.PLOCBFJAEHB=109;PollMixed();ExpectMixed(t.Dismissed,"after new battle "+op);
    }
    if(op!="early")ExpectMixed(mixed.Count==0,"unbounded "+op);
   }
+  TestMixedCapacity();
   SetupMixed();var groupA=MixedUnit(6800,"personal",22000);var groupB=MixedUnit(6801,"delegated",40000);
   var u=groupA.m_dicDeployArmy.Values.First()[0];groupB.m_dicDeployArmy.Values.First()[0].GNBJMIDPNMF=u.GNBJMIDPNMF;
   groupA.m_dicDeployArmy.Values.First().Add(new(){GNBJMIDPNMF=u.GNBJMIDPNMF,FCCCAEMCIEL="F",CMHBAAEHCPF=2500});

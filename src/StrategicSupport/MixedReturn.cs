@@ -130,7 +130,15 @@ public sealed partial class StrategicSupport {
    }
   }catch(Exception e){Error(e);}
  }
- static bool MixedRoster(MixedArmy a,bool admission){
+ // A commander can lead stacks from more than one directly managed city.
+ // Keep a valid direct stack origin in preference to the commander's city.
+ static string MixedHome(MixedArmy a,string leader,KABCPBBBEHB u){
+  string home=a.Home[leader],city=u.DGPFCIEJEGE;
+  if(!string.IsNullOrEmpty(city)&&city!=home&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(city,out var c)
+   &&c?.AMPFPDCFKML?.FCCCAEMCIEL==a.Owner&&DirectDistrict(c))return city;
+  return home;
+ }
+ static bool MixedRoster(MixedArmy a,bool admission,bool allowOverflow=false){
   var t=a.Team;var ids=new HashSet<IntPtr>();
   // Separate native stacks can have the same numeric ID. Persist their
   // multiplicities per commander, then check actual pointers within one load.
@@ -139,7 +147,7 @@ public sealed partial class StrategicSupport {
   var homes=new Dictionary<string,int>();var leaders=new HashSet<string>();
   bool direct=false,delegated=false;
   foreach(var h in t.m_listHero){
-   if(h?.AMPFPDCFKML==null||h.AMPFPDCFKML.FCCCAEMCIEL!=a.Owner||h.GNBJMIDPNMF==FDJBDOAONLG.NAOOFCELAOB||
+   if(h?.AMPFPDCFKML==null||h.NJGELJHBCOF||h.AMPFPDCFKML.FCCCAEMCIEL!=a.Owner||h.GNBJMIDPNMF==FDJBDOAONLG.NAOOFCELAOB||
     !a.Home.TryGetValue(h.GNBJMIDPNMF,out var home)||h.AMPFPDCFKML.GDOGLAMADHM!=home||!leaders.Add(h.GNBJMIDPNMF))return false;
    if(!homes.ContainsKey(home))homes[home]=0;
   }
@@ -151,7 +159,8 @@ public sealed partial class StrategicSupport {
     if(!remaining.TryGetValue(k,out int count)||count<=0)return false;
     remaining[k]=count-1;
     if(u.CMHBAAEHCPF<=0)continue;
-    homes[a.Home[group.Key]]++;
+    string destination=MixedHome(a,group.Key,u);
+    homes.TryGetValue(destination,out int slots);homes[destination]=slots+1;
     if(a.Direct.Contains(group.Key))direct=true;else delegated=true;
    }
   }
@@ -160,7 +169,7 @@ public sealed partial class StrategicSupport {
   var teams=AttackTeams();
   foreach(var p in homes){
    if(!AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(p.Key,out var c)||c?.AMPFPDCFKML?.FCCCAEMCIEL!=a.Owner||c.NPKOEOFGNCK()
-      ||CapacityRoom(c,teams,t)<p.Value||c.AMPFPDCFKML.PBJLDMLAPFH==null)return false;
+      ||(!allowOverflow&&CapacityRoom(c,teams,t)<p.Value)||c.AMPFPDCFKML.PBJLDMLAPFH==null)return false;
    foreach(var g in c.AMPFPDCFKML.PBJLDMLAPFH)if(g!=null&&ids.Contains(g.Pointer))return false;
   }
   foreach(var other in teams)if(other&&other.Pointer!=t.Pointer&&other.m_belongPower==a.Owner&&other.m_dicDeployArmy!=null)
@@ -181,6 +190,36 @@ public sealed partial class StrategicSupport {
  }
  static bool MixedIdle(Wo_DeployTeamCtrl t)=>CampIdle(t)&&!t.m_isEnterCity&&!t.m_responseToPlayer&&!t.m_responseTeam&&!t.m_responseTeamAI
   &&string.IsNullOrEmpty(t.m_targetCity)&&string.IsNullOrEmpty(t.m_tmpTargetCity)&&(t.EFKKOGLBEDJ?.Count??0)==0;
+ // Dismiss(true,false) routes each stack by its own city field. Never use
+ // the merged team's assembly city for direct contingents, or clone troops.
+ static void DismissMixed(MixedArmy a){
+  var t=a.Team;
+  var direct=new List<(KABCPBBBEHB Unit,string Before,string Home)>();
+  var officers=new List<(COAEICEFHJA Hero,string Home)>();
+  foreach(var h in t.m_listHero)if(a.Direct.Contains(h.GNBJMIDPNMF))
+   officers.Add((h,a.Home[h.GNBJMIDPNMF]));
+  foreach(var group in t.m_dicDeployArmy)if(a.Direct.Contains(group.Key))
+   foreach(var u in group.Value)if(u.CMHBAAEHCPF>0)
+    direct.Add((u,u.DGPFCIEJEGE,MixedHome(a,group.Key,u)));
+  try{
+   foreach(var p in direct)if(p.Before!=p.Home)p.Unit.DGPFCIEJEGE=p.Home;
+   DismissSupport(t);
+  }finally{
+   if(LiveTeam(t)&&t.m_id==a.Id&&t.m_belongPower==a.Owner){
+    var retained=ArmyUnitIds(t);
+    foreach(var p in direct)if(p.Before!=p.Home&&retained.Contains(p.Unit.Pointer)&&p.Unit.DGPFCIEJEGE==p.Home)
+     p.Unit.DGPFCIEJEGE=p.Before;
+   }
+  }
+  if(LiveTeam(t)&&t.m_id==a.Id)return;
+  int returned=0,officerCount=0;
+  foreach(var p in officers)if(p.Hero.AMPFPDCFKML?.GDOGLAMADHM==p.Home)officerCount++;
+  foreach(var p in direct)if(p.Unit.DGPFCIEJEGE==p.Home&&AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(p.Home,out var c)
+   &&c.AMPFPDCFKML.PBJLDMLAPFH.Contains(p.Unit))returned++;
+  Note($"mixed-direct-home team={a.Id} officers={officerCount}/{officers.Count} units={returned}/{direct.Count}");
+  if(returned!=direct.Count||officerCount!=officers.Count)
+   Military(a.Owner,"혼성군 귀환 확인 필요",$"직할 장수 {officerCount}/{officers.Count} · 부대 {returned}/{direct.Count}");
+ }
  static void CheckMixed(MixedArmy a){
   var t=a.Team;
   if(a.Closing||!CurrentMixed(a))return;
@@ -203,8 +242,11 @@ public sealed partial class StrategicSupport {
    var c=JGPEBEJLCDM.OMNPCANJLCK(t.GetPosition());
    if(c?.AMPFPDCFKML?.FCCCAEMCIEL==a.Owner&&DefenseThreat(c,f,AttackTeams().Where(x=>x&&x.m_belongPower!=a.Owner&&InterceptorHasSoldiers(x)).ToList()))return;
   }
-  if(!idle||!MixedRoster(a,true)){
-   if(age>=6000){
+  // Only confirmed post-battle mixed survivors can waive the free-slot check.
+  // Ownership, siege, live orders, troop identity and duplicate checks still apply.
+  bool deadline=age>=6000;
+  if(!idle||!MixedRoster(a,true,deadline)){
+   if(deadline){
     DropMixed(a);
     Military(a.Owner,"혼성군 해산 보류",JTeam(t)+" · 새 임무 또는 귀환 도시 확인 필요");
     Note($"mixed-cancel team={a.Id} age={age} idle={idle} reason=order-or-unsafe-roster");
@@ -215,7 +257,7 @@ public sealed partial class StrategicSupport {
   // One native dismissal. Never directly change a city roster or split a team.
   string label=JTeam(t);long men=t.GetSoldierNum(false);
   a.Closing=true;
-  try{DismissSupport(t);}
+  try{DismissMixed(a);}
   finally{DropMixed(a);}
   bool released=!LiveTeam(t)||t.m_id!=a.Id;
   Note($"mixed-return team={a.Id} age={age} soldiers={men} released={released}");
