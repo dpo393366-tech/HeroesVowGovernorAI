@@ -103,7 +103,7 @@ public class IntegrationTests{
   Prepare();Invoke("BeforeStaff",source);Check(source.AMPFPDCFKML.HEJGKKKAHMB==0,"manual staffing UI not funded");
   Prepare();Invoke("AfterPlan",governor);Check(source.Calls==1&&source.Last.m_targetCity=="target"&&source.Last.gameObject.activeSelf,"cross-district support queued");
   Invoke("AfterPlan",governor);Check(source.Calls==1,"repeat plan throttled");
-  Prepare();source.Player=true;source.HOIIMEELNCK=false;source.AMPFPDCFKML.BBDPNDGIEFN="player";Invoke("AfterPlan",governor);Check(source.Calls==1,"manual city can send faction help");
+  Prepare();source.Player=true;source.HOIIMEELNCK=false;source.AMPFPDCFKML.BBDPNDGIEFN="player";Invoke("AfterPlan",governor);Check(source.Calls==0,"direct city cannot send AI help");
   Prepare();source.Invalid=true;FDJBDOAONLG.MFIFIONMACH.Add("retainer");Invoke("AfterPlan",governor);Check(source.Last.Dismissed&&!source.Last.gameObject.activeSelf,"retainer reservation rejected");
   Prepare();source.PathBlocked=true;Invoke("AfterPlan",governor);Check(!source.Last.Dismissed,"obsolete native direct-line veto does not reject validated road");
   Prepare();source.Generated=()=>UnityEngine.AI.NavMesh.Blocked=true;Invoke("AfterPlan",governor);Check(source.Last.Dismissed,"physical route blocked during assembly rejects departure");UnityEngine.AI.NavMesh.Blocked=false;

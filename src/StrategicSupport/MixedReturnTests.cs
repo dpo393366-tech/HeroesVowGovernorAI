@@ -1,0 +1,124 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using T=Wo_DeployTeamCtrl;
+using C=DPEPLODJFLG;
+using W=BKEDHFGELMK;
+
+public static class MixedReturnTests {
+ public static void Run()=>StrategicSupport.TestMixedReturn();
+}
+public sealed partial class StrategicSupport {
+ static int mixedChecks;
+ static void ExpectMixed(bool ok,string why){mixedChecks++;if(!ok)throw new Exception("MixedReturn "+why);}
+ static void SetupMixed(){
+  typeof(Manual98Tests).GetMethod("Setup",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
+  typeof(IntegrationTests).GetMethod("Prepare",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,null);
+  FDJBDOAONLG.NAOOFCELAOB="player";Ready();ResetWork();ResetDefense();ResetBattleState();
+  AKPDLMELHJO.GLCKKGJNMFO.Clear();JCCFMNEPIHL.NHMPIFHGAEK.Clear();JCCFMNEPIHL.MAFOJGCMMMI.Clear();
+  foreach(var name in new[]{"personal","mayor","unassigned","delegated","front"}){
+   var c=new C{GNBJMIDPNMF=name,Capacity=500};
+   c.AMPFPDCFKML.FCCCAEMCIEL="F";c.AMPFPDCFKML.LDLIJCDHLGO=name=="personal"?"player":name=="unassigned"?"":"gov";
+   if(name=="mayor")c.AMPFPDCFKML.BBDPNDGIEFN="player";
+   AKPDLMELHJO.GLCKKGJNMFO[name]=c;
+  }
+  JGPEBEJLCDM.RegionAt=null;JGPEBEJLCDM.Region=AKPDLMELHJO.GLCKKGJNMFO["front"];FDJBDOAONLG.PLOCBFJAEHB=100;
+ }
+ static T MixedUnit(int id,string city,int men){
+  var h=new COAEICEFHJA{GNBJMIDPNMF="h"+id,AMPFPDCFKML=new(){GDOGLAMADHM=city,FCCCAEMCIEL="F"}};
+  var t=new T{m_id=id,m_belongPower="F",m_assembleCity=city,m_deployState=BCLMBKEEEMG.Camp,
+   Food=2000,DailyFood=100,Morale=90,m_listHero=new(){h},m_dicDeployArmy=new(){{h.GNBJMIDPNMF,new(){new(){GNBJMIDPNMF=id,FCCCAEMCIEL="F",CMHBAAEHCPF=men}}}}};
+  JCCFMNEPIHL.NHMPIFHGAEK[id]=t;return t;
+ }
+ static void MixedCommand(T t){
+  BeginManualInput(out var previous);try{AfterManualTeamCommand(t);}finally{EndManualInput(previous);}
+ }
+ static T Mix(int id,bool reversed=false,bool bothManual=false,bool battle=true){
+  var p=MixedUnit(id,"personal",36000);var d=MixedUnit(id+1,"delegated",58000);MixedCommand(p);
+  if(bothManual)MixedCommand(d);
+  var from=reversed?d:p;var to=reversed?p:d;
+  if(battle)to.m_warInfo=new();
+  var join=PrepareMixed(from,to);from.MergeToTeam(to);if(join!=null)FinishMixed(join);
+  to.m_warInfo=null;ObserveManualTeam(to);PollMixed();
+  return to;
+ }
+ static T MixedEnemy(){
+  var e=MixedUnit(7200,"front",50000);e.m_belongPower="enemy";e.m_targetCity="front";return e;
+ }
+ internal static void TestMixedReturn(){
+  SetupMixed();
+  foreach(var type in new[]{"personal","mayor","unassigned","delegated"}){
+   var c=AKPDLMELHJO.GLCKKGJNMFO[type];var donor=type=="delegated";
+   ExpectMixed(DirectDistrict(c)!=donor&&SupportCity(c,FDJBDOAONLG.FNILOFPFKJE["F"]),type+" receive");
+   BeginManualGovernor();try{ExpectMixed(GuardDistrictGenerator(c)==donor,"AI generator "+type);}finally{EndManualGovernor();}
+   BeginManualInput(out int prev);try{ExpectMixed(GuardDistrictGenerator(c),"manual generator "+type);}finally{EndManualInput(prev);}
+   c.AMPFPDCFKML.FCCCAEMCIEL="enemy";ExpectMixed(!DirectDistrict(c),"foreign donor");c.AMPFPDCFKML.FCCCAEMCIEL="F";
+  }
+  foreach(bool rev in new[]{false,true})foreach(var day in new[]{2.999,3,4.999,5,5.999,6,6.45,10})
+  foreach(int food in new[]{0,499,500,800})foreach(int morale in new[]{29,30,100})foreach(int threat in new[]{0,1,2,3}){
+   ResetManualOrders();EONGLFEHIGF.EANNGHPLPOJ.Clear();JCCFMNEPIHL.NHMPIFHGAEK.Clear();FDJBDOAONLG.PLOCBFJAEHB=100;
+   var t=Mix(6050,rev);t.Food=food;t.Morale=morale;
+   ExpectMixed(mixed.Count==1,"real merge "+rev);
+   var e=MixedEnemy();if(threat!=1)e.m_targetCity="";
+   if(threat==2)e.m_warInfo=new(){OMPCBHNDCGN=JGPEBEJLCDM.Region};
+   if(threat==3){e.m_targetCity="front";e.m_dicDeployArmy.Clear();}
+   FDJBDOAONLG.PLOCBFJAEHB+=day;
+   var expect=day>=6||day>=3&&((threat!=1&&threat!=2)||food<500||morale<30);
+   PollMixed();PollMixed();
+   ExpectMixed(t.Dismissed==expect&&LiveTeam(t)!=expect,"day="+day+" threat="+threat+" food="+food+" morale="+morale);
+   ExpectMixed((mixed.Count==0)==expect,"timer cleanup");
+   if(!expect)ExpectMixed(ManualProtected(t)&&t.m_listHero.All(h=>ManualProtected(h))&&t.m_dicDeployArmy.Values.All(g=>g.All(u=>ManualProtected(u))),"hold members");
+  }
+  foreach(var op in new[]{"reissue","battle","restore","lost","occupied","full","moving","owner","player","private","newid","stale","reinforcement","changed","between","redirect","arrival","nested","ordinary","manualpair","separate","early","depleted","dupe"}){
+   SetupMixed();var t=Mix(6070,false,op=="manualpair",op!="ordinary");var enemy=MixedEnemy();var city=AKPDLMELHJO.GLCKKGJNMFO["personal"];
+   FDJBDOAONLG.PLOCBFJAEHB=106;
+   switch(op){
+    case "reissue":MixedCommand(t);break;
+    case "battle":t.m_warInfo=new();PollMixed();t.m_warInfo=null;break;
+    case "restore":ResetManualOrders();RestoreMixed();break;
+    case "lost":city.AMPFPDCFKML.FCCCAEMCIEL="enemy";break;
+    case "occupied":city.Siege=true;break;
+    case "full":city.Capacity=0;break;
+    case "moving":t.m_listMovePos.Add(new(50));break;
+    case "owner":t.m_belongPower="enemy";break;
+    case "player":t.m_listHero[0].GNBJMIDPNMF="player";break;
+    case "private":t.m_isPrivate=true;break;
+    case "newid":t.m_id++;break;
+    case "stale":MixedUnit(t.m_id,"delegated",10);break;
+    case "reinforcement":t.m_targetWarInfo=new();break;
+    case "changed":t.m_listHero.Last().AMPFPDCFKML.GDOGLAMADHM="front";break;
+    case "between":var w=new W();w.CAEGJINKHHG[0].Add(t);MixedBattleEnded(w);break;
+    case "redirect":enemy.m_targetCity="else";FDJBDOAONLG.PLOCBFJAEHB=104;break;
+    case "arrival":t.m_isEnterCity=true;break;
+    case "nested":var x=MixedUnit(6700,"delegated",600);t.m_warInfo=new();var join=PrepareMixed(x,t);x.MergeToTeam(t);FinishMixed(join);t.m_warInfo=null;break;
+    case "separate":ResetMixed();break;
+    case "early":FDJBDOAONLG.PLOCBFJAEHB=102;break;
+    case "depleted":t.m_dicDeployArmy.Values.Last()[0].CMHBAAEHCPF=0;break;
+    case "dupe":city.AMPFPDCFKML.PBJLDMLAPFH.Add(t.m_dicDeployArmy.Values.First()[0]);break;
+   }
+   PollMixed();ExpectMixed(t.Dismissed==(op=="restore"||op=="redirect"),op);
+   if(op is "battle" or "between" or "nested"){
+    enemy.m_targetCity="";FDJBDOAONLG.PLOCBFJAEHB=108.999;PollMixed();ExpectMixed(!t.Dismissed,"renewed "+op);
+    FDJBDOAONLG.PLOCBFJAEHB=109;PollMixed();ExpectMixed(t.Dismissed,"after new battle "+op);
+   }
+   if(op!="early")ExpectMixed(mixed.Count==0,"unbounded "+op);
+  }
+  SetupMixed();var groupA=MixedUnit(6800,"personal",22000);var groupB=MixedUnit(6801,"delegated",40000);
+  var u=groupA.m_dicDeployArmy.Values.First()[0];groupB.m_dicDeployArmy.Values.First()[0].GNBJMIDPNMF=u.GNBJMIDPNMF;
+  groupA.m_dicDeployArmy.Values.First().Add(new(){GNBJMIDPNMF=u.GNBJMIDPNMF,FCCCAEMCIEL="F",CMHBAAEHCPF=2500});
+  MixedCommand(groupA);groupB.m_warInfo=new();var shared=PrepareMixed(groupA,groupB);
+  groupA.MergeToTeam(groupB);FinishMixed(shared);groupB.m_warInfo=null;PollMixed();ResetManualOrders();RestoreMixed();
+  ExpectMixed(mixed.Count==1&&mixed[groupB.m_id].Troops.Count==3,"same type, distinct stacks after reload");
+  FDJBDOAONLG.PLOCBFJAEHB=103;PollMixed();ExpectMixed(groupB.Dismissed,"same-type survivors");
+  SetupMixed();var delayed=Mix(6900);var last=new W();last.CAEGJINKHHG[0].Add(delayed);
+  FDJBDOAONLG.PLOCBFJAEHB=102;MixedBattleEnded(last);
+  FDJBDOAONLG.PLOCBFJAEHB=105;PollMixed();ExpectMixed(delayed.Dismissed,"battle-end timestamp despite delayed poll");
+  SetupMixed();var armies=Enumerable.Range(0,128).Select(i=>Mix(10000+i*2,i%2==0)).ToArray();MixedEnemy();for(int round=0;round<16;round++)PollMixed();
+  FDJBDOAONLG.PLOCBFJAEHB=105.5;
+  for(int i=0;i<128;i++){if(i%4==0)MixedCommand(armies[i]);if(i%4==1)armies[i].m_warInfo=new();}
+  FDJBDOAONLG.PLOCBFJAEHB=106;for(int i=0;i<64;i++)PollMixed();
+  for(int i=0;i<128;i++)ExpectMixed(armies[i].Dismissed==(i%4>=2),"parallel "+i);
+  ExpectMixed(mixed.Count==32,"only fighting remain");
+  ResetManualOrders();Console.WriteLine("PASS MixedReturn "+mixedChecks+" checks, 768 combinations, 24 transitions, 128 simultaneous mixed teams. Native callbacks mocked.");
+ }
+}

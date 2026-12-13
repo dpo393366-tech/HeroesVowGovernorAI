@@ -3,10 +3,11 @@ using System.Collections.Generic;
 
 public sealed partial class StrategicSupport
 {
+    static bool DirectDistrict(DPEPLODJFLG c)=>c?.AMPFPDCFKML!=null&&!string.IsNullOrEmpty(ManualFaction)&&c.AMPFPDCFKML.FCCCAEMCIEL==ManualFaction&&JurisdictionBlock(c,out _)!=null;
     static bool ViableSource(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved)=>SupportSourceBlock(c,teams,reserved)==null;
     static string SupportSourceBlock(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved)=>SupportSourceRules(c,teams,reserved,false);
     static string SupportSourceRules(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,bool urgent){
-        if(!DistributionCity(c,out var f))return "no-faction-record";if(c.NPKOEOFGNCK())return "source-under-attack";
+        if(DirectDistrict(c))return "direct-source";if(!DistributionCity(c,out var f))return "no-faction-record";if(c.NPKOEOFGNCK())return "source-under-attack";
         foreach(var t in teams)if((t.m_targetCity==c.GNBJMIDPNMF&&War(f,t.m_belongPower))||t.m_warInfo?.OMPCBHNDCGN?.GNBJMIDPNMF==c.GNBJMIDPNMF)return "source-under-attack";
         var troops=c.AMPFPDCFKML.PBJLDMLAPFH;if(troops==null)return "no-troop-roster";
         long total=0;int home=0,ready=0;
@@ -48,7 +49,7 @@ public sealed partial class StrategicSupport
         List<Wo_DeployTeamCtrl> teams,HashSet<IntPtr> reserved,bool hunt)
     {
         Wo_DeployTeamCtrl Fail(string reason){supportGenerationFailure=reason;if(Gate("assembly-block:"+city.GNBJMIDPNMF+":"+reason.Split(' ')[0],30))Note($"assembly-block city={city.GNBJMIDPNMF} faction={city.AMPFPDCFKML?.FCCCAEMCIEL} purpose={(capacityTransferLimit>0?"capacity-transfer":offenseGenerating?"attack":rebalancing?"officer-transfer":"support")} reason={reason}");return null;}
-        GCABJCKPBLL faction;if(!(offenseGenerating?Eligible(city,out faction):DistributionCity(city,out faction)))return Fail("source-not-authorized");
+        if(DirectDistrict(city))return Fail("direct-source");GCABJCKPBLL faction;if(!(offenseGenerating?Eligible(city,out faction):DistributionCity(city,out faction)))return Fail("source-not-authorized");
         if(!hunt&&(offenseGenerating||rebalancing||capacityTransferLimit>0)&&CoverPlanning(faction.GOFNAOOIJBI))return Fail("regional-cover-planning");
         NormalizeTroopReferences(city);
         var row=city.AMPFPDCFKML;var original=row.PBJLDMLAPFH;
@@ -152,7 +153,7 @@ public sealed partial class StrategicSupport
         }finally {row.PBJLDMLAPFH=original;generatingHomeOfficers=previousOfficers;generatingHomeCity=previousCity;generatingOfficerPoolLimit=previousLimit;transactionWaves?.Clear();}
         if(!team)return Fail($"native-generator-empty selected={selected.Count} requested={requested} homeOfficers={officers.Count}");
         supportGenerationCreated=true;
-        bool valid=row.FCCCAEMCIEL==sourceFaction&&row.LDLIJCDHLGO==sourceGovernor&&team.m_belongPower==sourceFaction
+        bool valid=!DirectDistrict(city)&&row.FCCCAEMCIEL==sourceFaction&&row.LDLIJCDHLGO==sourceGovernor&&team.m_belongPower==sourceFaction
             &&!team.IncludePlayer()&&!team.m_isPrivate&&team.m_listHero!=null&&team.m_listHero.Count>0&&team.m_dicDeployArmy!=null;
         var sentOfficers=new HashSet<string>();
         if(valid)foreach(var h in team.m_listHero)if(h==null||h.NJGELJHBCOF||h.AMPFPDCFKML?.GDOGLAMADHM!=city.GNBJMIDPNMF||!officers.Contains(h.GNBJMIDPNMF)||!sentOfficers.Add(h.GNBJMIDPNMF)||FDJBDOAONLG.MFIFIONMACH?.Contains(h.GNBJMIDPNMF)==true){valid=false;break;}

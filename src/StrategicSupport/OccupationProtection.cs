@@ -8,7 +8,7 @@ public sealed partial class StrategicSupport {
   f=null;var id=c?.AMPFPDCFKML?.FCCCAEMCIEL;
   return !string.IsNullOrEmpty(id)&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(id,out f)&&f!=null;
  }
- // Military aid keeps the whole faction scope, independently of delegation.
+ // All owned cities can receive assistance. Outbound troops require delegation.
  static bool SupportCity(DPEPLODJFLG c,GCABJCKPBLL f)=>f!=null&&!string.IsNullOrEmpty(f.GOFNAOOIJBI)&&c?.AMPFPDCFKML?.FCCCAEMCIEL==f.GOFNAOOIJBI;
  // No personal-toggle bypass: a player mayor or governor always stays manual.
  static string JurisdictionBlock(DPEPLODJFLG c,out GCABJCKPBLL f){

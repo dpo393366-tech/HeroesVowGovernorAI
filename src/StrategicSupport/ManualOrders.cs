@@ -16,7 +16,7 @@ public sealed partial class StrategicSupport {
  static long manualPollAt;static bool manualRestorePending;
  static void TrackManual(COAEICEFHJA h){if(!manualHeroes.ContainsKey(h.GNBJMIDPNMF))manualHeroPoll.Enqueue(h.GNBJMIDPNMF);manualHeroes[h.GNBJMIDPNMF]=h;}
  static void TrackManual(Wo_DeployTeamCtrl t){if(!manualTeams.ContainsKey(t.m_id))manualTeamPoll.Enqueue(t.m_id);manualTeams[t.m_id]=t;}
- static void ResetManualOrders(){manualHeroes.Clear();manualTeams.Clear();manualHeroPoll.Clear();manualTeamPoll.Clear();manualPollAt=0;manualRestorePending=true;}
+ static void ResetManualOrders(){ResetMixed();manualHeroes.Clear();manualTeams.Clear();manualHeroPoll.Clear();manualTeamPoll.Clear();manualPollAt=0;manualRestorePending=true;}
 
  static bool ManualInput=>manualInputDepth>0&&!ManualAIGeneration;
  static string ManualFaction=>FDJBDOAONLG.MLPIBOOODNN?.AMPFPDCFKML?.FCCCAEMCIEL;
@@ -52,6 +52,7 @@ public sealed partial class StrategicSupport {
   h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"NKJNCKCGDIA"),prefix:H(nameof(BeginManualGovernor)),finalizer:H(nameof(EndManualGovernor)));
   h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"KOHFPFADOEF"),prefix:H(nameof(BeginManualGovernor)),finalizer:H(nameof(EndManualGovernor)));
   h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"NFFNJFDHNIA"),prefix:H(nameof(BeginManualGovernor)),finalizer:H(nameof(EndManualGovernor)));
+  h.Patch(AccessTools.Method(typeof(DPEPLODJFLG),"OAFNPOJFFJI"),prefix:H(nameof(GuardDistrictGenerator)));
   h.Patch(AccessTools.Method(typeof(EventSystem),"Update"),prefix:H(nameof(BeginManualInput)),finalizer:H(nameof(EndManualInput)));
   h.Patch(AccessTools.Method(typeof(DeployConfirmation),"MoveNext"),prefix:H(nameof(BeginManualDeploy)),finalizer:H(nameof(EndManualDeploy)));
   h.Patch(AccessTools.Method(typeof(Wo_DeployTeamCtrl),"RefreshLeader"),postfix:H(nameof(AfterManualAssembly)));
@@ -82,6 +83,7 @@ public sealed partial class StrategicSupport {
  }
  static bool ManualProtected(Wo_DeployTeamCtrl t){
   if(enabled?.Value!=true||!t||EONGLFEHIGF.EANNGHPLPOJ==null||t.m_belongPower!=ManualFaction)return false;
+  if(MixedProtected(t))return true;
   string k=ManualKey(t.m_belongPower,"team",t.m_id.ToString());int until=QueueRead(k);
   if(until==0&&t.m_listHero!=null)foreach(var hero in t.m_listHero){
    if(hero==null)continue;string hk=ManualKey(t.m_belongPower,"hero",hero.GNBJMIDPNMF);
@@ -94,12 +96,13 @@ public sealed partial class StrategicSupport {
  }
  static bool ManualProtected(COAEICEFHJA h){
   if(enabled?.Value!=true||h==null||EONGLFEHIGF.EANNGHPLPOJ==null||h.AMPFPDCFKML?.FCCCAEMCIEL!=ManualFaction)return false;
+  if(mixedHeroes.ContainsKey(h.Pointer))return true;
   string key=ManualKey(ManualFaction,"hero",h.GNBJMIDPNMF);int until=QueueRead(key);
   if(until==0)return false;TrackManual(h);
   if(until<0&&QueueRead(key+"/army")==0&&!ManualHeroBusy(h,key)){CompleteManual(key,"officer="+h.GNBJMIDPNMF);until=QueueRead(key);}
   return ManualPending(until,ManualNow);
  }
- static bool ManualProtected(KABCPBBBEHB a)=>enabled?.Value==true&&a!=null&&EONGLFEHIGF.EANNGHPLPOJ!=null&&a.FCCCAEMCIEL==ManualFaction&&ManualPending(QueueRead(ManualKey(a.FCCCAEMCIEL,"troop",a.GNBJMIDPNMF.ToString())),ManualNow);
+ static bool ManualProtected(KABCPBBBEHB a)=>enabled?.Value==true&&a!=null&&EONGLFEHIGF.EANNGHPLPOJ!=null&&a.FCCCAEMCIEL==ManualFaction&&(mixedTroops.ContainsKey(a.Pointer)||ManualPending(QueueRead(ManualKey(a.FCCCAEMCIEL,"troop",a.GNBJMIDPNMF.ToString())),ManualNow));
  static bool ManualHeroBusy(COAEICEFHJA h,string key)=>h.IPKIALENLGH!=null&&h.IPKIALENLGH.DEDODPGACMI!=CGDBHKICJEJ.None||QueueRead(key+"/duty")==1&&h.HGJDKKPPEKO!=null&&h.HGJDKKPPEKO.DEDODPGACMI!=DOAHFMMBMJC.None;
  static void CompleteManual(string key,string description){if(QueueRead(key)>=0)return;int until=Math.Max(1,(int)Math.Ceiling((double)FDJBDOAONLG.PLOCBFJAEHB*1000)+1)+5000;QueueWrite(key,until);Note($"manual-order-complete {description} day={FDJBDOAONLG.PLOCBFJAEHB:F3} graceDays=5 releaseDay={(until-1)/1000d:F3}");}
  static void AfterManualHeroJob(COAEICEFHJA __instance){
@@ -116,6 +119,7 @@ public sealed partial class StrategicSupport {
  }
  static void AfterManualTeamCommand(Wo_DeployTeamCtrl __instance){
   var t=__instance;if(enabled?.Value!=true||!ManualInput||!t||t.m_belongPower!=ManualFaction||EONGLFEHIGF.EANNGHPLPOJ==null)return;
+  CancelMixed(t);
   QueueWrite(ManualKey(t.m_belongPower,"team",t.m_id.ToString()),-1);TrackManual(t);
   if(t.m_listHero!=null)foreach(var hero in t.m_listHero){if(hero==null)continue;string k=ManualKey(t.m_belongPower,"hero",hero.GNBJMIDPNMF);QueueWrite(k,-1);QueueWrite(k+"/army",1);TrackManual(hero);}
   if(t.m_dicDeployArmy!=null)foreach(var group in t.m_dicDeployArmy)if(group.Value!=null)foreach(var a in group.Value)if(a!=null)QueueWrite(ManualKey(t.m_belongPower,"troop",a.GNBJMIDPNMF.ToString()),-1);
@@ -142,7 +146,8 @@ public sealed partial class StrategicSupport {
  static void AfterManualTeamRelease(ManualRelease __state){if(__state==null)return;var t=__state.Team;if(t&&t.m_id==__state.Id&&t.m_belongPower==__state.Faction&&(t.m_listHero?.Count??0)>0)return;
    // Explicitly requested: a dissolved army and all released participants are
    // immediately available to AI. No post-disband grace period.
-   ReleaseManualNow(__state);
+   if(mixed.TryGetValue(__state.Id,out var record)&&ReferenceEquals(record.Team,t))DropMixed(record);
+  ReleaseManualNow(__state);
  }
  static void FinishManualTeam(Wo_DeployTeamCtrl t){BeforeManualTeamRelease(t,out var state);if(state!=null)FinishManualRelease(state);}
  static void FinishManualRelease(ManualRelease s){
@@ -159,12 +164,14 @@ public sealed partial class StrategicSupport {
  static IEnumerable<string> RestoreManualOrders(){
   if(EONGLFEHIGF.EANNGHPLPOJ==null||string.IsNullOrEmpty(ManualFaction))yield break;
   // Native saved flags retain deadlines independently of runtime object pointers.
+  RestoreMixed();
   foreach(var t in AttackTeams()){ManualProtected(t);yield return "manual-team-restore";}
   int n=0;foreach(var h in OfficerRegistrySnapshot()){if(++n%8==0)yield return "manual-officer-restore";ManualProtected(h);}
  }
  static void PollManualOrders(){
   if(manualRestorePending){manualRestorePending=false;work.Add("manual-restore",()=>RestoreManualOrders().GetEnumerator());}
   if(Environment.TickCount64<manualPollAt)return;manualPollAt=Environment.TickCount64+250;
+  PollMixed();
   int count=Math.Min(8,manualTeamPoll.Count);
   for(int i=0;i<count;i++){int id=manualTeamPoll.Dequeue();if(!manualTeams.TryGetValue(id,out var t))continue;
    if(t&&t.m_id==id){ObserveManualTeam(t);if(ManualProtected(t)){manualTeamPoll.Enqueue(id);continue;}}

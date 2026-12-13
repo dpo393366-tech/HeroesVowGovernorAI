@@ -64,6 +64,7 @@ public sealed partial class StrategicSupport
         if(__instance==null)return;
         try{if(Ready()){
             foreach(var m in missions.Values.Where(x=>x.Partner!=null&&Same(x.War,__instance)).ToArray())WatchAlliedMarch(m,true);
+            MixedBattleEnded(__instance);
             HandoffRetiringBattle(__instance);
         }}catch(Exception e){Error(e);}
         ForgetCorridor(__instance);releasedFrontUnits.Remove(__instance.Pointer);battles.Remove(__instance.Pointer);ForgetSupply(__instance);ForgetBattleDispatchRetries(__instance);
@@ -74,6 +75,7 @@ public sealed partial class StrategicSupport
     }
     static void WorldBattleTick(BKEDHFGELMK __instance)
     {
+
         if(!enabled.Value||(!battleSupport.Value&&!autoSupply.Value)||__instance==null||IsDirect(__instance))return;
         try { if(Ready()){double now=FDJBDOAONLG.PLOCBFJAEHB*(double)JGPEBEJLCDM.LFNFDGLKAMD();if(battleSupport.Value)Assess(__instance,now,false);SupplyTick(__instance,now,false);} }
         catch(Exception e){Error(e);}
@@ -86,6 +88,7 @@ public sealed partial class StrategicSupport
             if(!enabled.Value||(!battleSupport.Value&&!autoSupply.Value)||!Ready())return;
             if(Wa_Controller.m_isBeforeWar||Wa_Controller.m_isByEvent||Wa_Controller.m_mockInfo!=null||Time.timeScale<=0||Wa_Controller.m_battleSpeed<=0)return;
             if(!Wa_Controller.m_isRoundMode&&OOAOLFDEOIM.BCGKLGIAKBM)return;
+
             if(directWar!=w.Pointer){directWar=w.Pointer;battleClock=0;nextMissionPoll=0;battles.Remove(w.Pointer);}
             float speed=Wa_Controller.m_isRoundMode?KOGPOGOOCEH.GPGLEPHCFIN switch {0=>.5f,2=>2f,_=>1f}:OOAOLFDEOIM.PLMOHPCFMNI;
             if(speed<=0)return;

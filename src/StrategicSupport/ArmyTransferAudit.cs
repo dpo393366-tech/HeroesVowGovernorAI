@@ -1,7 +1,7 @@
 using System;using System.Collections.Generic;using System.Linq;using HarmonyLib;
 public sealed partial class StrategicSupport {
  sealed class ArmyTransferSnapshot {
-  public Wo_DeployTeamCtrl Team,Recipient;public BKEDHFGELMK War;public DPEPLODJFLG Home;
+  public MixedJoin Mixed; public Wo_DeployTeamCtrl Team,Recipient;public BKEDHFGELMK War;public DPEPLODJFLG Home;
   public int Id,Food,RecipientFood,HomeFood;public long Soldiers;public string Faction,Operation;
   public HashSet<IntPtr> Units,BeforeBattle,BeforeHome;public int Morale;
  }
@@ -41,8 +41,10 @@ public sealed partial class StrategicSupport {
      Note($"front-exit-preserved team={g.Id} parent={g.ExitParent} city={g.OrderTarget}");return false;
     }
     __state=CaptureArmyTransfer(__instance,__0,"merge");
+    var join=PrepareMixed(__instance,__0);
+    if(join!=null){__state??=new ArmyTransferSnapshot();__state.Mixed=join;}
    }catch(Exception e){Error(e);}return true;
   }
-  static void EndArmyTransfer(ArmyTransferSnapshot __state,Exception __exception){try{ArmyTransferResult(__state,__exception);}catch(Exception e){Error(e);}}
+  static void EndArmyTransfer(ArmyTransferSnapshot __state,Exception __exception){try{if(__exception==null&&__state?.Mixed!=null)FinishMixed(__state.Mixed);if(__state?.Operation!=null)ArmyTransferResult(__state,__exception);}catch(Exception e){Error(e);}}
  }
 }

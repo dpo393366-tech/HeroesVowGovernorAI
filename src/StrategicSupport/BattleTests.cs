@@ -51,7 +51,7 @@ public static class BattleIntegrationTests{
   Check(!(bool)Call("OwnedMovement",t),"native update not doubled");t.m_targetWarInfo=null;Check((bool)Call("OwnedMovement",t),"replacement order left untouched");Call("CleanMissions");Check(MissionCount==0,"cancelled mission removed");
   Setup();Send(true);Check(enemySource.Calls==1&&source.Calls==0,"same policy supports enemy side");
   Setup();war.PBJLDMLAPFH[0].Add(new(){CMHBAAEHCPF=20000});Send();Check(source.Calls==1,"unknown reserve arrival not assumed immediate");var reserve=war.PBJLDMLAPFH[0][0];war.JLJKNFNGFBF[0].Add(reserve);Check((int)Call("Soldiers",war,0,true)==10000,"transition reserve not double counted");
-  Setup();source.Player=true;source.HOIIMEELNCK=false;source.AMPFPDCFKML.BBDPNDGIEFN="player";Send();Check(source.Calls==1,"manual city participates in faction defense");
+  Setup();source.Player=true;source.HOIIMEELNCK=false;source.AMPFPDCFKML.BBDPNDGIEFN="player";Send();Check(source.Calls==0,"direct city cannot export to active battle");
   Setup();source.AMPFPDCFKML.PBJLDMLAPFH[0].HBNILBFAPJA=LGEJGPLIEHN.Deploy;Send();Check(source.Calls==1&&source.AMPFPDCFKML.PBJLDMLAPFH[0].HBNILBFAPJA==LGEJGPLIEHN.Deploy,"busy troop stays home while others support");
   Setup();UnityEngine.AI.NavMesh.Blocked=true;Send();Check(source.Calls==0&&MissionCount==0,"unreachable physical path rejected");UnityEngine.AI.NavMesh.Blocked=false;
   Setup();source.Invalid=true;FDJBDOAONLG.MFIFIONMACH.Add("retainer");Send();Check(source.Last.Dismissed,"retainer not taken");

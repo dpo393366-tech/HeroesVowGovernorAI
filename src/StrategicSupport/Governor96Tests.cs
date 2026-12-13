@@ -33,17 +33,16 @@ public static class Governor96Tests {
    Check(source.Roster.Any(h=>h.IPKIALENLGH.DEDODPGACMI==CGDBHKICJEJ.CityMove&&h.IPKIALENLGH.ECGCOGKJHGL==target.GNBJMIDPNMF)==(mode=="other"),mode+" independent staffing restricted; another appointed district allowed");
    Check(target.AMPFPDCFKML.LDLIJCDHLGO==Governor(mode)&&!target.HOIIMEELNCK&&target.Roster.All(h=>h.IPKIALENLGH.DEDODPGACMI!=CGDBHKICJEJ.CityMove),mode+" incoming staffing preserves manual city officers and settings");
    target.AMPFPDCFKML.FCCCAEMCIEL="enemy";Check(!(bool)Call("StaffingDestination",target,f),"captured or foreign recipient excluded immediately");
-   // The user's expanded requirement includes outgoing resources from personal
-   // or unassigned sources, independently of domestic automation permissions.
+   // Direct cities receive aid, but may only export food automatically.
    Fixture(typeof(IntegrationTests),"Prepare");Call("Ready");Call("ResetDefense");Call("ResetWork");
    f=FDJBDOAONLG.FNILOFPFKJE["F"];source=AKPDLMELHJO.GLCKKGJNMFO["source"];target=AKPDLMELHJO.GLCKKGJNMFO["target"];Policy(source,f,mode);Drain("DefenseSteps",f);
-   Check(source.Last!=null&&source.Last.m_targetCity==target.GNBJMIDPNMF,mode+" source can send defensive support irrespective of governor policy");
+   Check(mode=="other"?source.Last!=null&&source.Last.m_targetCity==target.GNBJMIDPNMF:source.Last==null,mode+" export only if delegated");
    Check(source.AMPFPDCFKML.LDLIJCDHLGO==Governor(mode)&&!source.HOIIMEELNCK,mode+" outgoing resource permission does not enable domestic management");
    Fixture(typeof(Logistics93Tests),"Setup");JCCFMNEPIHL.NHMPIFHGAEK.Clear();AKPDLMELHJO.GLCKKGJNMFO.Clear();JCCFMNEPIHL.CCAGIJJGGCE.Clear();OOAOLFDEOIM.DBFAOPOHEEP.Clear();
    f=FDJBDOAONLG.FNILOFPFKJE["F"];source=(DPEPLODJFLG)Fixture(typeof(Relief86Tests),"City","source96-"+mode,0f);target=(DPEPLODJFLG)Fixture(typeof(Relief86Tests),"City","destination96-"+mode,10f);Fixture(typeof(Relief86Tests),"Link",source,target);Policy(source,f,mode);Policy(target,f,"unassigned");
    source.Capacity=8;target.Capacity=30;target.AMPFPDCFKML.PBJLDMLAPFH.Clear();int totalSoldiers=source.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF);
    Drain("CapacityTransferSteps",source,f);
-   var cargo=JCCFMNEPIHL.MAFOJGCMMMI.Values.ToList();Check(cargo.Count==1&&cargo[0].m_fromCity==source.GNBJMIDPNMF&&cargo[0].m_toCity==target.GNBJMIDPNMF&&cargo[0].m_listArmy.Count==2,mode+" overflow exports native convoy into unassigned city");
+   var cargo=JCCFMNEPIHL.MAFOJGCMMMI.Values.ToList();Check(mode!="other"?cargo.Count==0:cargo.Count==1&&cargo[0].m_fromCity==source.GNBJMIDPNMF&&cargo[0].m_toCity==target.GNBJMIDPNMF&&cargo[0].m_listArmy.Count==2,mode+" overflow conveyor honors source protection");
    Check(source.AMPFPDCFKML.PBJLDMLAPFH.Sum(a=>a.CMHBAAEHCPF)+cargo.Sum(t=>t.m_listArmy.Sum(a=>a.CMHBAAEHCPF))==totalSoldiers&&source.Last==null,"cross-governor transfer conserves soldiers and does not assemble a marching army");
    source.AMPFPDCFKML.PBJLDMLAPFH.Clear();target.AMPFPDCFKML.PBJLDMLAPFH.Clear();target.Roster=target.Roster.Take(3).ToList();target.AMPFPDCFKML.BBDPNDGIEFN=target.Roster[0].GNBJMIDPNMF;
    foreach(var h in source.Roster.Concat(target.Roster))OOAOLFDEOIM.DBFAOPOHEEP[h.GNBJMIDPNMF]=h;

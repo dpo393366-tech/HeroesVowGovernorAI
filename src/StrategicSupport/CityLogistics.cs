@@ -60,7 +60,7 @@ public sealed partial class StrategicSupport {
  }
  static IEnumerable<string> CityShipmentCore(DPEPLODJFLG source,DPEPLODJFLG target,GCABJCKPBLL f,int maximumUnits,long wantedPower,string reason,bool allowBackfill){
   var world=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
-  bool Valid()=>Ready()&&CurrentFaction(f)&&AKPDLMELHJO.GLCKKGJNMFO?.Pointer==world&&source.Pointer!=target.Pointer&&SafeLogisticsEndpoint(source,f)&&SafeLogisticsEndpoint(target,f);
+  bool Valid()=>!DirectDistrict(source)&&Ready()&&CurrentFaction(f)&&AKPDLMELHJO.GLCKKGJNMFO?.Pointer==world&&source.Pointer!=target.Pointer&&SafeLogisticsEndpoint(source,f)&&SafeLogisticsEndpoint(target,f);
   if(!Valid()||maximumUnits<=0)yield break;
   var route=new RoutePlan();foreach(var phase in ReliefPathSteps(source.BKBGONADDJA,target.BKBGONADDJA,f,null,false,route)){yield return "logistics-"+phase;if(!Valid())yield break;}
   if(!route.Success){Note($"city-logistics-block source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} reason=route:{route.Failure}");yield break;}
@@ -116,6 +116,7 @@ public sealed partial class StrategicSupport {
   DispatchCityConvoy(source,target,f,selected,(int)required,route,days,reason);
  }
  static bool DispatchCityConvoy(DPEPLODJFLG source,DPEPLODJFLG target,GCABJCKPBLL f,List<KABCPBBBEHB> selected,int food,RoutePlan route,int days,string reason){
+  if(selected.Count>0&&DirectDistrict(source))return false;
   if(!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(target.GNBJMIDPNMF,out var cityCtrl)||!cityCtrl||JCCFMNEPIHL.MAFOJGCMMMI==null)return false;
   var row=source.AMPFPDCFKML;var original=row.PBJLDMLAPFH.ToArray();int oldFood=row.CJOMACINGIP,oldMoney=row.HEJGKKKAHMB;
   var states=selected.Select(a=>(Unit:a,Job:a.HBNILBFAPJA,Worker:a.OBCCEJPMFHE)).ToList();Wo_TransportTeamCtrl convoy=null;bool touched=false,committed=false;
