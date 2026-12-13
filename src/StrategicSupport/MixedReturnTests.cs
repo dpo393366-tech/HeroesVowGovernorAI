@@ -143,7 +143,8 @@ public sealed partial class StrategicSupport {
     enemy.m_targetCity="";FDJBDOAONLG.PLOCBFJAEHB=108.999;PollMixed();ExpectMixed(!t.Dismissed,"renewed "+op);
     FDJBDOAONLG.PLOCBFJAEHB=109;PollMixed();ExpectMixed(t.Dismissed,"after new battle "+op);
    }
-   if(op!="early")ExpectMixed(mixed.Count==0,"unbounded "+op);
+   if(op is "moving" or "arrival" or "occupied" or "dupe")ExpectMixed(mixed.Count==1,"retry "+op);
+   else if(op!="early")ExpectMixed(mixed.Count==0,"unbounded "+op);
   }
   TestMixedCapacity();
   SetupMixed();var groupA=MixedUnit(6800,"personal",22000);var groupB=MixedUnit(6801,"delegated",40000);
@@ -162,6 +163,49 @@ public sealed partial class StrategicSupport {
   FDJBDOAONLG.PLOCBFJAEHB=106;for(int i=0;i<64;i++)PollMixed();
   for(int i=0;i<128;i++)ExpectMixed(armies[i].Dismissed==(i%4>=2),"parallel "+i);
   ExpectMixed(mixed.Count==32,"only fighting remain");
+  TestReturnOverflow();
   ResetManualOrders();Console.WriteLine("PASS MixedReturn "+mixedChecks+" checks, 768 combinations, 24 transitions, 128 simultaneous mixed teams. Native callbacks mocked.");
+ }
+
+ static void TestReturnOverflow(){
+  foreach(string city in new[]{"personal","mayor","unassigned","delegated"})
+  foreach(int cap in new[]{0,1,30})
+  foreach(int previous in new[]{0,2})
+  foreach(int returned in new[]{1,8})
+  foreach(bool reload in new[]{true,false}){
+   SetupMixed();ResetManualOrders();support.Value=true;rebalanceGarrisons.Value=true;
+   var c=AKPDLMELHJO.GLCKKGJNMFO[city];c.Capacity=cap;var list=c.AMPFPDCFKML.PBJLDMLAPFH;
+   KABCPBBBEHB Make(int count)=>new(){DGPFCIEJEGE=city,FCCCAEMCIEL="F",GNBJMIDPNMF=7,CMHBAAEHCPF=count,IPJNFPNIHDF=80};
+   for(int i=0;i<cap+previous;i++)list.Add(Make(3000));
+   var old=list.ToArray();var extra=Enumerable.Range(0,returned).Select(i=>Make(2000+i)).ToArray();
+   foreach(var u in extra)list.Add(u);
+   RegisterReturned("F",extra.ToDictionary(u=>u.Pointer,u=>city));
+   if(reload){
+    ResetManualOrders();
+    for(int i=0;i<list.Count;i++)list[i]=Make(list[i].CMHBAAEHCPF);
+    RestoreMixed();old=list.Take(cap+previous).ToArray();extra=list.Skip(cap+previous).ToArray();
+   }
+   var all=list.ToArray();
+   BeginOverflowDay(c,out var state);
+   try{
+    ExpectMixed(state!=null&&list.SequenceEqual(old),"ordinary excess and residents untouched");
+    BeginOverflowDay(c,out var nested);
+    ExpectMixed(nested==null,"no double exemption in a nested daily pass");
+    throw new OperationCanceledException();
+   }catch(OperationCanceledException){}finally{EndOverflowDay(state);}
+   ExpectMixed(all.SequenceEqual(list),"native exception restored order");
+   ExpectMixed(MixedExportAllowed(c,extra.ToList(),"capacity-overflow"),"exact excess");
+   ExpectMixed(!MixedExportAllowed(c,new(){extra[0],extra[0]},"capacity-overflow"),"duplicate");
+   if(old.Length!=0)ExpectMixed(!MixedExportAllowed(c,new(){old[0]},"capacity-overflow"),"old resident");
+   ExpectMixed(!MixedExportAllowed(c,new(){extra[0]},"hunt-muster"),"no draft");
+   c.Capacity=list.Count-1;
+   ExpectMixed(RefreshExcess(c).SetEquals(new[]{extra.Last().Pointer}),"only remaining excess");
+   c.Capacity=list.Count;
+   ExpectMixed(RefreshExcess(c)==null,"free slot");
+   c.Capacity=0;
+   BeginOverflowDay(c,out var ordinary);
+   ExpectMixed(ordinary==null&&list.SequenceEqual(all),"new unrelated excess never inherits exemption");
+   ExpectMixed(!EONGLFEHIGF.EANNGHPLPOJ.Keys.Any(k=>k.StartsWith(OverflowPrefix)),"retired flags");
+  }
  }
 }

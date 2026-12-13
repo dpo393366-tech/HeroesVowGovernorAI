@@ -17,14 +17,14 @@ public sealed partial class StrategicSupport {
   public readonly List<(int Type,string Leader)> Units=new();
   public readonly HashSet<IntPtr> People=new(),Troops=new();
   public bool Closing;
-  public int Created;
+  public int Created,RetryAt;
  }
  sealed class MixedJoin {public MixedArmy Record; public int Donor; public IntPtr Pointer; public bool Combat;}
  const string MixedPrefix="local.heroesvow.governor/mixed/v1/";
  static readonly Dictionary<int,MixedArmy> mixed=new();
  static readonly Dictionary<IntPtr,MixedArmy> mixedHeroes=new(),mixedTroops=new();
  static readonly Queue<MixedArmy> mixedQueue=new();
- static void ResetMixed(){mixed.Clear();mixedQueue.Clear();mixedHeroes.Clear();mixedTroops.Clear();}
+ static void ResetMixed(){ResetOverflow();mixed.Clear();mixedQueue.Clear();mixedHeroes.Clear();mixedTroops.Clear();}
  static bool CurrentMixed(MixedArmy a)=>mixed.TryGetValue(a.Id,out var owner)&&owner==a;
  static bool MixedProtected(Wo_DeployTeamCtrl t)=>mixed.Count!=0&&mixed.TryGetValue(t.m_id,out var a)&&a.Team&&a.Team.Pointer==t.Pointer&&a.Owner==t.m_belongPower;
  static bool RegularMixed(Wo_DeployTeamCtrl t)=>t&&!t.m_isPrivate&&!t.IncludePlayer()&&!string.IsNullOrEmpty(t.m_belongPower)
@@ -90,6 +90,7 @@ public sealed partial class StrategicSupport {
  }
  static void RestoreMixed(){
   if(EONGLFEHIGF.EANNGHPLPOJ==null||JCCFMNEPIHL.NHMPIFHGAEK==null)return;
+  RestoreOverflow();
   var rows=new List<(string Key,int End)>();
   foreach(var p in EONGLFEHIGF.EANNGHPLPOJ)if(p.Key.StartsWith(MixedPrefix,StringComparison.Ordinal))rows.Add((p.Key,p.Value));
   foreach(var row in rows){
@@ -126,7 +127,7 @@ public sealed partial class StrategicSupport {
     if(!t||!MixedProtected(t))continue;
     var a=mixed[t.m_id];if(a.Closing)continue;
     if(t.m_warInfo!=null&&!Same(war,t.m_warInfo))continue;
-    a.End=ManualNow;QueueWrite(a.Key,a.End);
+    a.RetryAt=0;a.End=ManualNow;QueueWrite(a.Key,a.End);
    }
   }catch(Exception e){Error(e);}
  }
@@ -172,7 +173,15 @@ public sealed partial class StrategicSupport {
       ||(!allowOverflow&&CapacityRoom(c,teams,t)<p.Value)||c.AMPFPDCFKML.PBJLDMLAPFH==null)return false;
    foreach(var g in c.AMPFPDCFKML.PBJLDMLAPFH)if(g!=null&&ids.Contains(g.Pointer))return false;
   }
-  foreach(var other in teams)if(other&&other.Pointer!=t.Pointer&&other.m_belongPower==a.Owner&&other.m_dicDeployArmy!=null)
+  // Dismiss must not credit a stack that is already in another roster.
+  foreach(var pair in AKPDLMELHJO.GLCKKGJNMFO){
+   if(homes.ContainsKey(pair.Key)||pair.Value?.AMPFPDCFKML?.PBJLDMLAPFH==null)continue;
+   foreach(var g in pair.Value.AMPFPDCFKML.PBJLDMLAPFH)if(g!=null&&ids.Contains(g.Pointer))return false;
+  }
+  if(JCCFMNEPIHL.MAFOJGCMMMI!=null)foreach(var pair in JCCFMNEPIHL.MAFOJGCMMMI){
+   var convoy=pair.Value;if(convoy&&convoy.m_listArmy!=null)foreach(var g in convoy.m_listArmy)if(g!=null&&ids.Contains(g.Pointer))return false;
+  }
+  foreach(var other in teams)if(other&&other.Pointer!=t.Pointer&&other.m_dicDeployArmy!=null)
    foreach(var group in other.m_dicDeployArmy)if(group.Value!=null)foreach(var u in group.Value)if(u!=null&&ids.Contains(u.Pointer))return false;
   return true;
  }
@@ -184,7 +193,7 @@ public sealed partial class StrategicSupport {
    var a=mixedQueue.Dequeue();
    if(!CurrentMixed(a))continue;
    try{CheckMixed(a);}
-   catch(Exception e){DropMixed(a);Error(e);}
+   catch(Exception e){if(!LiveTeam(a.Team))DropMixed(a);else a.RetryAt=ManualNow+500;Error(e);}
    if(CurrentMixed(a))mixedQueue.Enqueue(a);
   }
  }
@@ -194,6 +203,9 @@ public sealed partial class StrategicSupport {
  // the merged team's assembly city for direct contingents, or clone troops.
  static void DismissMixed(MixedArmy a){
   var t=a.Team;
+  var returning=new Dictionary<IntPtr,string>();
+  foreach(var group in t.m_dicDeployArmy)foreach(var u in group.Value)if(u.CMHBAAEHCPF>0)
+   returning[u.Pointer]=a.Direct.Contains(group.Key)?MixedHome(a,group.Key,u):u.DGPFCIEJEGE;
   var direct=new List<(KABCPBBBEHB Unit,string Before,string Home)>();
   var officers=new List<(COAEICEFHJA Hero,string Home)>();
   foreach(var h in t.m_listHero)if(a.Direct.Contains(h.GNBJMIDPNMF))
@@ -209,7 +221,7 @@ public sealed partial class StrategicSupport {
     var retained=ArmyUnitIds(t);
     foreach(var p in direct)if(p.Before!=p.Home&&retained.Contains(p.Unit.Pointer)&&p.Unit.DGPFCIEJEGE==p.Home)
      p.Unit.DGPFCIEJEGE=p.Before;
-   }
+   }else RegisterReturned(a.Owner,returning);
   }
   if(LiveTeam(t)&&t.m_id==a.Id)return;
   int returned=0,officerCount=0;
@@ -225,7 +237,7 @@ public sealed partial class StrategicSupport {
   if(a.Closing||!CurrentMixed(a))return;
   if(!LiveTeam(t)||t.m_id!=a.Id||!RegularMixed(t)||t.m_belongPower!=a.Owner||ManualNow<a.Created-2){DropMixed(a);return;}
   if(t.m_warInfo!=null){
-   if(a.End!=-1){a.End=-1;QueueWrite(a.Key,-1);}
+   if(a.End!=-1){a.RetryAt=0;a.End=-1;QueueWrite(a.Key,-1);}
    return;
   }
   int now=ManualNow;
@@ -236,7 +248,7 @@ public sealed partial class StrategicSupport {
    ObserveManualTeam(t);
   }
   int age=now-a.End;
-  if(age<3000)return;
+  if(age<3000||now<a.RetryAt)return;
   bool idle=MixedIdle(t);
   if(idle&&age<6000&&t.GetFood()>=5L*Math.Max(1,t.GetOneDayFood())&&t.GetMorale()>=30&&FDJBDOAONLG.FNILOFPFKJE.TryGetValue(a.Owner,out var f)){
    var c=JGPEBEJLCDM.OMNPCANJLCK(t.GetPosition());
@@ -246,10 +258,15 @@ public sealed partial class StrategicSupport {
   // Ownership, siege, live orders, troop identity and duplicate checks still apply.
   bool deadline=age>=6000;
   if(!idle||!MixedRoster(a,true,deadline)){
+   if(!deadline)a.RetryAt=Math.Min(a.End+6000,now+100);
    if(deadline){
-    DropMixed(a);
-    Military(a.Owner,"혼성군 해산 보류",JTeam(t)+" · 새 임무 또는 귀환 도시 확인 필요");
-    Note($"mixed-cancel team={a.Id} age={age} idle={idle} reason=order-or-unsafe-roster");
+    // A live target supersedes the watch. A moving animation, a siege or
+    // an incomplete city entry can clear on the following map tick.
+    bool wait=MixedRoster(a,false)&&t.m_targetWarInfo==null&&string.IsNullOrEmpty(t.m_targetCity)
+     &&string.IsNullOrEmpty(t.m_tmpTargetCity)&&!t.m_responseTeam&&!t.m_responseTeamAI&&!t.m_responseToPlayer
+     &&a.Home.Values.All(id=>AKPDLMELHJO.GLCKKGJNMFO.TryGetValue(id,out var city)&&city?.AMPFPDCFKML?.FCCCAEMCIEL==a.Owner);
+    if(a.RetryAt==0)Note($"mixed-hold team={a.Id} retry={wait} age={age} idle={idle}");
+    if(wait)a.RetryAt=now+250;else DropMixed(a);
    }
    return;
   }
@@ -258,7 +275,11 @@ public sealed partial class StrategicSupport {
   string label=JTeam(t);long men=t.GetSoldierNum(false);
   a.Closing=true;
   try{DismissMixed(a);}
-  finally{DropMixed(a);}
+  finally{
+   a.Closing=false;
+   if(!LiveTeam(t)||t.m_id!=a.Id||t.m_belongPower!=a.Owner)DropMixed(a);
+   else a.RetryAt=now+500;
+  }
   bool released=!LiveTeam(t)||t.m_id!=a.Id;
   Note($"mixed-return team={a.Id} age={age} soldiers={men} released={released}");
   Military(a.Owner,released?"혼성군 해산":"혼성군 해산 보류",label,men);

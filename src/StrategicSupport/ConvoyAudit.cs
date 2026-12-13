@@ -31,6 +31,7 @@ public sealed partial class StrategicSupport {
  }
  static void FinishCargoAudit(CargoSnapshot s,Exception error){
   if(s==null)return;
+  if(s.Operation!="departure")try{ReceiveOverflow(s);}catch(Exception e){Error(e);}
   string source=CargoDelta(s.Source,s,out bool returned),destination=CargoDelta(s.Destination,s,out bool delivered);
   string outcome=error!=null?"native-error":s.Operation=="departure"?"departed":delivered?"destination-credited":returned?"source-refunded":"credit-not-verified";
   if(cargoOutcomes.Count>2048)cargoOutcomes.Clear();

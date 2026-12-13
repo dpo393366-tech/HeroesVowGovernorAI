@@ -60,7 +60,7 @@ public sealed partial class StrategicSupport {
  }
  static IEnumerable<string> CityShipmentCore(DPEPLODJFLG source,DPEPLODJFLG target,GCABJCKPBLL f,int maximumUnits,long wantedPower,string reason,bool allowBackfill){
   var world=AKPDLMELHJO.GLCKKGJNMFO?.Pointer;
-  bool Valid()=>!DirectDistrict(source)&&Ready()&&CurrentFaction(f)&&AKPDLMELHJO.GLCKKGJNMFO?.Pointer==world&&source.Pointer!=target.Pointer&&SafeLogisticsEndpoint(source,f)&&SafeLogisticsEndpoint(target,f);
+  bool Valid()=>Ready()&&(!DirectDistrict(source)||reason=="capacity-overflow"&&overflowCities.ContainsKey(source.GNBJMIDPNMF))&&CurrentFaction(f)&&AKPDLMELHJO.GLCKKGJNMFO?.Pointer==world&&source.Pointer!=target.Pointer&&SafeLogisticsEndpoint(source,f)&&SafeLogisticsEndpoint(target,f);
   if(!Valid()||maximumUnits<=0)yield break;
   var route=new RoutePlan();foreach(var phase in ReliefPathSteps(source.BKBGONADDJA,target.BKBGONADDJA,f,null,false,route)){yield return "logistics-"+phase;if(!Valid())yield break;}
   if(!route.Success){Note($"city-logistics-block source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} reason=route:{route.Failure}");yield break;}
@@ -81,7 +81,9 @@ public sealed partial class StrategicSupport {
   // If the source is already below border defense needs, retain its strongest
   // troops. Else save more soldiers per scarce destination slot first.
   bool criticalDefense=overflow&&BorderThreat(source,f,teams)>=homePower*.6;
-  foreach(var a in home.Where(a=>LogisticsUnit(a,reserved)).OrderByDescending(a=>overflow?(criticalDefense?-(long)a.KCDPGJMNHBD():(long)a.CMHBAAEHCPF):(long)a.KCDPGJMNHBD())){
+  var marked=overflow?RefreshExcess(source):null;
+  bool personal=DirectDistrict(source);
+  foreach(var a in home.Where(a=>(!personal||marked?.Contains(a.Pointer)==true)&&LogisticsUnit(a,reserved)).OrderByDescending(a=>marked?.Contains(a.Pointer)==true).ThenByDescending(a=>overflow?(criticalDefense?-(long)a.KCDPGJMNHBD():(long)a.CMHBAAEHCPF):(long)a.KCDPGJMNHBD())){
    if(selected.Count>=limit||reason!="capacity-overflow"&&movedPower>=wantedPower)break;
    long value=Math.Max(0,a.KCDPGJMNHBD());
    if(home.Count-selected.Count-1<keepUnits||homePower-movedPower-value<keepPower)continue;
@@ -116,7 +118,7 @@ public sealed partial class StrategicSupport {
   DispatchCityConvoy(source,target,f,selected,(int)required,route,days,reason);
  }
  static bool DispatchCityConvoy(DPEPLODJFLG source,DPEPLODJFLG target,GCABJCKPBLL f,List<KABCPBBBEHB> selected,int food,RoutePlan route,int days,string reason){
-  if(selected.Count>0&&DirectDistrict(source))return false;
+  if(selected.Count>0&&DirectDistrict(source)&&!MixedExportAllowed(source,selected,reason))return false;
   if(!JCCFMNEPIHL.CCAGIJJGGCE.TryGetValue(target.GNBJMIDPNMF,out var cityCtrl)||!cityCtrl||JCCFMNEPIHL.MAFOJGCMMMI==null)return false;
   var row=source.AMPFPDCFKML;var original=row.PBJLDMLAPFH.ToArray();int oldFood=row.CJOMACINGIP,oldMoney=row.HEJGKKKAHMB;
   var states=selected.Select(a=>(Unit:a,Job:a.HBNILBFAPJA,Worker:a.OBCCEJPMFHE)).ToList();Wo_TransportTeamCtrl convoy=null;bool touched=false,committed=false;
@@ -135,6 +137,7 @@ public sealed partial class StrategicSupport {
    if(selected.Any(a=>row.PBJLDMLAPFH.Contains(a))||row.CJOMACINGIP!=oldFood-food||convoy.m_food!=food)throw new InvalidOperationException("Native convoy cargo debit mismatch");
    JCCFMNEPIHL.CJJENBPHGLC(convoy);if(!JCCFMNEPIHL.MAFOJGCMMMI.TryGetValue(convoy.m_id,out var registered)||registered.Pointer!=convoy.Pointer)throw new InvalidOperationException("Convoy registration failed");
    convoy.gameObject.SetActive(true);committed=true;
+   try{TrackOverflowCargo(source,convoy,selected);}catch(Exception e){Error(e);}
    Report($"city-logistics-order convoy={convoy.m_id} source={source.GNBJMIDPNMF} target={target.GNBJMIDPNMF} units={selected.Count} soldiers={selected.Sum(a=>(long)a.CMHBAAEHCPF)} foodCargo={food} etaDays={days} reason={reason} method=native-transport officers=independent-city-move",()=>Record(f.GOFNAOOIJBI,"도시 수송",JMove(source.GNBJMIDPNMF,target.GNBJMIDPNMF)+" · 병력 "+JNum(selected.Sum(a=>(long)a.CMHBAAEHCPF))+" · 군량 "+JNum(food)));
    ScheduleStaffing(f);return true;
   }catch(Exception e){Error(e);return false;}

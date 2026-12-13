@@ -48,6 +48,7 @@ public sealed partial class StrategicSupport {
  static void BeginManualGovernor(){manualGovernorDepth++;}
  static void EndManualGovernor(){manualGovernorDepth=Math.Max(0,manualGovernorDepth-1);}
  void HookManualOrders(Harmony h){
+  h.Patch(AccessTools.Method(typeof(DPEPLODJFLG),"ACEIOFCDCHK"),prefix:H(nameof(BeginOverflowDay)),finalizer:H(nameof(EndOverflowDay)));
   HarmonyMethod H(string n)=>new HarmonyMethod(typeof(StrategicSupport),n);
   h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"NKJNCKCGDIA"),prefix:H(nameof(BeginManualGovernor)),finalizer:H(nameof(EndManualGovernor)));
   h.Patch(AccessTools.Method(typeof(MKDMPIHLAFE),"KOHFPFADOEF"),prefix:H(nameof(BeginManualGovernor)),finalizer:H(nameof(EndManualGovernor)));
@@ -172,6 +173,7 @@ public sealed partial class StrategicSupport {
   if(manualRestorePending){manualRestorePending=false;work.Add("manual-restore",()=>RestoreManualOrders().GetEnumerator());}
   if(Environment.TickCount64<manualPollAt)return;manualPollAt=Environment.TickCount64+250;
   PollMixed();
+  try{PollOverflow();}catch(System.Exception e){Error(e);}
   int count=Math.Min(8,manualTeamPoll.Count);
   for(int i=0;i<count;i++){int id=manualTeamPoll.Dequeue();if(!manualTeams.TryGetValue(id,out var t))continue;
    if(t&&t.m_id==id){ObserveManualTeam(t);if(ManualProtected(t)){manualTeamPoll.Enqueue(id);continue;}}

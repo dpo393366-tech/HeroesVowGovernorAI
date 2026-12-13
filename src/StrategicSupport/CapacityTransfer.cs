@@ -35,8 +35,11 @@ public sealed partial class StrategicSupport {
  // slot early; overlapping home/incoming references are counted just once.
  static int CapacityRoom(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,Wo_DeployTeamCtrl except=null){
   var units=new HashSet<IntPtr>();if(c.AMPFPDCFKML.PBJLDMLAPFH!=null)foreach(var a in c.AMPFPDCFKML.PBJLDMLAPFH)if(a!=null)units.Add(a.Pointer);
+  AddIncomingUnits(c,units,teams,except);return Math.Max(0,c.PADAAGAGELK()-units.Count);
+ }
+ static void AddIncomingUnits(DPEPLODJFLG c,HashSet<IntPtr> units,List<Wo_DeployTeamCtrl> teams,Wo_DeployTeamCtrl except=null){
   foreach(var t in teams)if(t&&t.Pointer!=except?.Pointer&&!t.m_isPrivate&&t.m_warInfo==null&&t.m_belongPower==c.AMPFPDCFKML.FCCCAEMCIEL&&t.m_targetCity==c.GNBJMIDPNMF)units.UnionWith(TeamTroops(t));
-  AddConvoyUnits(c,units);return Math.Max(0,c.PADAAGAGELK()-units.Count);
+  AddConvoyUnits(c,units);
  }
  static bool DestinationFoodSafe(DPEPLODJFLG c,List<Wo_DeployTeamCtrl> teams,Wo_DeployTeamCtrl incoming)
   =>ProjectedFoodSafe(c,teams,incoming,null);
